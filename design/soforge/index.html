@@ -1,0 +1,563 @@
+<!doctype html>
+<html lang="zh-CN" data-theme-style="ironcore" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SoForge Mobile · 移动工作区设计稿</title>
+  <meta name="description" content="SoForge 手机端高保真设计稿：连接电脑、同步工作区、远程任务、生成资产与设备管理。">
+  <meta name="theme-color" content="#202020">
+  <link rel="icon" href="assets/images/forge-icon.png">
+  <link rel="stylesheet" href="assets/soforge.css">
+</head>
+<body>
+  <svg class="svg-sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1V10Z"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6h7l2 2h9v11H3V6Z"/></symbol>
+    <symbol id="i-task" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 3 3 5-6"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9" r="1.5"/><path d="m21 15-5-5L5 20"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+    <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 18h4"/></symbol>
+    <symbol id="i-qrcode" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 21h1M21 14v1"/></symbol>
+    <symbol id="i-scan" viewBox="0 0 24 24"><path d="M8 3H3v5M16 3h5v5M21 16v5h-5M8 21H3v-5M3 12h18"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l2-2a5 5 0 0 0-7-7l-1.5 1.5"/><path d="M14 11a5 5 0 0 0-7.5-.5l-2 2a5 5 0 0 0 7 7l1.5-1.5"/></symbol>
+    <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18a4 4 0 0 1-.6-8A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9H7Z"/></symbol>
+    <symbol id="i-sync" viewBox="0 0 24 24"><path d="M20 7h-5V2"/><path d="M20 7a9 9 0 0 0-15-2L2 8"/><path d="M4 17h5v5"/><path d="M4 17a9 9 0 0 0 15 2l3-3"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+    <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.4" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4.5 6v6c0 4.5 3.2 7.5 7.5 9 4.3-1.5 7.5-4.5 7.5-9V6L12 3Z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 15v2"/></symbol>
+    <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M3 9a14 14 0 0 1 18 0M6 12.5a9.5 9.5 0 0 1 12 0M9 16a5 5 0 0 1 6 0"/><circle cx="12" cy="19.5" r=".8" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-wifi-off" viewBox="0 0 24 24"><path d="m3 3 18 18M8.5 8.5A14 14 0 0 1 21 9M3 9a14 14 0 0 1 2.2-1.5M6 12.5a9.5 9.5 0 0 1 4.2-2.2M9 16a5 5 0 0 1 6 0M14.8 14.8A5 5 0 0 1 15 16"/><circle cx="12" cy="19.5" r=".8" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></symbol>
+    <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="m12 3 1.7 4.3L18 9l-4.3 1.7L12 15l-1.7-4.3L6 9l4.3-1.7L12 3Z"/><path d="m19 15 .8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/><path d="m3 17 9 5 9-5"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7V5Z"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M5 21h14"/></symbol>
+    <symbol id="i-paperclip" viewBox="0 0 24 24"><path d="m20 11-8.5 8.5a5 5 0 0 1-7-7L13 4a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L14 6"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></symbol>
+    <symbol id="i-crop" viewBox="0 0 24 24"><path d="M7 3v14h14"/><path d="M3 7h14v14"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="m3 11 18-8-8 18-2-8-8-2Z"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></symbol>
+    <symbol id="i-box" viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></symbol>
+    <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M6 4h12v17l-6-4-6 4V4Z"/></symbol>
+    <symbol id="i-archive" viewBox="0 0 24 24"><path d="M3 7h18v4H3V7ZM4 11h16v9H4v-9Z"/><path d="M9 15h6"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2.6 20h18.8L12 3Z"/><path d="M12 9v5M12 17.5v.1"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.1"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6V3Z"/><path d="M14 3v5h5"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 6-6 6 6 6M16 6l6 6-6 6M14 3l-4 18"/></symbol>
+    <symbol id="i-terminal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m7 9 3 3-3 3M13 15h4"/></symbol>
+    <symbol id="i-puzzle" viewBox="0 0 24 24"><path d="M4 4h6V2h4v6h6v4h-2v6h-6v4H8v-6H2v-4h2V4Z"/></symbol>
+    <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0 0 18h1.5a2 2 0 0 0 1.4-3.4 1.8 1.8 0 0 1 1.3-3.1H18a3 3 0 0 0 3-3A9 9 0 0 0 12 3Z"/><circle cx="7.5" cy="10" r="1" fill="currentColor" stroke="none"/><circle cx="10" cy="6.6" r="1" fill="currentColor" stroke="none"/><circle cx="15" cy="7" r="1" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l2 2M14 9l2 2"/></symbol>
+    <symbol id="i-backup" viewBox="0 0 24 24"><path d="M4 7h16v13H4V7ZM3 3h18v4H3V3Z"/><path d="M9 11h6M9 15h6"/></symbol>
+    <symbol id="i-power" viewBox="0 0 24 24"><path d="M12 2v10M6.3 5.7a9 9 0 1 0 11.4 0"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.5"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="m8 3 8 0-1 6 4 4H5l4-4-1-6ZM12 13v8"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="m4 16-1 5 5-1L20 8l-4-4L4 16ZM14 6l4 4"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 6v5h-5"/><path d="M4.7 17.3a8 8 0 0 0 13.9-2.8"/><path d="M4 18v-5h5"/><path d="M19.3 6.7A8 8 0 0 0 5.4 9.5"/></symbol>
+  </svg>
+
+  <header class="design-header">
+    <div class="design-brand">
+      <img src="assets/images/forge-icon.png" alt="SoForge">
+      <div><b>SOFORGE <span>MOBILE</span></b><small>WORKSPACE ANYWHERE · DESIGN PROPOSAL</small></div>
+    </div>
+    <div class="view-switch" role="group" aria-label="预览模式">
+      <button type="button" class="is-active" data-mode="single">单屏预览</button>
+      <button type="button" data-mode="board">全屏浏览</button>
+      <button type="button" data-mode="spec">设计说明</button>
+    </div>
+    <div class="design-tools">
+      <div class="theme-switch" role="radiogroup" aria-label="主题色调">
+        <button type="button" class="is-active" role="radio" aria-checked="true" data-theme-target="ironcore"><i class="theme-dot ironcore"></i>机甲军事</button>
+        <button type="button" role="radio" aria-checked="false" data-theme-target="nexus"><i class="theme-dot nexus"></i>赛博游戏</button>
+        <button type="button" role="radio" aria-checked="false" data-theme-target="daylight"><i class="theme-dot daylight"></i>晨曦</button>
+      </div>
+      <span class="design-spec">390 × 844 · 28 SCREENS</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="preview-section" id="previewSection">
+      <div class="preview-toolbar">
+        <div class="screen-select-wrap">
+          <span class="screen-count" id="screenCount">07 / 27</span>
+          <select id="screenSelect" aria-label="选择设计屏幕"></select>
+        </div>
+        <div class="flow-legend">
+          <span><i class="legend-dot core"></i>核心链路</span>
+          <span><i class="legend-dot adapt"></i>桌面能力适配</span>
+          <span><i class="legend-dot state"></i>状态与边界</span>
+        </div>
+        <div class="toolbar-actions">
+          <button type="button" class="tool-button" id="prevScreen" aria-label="上一个屏幕">←</button>
+          <button type="button" class="tool-button" id="nextScreen" aria-label="下一个屏幕">→</button>
+        </div>
+      </div>
+
+      <div class="preview-stage">
+        <div class="phone-column">
+          <div class="phone" id="phone" role="application" aria-label="SoForge 手机端交互原型">
+            <div class="phone-hardware"><span class="phone-speaker"></span></div>
+            <div class="phone-status">
+              <span>9:41</span>
+              <div class="status-icons"><i class="signal-bars"><b></b><b></b><b></b><b></b></i><svg class="icon"><use href="#i-wifi"/></svg><span class="battery"><i></i></span></div>
+            </div>
+            <div class="phone-screen-list">
+
+              <section class="app-screen" data-screen="splash" data-title="启动与安全" data-group="state" data-desc="首次打开时先建立安全身份，再恢复电脑连接和本地缓存。">
+                <div class="screen-scroll splash-screen">
+                  <div class="splash-orbit"><span></span><span></span><img src="assets/images/forge-icon.png" alt=""></div>
+                  <div class="splash-copy"><span class="eyebrow">SPACEFORGE / MOBILE</span><h1>你的工作区<br><em>随身而行。</em></h1><p>连接电脑，继续未完成的创作。</p></div>
+                  <div class="splash-progress"><span><i></i></span><small>正在恢复安全会话</small></div>
+                  <button class="primary-btn wide" data-go="connect">开始使用 <svg class="icon"><use href="#i-arrow-right"/></svg></button>
+                  <div class="secure-note"><svg class="icon"><use href="#i-shield"/></svg>本地加密存储 · 设备级授权</div>
+                </div>
+              </section>
+
+              <section class="app-screen" data-screen="connect" data-title="连接电脑" data-group="core" data-desc="核心入口：扫码、附近设备或配对码，将手机安全绑定到桌面工作台。">
+                <div class="screen-scroll padded">
+                  <header class="app-header"><div><span class="eyebrow">CONNECT</span><h1>连接电脑</h1></div><button class="icon-btn" data-go="settings" aria-label="设置"><svg class="icon"><use href="#i-settings"/></svg></button></header>
+                  <div class="connection-hero">
+                    <div class="device-orbit desktop-device"><svg class="icon"><use href="#i-monitor"/></svg><small>桌面工作台</small></div>
+                    <div class="orbit-line"><i></i><i></i><i></i></div>
+                    <div class="device-orbit phone-device"><svg class="icon"><use href="#i-phone"/></svg><small>这部手机</small></div>
+                  </div>
+                  <div class="section-heading"><h2>选择连接方式</h2><span>端到端加密</span></div>
+                  <button class="scan-card" data-action="simulate-scan">
+                    <span class="feature-icon cyan"><svg class="icon"><use href="#i-qrcode"/></svg></span>
+                    <span><b>扫描电脑二维码</b><small>在桌面端打开「连接手机」</small></span>
+                    <svg class="icon"><use href="#i-chevron-right"/></svg>
+                  </button>
+                  <button class="device-card is-online" data-go="pairing" data-device="Studio-01">
+                    <span class="device-avatar"><svg class="icon"><use href="#i-monitor"/></svg><i></i></span>
+                    <span class="device-copy"><b>Studio-01</b><small>Windows 11 · 同一 Wi-Fi</small></span>
+                    <span class="device-tag">在线</span>
+                  </button>
+                  <button class="text-action" data-go="paircode">使用配对码连接 <svg class="icon"><use href="#i-arrow-right"/></svg></button>
+                  <div class="info-strip"><svg class="icon"><use href="#i-lock"/></svg><span>连接后仅同步你授权的工作区，手机不会获得电脑控制权。</span></div>
+                </div>
+              </section>
+
+              <section class="app-screen" data-screen="pairing" data-title="扫码配对" data-group="core" data-desc="扫描桌面对码后确认设备身份，并明确授权范围。">
+                <div class="screen-scroll padded">
+                  <header class="app-header back"><button class="icon-btn" data-go="connect" aria-label="返回"><svg class="icon"><use href="#i-chevron-left"/></svg></button><h1>扫码配对</h1><span></span></header>
+                  <div class="scanner-wrap"><div class="scanner-corners"><i></i><i></i><i></i><i></i></div><div class="scan-line"></div><div class="qr-demo"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div></div>
+                  <div class="center-copy"><span class="status-pill cyan"><i></i>已发现桌面设备</span><h2>Studio-01</h2><p>Windows 11 · SpaceForge Forge 0.1.1</p></div>
+                  <div class="pair-code"><small>本次配对码</small><b>8F2K · 7Q1M</b><span>有效期 04:52</span></div>
+                  <div class="security-list compact">
+                    <div><svg class="icon"><use href="#i-shield"/></svg><span><b>设备身份已验证</b><small>二维码由本机桌面端动态生成</small></span><svg class="icon success"><use href="#i-check-circle"/></svg></div>
+                    <div><svg class="icon"><use href="#i-lock"/></svg><span><b>传输通道已加密</b><small>会话密钥仅保存在两台设备</small></span><svg class="icon success"><use href="#i-check-circle"/></svg></div>
+                  </div>
+                  <button class="primary-btn wide" data-go="permissions">继续授权 <svg class="icon"><use href="#i-arrow-right"/></svg></button>
+                  <button class="ghost-btn wide" data-go="connect">重新扫描</button>
+                </div>
+              </section>
+
+              <section class="app-screen" data-screen="permissions" data-title="授权工作区" data-group="core" data-desc="最小权限授权：工作区内容、任务状态和文件下载可分别开关。">
+                <div class="screen-scroll padded">
+                  <header class="app-header back"><button class="icon-btn" data-go="pairing" aria-label="返回"><svg class="icon"><use href="#i-chevron-left"/></svg></button><h1>授权工作区</h1><span></span></header>
+                  <div class="selected-device"><span class="device-avatar"><svg class="icon"><use href="#i-monitor"/></svg></span><span><b>Studio-01</b><small>jsongkey@spaceforge.dev</small></span><span class="device-tag">已验证</span></div>
+                  <div class="section-heading"><h2>允许手机访问</h2><span>可随时撤销</span></div>
+                  <div class="permission-list">
+                    <div class="permission-item"><span class="feature-icon cyan"><svg class="icon"><use href="#i-folder"/></svg></span><span><b>工作区与会话</b><small>查看目录、消息和生成结果</small></span><button class="switch is-on" role="switch" aria-checked="true" data-toggle aria-label="工作区与会话"><i></i></button></div>
+                    <div class="permission-item"><span class="feature-icon violet"><svg class="icon"><use href="#i-task"/></svg></span><span><b>任务实时状态</b><small>接收开始、进度、完成和失败通知</small></span><button class="switch is-on" role="switch" aria-checked="true" data-toggle aria-label="任务实时状态"><i></i></button></div>
+                    <div class="permission-item"><span class="feature-icon pink"><svg class="icon"><use href="#i-download"/></svg></span><span><b>下载生成资产</b><small>保存图片、档案和提示词到手机</small></span><button class="switch is-on" role="switch" aria-checked="true" data-toggle aria-label="下载生成资产"><i></i></button></div>
+                    <div class="permission-item is-muted"><span class="feature-icon"><svg class="icon"><use href="#i-terminal"/></svg></span><span><b>远程控制电脑</b><small>移动端不开放终端与系统控制</small></span><svg class="icon"><use href="#i-lock"/></svg></div>
+                  </div>
+                  <div class="info-strip"><svg class="icon"><use href="#i-info"/></svg><span>手机端可以查看和发起任务，但不会修改电脑系统设置。</span></div>
+                  <button class="primary-btn wide" data-go="syncing">连接并开始同步 <svg class="icon"><use href="#i-sync"/></svg></button>
+                </div>
+              </section>
+
+              <section class="app-screen" data-screen="paircode" data-title="配对码连接" data-group="core" data-desc="无摄像头时可使用桌面端显示的一次性配对码。">
+                <div class="screen-scroll padded">
+                  <header class="app-header back"><button class="icon-btn" data-go="connect" aria-label="返回"><svg class="icon"><use href="#i-chevron-left"/></svg></button><h1>配对码连接</h1><span></span></header>
+                  <div class="center-copy spacious"><span class="feature-icon cyan large"><svg class="icon"><use href="#i-key"/></svg></span><h2>输入电脑上的配对码</h2><p>在桌面端「连接手机」中查看 8 位配对码</p></div>
+                  <div class="code-input" aria-label="配对码"><span>8</span><span>F</span><span>2</span><span>K</span><span>7</span><span>Q</span><span>1</span><span>M</span></div>
+                  <div class="device-hint"><svg class="icon"><use href="#i-monitor"/></svg><span>最近设备 <b>Studio-01</b></span><button data-go="pairing">选择</button></div>
+                  <div class="info-strip"><svg class="icon"><use href="#i-clock"/></svg><span>配对码 5 分钟内有效，使用一次后立即失效。</span></div>
+                  <button class="primary-btn wide" data-go="permissions">验证并继续</button>
+                </div>
+              </section>
+
+              <section class="app-screen" data-screen="syncing" data-title="正在同步" data-group="core" data-desc="展示真实可理解的同步阶段：连接、索引、文件和生成资产。">
+                <div class="screen-scroll padded sync-screen">
+                  <header class="app-header"><div><span class="eyebrow">SYNCING</span><h1>正在同步</h1></div><button class="icon-btn" data-go="home" aria-label="后台运行"><svg class="icon"><use href="#i-close"/></svg></button></header>
+                  <div class="sync-dial" data-progress="68"><div class="dial-ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52"/><circle class="dial-value" cx="60" cy="60" r="52"/></svg></div><div><b>68<small>%</small></b><span>Studio-01</span></div></div>
+                  <div class="sync-current"><span class="pulse-dot"></span><div><b>同步生成资产</b><small>assets / crimson / turnaround</small></div><em>42 / 68</em></div>
+                  <div class="sync-stages">
+                    <div class="is-done"><svg class="icon"><use href="#i-check-circle"/></svg><span><b>安全连接</b><small>设备身份与加密通道</small></span><em>完成</em></div>
+                    <div class="is-done"><svg class="icon"><use href="#i-check-circle"/></svg><span><b>工作区索引</b><small>4 个工作区 · 18 个会话</small></span><em>完成</em></div>
+                    <div class="is-active"><svg class="icon"><use href="#i-sync"/></svg><span><b>文件与资产</b><small>图片、档案、提示词</small></span><em>同步中</em></div>
+                    <div><svg class="icon"><use href="#i-clock"/></svg><span><b>偏好与技能</b><small>主题、技能默认值</small></span><em>等待</em></div>
+                  </div>
+                  <div class="sync-meta"><span><svg class="icon"><use href="#i-wifi"/></svg>Wi-Fi 5 GHz</span><span>24.8 MB/s</span><span>剩余约 12 秒</span></div>
+                  <button class="ghost-btn wide" data-go="home">转到后台运行</button>
+                </div>
+              </section>
+
+              <section class="app-screen" data-screen="synced" data-title="同步完成" data-group="core" data-desc="明确同步结果、空间占用和下一步，避免用户猜测是否成功。">
+                <div class="screen-scroll padded success-screen">
+                  <div class="success-orbit"><svg class="icon"><use href="#i-check"/></svg><span></span><span></span></div>
+                  <span class="eyebrow">ALL CAUGHT UP</span><h1>工作区已同步</h1><p>Studio-01 的最新内容已安全到达手机。</p>
+                  <div class="sync-summary"><div><b>4</b><span>工作区</span></div><div><b>18</b><span>会话</span></div><div><b>126</b><span>生成资产</span></div></div>
+                  <div class="storage-card"><div><span>手机离线副本</span><b>1.8 GB</b></div><div class="storage-track"><i style="width:42%"></i></div><small>已使用 3.6 GB · 保留最近 30 天</small></div>
+                  <div class="section-heading"><h2>已同步的工作区</h2><button data-go="workspaces">查看全部</button></div>
+                  <button class="workspace-row" data-go="workspace-detail"><span class="workspace-icon coral"><svg class="icon"><use href="#i-sparkles"/></svg></span><span><b>赤霄 · 角色资产</b><small>8 个会话 · 42 个资产</small></span><svg class="icon success"><use href="#i-check-circle"/></svg></button>
+                  <button class="workspace-row" data-go="workspace-detail"><span class="workspace-icon cyan"><svg class="icon"><use href="#i-monitor"/></svg></span><span><b>雨夜机库</b><small>5 个会话 · 61 个资产</small></span><svg class="icon success"><use href="#i-check-circle"/></svg></button>
+                  <button class="primary-btn wide" data-go="home">进入 SoForge <svg class="icon"><use href="#i-arrow-right"/></svg></button>
+                </div>
+              </section>
+
+              <section class="app-screen is-active" data-screen="home" data-title="首页" data-group="core" data-desc="手机首页只回答三件事：电脑是否在线、哪些任务在运行、接下来能做什么。">
+                <div class="screen-scroll home-screen">
+                  <div class="home-top"><div><span class="eyebrow">GOOD EVENING</span><h1>晚上好，jsongkey</h1></div><button class="avatar-btn" data-go="profile">J<i></i></button></div>
+                  <button class="connected-card" data-go="sync-center"><span class="connection-visual"><svg class="icon"><use href="#i-monitor"/></svg><i></i><svg class="icon"><use href="#i-phone"/></svg></span><span><small>已连接电脑</small><b>Studio-01</b><em><i></i>在线 · 延迟 18 ms</em></span><svg class="icon"><use href="#i-chevron-right"/></svg></button>
+                  <div class="sync-banner"><span class="feature-icon cyan"><svg class="icon"><use href="#i-sync"/></svg></span><span><b>所有工作区已同步</b><small>刚刚更新 · 1.8 GB 可离线使用</small></span><svg class="icon success"><use href="#i-check-circle"/></svg></div>
+                  <div class="section-heading"><h2>正在进行</h2><button data-go="tasks">全部任务</button></div>
+                  <button class="running-card" data-go="running"><span class="task-art"><img src="assets/images/hero.jpg" alt=""></span><span class="running-copy"><b>赤霄 · 零式角色设定</b><small>角色档案 · 主视觉</small><span class="progress-track"><i style="width:64%"></i></span><em>64% · 预计 18 秒</em></span><span class="live-dot"></span></button>
+                  <div class="section-heading"><h2>最近工作区</h2><button data-go="workspaces">管理</button></div>
+                  <div class="workspace-grid">
+                    <button class="workspace-tile" data-go="workspace-detail"><span class="workspace-icon coral"><svg class="icon"><use href="#i-sparkles"/></svg></span><b>赤霄 · 角色资产</b><small>8 会话 · 42 资产</small><em><i></i>已同步</em></button>
+                    <button class="workspace-tile" data-go="workspace-detail"><span class="workspace-icon cyan"><svg class="icon"><use href="#i-monitor"/></svg></span><b>雨夜机库</b><small>5 会话 · 61 资产</small><em><i></i>已同步</em></button>
+                  </div>
+                  <div class="quick-actions"><button data-go="chat"><span class="feature-icon violet"><svg class="icon"><use href="#i-sparkles"/></svg></span><b>新建生成</b></button><button data-go="workspaces"><span class="feature-icon cyan"><svg class="icon"><use href="#i-folder"/></svg></span><b>添加工作区</b></button><button data-go="engine"><span class="feature-icon pink"><svg class="icon"><use href="#i-cpu"/></svg></span><b>引擎状态</b></button></div>
+                </div>
+                <nav class="bottom-nav" aria-label="主导航"><button class="is-active" data-go="home"><svg class="icon"><use href="#i-home"/></svg><span>首页</span></button><button data-go="workspaces"><svg class="icon"><use href="#i-folder"/></svg><span>工作区</span></button><button data-go="tasks"><svg class="icon"><use href="#i-task"/></svg><span>任务</span><i></i></button><button data-go="assets"><svg class="icon"><use href="#i-image"/></svg><span>资产</span></button><button data-go="profile"><svg class="icon"><use href="#i-user"/></svg><span>我的</span></button></nav>
+              </section>
+
+              <section class="app-screen" data-screen="workspaces" data-title="工作区" data-group="adapt" data-desc="桌面端工作区树转为移动端卡片列表，同步状态始终可见。">
+                <div class="screen-scroll padded">
+                  <header class="app-header"><div><span class="eyebrow">WORKSPACES</span><h1>工作区</h1></div><button class="icon-btn filled" data-go="workspace-detail" aria-label="添加工作区"><svg class="icon"><use href="#i-plus"/></svg></button></header>
+                  <label class="search-field"><svg class="icon"><use href="#i-search"/></svg><input type="search" placeholder="搜索工作区或会话"><kbd>⌕</kbd></label>
+                  <div class="filter-chips"><button class="is-active">全部 4</button><button>已同步 3</button><button>同步中 1</button><button>已封存 1</button></div>
+                  <div class="workspace-list">
+                    <button class="workspace-card" data-go="workspace-detail"><span class="workspace-icon coral"><svg class="icon"><use href="#i-sparkles"/></svg></span><span class="workspace-card-copy"><b>赤霄 · 角色资产</b><small>D:\Projects\crimson</small><em><i></i>已同步 · 8 会话 · 42 资产</em></span><svg class="icon"><use href="#i-chevron-right"/></svg></button>
+                    <button class="workspace-card" data-go="workspace-detail"><span class="workspace-icon cyan"><svg class="icon"><use href="#i-monitor"/></svg></span><span class="workspace-card-copy"><b>雨夜机库</b><small>D:\Projects\hangar</small><em><i></i>已同步 · 5 会话 · 61 资产</em></span><svg class="icon"><use href="#i-chevron-right"/></svg></button>
+                    <button class="workspace-card is-syncing" data-go="sync-center"><span class="workspace-icon lime"><svg class="icon"><use href="#i-box"/></svg></span><span class="workspace-card-copy"><b>动能装甲</b><small>D:\Projects\armor</small><em class="amber"><svg class="icon"><use href="#i-sync"/></svg>同步中 · 68%</em><span class="mini-progress"><i style="width:68%"></i></span></span><svg class="icon"><use href="#i-chevron-right"/></svg></button>
+                    <button class="workspace-card is-archived" data-go="workspace-detail"><span class="workspace-icon violet"><svg class="icon"><use href="#i-archive"/></svg></span><span class="workspace-card-copy"><b>封存项目</b><small>仅保留索引 · 2026-10-18</small><em>已封存</em></span><svg class="icon"><use href="#i-chevron-right"/></svg></button>
+                  </div>
+                  <div class="info-strip"><svg class="icon"><use href="#i-info"/></svg><span>长按工作区可置顶、编辑或封存。移动端不会直接删除电脑文件。</span></div>
+                </div>
+                <nav class="bottom-nav" aria-label="主导航"><button data-go="home"><svg class="icon"><use href="#i-home"/></svg><span>首页</span></button><button class="is-active"><svg class="icon"><use href="#i-folder"/></svg><span>工作区</span></button><button data-go="tasks"><svg class="icon"><use href="#i-task"/></svg><span>任务</span><i></i></button><button data-go="assets"><svg class="icon"><use href="#i-image"/></svg><span>资产</span></button><button data-go="profile"><svg class="icon"><use href="#i-user"/></svg><span>我的</span></button></nav>
+              </section>
+
+              <section class="app-screen" data-screen="workspace-detail" data-title="工作区详情" data-group="core" data-desc="在一个屏幕内查看同步概况、文件、会话和运行状态。">
+                <div class="screen-scroll detail-screen">
+                  <div class="detail-hero"><header class="app-header overlay"><button class="icon-btn glass" data-go="workspaces" aria-label="返回"><svg class="icon"><use href="#i-chevron-left"/></svg></button><button class="icon-btn glass" data-go="sync-center" aria-label="同步"><svg class="icon"><use href="#i-more"/></svg></button></header><span class="workspace-icon coral large"><svg class="icon"><use href="#i-sparkles"/></svg></span><h1>赤霄 · 角色资产</h1><p>D:\Projects\crimson</p><span class="status-pill cyan"><i></i>已同步 · 刚刚</span></div>
+                  <div class="detail-content">
+                    <div class="stat-strip"><button data-go="sessions"><b>8</b><span>会话</span></button><button data-go="assets"><b>42</b><span>资产</span></button><button data-go="skills"><b>3</b><span>技能</span></button><button data-go="sync-center"><b>1.2<small> GB</small></b><span>离线副本</span></button></div>
+                    <div class="segmented"><button class="is-active" data-tab="overview">概览</button><button data-tab="files">文件</button><button data-tab="sessions">会话</button><button data-tab="activity">动态</button></div>
+                    <div class="tab-panel is-active" data-panel="overview">
+                      <div class="section-heading"><h2>最近资产</h2><button data-go="assets">全部</button></div>
+                      <div class="asset-preview-grid"><button data-go="result"><img src="assets/images/hero.jpg" alt="赤霄主视觉"></button><button data-go="archive"><img src="assets/images/turnaround.jpg" alt="三视图"></button><button data-go="archive"><img src="assets/images/breakdown.jpg" alt="解构图"></button></div>
+                      <div class="section-heading"><h2>当前任务</h2><button data-go="tasks">任务中心</button></div>
+                      <button class="compact-task" data-go="running"><span class="feature-icon violet"><svg class="icon"><use href="#i-layers"/></svg></span><span><b>零式角色档案</b><small>主视觉 64% · 运行中</small></span><span class="live-dot"></span></button>
+                    </div>
+                    <div class="tab-panel" data-panel="files" hidden><div class="folder-row"><svg class="icon"><use href="#i-folder"/></svg><span><b>assets</b><small>42 个文件</small></span><svg class="icon"><use href="#i-chevron-right"/></svg></div><div class="folder-row"><svg class="icon"><use href="#i-folder"/></svg><span><b>workflows</b><small>3 个工作流</small></span><svg class="icon"><use href="#i-chevron-right"/></svg></div><div class="folder-row"><svg class="icon"><use href="#i-file"/></svg><span><b>README.md</b><small>2.4 KB</small></span><svg class="icon"><use href="#i-download"/></svg></div></div>
+                    <div class="tab-panel" data-panel="sessions" hidden><button class="session-row" data-go="chat"><span><b>赤霄 · 零式角色设定</b><small>今天 18:42 · 4 张图片</small></span><span class="status-dot running"></span></button><button class="session-row" data-go="chat"><span><b>赤霄 · 服装材质迭代</b><small>昨天 22:10 · 8 张图片</small></span><svg class="icon"><use href="#i-chevron-right"/></svg></button></div>
+                    <div class="tab-panel" data-panel="activity" hidden><div class="timeline-item"><i></i><span><b>同步了 8 个新文件</b><small>Studio-01 · 2 分钟前</small></span></div><div class="timeline-item"><i></i><span><b>完成「三视图」阶段</b><small>今天 18:45</small></span></div><div class="timeline-item"><i></i><span><b>jsongkey 置顶了工作区</b><small>今天 18:12</small></span></div></div>
+                    <button class="primary-btn wide" data-go="chat"><svg class="icon"><use href="#i-plus"/></svg>在此工作区新建会话</button>
+                  </div>
+                </div>
+              </section>
+
+              <section class="app-screen" data-screen="sync-center" data-title="同步中心" data-group="core" data-desc="同步队列、网络策略与冲突处理集中在同一个可信入口。">
+                <div class="screen-scroll padded">
+                  <header class="app-header back"><button class="icon-btn" data-go="home" aria-label="返回"><svg class="icon"><use href="#i-chevron-left"/></svg></button><h1>同步中心</h1><button class="icon-btn" data-action="refresh-sync" aria-label="刷新"><svg class="icon"><use href="#i-refresh"/></svg></button></header>
+                  <button class="connected-card compact" data-go="devices"><span class="device-avatar"><svg class="icon"><use href="#i-monitor"/></svg><i></i></span><span><small>当前电脑</small><b>Studio-01</b><em>Windows 11 · 18 ms</em></span><svg class="icon"><use href="#i-chevron-right"/></svg></button>
+                  <div class="sync-health"><div><span class="feature-icon cyan"><svg class="icon"><use href="#i-check-circle"/></svg></span><span><b>同步正常</b><small>上次完成 18:47</small></span></div><button data-action="sync-now">立即同步</button></div>
+                  <div class="section-heading"><h2>传输队列</h2><span>3 项</span></div>
+                  <div class="transfer-list"><div class="transfer-item"><span class="file-thumb"><img src="assets/images/turnaround.jpg" alt=""></span><span><b>turnaround_v3.jpg</b><small>上传中 · 2.4 MB</small><span class="mini-progress"><i style="width:74%"></i></span></span><em>74%</em></div><div class="transfer-item"><span class="file-icon"><svg class="icon"><use href="#i-file"/></svg></span><span><b>character_prompts.json</b><small>等待上传 · 18 KB</small></span><svg class="icon"><use href="#i-clock"/></svg></div><div class="transfer-item"><span class="file-icon"><svg class="icon"><use href="#i-image"/></svg></span><span><b>hero_final.png</b><small>下载完成 · 3.8 MB</small></span><svg class="icon success"><use href="#i-check-circle"/></svg></div></div>
+                  <div class="section-heading"><h2>同步策略</h2></div>
+                  <div class="settings-list"><div><span><b>仅 Wi-Fi 同步</b><small>移动网络下暂停大文件</small></span><button class="switch is-on" role="switch" aria-checked="true" data-toggle><i></i></button></div><div><span><b>后台自动同步</b><small>电脑在线时保持最新</small></span><button class="switch is-on" role="switch" aria-checked="true" data-toggle><i></i></button></div><div><span><b>保留离线副本</b><small>最近 30 天 · 1.8 GB</small></span><button class="chevron-row" data-go="storage"><svg class="icon"><use href="#i-chevron-right"/></svg></button></div></div>
+                  <button class="warning-row" data-go="conflict"><span class="feature-icon amber"><svg class="icon"><use href="#i-alert"/></svg></span><span><b>1 个文件需要处理</b><small>prompt.txt 在两台设备上被修改</small></span><svg class="icon"><use href="#i-chevron-right"/></svg></button>
+                </div>
+              </section>
+
+              <section class="app-screen" data-screen="conflict" data-title="处理同步冲突" data-group="state" data-desc="冲突不是错误：清楚对比版本，并提供保留双方的安全默认项。">
+                <div class="screen-scroll padded">
+                  <header class="app-header back"><button class="icon-btn" data-go="sync-center" aria-label="返回"><svg class="icon"><use href="#i-chevron-left"/></svg></button><h1>处理冲突</h1><span></span></header>
+                  <div class="conflict-file"><span class="file-icon amber"><svg class="icon"><use href="#i-file"/></svg></span><span><b>prompt.txt</b><small>赤霄 · 角色资产 / workflows</small></span><span class="status-pill amber">2 个版本</span></div>
+                  <div class="compare-grid"><div><span class="compare-label">手机版本 <em>18:32</em></span><p>白发、赤红装甲，雨夜机库，电影感侧光，全身构图，高细节。</p><small>由 jsongkey 在 iPhone 上编辑</small></div><div><span class="compare-label">电脑版本 <em>18:41</em></span><p>白发、赤红装甲，雨夜机库，青色轮廓光，全身构图，电影感。</p><small>由 Studio-01 自动保存</small></div></div>
+                  <div class="diff-note"><svg class="icon"><use href="#i-info"/></svg><span>差异：<mark>青色轮廓光</mark> · 共 1 处</span></div>
+                  <div class="section-heading"><h2>选择保留版本</h2></div>
+                  <div class="choice-list"><button class="choice is-selected" data-choice><span class="radio"><i></i></span><span><b>保留两个版本</b><small>生成 prompt.desktop.txt 与 prompt.mobile.txt</small></span><em>推荐</em></button><button class="choice" data-choice><span class="radio"><i></i></span><span><b>使用手机版本</b><small>覆盖电脑上的文件</small></span></button><button class="choice" data-choice><span class="radio"><i></i></span><span><b>使用电脑版本</b><small>覆盖手机上的文件</small></span></button></div>
+                  <button class="primary-btn wide" data-action="resolve-conflict">解决并继续同步</button>
+                  <button class="ghost-btn wide" data-go="sync-center">稍后处理</button>
+                </div>
+              </section>
+
+              <section class="app-screen" data-screen="sessions" data-title="会话" data-group="adapt" data-desc="会话按时间分组，运行状态、工作区归属与结果数量一眼可见。">
+                <div class="screen-scroll padded">
+                  <header class="app-header"><div><span class="eyebrow">SESSIONS</span><h1>会话</h1></div><button class="icon-btn filled" data-go="chat" aria-label="新会话"><svg class="icon"><use href="#i-plus"/></svg></button></header>
+                  <label class="search-field"><svg class="icon"><use href="#i-search"/></svg><input type="search" placeholder="搜索会话 / 提示词"></label>
+                  <div class="session-group"><h2>今天 <span>4</span></h2><button class="session-card is-running" data-go="chat"><span class="workspace-icon coral"><svg class="icon"><use href="#i-sparkles"/></svg></span><span><b>赤霄 · 零式角色设定</b><small>赤霄 · 角色资产 · 18:42</small><em><i></i>生成中 · 64%</em></span><img src="assets/images/hero.jpg" alt=""></button><button class="session-card" data-go="chat"><span class="workspace-icon cyan"><svg class="icon"><use href="#i-monitor"/></svg></span><span><b>雨夜机库参考图改造</b><small>雨夜机库 · 16:20</small><em>4 张结果</em></span><svg class="icon"><use href="#i-chevron-right"/></svg></button></div>
+                  <div class="session-group"><h2>本周 <span>7</span></h2><button class="session-card" data-go="chat"><span class="workspace-icon lime"><svg class="icon"><use href="#i-box"/></svg></span><span><b>白发动能装甲三视图</b><small>动能装甲 · 周二</small><em>3 个阶段完成</em></span><svg class="icon"><use href="#i-chevron-right"/></svg></button><button class="session-card" data-go="chat"><span class="workspace-icon coral"><svg class="icon"><use href="#i-sparkles"/></svg></span><span><b>赤霄 · 服装材质迭代</b><small>赤霄 · 角色资产 · 周一</small><em>8 张结果</em></span><svg class="icon"><use href="#i-chevron-right"/></svg></button></div>
+                  <div class="session-group"><h2>更早 <span>7</span></h2><button class="session-card" data-go="chat"><span class="workspace-icon violet"><svg class="icon"><use href="#i-layers"/></svg></span><span><b>赛博浪人概念立绘</b><small>雨夜机库 · 11 月 18 日</small><em>12 张结果</em></span><svg class="icon"><use href="#i-chevron-right"/></svg></button></div>
+                </div>
+                <nav class="bottom-nav" aria-label="主导航"><button data-go="home"><svg class="icon"><use href="#i-home"/></svg><span>首页</span></button><button data-go="workspaces"><svg class="icon"><use href="#i-folder"/></svg><span>工作区</span></button><button class="is-active" data-go="sessions"><svg class="icon"><use href="#i-task"/></svg><span>任务</span></button><button data-go="assets"><svg class="icon"><use href="#i-image"/></svg><span>资产</span></button><button data-go="profile"><svg class="icon"><use href="#i-user"/></svg><span>我的</span></button></nav>
+              </section>
+
+              <section class="app-screen" data-screen="chat" data-title="会话与创作" data-group="adapt" data-desc="移动端保留提示词、技能、比例、参考图和高级参数，输入区始终可达。">
+                <div class="screen-scroll chat-screen">
+                  <header class="app-header"><button class="icon-btn" data-go="sessions" aria-label="返回"><svg class="icon"><use href="#i-chevron-left"/></svg></button><div class="header-title"><b>赤霄 · 零式角色设定</b><small><i></i>Studio-01 · 已同步</small></div><button class="icon-btn" data-go="workspace-detail" aria-label="工作区"><svg class="icon"><use href="#i-more"/></svg></button></header>
+                  <div class="chat-body">
+                    <div class="date-divider"><span>今天 18:42</span></div>
+                    <div class="user-message"><p>白发赤红装甲的少女武士，站在雨夜机库中，电影感侧光，全身构图。</p></div>
+                    <div class="assistant-message"><div class="message-meta"><span class="workspace-icon coral"><svg class="icon"><use href="#i-sparkles"/></svg></span><span><b>文生图</b><small>3:4 · 1024 × 1365 · 4 张 · 28 steps</small></span><span class="status-pill cyan">已完成</span></div><button class="message-image" data-go="result"><img src="assets/images/hero.jpg" alt="生成结果"></button><div class="message-actions"><button data-action="toast" data-message="提示词已复制"><svg class="icon"><use href="#i-copy"/></svg>复制提示词</button><button data-go="result"><svg class="icon"><use href="#i-download"/></svg>查看结果</button><button data-action="toast" data-message="已加入迭代队列"><svg class="icon"><use href="#i-refresh"/></svg>迭代</button></div></div>
+                    <div class="assistant-message compact-message"><p>角色主视觉已完成。需要继续生成三视图和解构图吗？</p></div>
+                  </div>
+                  <div class="composer"><div class="composer-chips"><button data-go="skills">文生图 <svg class="icon"><use href="#i-chevron-down"/></svg></button><button data-action="open-advanced">3:4 <svg class="icon"><use href="#i-chevron-down"/></svg></button><button data-action="toast" data-message="已添加参考图">4 张</button></div><div class="composer-input"><textarea rows="2" placeholder="描述你想生成的内容…"></textarea><button class="icon-btn" data-action="toast" data-message="选择参考图"><svg class="icon"><use href="#i-paperclip"/></svg></button><button class="send-btn" data-go="running" aria-label="开始生成"><svg class="icon"><use href="#i-send"/></svg></button></div><div class="composer-foot"><span><svg class="icon"><use href="#i-monitor"/></svg>由 Studio-01 执行</span><button data-action="open-advanced"><svg class="icon"><use href="#i-sliders"/></svg>高级参数</button></div></div>
+                </div>
+                <div class="sheet-backdrop" data-sheet="advanced" hidden><div class="bottom-sheet"><div class="sheet-handle"></div><header><h2>高级参数</h2><button class="icon-btn" data-close-sheet aria-label="关闭"><svg class="icon"><use href="#i-close"/></svg></button></header><div class="param-grid"><label>种子<input value="824619037"></label><label>采样步数<input value="28"></label><label>CFG<input value="6.5"></label><label>降噪<input value="1.00"></label></div><label class="full-field">负向提示词<textarea rows="3">低清晰度, 过度曝光, 肢体畸形</textarea></label><button class="primary-btn wide" data-close-sheet>应用参数</button></div></div>
+              </section>
+
+              <section class="app-screen" data-screen="running" data-title="生成中" data-group="state" data-desc="远程任务在电脑执行，手机展示阶段、队列和可立即停止的控制。">
+                <div class="screen-scroll padded running-screen">
+                  <header class="app-header back"><button class="icon-btn" data-go="chat" aria-label="返回"><svg class="icon"><use href="#i-chevron-left"/></svg></button><h1>生成中</h1><button class="icon-btn" data-go="tasks" aria-label="任务中心"><svg class="icon"><use href="#i-task"/></svg></button></header>
+                  <div class="generation-preview"><img src="assets/images/hero.jpg" alt="生成预览"><span class="preview-blur"></span><div class="preview-scan"></div><span class="status-pill cyan"><i></i>正在生成 · 64%</span></div>
+                  <div class="generation-title"><span class="workspace-icon coral"><svg class="icon"><use href="#i-layers"/></svg></span><span><b>零式角色档案</b><small>赤霄 · 角色资产</small></span><em>64%</em></div>
+                  <div class="big-progress"><i style="width:64%"></i></div>
+                  <div class="generation-stages"><div class="is-done"><svg class="icon"><use href="#i-check-circle"/></svg><span><b>主视觉</b><small>4 张 · 已完成</small></span><button data-go="result">查看</button></div><div class="is-active"><svg class="icon"><use href="#i-sync"/></svg><span><b>三视图</b><small>步骤 18 / 28</small></span><em>约 18 秒</em></div><div><svg class="icon"><use href="#i-clock"/></svg><span><b>解构图</b><small>等待前序阶段</small></span></div></div>
+                  <div class="task-meta-grid"><div><span>执行设备</span><b>Studio-01</b></div><div><span>引擎</span><b>ComfyUI</b></div><div><span>队列位置</span><b>1 / 1</b></div><div><span>预计剩余</span><b>00:18</b></div></div>
+                  <button class="danger-outline wide" data-go="result"><svg class="icon"><use href="#i-stop"/></svg>停止任务</button>
+                  <div class="secure-note"><svg class="icon"><use href="#i-shield"/></svg>离开页面不会中断任务，可在通知中查看进度</div>
+                </div>
+              </section>
+
+              <section class="app-screen" data-screen="result" data-title="生成结果" data-group="adapt" data-desc="结果支持放大、下载、归档、批量操作和继续迭代。">
+                <div class="screen-scroll result-screen">
+                  <header class="app-header"><button class="icon-btn" data-go="chat" aria-label="返回"><svg class="icon"><use href="#i-chevron-left"/></svg></button><div class="header-title"><b>生成结果</b><small>4 张 · 3:4 · 已完成</small></div><button class="icon-btn" data-action="open-lightbox" aria-label="查看大图"><svg class="icon"><use href="#i-more"/></svg></button></header>
+                  <div class="result-toolbar"><button class="is-active">全部 4</button><button>已选 0</button><button data-action="select-all">选择</button></div>
+                  <div class="result-grid"><button data-action="open-lightbox"><img src="assets/images/hero.jpg" alt="结果 1"><span>01</span></button><button data-action="open-lightbox"><img src="assets/images/hero.jpg" alt="结果 2" style="object-position:60% center;filter:hue-rotate(8deg)"></span><span>02</span></button><button data-action="open-lightbox"><img src="assets/images/hero.jpg" alt="结果 3" style="object-position:40% center;filter:saturate(.8)"></span><span>03</span></button><button data-action="open-lightbox"><img src="assets/images/hero.jpg" alt="结果 4" style="filter:brightness(.9) contrast(1.1)"></span><span>04</span></button></div>
+                  <div class="result-info"><div><span>模型 / 技能</span><b>文生图 · Flux Dev</b></div><div><span>提示词</span><button data-action="toast" data-message="提示词已复制">复制 <svg class="icon"><use href="#i-copy"/></svg></button></div><p>白发赤红装甲的少女武士，站在雨夜机库中，电影感侧光，全身构图。</p></div>
+                  <div class="batch-actions"><button data-action="toast" data-message="已保存到手机相册"><svg class="icon"><use href="#i-download"/></svg>全部下载</button><button data-action="toast" data-message="已归档到工作区"><svg class="icon"><use href="#i-archive"/></svg>全部归档</button><button data-go="chat"><svg class="icon"><use href="#i-refresh"/></svg>继续迭代</button></div>
+                </div>
+                <div class="lightbox" hidden><button class="lightbox-close icon-btn" data-close-lightbox aria-label="关闭"><svg class="icon"><use href="#i-close"/></svg></button><img src="assets/images/hero.jpg" alt="大图"><div class="lightbox-foot"><span>01 / 04</span><button data-action="toast" data-message="已保存到手机相册"><svg class="icon"><use href="#i-download"/></svg></button><button data-action="toast" data-message="已归档"><svg class="icon"><use href="#i-archive"/></svg></button></div></div>
+              </section>
+
+              <section class="app-screen" data-screen="archive" data-title="角色档案" data-group="adapt" data-desc="角色档案三阶段在手机上按顺序呈现，支持逐阶段查看和下载。">
+                <div class="screen-scroll archive-screen">
+                  <header class="app-header"><button class="icon-btn" data-go="chat" aria-label="返回"><svg class="icon"><use href="#i-chevron-left"/></svg></button><div class="header-title"><b>零式角色档案</b><small>3 个阶段 · 已完成</small></div><button class="icon-btn" data-action="toast" data-message="档案已下载" aria-label="下载"><svg class="icon"><use href="#i-download"/></svg></button></header>
+                  <div class="archive-tabs"><button class="is-active" data-archive-stage="main">主视觉</button><button data-archive-stage="turnaround">三视图</button><button data-archive-stage="breakdown">解构图</button></div>
+                  <div class="archive-stage is-active" data-archive-panel="main"><div class="archive-image"><img src="assets/images/hero.jpg" alt="主视觉"><span class="status-pill cyan"><svg class="icon"><use href="#i-check"/></svg>已完成</span></div><div class="archive-caption"><span>01 / MAIN VISUAL</span><h2>角色主视觉</h2><p>白发、赤红装甲、雨夜机库、电影感侧光。</p></div></div>
+                  <div class="archive-stage" data-archive-panel="turnaround" hidden><div class="archive-image landscape"><img src="assets/images/turnaround.jpg" alt="三视图"><span class="status-pill cyan"><svg class="icon"><use href="#i-check"/></svg>已完成</span></div><div class="archive-caption"><span>02 / TURNAROUND</span><h2>角色三视图</h2><p>正面、侧面与背面统一保持服装、材质和比例。</p></div></div>
+                  <div class="archive-stage" data-archive-panel="breakdown" hidden><div class="archive-image landscape"><img src="assets/images/breakdown.jpg" alt="解构图"><span class="status-pill cyan"><svg class="icon"><use href="#i-check"/></svg>已完成</span></div><div class="archive-caption"><span>03 / BREAKDOWN</span><h2>装备解构图</h2><p>按头盔、胸甲、护臂、腰带与靴子拆分展示。</p></div></div>
+                  <div class="archive-bottom"><button class="ghost-btn" data-action="toast" data-message="已加入迭代队列"><svg class="icon"><use href="#i-refresh"/></svg>迭代此阶段</button><button class="primary-btn" data-go="chat"><svg class="icon"><use href="#i-sparkles"/></svg>继续创作</button></div>
+                </div>
+              </section>
+
+              <section class="app-screen" data-screen="assets" data-title="资产库" data-group="adapt" data-desc="将桌面端分散在会话、下载和归档中的资产汇聚为可搜索资产库。">
+                <div class="screen-scroll padded">
+                  <header class="app-header"><div><span class="eyebrow">LIBRARY</span><h1>资产库</h1></div><button class="icon-btn filled" data-action="toast" data-message="从手机导入资产" aria-label="导入"><svg class="icon"><use href="#i-upload"/></svg></button></header>
+                  <label class="search-field"><svg class="icon"><use href="#i-search"/></svg><input type="search" placeholder="搜索图片、档案、提示词"></label>
+                  <div class="filter-chips"><button class="is-active">全部 126</button><button>图片 98</button><button>档案 12</button><button>提示词 16</button></div>
+                  <div class="library-grid"><button data-go="result"><img src="assets/images/hero.jpg" alt="主视觉"><span><b>hero_final.png</b><small>赤霄 · 今天</small></span></button><button data-go="archive"><img src="assets/images/turnaround.jpg" alt="三视图"><span><b>turnaround_v3.jpg</b><small>赤霄 · 今天</small></span></button><button data-go="archive"><img src="assets/images/breakdown.jpg" alt="解构图"><span><b>breakdown.png</b><small>赤霄 · 今天</small></span></button><button data-go="chat"><span class="document-preview"><svg class="icon"><use href="#i-file"/></svg><b>PROMPT</b><small>白发赤红装甲…</small></span><span><b>zero_prompt.txt</b><small>赤霄 · 昨天</small></span></button></div>
+                  <div class="section-heading"><h2>文件夹</h2><button data-go="workspaces">管理工作区</button></div>
+                  <div class="folder-grid"><button><span class="feature-icon coral"><svg class="icon"><use href="#i-folder"/></svg></span><b>赤霄 · 角色资产</b><small>42 个资产</small></button><button><span class="feature-icon cyan"><svg class="icon"><use href="#i-folder"/></svg></span><b>雨夜机库</b><small>61 个资产</small></button></div>
+                </div>
+                <nav class="bottom-nav" aria-label="主导航"><button data-go="home"><svg class="icon"><use href="#i-home"/></svg><span>首页</span></button><button data-go="workspaces"><svg class="icon"><use href="#i-folder"/></svg><span>工作区</span></button><button data-go="tasks"><svg class="icon"><use href="#i-task"/></svg><span>任务</span></button><button class="is-active"><svg class="icon"><use href="#i-image"/></svg><span>资产</span></button><button data-go="profile"><svg class="icon"><use href="#i-user"/></svg><span>我的</span></button></nav>
+              </section>
+
+              <section class="app-screen" data-screen="skills" data-title="技能管理" data-group="adapt" data-desc="内置技能、角色档案阶段和自定义工作流在移动端可查看、启停与同步。">
+                <div class="screen-scroll padded">
+                  <header class="app-header back"><button class="icon-btn" data-go="settings" aria-label="返回"><svg class="icon"><use href="#i-chevron-left"/></svg></button><h1>技能</h1><button class="icon-btn filled" data-action="toast" data-message="选择工作流 JSON" aria-label="导入技能"><svg class="icon"><use href="#i-plus"/></svg></button></header>
+                  <div class="sync-note"><svg class="icon"><use href="#i-sync"/></svg><span>技能配置随工作区同步，修改会应用到所有设备。</span></div>
+                  <div class="section-heading"><h2>内置技能</h2><span>3</span></div>
+                  <div class="skill-list"><div class="skill-card"><span class="feature-icon violet"><svg class="icon"><use href="#i-sparkles"/></svg></span><span><b>文生图</b><small>从提示词生成图片</small><em>3:4 · 4 张 · 28 steps</em></span><button class="switch is-on" role="switch" aria-checked="true" data-toggle><i></i></button></div><div class="skill-card"><span class="feature-icon cyan"><svg class="icon"><use href="#i-image"/></svg></span><span><b>参考图编辑</b><small>保留主体并改变场景或风格</small><em>16:9 · 4 张 · 30 steps</em></span><button class="switch is-on" role="switch" aria-checked="true" data-toggle><i></i></button></div><div class="skill-card"><span class="feature-icon pink"><svg class="icon"><use href="#i-layers"/></svg></span><span><b>角色档案</b><small>主视觉 · 三视图 · 解构图</small><em>9:16 · 3 阶段</em></span><button class="switch is-on" role="switch" aria-checked="true" data-toggle><i></i></button></div></div>
+                  <div class="section-heading"><h2>自定义技能</h2><span>2</span></div>
+                  <button class="skill-card" data-action="toast" data-message="打开自定义工作流"><span class="feature-icon amber"><svg class="icon"><use href="#i-code"/></svg></span><span><b>机甲材质增强</b><small>workflow_armor.json · 12 节点</small><em>本地工作流 · 已同步</em></span><svg class="icon"><use href="#i-chevron-right"/></svg></button>
+                  <button class="import-workflow" data-action="toast" data-message="选择工作流 JSON"><svg class="icon"><use href="#i-upload"/></svg><span><b>导入 ComfyUI 工作流</b><small>自动识别提示词槽与采样参数</small></span><svg class="icon"><use href="#i-chevron-right"/></svg></button>
+                  <div class="info-strip"><svg class="icon"><use href="#i-info"/></svg><span>手机端可调整默认值；复杂节点编辑仍建议在桌面端完成。</span></div>
+                </div>
+              </section>
+
+              <section class="app-screen" data-screen="engine" data-title="生成引擎" data-group="adapt" data-desc="托管 ComfyUI 的状态、显存、模型目录和日志可远程查看。">
+                <div class="screen-scroll padded">
+                  <header class="app-header back"><button class="icon-btn" data-go="home" aria-label="返回"><svg class="icon"><use href="#i-chevron-left"/></svg></button><h1>生成引擎</h1><button class="icon-btn" data-go="settings" aria-label="设置"><svg class="icon"><use href="#i-settings"/></svg></button></header>
+                  <div class="engine-hero"><span class="engine-icon"><svg class="icon"><use href="#i-cpu"/></svg><i></i></span><div><span class="status-pill cyan"><i></i>运行中</span><h2>ComfyUI</h2><p>Studio-01 · 127.0.0.1:18188</p></div><button class="icon-btn glass" data-action="toast" data-message="引擎日志已打开" aria-label="日志"><svg class="icon"><use href="#i-terminal"/></svg></button></div>
+                  <div class="engine-stats"><div><span>GPU</span><b>RTX 4090</b><small>24 GB</small></div><div><span>显存占用</span><b>14.2 GB</b><small>59%</small></div><div><span>队列</span><b>1</b><small>运行中</small></div></div>
+                  <div class="section-heading"><h2>运行状态</h2><span>实时</span></div>
+                  <div class="settings-list"><div><span><b>登录时自动启动</b><small>在 Studio-01 上托管运行</small></span><button class="switch is-on" role="switch" aria-checked="true" data-toggle><i></i></button></div><div><span><b>模型目录</b><small>3 个路径 · 186 个模型</small></span><button class="chevron-row" data-action="toast" data-message="模型目录只能在电脑端修改"><svg class="icon"><use href="#i-chevron-right"/></svg></button></div><div><span><b>工作流版本</b><small>Flux Dev / SDXL</small></span><span class="row-value">v3.2</span></div></div>
+                  <div class="section-heading"><h2>最近日志</h2><button data-action="toast" data-message="完整日志已打开">查看全部</button></div>
+                  <div class="terminal-card"><p><span>18:47:02</span> Prompt queued: zero_archive</p><p><span>18:47:03</span> Loaded checkpoint: flux1-dev</p><p><span>18:47:05</span> KSampler step 18/28</p><p class="terminal-active"><span>18:47:06</span> VRAM 14.2 GB · 59%<i></i></p></div>
+                  <button class="danger-outline wide" data-action="toast" data-message="已发送停止引擎请求"><svg class="icon"><use href="#i-power"/></svg>停止托管引擎</button>
+                </div>
+              </section>
+
+              <section class="app-screen" data-screen="tasks" data-title="任务中心" data-group="adapt" data-desc="跨工作区汇总运行、完成和失败任务，失败项保留重试与诊断入口。">
+                <div class="screen-scroll padded">
+                  <header class="app-header"><div><span class="eyebrow">ACTIVITY</span><h1>任务中心</h1></div><button class="icon-btn" data-action="toast" data-message="通知已全部标记为已读" aria-label="标记已读"><svg class="icon"><use href="#i-check"/></svg></button></header>
+                  <div class="segmented task-tabs"><button class="is-active" data-task-filter="running">运行中 1</button><button data-task-filter="done">已完成 12</button><button data-task-filter="failed">失败 1</button></div>
+                  <div class="task-panel is-active" data-task-panel="running"><button class="task-card featured" data-go="running"><span class="task-art"><img src="assets/images/hero.jpg" alt=""></span><span><b>零式角色档案</b><small>赤霄 · 角色资产 · 18:42</small><em><i></i>三视图 · 64%</em><span class="mini-progress"><i style="width:64%"></i></span></span><svg class="icon"><use href="#i-chevron-right"/></svg></button><div class="queue-note"><svg class="icon"><use href="#i-clock"/></svg>Studio-01 上还有 0 个排队任务</div></div>
+                  <div class="task-panel" data-task-panel="done" hidden><button class="task-card" data-go="result"><span class="feature-icon cyan"><svg class="icon"><use href="#i-check-circle"/></svg></span><span><b>雨夜机库参考图改造</b><small>今天 16:20 · 4 张结果</small></span><svg class="icon"><use href="#i-chevron-right"/></svg></button><button class="task-card" data-go="archive"><span class="feature-icon violet"><svg class="icon"><use href="#i-layers"/></svg></span><span><b>白发动能装甲三视图</b><small>周二 21:08 · 3 个阶段</small></span><svg class="icon"><use href="#i-chevron-right"/></svg></button></div>
+                  <div class="task-panel" data-task-panel="failed" hidden><div class="task-card failed"><span class="feature-icon red"><svg class="icon"><use href="#i-alert"/></svg></span><span><b>霓虹巷战概念</b><small>引擎连接中断 · 18:03</small><em>Studio-01 无响应</em></span><button class="small-btn" data-go="offline">重试</button></div></div>
+                  <div class="section-heading"><h2>通知</h2><span>3 条未读</span></div>
+                  <div class="notification-list"><button data-go="result"><span class="feature-icon cyan"><svg class="icon"><use href="#i-check-circle"/></svg></span><span><b>4 张图片已生成</b><small>赤霄 · 零式角色设定 · 2 分钟前</small></span><i></i></button><button data-go="sync-center"><span class="feature-icon violet"><svg class="icon"><use href="#i-sync"/></svg></span><span><b>工作区同步完成</b><small>126 个资产已可离线访问 · 12 分钟前</small></span><i></i></button><button data-go="conflict"><span class="feature-icon amber"><svg class="icon"><use href="#i-alert"/></svg></span><span><b>发现 1 个同步冲突</b><small>prompt.txt · 18 分钟前</small></span><i></i></button></div>
+                </div>
+                <nav class="bottom-nav" aria-label="主导航"><button data-go="home"><svg class="icon"><use href="#i-home"/></svg><span>首页</span></button><button data-go="workspaces"><svg class="icon"><use href="#i-folder"/></svg><span>工作区</span></button><button class="is-active"><svg class="icon"><use href="#i-task"/></svg><span>任务</span><i></i></button><button data-go="assets"><svg class="icon"><use href="#i-image"/></svg><span>资产</span></button><button data-go="profile"><svg class="icon"><use href="#i-user"/></svg><span>我的</span></button></nav>
+              </section>
+
+              <section class="app-screen" data-screen="plugins" data-title="扩展" data-group="adapt" data-desc="移动端只承载扩展状态与轻量操作，复杂配置保留在桌面端。">
+                <div class="screen-scroll padded">
+                  <header class="app-header back"><button class="icon-btn" data-go="settings" aria-label="返回"><svg class="icon"><use href="#i-chevron-left"/></svg></button><h1>扩展</h1><button class="icon-btn" data-action="refresh-sync" aria-label="刷新"><svg class="icon"><use href="#i-refresh"/></svg></button></header>
+                  <div class="safe-mode-card"><span class="feature-icon amber"><svg class="icon"><use href="#i-shield"/></svg></span><span><b>安全模式已关闭</b><small>所有扩展按桌面端配置加载</small></span><button class="switch" role="switch" aria-checked="false" data-toggle><i></i></button></div>
+                  <div class="section-heading"><h2>已安装</h2><span>2</span></div>
+                  <div class="plugin-list"><div class="plugin-card"><span class="plugin-logo cyan">S</span><span><b>SoForge Shell</b><small>界面壳 · v1.0.0</small><em><i></i>运行正常</em></span><button class="switch is-on" role="switch" aria-checked="true" data-toggle><i></i></button></div><div class="plugin-card"><span class="plugin-logo violet">W</span><span><b>Workflow Tools</b><small>工作流扩展 · v0.8.2</small><em><i></i>运行正常</em></span><button class="switch is-on" role="switch" aria-checked="true" data-toggle><i></i></button></div></div>
+                  <div class="section-heading"><h2>权限</h2></div>
+                  <div class="permission-chips"><span>ui.shell</span><span>workspace.read</span><span>notify</span><span>prefs</span></div>
+                  <div class="info-strip"><svg class="icon"><use href="#i-info"/></svg><span>移动端不加载桌面扩展代码；仅同步启用状态、权限摘要与通知能力。</span></div>
+                  <button class="ghost-btn wide" data-action="toast" data-message="请在桌面端管理扩展目录"><svg class="icon"><use href="#i-folder"/></svg>在电脑端管理扩展</button>
+                </div>
+              </section>
+
+              <section class="app-screen" data-screen="profile" data-title="我的" data-group="adapt" data-desc="账号、会员、设备、存储和备份统一进入个人中心。">
+                <div class="screen-scroll profile-screen">
+                  <div class="profile-hero"><header class="app-header"><h1>我的</h1><button class="icon-btn" data-go="settings" aria-label="设置"><svg class="icon"><use href="#i-settings"/></svg></button></header><button class="profile-identity" data-go="account"><span class="large-avatar">J<i></i></span><span><b>jsongkey</b><small>jsongkey@spaceforge.dev</small><em>FORGE PRO · 年度会员</em></span><svg class="icon"><use href="#i-chevron-right"/></svg></button></div>
+                  <div class="profile-content"><div class="membership-card"><span class="eyebrow">FORGE PRO</span><h2>创作，不设边界。</h2><p>会员有效期至 2027-11-26</p><div class="membership-progress"><i style="width:86%"></i></div><button data-go="account">管理会员 <svg class="icon"><use href="#i-arrow-right"/></svg></button></div>
+                    <div class="profile-stats"><button data-go="workspaces"><b>4</b><span>工作区</span></button><button data-go="sessions"><b>18</b><span>会话</span></button><button data-go="assets"><b>126</b><span>资产</span></button><button data-go="tasks"><b>12</b><span>完成任务</span></button></div>
+                    <div class="settings-list profile-menu"><button data-go="devices"><span class="feature-icon cyan"><svg class="icon"><use href="#i-monitor"/></svg></span><span><b>已连接设备</b><small>2 台设备 · 1 台在线</small></span><svg class="icon"><use href="#i-chevron-right"/></svg></button><button data-go="storage"><span class="feature-icon violet"><svg class="icon"><use href="#i-backup"/></svg></span><span><b>存储与备份</b><small>1.8 GB 离线副本</small></span><svg class="icon"><use href="#i-chevron-right"/></svg></button><button data-go="settings"><span class="feature-icon pink"><svg class="icon"><use href="#i-palette"/></svg></span><span><b>外观与偏好</b><small>深色 · 中文 · 标准字号</small></span><svg class="icon"><use href="#i-chevron-right"/></svg></button></div>
+                    <button class="logout-btn" data-action="toast" data-message="退出登录（演示）"><svg class="icon"><use href="#i-arrow-right"/></svg>退出登录</button>
+                  </div>
+                </div>
+                <nav class="bottom-nav" aria-label="主导航"><button data-go="home"><svg class="icon"><use href="#i-home"/></svg><span>首页</span></button><button data-go="workspaces"><svg class="icon"><use href="#i-folder"/></svg><span>工作区</span></button><button data-go="tasks"><svg class="icon"><use href="#i-task"/></svg><span>任务</span></button><button data-go="assets"><svg class="icon"><use href="#i-image"/></svg><span>资产</span></button><button class="is-active"><svg class="icon"><use href="#i-user"/></svg><span>我的</span></button></nav>
+              </section>
+
+              <section class="app-screen" data-screen="account" data-title="账号与会员" data-group="adapt" data-desc="个人资料、会员许可与账号安全在移动端提供完整状态反馈。">
+                <div class="screen-scroll padded">
+                  <header class="app-header back"><button class="icon-btn" data-go="profile" aria-label="返回"><svg class="icon"><use href="#i-chevron-left"/></svg></button><h1>账号与会员</h1><span></span></header>
+                  <div class="account-card"><span class="large-avatar">J</span><span><b>jsongkey</b><small>jsongkey@spaceforge.dev</small></span><button class="small-btn" data-action="toast" data-message="编辑个人资料">编辑</button></div>
+                  <div class="section-heading"><h2>当前许可</h2><span class="status-pill cyan">有效</span></div>
+                  <div class="license-card"><div><span>会员等级</span><b>FORGE PRO</b></div><div><span>许可设备</span><b>2 / 3</b></div><div><span>到期时间</span><b>2027-11-26</b></div><div><span>设备校验</span><b class="success-text">通过</b></div></div>
+                  <div class="section-heading"><h2>账号安全</h2></div>
+                  <div class="settings-list"><button data-go="devices"><span><b>登录设备</b><small>iPhone 15 Pro · Studio-01</small></span><svg class="icon"><use href="#i-chevron-right"/></svg></button><button data-action="toast" data-message="二次验证已开启"><span><b>二次验证</b><small>验证器 App · 已开启</small></span><span class="status-pill cyan">已开启</span></button><button data-action="toast" data-message="恢复码已安全保存"><span><b>恢复码</b><small>上次查看于 2026-11-12</small></span><svg class="icon"><use href="#i-chevron-right"/></svg></button></div>
+                  <div class="info-strip"><svg class="icon"><use href="#i-shield"/></svg><span>许可与账号状态由 SpaceForge 服务端校验，手机本地不保存令牌明文。</span></div>
+                </div>
+              </section>
+
+              <section class="app-screen" data-screen="devices" data-title="设备管理" data-group="state" data-desc="查看受信任设备、最后活跃时间，并支持远程撤销授权。">
+                <div class="screen-scroll padded">
+                  <header class="app-header back"><button class="icon-btn" data-go="profile" aria-label="返回"><svg class="icon"><use href="#i-chevron-left"/></svg></button><h1>设备管理</h1><button class="icon-btn filled" data-go="connect" aria-label="添加设备"><svg class="icon"><use href="#i-plus"/></svg></button></header>
+                  <div class="device-security"><svg class="icon"><use href="#i-shield"/></svg><span><b>设备级端到端加密</b><small>每台设备拥有独立密钥，可随时撤销。</small></span></div>
+                  <div class="section-heading"><h2>当前设备</h2><span>2 / 3</span></div>
+                  <div class="trusted-device"><span class="device-avatar"><svg class="icon"><use href="#i-phone"/></svg><i></i></span><span><b>iPhone 15 Pro</b><small>这部手机 · 当前会话</small><em>iOS 18.1 · 上海</em></span><span class="device-tag">当前</span></div>
+                  <div class="trusted-device"><span class="device-avatar"><svg class="icon"><use href="#i-monitor"/></svg><i></i></span><span><b>Studio-01</b><small>Windows 11 · 18 分钟前活跃</small><em>桌面工作台 · 上海</em></span><button class="small-btn danger" data-action="toast" data-message="已撤销 Studio-01 的访问权限">撤销</button></div>
+                  <div class="section-heading"><h2>已撤销</h2><span>1</span></div>
+                  <div class="trusted-device is-revoked"><span class="device-avatar"><svg class="icon"><use href="#i-monitor"/></svg></span><span><b>Old Workstation</b><small>2026-11-18 撤销</small><em>授权已失效</em></span><svg class="icon"><use href="#i-lock"/></svg></div>
+                  <div class="info-strip"><svg class="icon"><use href="#i-info"/></svg><span>撤销设备会立即断开同步通道，并清除该设备的本地访问权限。</span></div>
+                </div>
+              </section>
+
+              <section class="app-screen" data-screen="settings" data-title="设置" data-group="adapt" data-desc="桌面端八个设置分区重组为移动端分组列表，保留全部能力入口。">
+                <div class="screen-scroll padded settings-screen">
+                  <header class="app-header"><div><span class="eyebrow">PREFERENCES</span><h1>设置</h1></div><span class="version-tag">v0.1.1</span></header>
+                  <button class="settings-profile" data-go="account"><span class="avatar-btn">J</span><span><b>jsongkey</b><small>账号、会员与安全</small></span><svg class="icon"><use href="#i-chevron-right"/></svg></button>
+                  <div class="settings-group"><h2>连接与同步</h2><div class="settings-list"><button data-go="devices"><span class="feature-icon cyan"><svg class="icon"><use href="#i-monitor"/></svg></span><span><b>电脑与设备</b><small>Studio-01 已连接</small></span><svg class="icon"><use href="#i-chevron-right"/></svg></button><button data-go="sync-center"><span class="feature-icon cyan"><svg class="icon"><use href="#i-sync"/></svg></span><span><b>同步策略</b><small>仅 Wi-Fi · 后台同步</small></span><svg class="icon"><use href="#i-chevron-right"/></svg></button><button data-go="engine"><span class="feature-icon pink"><svg class="icon"><use href="#i-cpu"/></svg></span><span><b>生成引擎</b><small>ComfyUI 运行中</small></span><svg class="icon"><use href="#i-chevron-right"/></svg></button></div></div>
+                  <div class="settings-group"><h2>创作与数据</h2><div class="settings-list"><button data-go="skills"><span class="feature-icon violet"><svg class="icon"><use href="#i-sparkles"/></svg></span><span><b>技能管理</b><small>3 个内置 · 2 个自定义</small></span><svg class="icon"><use href="#i-chevron-right"/></svg></button><button data-go="storage"><span class="feature-icon violet"><svg class="icon"><use href="#i-backup"/></svg></span><span><b>存储、备份与还原</b><small>1.8 GB 离线副本</small></span><svg class="icon"><use href="#i-chevron-right"/></svg></button><button data-go="plugins"><span class="feature-icon amber"><svg class="icon"><use href="#i-puzzle"/></svg></span><span><b>扩展</b><small>2 个已启用</small></span><svg class="icon"><use href="#i-chevron-right"/></svg></button></div></div>
+                  <div class="settings-group"><h2>通用</h2><div class="settings-list"><button data-action="open-appearance"><span class="feature-icon pink"><svg class="icon"><use href="#i-palette"/></svg></span><span><b>主题外观</b><small id="themeSummary">机甲军事 · 中文 · 标准字号</small></span><svg class="icon"><use href="#i-chevron-right"/></svg></button><div><span class="feature-icon cyan"><svg class="icon"><use href="#i-refresh"/></svg></span><span><b>恢复上次会话</b><small>打开时继续最近创作</small></span><button class="switch is-on" role="switch" aria-checked="true" data-toggle><i></i></button></div><div><span class="feature-icon cyan"><svg class="icon"><use href="#i-bell"/></svg></span><span><b>任务通知</b><small>开始、完成、失败与冲突</small></span><button class="switch is-on" role="switch" aria-checked="true" data-toggle><i></i></button></div><button data-action="toast" data-message="移动端手势替代桌面快捷键"><span class="feature-icon"><svg class="icon"><use href="#i-key"/></svg></span><span><b>快捷操作</b><small>移动端适配</small></span><svg class="icon"><use href="#i-chevron-right"/></svg></button></div></div>
+                  <button class="about-row" data-action="toast" data-message="SoForge Mobile v0.1.1"><span><b>关于 SoForge</b><small>版本、帮助与法律信息</small></span><svg class="icon"><use href="#i-chevron-right"/></svg></button>
+                </div>
+                <div class="sheet-backdrop" data-sheet="appearance" hidden><div class="bottom-sheet"><div class="sheet-handle"></div><header><h2>主题外观</h2><button class="icon-btn" data-close-sheet aria-label="关闭"><svg class="icon"><use href="#i-close"/></svg></button></header><div class="appearance-options" role="radiogroup" aria-label="主题色调"><button class="theme-option is-active" role="radio" aria-checked="true" data-appearance-theme="ironcore"><span class="theme-preview ironcore-preview"><i></i><i></i><i></i></span><b>机甲军事</b><small>琥珀橙 · 工业金属</small></button><button class="theme-option" role="radio" aria-checked="false" data-appearance-theme="nexus"><span class="theme-preview nexus-preview"><i></i><i></i><i></i></span><b>赛博游戏</b><small>青色霓虹 · HUD 扫描线</small></button><button class="theme-option" role="radio" aria-checked="false" data-appearance-theme="daylight"><span class="theme-preview daylight-preview"><i></i><i></i><i></i></span><b>晨曦</b><small>浅色纸面 · 墨青主色</small></button></div><label class="full-field">语言<select><option>简体中文</option><option>繁體中文</option><option>English</option><option>日本語</option><option>한국어</option><option>Deutsch</option></select></label><button class="primary-btn wide" data-close-sheet>保存外观</button></div></div>
+              </section>
+
+              <section class="app-screen" data-screen="storage" data-title="存储与备份" data-group="adapt" data-desc="移动端继承桌面端导出、还原、整理归档，并新增离线副本管理。">
+                <div class="screen-scroll padded">
+                  <header class="app-header back"><button class="icon-btn" data-go="settings" aria-label="返回"><svg class="icon"><use href="#i-chevron-left"/></svg></button><h1>存储与备份</h1><span></span></header>
+                  <div class="storage-hero"><span class="feature-icon violet large"><svg class="icon"><use href="#i-backup"/></svg></span><div><h2>1.8 GB</h2><p>离线副本占用</p></div><button class="small-btn" data-action="toast" data-message="缓存整理完成，释放 240 MB">整理</button></div>
+                  <div class="storage-track large"><i style="width:42%"></i></div><div class="storage-legend"><span><i class="cyan"></i>图片 1.2 GB</span><span><i class="violet"></i>档案 420 MB</span><span><i class="gray"></i>索引 180 MB</span></div>
+                  <div class="section-heading"><h2>离线副本</h2></div>
+                  <div class="settings-list"><div><span><b>自动保留</b><small>最近 30 天访问的工作区</small></span><button class="switch is-on" role="switch" aria-checked="true" data-toggle><i></i></button></div><div><span><b>下载原始质量</b><small>关闭后仅保留预览图</small></span><button class="switch" role="switch" aria-checked="false" data-toggle><i></i></button></div><button data-action="toast" data-message="已更新离线副本保留策略"><span><b>保留策略</b><small>Wi-Fi · 最多 5 GB</small></span><svg class="icon"><use href="#i-chevron-right"/></svg></button></div>
+                  <div class="section-heading"><h2>数据管理</h2></div>
+                  <div class="data-actions"><button data-action="toast" data-message="正在导出加密备份"><span class="feature-icon cyan"><svg class="icon"><use href="#i-download"/></svg></span><b>导出备份</b><small>工作区、会话、技能</small></button><button data-action="toast" data-message="选择备份文件"><span class="feature-icon violet"><svg class="icon"><use href="#i-upload"/></svg></span><b>还原备份</b><small>从 SoForge 归档恢复</small></button><button data-action="toast" data-message="归档整理完成"><span class="feature-icon amber"><svg class="icon"><use href="#i-archive"/></svg></span><b>整理归档</b><small>移除失效文件索引</small></button></div>
+                  <div class="info-strip"><svg class="icon"><use href="#i-lock"/></svg><span>备份使用设备密钥加密。恢复前会验证完整性和版本兼容性。</span></div>
+                </div>
+              </section>
+
+              <section class="app-screen" data-screen="offline" data-title="离线与断线" data-group="state" data-desc="断线后继续浏览缓存、查看待同步任务，并明确哪些操作不可用。">
+                <div class="screen-scroll padded offline-screen">
+                  <header class="app-header back"><button class="icon-btn" data-go="home" aria-label="返回"><svg class="icon"><use href="#i-chevron-left"/></svg></button><h1>离线模式</h1><span></span></header>
+                  <div class="offline-hero"><span class="offline-icon"><svg class="icon"><use href="#i-wifi-off"/></svg></span><h2>暂时无法连接 Studio-01</h2><p>电脑可能已休眠、关机或离开了当前网络。</p><button class="primary-btn" data-go="home"><svg class="icon"><use href="#i-refresh"/></svg>重新连接</button></div>
+                  <div class="section-heading"><h2>仍可使用</h2><span>离线缓存</span></div>
+                  <div class="offline-grid"><button data-go="workspace-detail"><svg class="icon"><use href="#i-folder"/></svg><b>4 个工作区</b><small>查看缓存</small></button><button data-go="assets"><svg class="icon"><use href="#i-image"/></svg><b>126 个资产</b><small>浏览与下载</small></button><button data-go="chat"><svg class="icon"><use href="#i-edit"/></svg><b>草稿箱</b><small>3 条未发送</small></button></div>
+                  <div class="section-heading"><h2>等待同步</h2><span>2 项</span></div>
+                  <div class="pending-list"><div><span class="file-icon"><svg class="icon"><use href="#i-file"/></svg></span><span><b>prompt_mobile.txt</b><small>编辑于 18:32</small></span><span class="status-pill amber">待上传</span></div><div><span class="file-icon"><svg class="icon"><use href="#i-bookmark"/></svg></span><span><b>置顶「雨夜机库」</b><small>设置变更</small></span><span class="status-pill amber">待同步</span></div></div>
+                  <div class="info-strip"><svg class="icon"><use href="#i-info"/></svg><span>离线时不能发起新的生成任务；恢复连接后会按顺序同步本地变更。</span></div>
+                </div>
+              </section>
+            </div>
+            <div class="home-indicator"></div>
+          </div>
+        </div>
+
+        <aside class="inspector" id="inspector">
+          <div class="inspector-top"><span class="inspector-index" id="inspectorIndex">06</span><span class="inspector-group core" id="inspectorGroup">核心链路</span></div>
+          <h2 id="inspectorTitle">首页</h2>
+          <p id="inspectorDesc">手机首页只回答三件事：电脑是否在线、哪些任务在运行、接下来能做什么。</p>
+          <div class="inspector-flow" id="inspectorFlow"><span>连接电脑</span><svg class="icon"><use href="#i-chevron-right"/></svg><span>同步工作区</span><svg class="icon"><use href="#i-chevron-right"/></svg><span class="is-active">首页</span></div>
+          <div class="inspector-block"><h3>本屏设计重点</h3><ul id="inspectorPoints"><li>设备在线状态固定在首屏，随时可进入同步中心。</li><li>运行任务使用真实缩略图与阶段进度，不使用空泛 loading。</li><li>最近工作区与新建生成构成两条最短操作路径。</li></ul></div>
+          <div class="inspector-block"><h3>桌面能力映射</h3><div id="inspectorMapping"><span>WindowBar 引擎状态</span><span>WorkspaceRail 工作区</span><span>WorkspaceThread 任务</span><span>Composer 快速入口</span></div></div>
+          <div class="inspector-note"><svg class="icon"><use href="#i-info"/></svg><p>所有按钮均为静态原型交互，不连接真实服务，也不会上传或修改任何电脑文件。</p></div>
+          <div class="keyboard-hint"><kbd>←</kbd><kbd>→</kbd>切换屏幕 <kbd>D</kbd>切换主题</div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="board-section" id="boardSection" hidden>
+      <div class="board-heading"><div><span class="eyebrow">SCREEN BOARD</span><h1>完整屏幕浏览</h1><p>按核心链路、桌面能力适配、状态边界三组查看全部手机屏幕。</p></div><div class="board-filters"><button class="is-active" data-board-filter="all">全部 28</button><button data-board-filter="core">核心链路</button><button data-board-filter="adapt">能力适配</button><button data-board-filter="state">状态边界</button></div></div>
+      <div class="screen-board" id="screenBoard"></div>
+    </section>
+
+    <section class="spec-section" id="specSection" hidden>
+      <div class="spec-heading"><span class="eyebrow">DESIGN SYSTEM / PRODUCT MAP</span><h1>SoForge Mobile 设计说明</h1><p>从桌面工作台到随身工作区：不是简单缩小，而是围绕“连接、同步、继续创作”重新组织信息架构。</p></div>
+      <div class="principles-grid"><article><span>01</span><h2>连接优先</h2><p>首页始终展示电脑在线状态、同步健康度和待处理冲突，让用户知道工作区是否可信。</p></article><article><span>02</span><h2>电脑执行</h2><p>生成任务仍由桌面端 ComfyUI 执行，手机负责发起、观察、通知与资产消费。</p></article><article><span>03</span><h2>离线可用</h2><p>工作区索引、提示词草稿和最近资产保留离线副本，断线不等于失去上下文。</p></article><article><span>04</span><h2>权限清晰</h2><p>默认不开放远程终端、系统控制和任意文件访问；每次授权都可独立撤销。</p></article></div>
+      <section class="theme-system" aria-labelledby="themeSystemTitle"><div class="theme-system-heading"><div><span class="eyebrow">THEME SYSTEM</span><h2 id="themeSystemTitle">三套主题色调</h2></div><p>与桌面端保持一致；主题同时改变品牌色、圆角、边框、阴影与背景纹理。</p></div><div class="theme-palette-grid" role="radiogroup" aria-label="主题色调预览">
+        <button type="button" class="theme-card is-active" role="radio" aria-checked="true" data-theme-target="ironcore"><span class="theme-card-art ironcore-art" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="theme-card-copy"><b>IRONCORE · 机甲军事</b><small>琥珀橙主色与青绿辅助色，低圆角、金属边框和网格水印。</small><span class="theme-card-swatches" aria-hidden="true"><i style="background:#1a1a1a"></i><i style="background:#2a2a2a"></i><i style="background:#f0a030"></i><i style="background:#4ecdc4"></i></span></span></button>
+        <button type="button" class="theme-card" role="radio" aria-checked="false" data-theme-target="nexus"><span class="theme-card-art nexus-art" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="theme-card-copy"><b>NEXUS · 赛博游戏</b><small>青色霓虹与品红强调色，HUD 气质、细边框和扫描线质感。</small><span class="theme-card-swatches" aria-hidden="true"><i style="background:#0a0a14"></i><i style="background:#16162a"></i><i style="background:#00f0ff"></i><i style="background:#ff2d95"></i></span></span></button>
+        <button type="button" class="theme-card" role="radio" aria-checked="false" data-theme-target="daylight"><span class="theme-card-art daylight-art" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="theme-card-copy"><b>DAYLIGHT · 晨曦</b><small>浅色纸面与墨青主色，柔和阴影和清爽对比，适合日间使用。</small><span class="theme-card-swatches" aria-hidden="true"><i style="background:#f4f7fa"></i><i style="background:#ffffff"></i><i style="background:#0e7490"></i><i style="background:#c2186a"></i></span></span></button>
+      </div></section>
+      <div class="spec-columns"><div class="token-panel"><h2>视觉令牌</h2><div class="color-tokens"><div><i style="background:var(--cyan)"></i><span>Primary / Sync</span><code id="tokenPrimary">#F0A030</code></div><div><i style="background:var(--violet)"></i><span>Create Violet</span><code id="tokenSecondary">#4ECDC4</code></div><div><i style="background:var(--pink)"></i><span>Accent Pink</span><code id="tokenAccent">#E2C078</code></div><div><i style="background:var(--page)"></i><span>Page Surface</span><code id="tokenSurface">#1A1A1A</code></div></div><div class="type-spec"><span>Aa</span><div><b>HarmonyOS Sans SC</b><small>标题 28 / 正文 15 / 辅助 12</small></div></div><div class="radius-spec"><span>按钮 12</span><span>卡片 18</span><span>手机 44</span></div></div><div class="ia-panel"><h2>移动端信息架构</h2><div class="ia-tree"><div><b>首页</b><span>设备 · 同步 · 正在运行 · 最近工作区</span></div><div><b>工作区</b><span>列表 · 详情 · 会话 · 文件 · 动态</span></div><div><b>任务</b><span>运行 · 队列 · 完成 · 失败 · 通知</span></div><div><b>资产</b><span>图片 · 角色档案 · 提示词 · 下载</span></div><div><b>我的</b><span>账号 · 会员 · 设备 · 存储 · 设置</span></div></div></div></div>
+      <div class="coverage-heading"><span class="eyebrow">DESKTOP → MOBILE</span><h2>桌面功能迁移矩阵</h2><p>核心创作链路完整保留；窗口、托盘和复杂节点编辑保留在桌面端。</p></div>
+      <div class="coverage-table-wrap"><table class="coverage-table"><thead><tr><th>桌面模块</th><th>移动端承载</th><th>策略</th><th>对应屏幕</th></tr></thead><tbody>
+        <tr><td>工作区 / 嵌套会话 / 搜索</td><td>工作区卡片、详情 Tab、统一会话列表</td><td><span class="coverage-tag adapt">完整适配</span></td><td>07–09 / 11</td></tr>
+        <tr><td>消息线程 / 提示词 / 参考图</td><td>移动会话流与固定底部创作器</td><td><span class="coverage-tag adapt">完整适配</span></td><td>12</td></tr>
+        <tr><td>文生图 / 参考图编辑 / 角色档案</td><td>技能选择、远程执行、分阶段结果</td><td><span class="coverage-tag adapt">完整适配</span></td><td>12–15</td></tr>
+        <tr><td>生成队列 / 停止 / 重试</td><td>任务中心、实时进度、通知与失败恢复</td><td><span class="coverage-tag adapt">完整适配</span></td><td>13 / 19 / 24</td></tr>
+        <tr><td>结果灯箱 / 下载 / 归档 / 迭代</td><td>全屏灯箱、相册保存、资产库与迭代</td><td><span class="coverage-tag adapt">完整适配</span></td><td>14–16</td></tr>
+        <tr><td>工作区置顶 / 编辑 / 封存</td><td>长按操作表与工作区详情菜单</td><td><span class="coverage-tag adapt">手势适配</span></td><td>07–08</td></tr>
+        <tr><td>内置 / 自定义技能与工作流导入</td><td>技能启停、默认值、JSON 导入入口</td><td><span class="coverage-tag adapt">轻量适配</span></td><td>17</td></tr>
+        <tr><td>ComfyUI 附加 / 托管引擎 / 日志</td><td>远程状态、显存、队列、模型目录只读</td><td><span class="coverage-tag adapt">状态优先</span></td><td>18</td></tr>
+        <tr><td>账号 / 会员 / MFA / 恢复码</td><td>个人中心、许可状态与账号安全</td><td><span class="coverage-tag adapt">完整适配</span></td><td>21–22</td></tr>
+        <tr><td>备份 / 还原 / 整理归档</td><td>加密备份、离线副本与缓存整理</td><td><span class="coverage-tag adapt">完整适配</span></td><td>23</td></tr>
+        <tr><td>扩展 / 安全模式 / 权限</td><td>扩展状态与权限摘要，不执行桌面代码</td><td><span class="coverage-tag adapt">只读同步</span></td><td>20</td></tr>
+        <tr><td>主题 / 字号 / 六种语言</td><td>IRONCORE / NEXUS / DAYLIGHT、字号与语言设置</td><td><span class="coverage-tag adapt">完整适配</span></td><td>22 / 设计说明</td></tr>
+        <tr><td>窗口控制 / 托盘 / 快捷键</td><td>不进入手机 App</td><td><span class="coverage-tag desktop">桌面专属</span></td><td>—</td></tr>
+        <tr><td>远程电脑连接与工作区同步</td><td>扫码 / 配对码 / 附近设备 / 授权 / 队列 / 冲突</td><td><span class="coverage-tag core">新增核心</span></td><td>01–06 / 09–10 / 24–25</td></tr>
+      </tbody></table></div>
+      <div class="flow-heading"><span class="eyebrow">CORE FLOW</span><h2>核心同步链路</h2></div>
+      <div class="flow-map"><button data-go-spec="connect"><span>01</span><b>连接电脑</b><small>扫码 / 配对码</small></button><svg class="icon"><use href="#i-arrow-right"/></svg><button data-go-spec="permissions"><span>02</span><b>授权范围</b><small>最小权限</small></button><svg class="icon"><use href="#i-arrow-right"/></svg><button data-go-spec="syncing"><span>03</span><b>同步工作区</b><small>索引 / 文件 / 资产</small></button><svg class="icon"><use href="#i-arrow-right"/></svg><button data-go-spec="home"><span>04</span><b>继续创作</b><small>任务 / 结果 / 离线</small></button></div>
+      <div class="open-decisions"><h2>实现前需要确认的产品边界</h2><div><span>01</span><p>同步范围：默认同步全部工作区，还是由用户在电脑端逐项选择？</p></div><div><span>02</span><p>传输方式：同一局域网直连、互联网中继，或两者自动降级？</p></div><div><span>03</span><p>离线策略：最近 30 天与 5 GB 上限是否适合作为默认值？</p></div><div><span>04</span><p>远程生成：手机是否可以修改高级参数，还是仅允许常用参数？</p></div></div>
+    </section>
+  </main>
+
+  <div class="prototype-toast" id="prototypeToast" role="status" aria-live="polite"><svg class="icon"><use href="#i-check-circle"/></svg><span></span></div>
+  <script src="assets/soforge.js"></script>
+</body>
+</html>

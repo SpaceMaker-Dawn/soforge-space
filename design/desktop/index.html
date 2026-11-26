@@ -1,0 +1,1355 @@
+<!doctype html>
+<html lang="zh-CN" data-theme-style="ironcore" data-font-size="small">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SpaceForge Forge // 桌面工作台设计稿</title>
+  <meta name="description" content="SpaceForge 工作台桌面客户端高保真设计稿：Electron + Cordis + Vue 3 + Tailwind CSS 4。">
+  <meta name="theme-color" content="#0b0c0f">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="assets/desktop.css">
+</head>
+<body data-view="boot">
+
+  <svg class="svg-sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="i-ws-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 6v5h-5"/><path d="M4.7 17.3a8 8 0 0 0 13.9-2.8"/><path d="M4 18v-5h5"/><path d="M19.3 6.7A8 8 0 0 0 5.4 9.5"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 13 4 4L19 7"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="m12 3 1.7 4.3L18 9l-4.3 1.7L12 15l-1.7-4.3L6 9l4.3-1.7L12 3Z"/><path d="m19 15 .8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><path d="m21 15-5-5L5 20"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/><path d="m3 17 9 5 9-5"/></symbol>
+    <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M6 4h12v17l-6-4-6 4V4Z"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18a4 4 0 0 1-.6-8A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9H7Z"/></symbol>
+    <symbol id="i-ws-cloud" viewBox="0 0 24 24"><path d="M7 18a4 4 0 0 1-.6-8A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9H7Z"/></symbol>
+    <symbol id="i-ws-pc" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
+    <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></symbol>
+    <symbol id="i-ws-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1"/></symbol>
+    <symbol id="i-ws-crop" viewBox="0 0 24 24"><path d="M7 3v14h14"/><path d="M3 7h14v14"/></symbol>
+    <symbol id="i-ws-sliders" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></symbol>
+    <symbol id="i-ws-paperclip" viewBox="0 0 24 24"><path d="m20 11-8.5 8.5a5 5 0 0 1-7-7L13 4a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L14 6"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2.6 20h18.8L12 3Z"/><path d="M12 9v5M12 17.5v.1"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1"/></symbol>
+    <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M5 21h14"/></symbol>
+    <symbol id="i-zoom" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M11 8v6M8 11h6"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6h7l2 2h9v11H3V6Z"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l2-2a5 5 0 0 0-7-7l-1.5 1.5"/><path d="M14 11a5 5 0 0 0-7.5-.5l-2 2a5 5 0 0 0 7 7l1.5-1.5"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 15v2"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.5"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></symbol>
+    <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0 0 18h1.5a2 2 0 0 0 1.4-3.4 1.8 1.8 0 0 1 1.3-3.1H18a3 3 0 0 0 3-3A9 9 0 0 0 12 3Z"/><circle cx="7.5" cy="10" r="1" fill="currentColor" stroke="none"/><circle cx="10" cy="6.6" r="1" fill="currentColor" stroke="none"/><circle cx="15" cy="7" r="1" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.1"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4.5 6v6c0 4.5 3.2 7.5 7.5 9 4.3-1.5 7.5-4.5 7.5-9V6L12 3Z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-archive" viewBox="0 0 24 24"><path d="M3 7h18v4H3V7ZM4 11h16v9H4v-9Z"/><path d="M9 15h6"/></symbol>
+    <symbol id="i-box" viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l2 2M14 9l2 2"/></symbol>
+    <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M3 9a14 14 0 0 1 18 0M6 12.5a9.5 9.5 0 0 1 12 0M9 16a5 5 0 0 1 6 0"/><circle cx="12" cy="19.5" r=".7" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7V5Z"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6V3Z"/><path d="M14 3v5h5"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v6H4V6h6"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M20 12H5M11 6l-6 6 6 6"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M10 4H5v16h5"/><path d="M14 8l4 4-4 4M18 12H9"/></symbol>
+    <symbol id="i-window-min" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="i-window-max" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="1"/></symbol>
+    <symbol id="i-window-restore" viewBox="0 0 24 24"><path d="M8 8V5h11v11h-3"/><rect x="5" y="8" width="11" height="11" rx="1"/></symbol>
+    <symbol id="i-window-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="m3 11 18-8-8 18-2-8-8-2Z"/></symbol>
+    <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="m3 3 18 18M10.6 6.2A12 12 0 0 1 12 6c6.5 0 10 6 10 6a18 18 0 0 1-3.2 3.8M6.2 6.2A18 18 0 0 0 2 12s3.5 6 10 6a12 12 0 0 0 5.8-1.8"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></symbol>
+    <symbol id="i-qrcode" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 21h1M21 14v1"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="m8 3 8 0-1 6 4 4H5l4-4-1-6ZM12 13v8"/></symbol>
+    <symbol id="i-pencil" viewBox="0 0 24 24"><path d="m4 16-1 5 5-1L20 8l-4-4L4 16ZM14 6l4 4"/></symbol>
+    <symbol id="i-power" viewBox="0 0 24 24"><path d="M12 2v10M6.3 5.7a9 9 0 1 0 11.4 0"/></symbol>
+    <symbol id="i-puzzle" viewBox="0 0 24 24"><path d="M4 4h6V2h4v6h6v4h-2v6h-6v4H8v-6H2v-4h2V4Z"/></symbol>
+  </svg>
+
+  <div class="design-shell">
+    <header class="design-bar">
+      <div class="design-brand">
+        <span class="design-mark" aria-hidden="true"><span>SF</span></span>
+        <div class="design-brand-copy">
+          <b>SPACEFORGE <i>FORGE</i></b>
+          <small>DESKTOP WORKSPACE · IMPLEMENTATION SYNC</small>
+        </div>
+      </div>
+
+      <nav class="state-switcher" aria-label="设计稿状态">
+        <button type="button" class="state-btn is-active" data-view-target="boot"><span>00</span>启动</button>
+        <button type="button" class="state-btn" data-view-target="welcome"><span>01</span>欢迎</button>
+        <button type="button" class="state-btn" data-view-target="running"><span>02</span>生成中</button>
+        <button type="button" class="state-btn" data-view-target="result"><span>03</span>结果</button>
+        <button type="button" class="state-btn" data-view-target="archive"><span>04</span>档案</button>
+        <button type="button" class="state-btn" data-view-target="menu"><span>05</span>工作区菜单</button>
+        <button type="button" class="state-btn" data-view-target="advanced"><span>06</span>高级参数</button>
+        <button type="button" class="state-btn" data-view-target="settings"><span>07</span>设置</button>
+        <button type="button" class="state-btn" data-view-target="skills"><span>08</span>技能</button>
+        <button type="button" class="state-btn" data-view-target="plugins"><span>09</span>扩展</button>
+        <button type="button" class="state-btn" data-view-target="managed"><span>10</span>托管引擎</button>
+        <button type="button" class="state-btn" data-view-target="upload"><span>11</span>上传</button>
+        <button type="button" class="state-btn" data-view-target="workspaceEdit"><span>12</span>编辑工作区</button>
+        <button type="button" class="state-btn" data-view-target="delete"><span>13</span>删除</button>
+        <button type="button" class="state-btn" data-view-target="lightbox"><span>14</span>灯箱</button>
+        <button type="button" class="state-btn" data-view-target="error"><span>15</span>失败</button>
+        <button type="button" class="state-btn" data-view-target="signin"><span>16</span>扫码登录</button>
+        <button type="button" class="state-btn" data-view-target="email"><span>17</span>邮箱登录</button>
+        <button type="button" class="state-btn" data-view-target="mfa"><span>18</span>二次验证</button>
+        <button type="button" class="state-btn" data-view-target="enroll"><span>19</span>MFA 绑定</button>
+        <button type="button" class="state-btn" data-view-target="recovery"><span>20</span>恢复码</button>
+        <button type="button" class="state-btn" data-view-target="membership"><span>21</span>会员提示</button>
+        <button type="button" class="state-btn" data-view-target="safeMode"><span>22</span>安全模式</button>
+      </nav>
+
+      <div class="design-tools">
+        <div class="theme-switch" role="radiogroup" aria-label="主题">
+          <button type="button" class="theme-btn" role="radio" aria-checked="false" data-theme-target="nexus">NEXUS</button>
+          <button type="button" class="theme-btn is-active" role="radio" aria-checked="true" data-theme-target="ironcore">IRONCORE</button>
+          <button type="button" class="theme-btn" role="radio" aria-checked="false" data-theme-target="daylight" title="DAYLIGHT · 浅色纸面与墨青">亮色晨曦</button>
+        </div>
+        <span class="design-spec">1320 × 860 · v0.1.1</span>
+      </div>
+    </header>
+
+    <div class="preview-caption">
+      <div class="preview-copy">
+        <span class="preview-index" id="previewIndex">00</span>
+        <div>
+          <b id="previewTitle">启动 · 冷启动与依赖检查</b>
+          <small id="previewDesc">窗口出现后先恢复安全存储、登录态与会话索引，再探测本地生成引擎；就绪后进入工作台或登录门。</small>
+        </div>
+      </div>
+      <div class="preview-legend">
+        <span><i class="legend-dot legend-dot--cyan"></i>可交互</span>
+        <span><i class="legend-dot legend-dot--gold"></i>待确认范围</span>
+        <span>Electron 45 · Cordis 4 · Vue 3.5 · Tailwind 4.3</span>
+      </div>
+    </div>
+
+    <div class="app-window sf-site" id="appWindow" role="application" aria-label="SpaceForge Forge 桌面工作台设计稿">
+      <header class="window-bar">
+        <div class="window-brand">
+          <svg class="window-sigil" viewBox="0 0 64 64" fill="none" aria-hidden="true" focusable="false">
+            <defs>
+              <linearGradient id="sigilFrame" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+                <stop offset="0" stop-color="var(--sigil-frame-1)"/>
+                <stop offset=".38" stop-color="var(--sigil-frame-2)"/>
+                <stop offset=".72" stop-color="var(--sigil-frame-3)"/>
+                <stop offset="1" stop-color="var(--sigil-frame-4)"/>
+              </linearGradient>
+              <linearGradient id="sigilCore" x1="19" y1="17" x2="45" y2="47" gradientUnits="userSpaceOnUse">
+                <stop offset="0" stop-color="var(--sigil-core-1)"/>
+                <stop offset=".42" stop-color="var(--sigil-core-2)"/>
+                <stop offset="1" stop-color="var(--sigil-core-3)"/>
+              </linearGradient>
+            </defs>
+            <ellipse cx="32" cy="32" rx="22.5" ry="8.2" transform="rotate(-28 32 32)" stroke="url(#sigilFrame)" stroke-width="1.6" opacity=".6"/>
+            <path d="M20 6h24l14 14v24l-14 14H20L6 44V20z" stroke="url(#sigilFrame)" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="m32 16.5 13.5 15.5L32 47.5 18.5 32z" fill="url(#sigilCore)"/>
+            <path d="M32 16.5v31L18.5 32z" fill="var(--sigil-shade)" opacity=".26"/>
+            <path d="m32 16.5 13.5 15.5H32z" fill="#fff" opacity=".16"/>
+            <g stroke="url(#sigilFrame)" stroke-width="1.8" stroke-linecap="round" opacity=".9">
+              <path d="M32 51.5v4.6M25.2 49.6l-2.9 4.3M38.8 49.6l2.9 4.3"/>
+            </g>
+          </svg>
+          <b>SPACEFORGE</b>
+          <span>FORGE</span>
+        </div>
+        <div class="window-crumb">
+          <span id="windowCrumb">工作台</span>
+          <i aria-hidden="true"></i>
+          <span id="windowSession">新会话</span>
+        </div>
+        <div class="window-meta">
+          <span class="engine-status" id="engineStatus"><i></i>LOCAL ENGINE</span>
+        </div>
+        <div class="window-controls" aria-label="窗口控制">
+          <button type="button" class="window-control" aria-label="最小化"><svg class="icon"><use href="#i-window-min"/></svg></button>
+          <button type="button" class="window-control" aria-label="最大化"><svg class="icon"><use href="#i-window-max"/></svg></button>
+          <button type="button" class="window-control window-control--close" aria-label="关闭"><svg class="icon"><use href="#i-window-close"/></svg></button>
+        </div>
+      </header>
+
+      <div class="desktop-safe-mode" id="safeModeBanner" role="status" hidden><span>安全模式已启用 · 扩展已暂停加载</span><button type="button" class="btn btn-ghost btn-sm" data-view-target="settings" data-settings-section="plugins">以正常模式重启</button></div>
+
+      <div class="window-body">
+        <main class="ws-page" id="workspaceMain">
+          <div class="console">
+            <div class="console-frame">
+              <aside class="rail" aria-label="工作台导航与会话记录">
+                <div class="rail-tools">
+                  <label class="rail-search input-shell">
+                    <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+                    <input id="sessionSearch" type="search" placeholder="搜索会话 / 提示词" autocomplete="off" aria-label="搜索会话">
+                    <kbd>/</kbd>
+                  </label>
+                  <button class="new-session" type="button" data-view-target="welcome">
+                    <svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>新会话<kbd>N</kbd>
+                  </button>
+                </div>
+
+                <div class="rail-scroll" id="sessionScroll">
+                  <div class="rail-group-head">
+                    <span>工作区</span>
+                    <div class="rail-group-actions">
+                      <button type="button" class="rail-archived-toggle" aria-label="显示已封存工作区" aria-pressed="false" id="archivedToggle"><svg class="icon"><use href="#i-archive"/></svg><em>1</em></button>
+                      <button type="button" class="rail-add" aria-label="添加工作区" title="添加工作区" data-view-target="workspaceEdit"><svg class="icon"><use href="#i-plus"/></svg></button>
+                    </div>
+                  </div>
+
+                  <div class="ws-node is-open" data-workspace="crimson">
+                    <button type="button" class="ws-row" aria-expanded="true" data-toggle-workspace>
+                      <span class="ws-icon" style="--ws-color:#ff5964"><svg class="icon"><use href="#i-sparkles"/></svg></span><b class="ws-name">赤霄 · 角色资产</b><svg class="icon ws-chev"><use href="#i-chevron-down"/></svg>
+                    </button>
+                    <button type="button" class="ws-more" aria-label="工作区操作" data-open-workspace-menu><svg class="icon"><use href="#i-ws-more"/></svg></button>
+                    <div class="ws-sessions">
+                      <div class="ws-session-row is-active" data-session="crimson"><button type="button" class="ws-session"><span class="ws-session-title">赤霄·零式角色设定</span></button><button type="button" class="session-more" aria-label="会话操作" data-open-session-menu><svg class="icon"><use href="#i-ws-more"/></svg></button></div>
+                    </div>
+                  </div>
+
+                  <div class="ws-node is-open" data-workspace="hangar">
+                    <button type="button" class="ws-row" aria-expanded="true" data-toggle-workspace>
+                      <span class="ws-icon" style="--ws-color:#47d7e8"><svg class="icon"><use href="#i-ws-pc"/></svg></span><b class="ws-name">雨夜机库</b><svg class="icon ws-chev"><use href="#i-chevron-down"/></svg>
+                    </button>
+                    <button type="button" class="ws-more" aria-label="工作区操作" data-open-workspace-menu><svg class="icon"><use href="#i-ws-more"/></svg></button>
+                    <div class="ws-sessions">
+                      <div class="ws-session-row" data-session="hangar"><button type="button" class="ws-session"><span class="ws-session-title">雨夜机库参考图改造</span></button><span class="ws-session-run"><i></i><i></i><i></i></span><button type="button" class="session-more" aria-label="会话操作" data-open-session-menu><svg class="icon"><use href="#i-ws-more"/></svg></button></div>
+                      <div class="ws-session-row" data-session="ronin"><button type="button" class="ws-session"><span class="ws-session-title">赛博浪人概念立绘</span></button><button type="button" class="session-more" aria-label="会话操作" data-open-session-menu><svg class="icon"><use href="#i-ws-more"/></svg></button></div>
+                    </div>
+                  </div>
+
+                  <div class="ws-node" data-workspace="armor">
+                    <button type="button" class="ws-row" aria-expanded="false" data-toggle-workspace>
+                      <span class="ws-icon" style="--ws-color:#b2f36b"><svg class="icon"><use href="#i-box"/></svg></span><b class="ws-name">动能装甲</b><svg class="icon ws-chev"><use href="#i-chevron-right"/></svg>
+                    </button>
+                    <button type="button" class="ws-more" aria-label="工作区操作" data-open-workspace-menu><svg class="icon"><use href="#i-ws-more"/></svg></button>
+                    <div class="ws-sessions" hidden>
+                      <div class="ws-session-row" data-session="armor"><button type="button" class="ws-session"><span class="ws-session-title">白发动能装甲三视图</span></button><button type="button" class="session-more" aria-label="会话操作" data-open-session-menu><svg class="icon"><use href="#i-ws-more"/></svg></button></div>
+                      <div class="ws-session-row" data-session="alley"><button type="button" class="ws-session"><span class="ws-session-title">霓虹巷战概念</span></button><button type="button" class="session-more" aria-label="会话操作" data-open-session-menu><svg class="icon"><use href="#i-ws-more"/></svg></button></div>
+                    </div>
+                  </div>
+
+                  <div class="ws-node is-archived" data-workspace="duel" hidden>
+                    <button type="button" class="ws-row" aria-expanded="false" data-toggle-workspace>
+                      <span class="ws-icon" style="--ws-color:#9c8cff"><svg class="icon"><use href="#i-layers"/></svg></span><b class="ws-name">封存项目</b><svg class="icon ws-chev"><use href="#i-chevron-right"/></svg>
+                    </button>
+                    <button type="button" class="ws-more" aria-label="工作区操作" data-open-workspace-menu><svg class="icon"><use href="#i-ws-more"/></svg></button>
+                    <div class="ws-sessions" hidden><div class="ws-session-row" data-session="duel"><button type="button" class="ws-session"><span class="ws-session-title">义体武士阵面对决</span></button><button type="button" class="session-more" aria-label="会话操作" data-open-session-menu><svg class="icon"><use href="#i-ws-more"/></svg></button></div></div>
+                  </div>
+                  <div class="rail-empty" id="railEmpty" hidden>NO SESSION MATCH</div>
+                </div>
+
+                <div class="rail-foot">
+                  <div class="rail-user">
+                    <button type="button" class="rail-user-main" id="accountButton" aria-haspopup="menu" aria-expanded="false" aria-label="账号菜单">
+                      <span class="rail-user-avatar" id="windowAvatar" aria-hidden="true">J<i class="rail-user-presence is-online"></i></span>
+                      <span class="rail-user-copy"><b id="windowAccount">jsongkey</b></span>
+                    </button>
+                    <div class="rail-user-actions">
+                      <button type="button" class="rail-user-action" aria-label="连接设置" title="连接设置" data-view-target="settings" data-settings-section="connection"><svg class="icon"><use href="#i-cpu"/></svg></button>
+                      <button type="button" class="rail-user-action" aria-label="设置" title="设置" data-view-target="settings"><svg class="icon"><use href="#i-ws-gear"/></svg></button>
+                    </div>
+                  </div>
+                  <div class="proto-account-menu sf-site" id="accountMenu" role="menu" aria-label="账号菜单" hidden>
+                    <button type="button" class="account-item" role="menuitem" data-view-target="settings"><svg class="icon"><use href="#i-ws-gear"/></svg><span>设置</span><kbd>Ctrl+,</kbd></button>
+                    <button type="button" class="account-item" role="menuitem" data-view-target="settings" data-settings-section="appearance"><svg class="icon"><use href="#i-palette"/></svg><span>主题外观</span><em id="accountThemeValue">IRONCORE</em><svg class="icon account-item-chev"><use href="#i-chevron-right"/></svg></button>
+                    <button type="button" class="account-item" role="menuitem" data-view-target="settings" data-settings-section="appearance"><svg class="icon"><use href="#i-globe"/></svg><span>语言</span><em id="accountLangValue">简体中文</em><svg class="icon account-item-chev"><use href="#i-chevron-right"/></svg></button>
+                    <button type="button" class="account-item" role="menuitem" data-view-target="settings" data-settings-section="general"><svg class="icon"><use href="#i-ws-sliders"/></svg><span>通用</span></button>
+                    <button type="button" class="account-item" role="menuitem" data-account-placeholder="欢迎页操作由扩展提供"><svg class="icon"><use href="#i-sparkles"/></svg><span>欢迎页插件</span></button>
+                    <div class="account-menu-divider"></div>
+                    <button type="button" class="account-logout" role="menuitem" data-view-target="signin"><svg class="icon"><use href="#i-logout"/></svg><span>退出登录</span></button>
+                  </div>
+                </div>
+                <div class="rail-resize" role="separator" aria-orientation="vertical" aria-label="调整侧栏宽度" aria-valuemin="232" aria-valuemax="460" aria-valuenow="292" tabindex="0"></div>
+              </aside>
+
+              <section class="stage" aria-label="生图工作台">
+                <header class="stage-head">
+                  <div class="stage-title">
+                    <div class="stage-crumb"><span id="stageCrumb">WORKSPACE / NEW SESSION</span><span class="chip chip-green" id="stageChip" hidden><svg class="icon"><use href="#i-check"/></svg>已完成</span><span class="chip chip-cyan" id="stageChipRunning" hidden><svg class="icon"><use href="#i-refresh"/></svg>生成中</span></div>
+                    <h1 id="stageTitle">文生图</h1>
+                  </div>
+                </header>
+
+                <div class="stage-body" id="stageBody">
+                  <section class="stage-panel" data-panel="welcome">
+                    <div class="welcome" aria-label="新建生成引导">
+                      <div class="welcome-orbit" aria-hidden="true">
+                        <span class="welcome-glyph"><svg class="icon"><use href="#i-sparkles"/></svg></span>
+                      </div>
+                      <div class="welcome-kicker">FORGE CONSOLE // COMFYUI WORKSPACE</div>
+                      <h1>把想象，<span class="grad">铸成资产</span></h1>
+                      <p>面向 ComfyUI 的生图控制台。选择工作流、写好提示词，并在下方确认调用模式与本地链路状态。</p>
+                      <div class="welcome-tip">
+                        <svg class="icon" aria-hidden="true"><use href="#i-ws-pc"/></svg>
+                        <span>三个工作流直连 ComfyUI（<code>127.0.0.1:8188</code>），云端通道暂为占位。</span>
+                      </div>
+                    </div>
+                  </section>
+
+                  <section class="stage-panel" data-panel="running" hidden>
+                    <div class="thread">
+                      <div class="thread-date"><span>2026.11.21</span><em>SESSION START</em></div>
+
+                      <article class="msg msg-user">
+                        <div class="msg-head"><b>OPERATOR // JSONGKEY</b><time>14:31</time></div>
+                        <div class="msg-bubble">
+                          <p>将参考图的装甲改为黑金蚀刻配色，保留白色马尾与绯红长袍，背景换成雨夜机库。</p>
+                          <div class="msg-ref">
+                            <span class="msg-ref-thumb"><img src="assets/images/hero.jpg" alt="参考图"></span>
+                            <span class="msg-ref-copy"><b>REFERENCE</b><small>crimson-zero-hero.png</small></span>
+                          </div>
+                          <div class="msg-actions">
+                            <button type="button" data-toast="已复制到剪贴板"><svg class="icon"><use href="#i-copy"/></svg>复制</button>
+                            <button type="button" data-toast="提示词编辑将在数据接入后开放"><svg class="icon"><use href="#i-ws-sliders"/></svg>编辑</button>
+                          </div>
+                        </div>
+                      </article>
+
+                      <article class="msg msg-forge">
+                        <div class="forge-head">
+                          <span class="forge-avatar" aria-hidden="true"><svg class="icon"><use href="#i-sparkles"/></svg></span>
+                          <div class="forge-id">
+                            <b>COMFYUI · 参考图编辑</b>
+                            <span>FORGE RUNNING · 14:31</span>
+                          </div>
+                          <span class="forge-run-hint">正在采样 · 保持提示词结构</span>
+                          <div class="forge-params">
+                            <span>2 张</span><span>16:9</span><span>CFG 4.5</span><span>采样中</span>
+                          </div>
+                        </div>
+
+                        <div class="shot-grid" style="--shot-ratio: 16 / 9;">
+                          <figure class="shot skeleton">
+                            <div class="sk-core">
+                              <span class="sk-ring" aria-hidden="true"></span>
+                              <span class="sk-label">DIFFUSING</span>
+                            </div>
+                            <figcaption class="shot-caption"><span>BATCH · 01</span><span class="state">生成中</span></figcaption>
+                          </figure>
+                          <figure class="shot skeleton">
+                            <div class="sk-core">
+                              <span class="sk-ring" aria-hidden="true"></span>
+                              <span class="sk-label">DIFFUSING</span>
+                            </div>
+                            <figcaption class="shot-caption"><span>BATCH · 02</span><span class="state">生成中</span></figcaption>
+                          </figure>
+                        </div>
+                      </article>
+                    </div>
+                  </section>
+
+                  <section class="stage-panel" data-panel="result" hidden>
+                    <div class="thread">
+                      <div class="thread-date"><span>2026.11.21</span><em>SESSION START</em></div>
+
+                      <article class="msg msg-user">
+                        <div class="msg-head"><b>OPERATOR // JSONGKEY</b><time>14:24</time></div>
+                        <div class="msg-bubble">
+                          <p>白发动能装甲女武士，绯红破损长袍与黑金机械义体，手持能量太刀，站姿全身像，雨夜机库背景，电影级逆光，概念设定图。</p>
+                          <div class="msg-actions">
+                            <button type="button" data-toast="已复制到剪贴板"><svg class="icon"><use href="#i-copy"/></svg>复制</button>
+                          </div>
+                        </div>
+                      </article>
+
+                      <article class="msg msg-forge">
+                        <div class="forge-head">
+                          <span class="forge-avatar" aria-hidden="true"><svg class="icon"><use href="#i-sparkles"/></svg></span>
+                          <div class="forge-id"><b>COMFYUI · 文生图</b><span>生成完成 · 42.8s · 14:25</span></div>
+                          <div class="forge-params">
+                            <span>3 张</span><span>3:4</span><span>888 × 1184</span><span>28 步</span><span>SEED 83920174</span>
+                          </div>
+                          <button class="icon-btn" type="button" aria-label="按相同参数再生成" data-view-target="running"><svg class="icon"><use href="#i-refresh"/></svg></button>
+                        </div>
+
+                        <div class="shot-grid" style="--shot-ratio: 3 / 4;">
+                          <figure class="shot is-demo-tools" data-open-lightbox="0">
+                            <img src="assets/images/hero.jpg" alt="赤霄·零式主视觉生成结果">
+                            <span class="shot-index">01</span>
+                            <div class="shot-tools">
+                              <button type="button" aria-label="预览第 01 张"><svg class="icon"><use href="#i-zoom"/></svg></button>
+                              <button type="button" aria-label="下载第 01 张" data-toast="已开始下载原图"><svg class="icon"><use href="#i-download"/></svg></button>
+                              <button type="button" aria-label="归档第 01 张"><svg class="icon"><use href="#i-bookmark"/></svg></button>
+                            </div>
+                            <figcaption class="shot-caption"><span>文生图 · 01</span><span class="state">待归档</span></figcaption>
+                          </figure>
+
+                          <figure class="shot" data-open-lightbox="1">
+                            <img src="assets/images/turnaround.jpg" alt="赤霄·零式三视图生成结果">
+                            <span class="shot-index">02</span>
+                            <div class="shot-tools">
+                              <button type="button" aria-label="预览第 02 张"><svg class="icon"><use href="#i-zoom"/></svg></button>
+                              <button type="button" aria-label="下载第 02 张" data-toast="已开始下载原图"><svg class="icon"><use href="#i-download"/></svg></button>
+                              <button type="button" aria-label="归档第 02 张"><svg class="icon"><use href="#i-bookmark"/></svg></button>
+                            </div>
+                            <figcaption class="shot-caption"><span>文生图 · 02</span><span class="state">待归档</span></figcaption>
+                          </figure>
+
+                          <figure class="shot is-archived" data-open-lightbox="2">
+                            <img src="assets/images/breakdown.jpg" alt="赤霄·零式解构图生成结果">
+                            <span class="shot-index">03</span>
+                            <div class="shot-tools">
+                              <button type="button" aria-label="预览第 03 张"><svg class="icon"><use href="#i-zoom"/></svg></button>
+                              <button type="button" aria-label="下载第 03 张" data-toast="已开始下载原图"><svg class="icon"><use href="#i-download"/></svg></button>
+                              <button type="button" aria-label="归档第 03 张" class="is-on"><svg class="icon"><use href="#i-bookmark"/></svg></button>
+                            </div>
+                            <figcaption class="shot-caption"><span>文生图 · 03</span><span class="state">已归档</span></figcaption>
+                          </figure>
+                        </div>
+
+                        <div class="result-bar">
+                          <div class="result-note">BATCH <b>003</b> · 种子已锁定 · 3 张产出</div>
+                          <div class="result-actions">
+                            <button class="btn btn-ghost btn-sm" type="button" data-toast="已复制到剪贴板"><svg class="icon"><use href="#i-copy"/></svg>复用提示词</button>
+                            <button class="btn btn-ghost btn-sm" type="button" data-toast="已开始下载 3 张原图"><svg class="icon"><use href="#i-download"/></svg>全部下载</button>
+                            <button class="btn btn-ghost btn-sm" type="button" data-toast="本批次已全部存为档案"><svg class="icon"><use href="#i-bookmark"/></svg>存为档案</button>
+                            <button class="btn btn-primary btn-sm" type="button" data-toast="已将上一轮提示词带入控制台"><svg class="icon"><use href="#i-sparkles"/></svg>基于此迭代</button>
+                          </div>
+                        </div>
+                      </article>
+                    </div>
+                  </section>
+
+                  <section class="stage-panel" data-panel="archive" hidden>
+                    <div class="thread">
+                      <div class="thread-date"><span>2026.11.21</span><em>SESSION START</em></div>
+
+                      <article class="msg msg-user">
+                        <div class="msg-head"><b>OPERATOR // JSONGKEY</b><time>14:12</time></div>
+                        <div class="msg-bubble">
+                          <p>为「赤霄·零式」生成角色档案：白发动能装甲女武士，绯红破损长袍，黑金机械义体，太刀与雨夜机库；主视觉、三视图、解构图保持同一角色设定。</p>
+                          <div class="msg-actions">
+                            <button type="button" data-toast="已复制到剪贴板"><svg class="icon"><use href="#i-copy"/></svg>复制</button>
+                          </div>
+                        </div>
+                      </article>
+
+                      <article class="msg msg-forge">
+                        <div class="forge-head">
+                          <span class="forge-avatar" aria-hidden="true"><svg class="icon"><use href="#i-sparkles"/></svg></span>
+                          <div class="forge-id"><b>COMFYUI · 角色档案</b><span>生成完成 · 1m 18s · 14:14</span></div>
+                          <div class="forge-params">
+                            <span>3 张</span><span>9:16</span><span>3 阶段</span><span>SEED 20481196</span>
+                          </div>
+                          <button class="icon-btn" type="button" aria-label="按相同参数再生成" data-view-target="running"><svg class="icon"><use href="#i-refresh"/></svg></button>
+                        </div>
+
+                        <div class="shot-grid is-archive" style="--shot-ratio: 9 / 16;">
+                          <figure class="shot shot-main is-archived is-demo-tools" data-open-lightbox="0">
+                            <img src="assets/images/hero.jpg" alt="赤霄·零式主视觉">
+                            <span class="shot-index">01</span>
+                            <div class="shot-tools">
+                              <button type="button" aria-label="预览第 01 张"><svg class="icon"><use href="#i-zoom"/></svg></button>
+                              <button type="button" aria-label="下载第 01 张" data-toast="已开始下载原图"><svg class="icon"><use href="#i-download"/></svg></button>
+                              <button type="button" aria-label="归档第 01 张" class="is-on"><svg class="icon"><use href="#i-bookmark"/></svg></button>
+                            </div>
+                            <figcaption class="shot-caption"><span>主视觉 · 01</span><span class="state">已归档</span></figcaption>
+                          </figure>
+
+                          <div class="shot-stack">
+                            <figure class="shot" data-open-lightbox="1">
+                              <img src="assets/images/turnaround.jpg" alt="赤霄·零式三视图">
+                              <span class="shot-index">02</span>
+                              <div class="shot-tools">
+                                <button type="button" aria-label="预览第 02 张"><svg class="icon"><use href="#i-zoom"/></svg></button>
+                                <button type="button" aria-label="下载第 02 张" data-toast="已开始下载原图"><svg class="icon"><use href="#i-download"/></svg></button>
+                                <button type="button" aria-label="归档第 02 张"><svg class="icon"><use href="#i-bookmark"/></svg></button>
+                              </div>
+                              <figcaption class="shot-caption"><span>三视图 · 02</span><span class="state">待归档</span></figcaption>
+                            </figure>
+
+                            <figure class="shot" data-open-lightbox="2">
+                              <img src="assets/images/breakdown.jpg" alt="赤霄·零式解构图">
+                              <span class="shot-index">03</span>
+                              <div class="shot-tools">
+                                <button type="button" aria-label="预览第 03 张"><svg class="icon"><use href="#i-zoom"/></svg></button>
+                                <button type="button" aria-label="下载第 03 张" data-toast="已开始下载原图"><svg class="icon"><use href="#i-download"/></svg></button>
+                                <button type="button" aria-label="归档第 03 张"><svg class="icon"><use href="#i-bookmark"/></svg></button>
+                              </div>
+                              <figcaption class="shot-caption"><span>解构图 · 03</span><span class="state">待归档</span></figcaption>
+                            </figure>
+                          </div>
+                        </div>
+
+                        <div class="result-bar">
+                          <div class="result-note">BATCH <b>ARCHIVE</b> · 种子已锁定 · 3 张产出</div>
+                          <div class="result-actions">
+                            <button class="btn btn-ghost btn-sm" type="button" data-toast="已复制到剪贴板"><svg class="icon"><use href="#i-copy"/></svg>复用提示词</button>
+                            <button class="btn btn-ghost btn-sm" type="button" data-toast="已开始下载 3 张原图"><svg class="icon"><use href="#i-download"/></svg>全部下载</button>
+                            <button class="btn btn-ghost btn-sm" type="button" data-toast="本批次已全部存为档案"><svg class="icon"><use href="#i-bookmark"/></svg>存为档案</button>
+                            <button class="btn btn-primary btn-sm" type="button" data-view-target="upload"><svg class="icon"><use href="#i-upload"/></svg>上传档案</button>
+                          </div>
+                        </div>
+                      </article>
+                    </div>
+                  </section>
+
+                  <section class="stage-panel" data-panel="error" hidden>
+                    <div class="thread">
+                      <div class="thread-date"><span>2026.11.21</span><em>SESSION START</em></div>
+
+                      <article class="msg msg-user">
+                        <div class="msg-head"><b>OPERATOR // JSONGKEY</b><time>13:58</time></div>
+                        <div class="msg-bubble">
+                          <p>将参考图的长袍替换为深色皮革，保留机械义体与太刀，背景保留雨夜机库。</p>
+                          <div class="msg-ref">
+                            <span class="msg-ref-thumb"><img src="assets/images/hero.jpg" alt="参考图"></span>
+                            <span class="msg-ref-copy"><b>REFERENCE</b><small>crimson-zero-hero.png</small></span>
+                          </div>
+                        </div>
+                      </article>
+
+                      <article class="msg msg-forge is-failed">
+                        <div class="forge-head">
+                          <span class="forge-avatar" aria-hidden="true"><svg class="icon"><use href="#i-sparkles"/></svg></span>
+                          <div class="forge-id"><b>COMFYUI · 参考图编辑</b><span>生成失败 · 13:58</span></div>
+                          <div class="forge-params"><span>1 张</span><span>16:9</span><span>1368 × 768</span><span>28 步</span><span>SEED 随机</span></div>
+                          <button class="icon-btn" type="button" aria-label="按相同参数再生成" data-view-target="running"><svg class="icon"><use href="#i-refresh"/></svg></button>
+                        </div>
+                        <div class="gen-error" role="alert">
+                          <b>WORKFLOW FAILED</b>
+                          <p>无法连接本地 ComfyUI；请确认服务已启动，并允许跨域与本地网络访问。</p>
+                        </div>
+                        <div class="result-bar">
+                          <div class="result-note">CONNECTION // 127.0.0.1:8188 · OFFLINE</div>
+                          <div class="result-actions">
+                            <button class="btn btn-ghost btn-sm" type="button" data-toast="正在检测本地 ComfyUI 链路"><svg class="icon"><use href="#i-refresh"/></svg>重新检测</button>
+                            <button class="btn btn-primary btn-sm" type="button" data-view-target="settings" data-settings-section="connection"><svg class="icon"><use href="#i-ws-gear"/></svg>连接设置</button>
+                          </div>
+                        </div>
+                      </article>
+                    </div>
+                  </section>
+                </div>
+
+                <div class="composer-wrap" id="composerWrap">
+                  <div class="composer" id="composer">
+                    <div class="attach-row" id="attachRow" hidden>
+                      <span class="attach-thumb"><img src="assets/images/hero.jpg" alt="参考图预览"></span>
+                      <span class="attach-copy"><b>REFERENCE</b><small>crimson-zero-hero.png</small></span>
+                      <button class="attach-remove" type="button" aria-label="移除参考图" data-remove-attach><svg class="icon"><use href="#i-close"/></svg></button>
+                    </div>
+
+                    <div class="neg-row" id="negativeRow" hidden>
+                      <svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg>
+                      <input type="text" placeholder="负向提示词：低清晰度、结构错误、水印、额外肢体…" value="低清晰度，手部结构错误，水印，额外肢体">
+                      <button type="button" data-close-negative>移除</button>
+                    </div>
+
+                    <textarea id="composerText" rows="2" aria-label="提示词" placeholder="描述角色、服饰、材质与光影，生成概念图…"></textarea>
+
+                    <div class="composer-bar">
+                      <span class="composer-progress" id="composerProgress" aria-hidden="true" hidden><i style="width: 42%;"></i></span>
+                      <span class="composer-hint" id="composerHint"><b>Enter</b> 生成 · <b>Shift + Enter</b> 换行</span>
+                      <span class="composer-hint is-running" id="composerRunningHint" hidden><span>STEP <b>18 / 28</b></span><span>ETA <b>—</b></span><span>QUEUE <b>02</b></span></span>
+                      <div class="composer-tools" id="composerTools">
+                        <button class="attach-btn" type="button" id="attachButton" title="挂载参考图（参考图编辑必需）" aria-label="添加参考图" hidden>
+                          <svg class="icon" aria-hidden="true"><use href="#i-ws-paperclip"/></svg>
+                        </button>
+
+                        <button class="ctl ws-mode-proto" type="button" id="modeButton" aria-label="生成工作流">
+                          <svg class="icon" aria-hidden="true"><use href="#i-image"/></svg>
+                          <b id="modeLabel">文生图</b>
+                          <svg class="icon chev" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+                        </button>
+
+                        <span class="ctl ctl-fixed" id="archiveFixed" hidden>
+                          <svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg>
+                          固定 3 张 · 主视觉 / 三视图 / 解构图
+                        </span>
+
+                        <span class="ctl ctl-dim" id="ratioControl">
+                          <svg class="icon" aria-hidden="true"><use href="#i-ws-crop"/></svg>
+                          <b id="ratioLabel">3:4</b>
+                          <svg class="icon chev" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+                        </span>
+                        <button class="ctl" type="button" id="resolutionControl" data-toast="1 MP 按比例换算，像素按 8 取整">
+                          <span id="resolutionLabel">888 × 1184</span>
+                        </button>
+                        <span class="ctl ctl-count" id="countControl" title="生成张数">
+                          <button type="button" aria-label="减少生成张数"><svg class="icon" aria-hidden="true"><use href="#i-ws-minus"/></svg></button>
+                          <b id="countLabel">4</b>
+                          <button type="button" aria-label="增加生成张数"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></button>
+                        </span>
+
+                        <button class="ctl" type="button" id="negativeToggle">
+                          <svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg>
+                          负向
+                        </button>
+                        <button class="ctl" type="button" id="advancedToggle">
+                          <svg class="icon" aria-hidden="true"><use href="#i-ws-sliders"/></svg>
+                          高级
+                        </button>
+                      </div>
+
+                      <div class="composer-send">
+                        <button class="send-btn is-stop" id="stopButton" type="button" hidden>
+                          <svg class="icon" aria-hidden="true"><use href="#i-stop"/></svg>
+                          停止
+                        </button>
+                        <button class="send-btn" id="sendButton" type="button">
+                          <svg class="icon" aria-hidden="true"><use href="#i-sparkles"/></svg>
+                          生成
+                          <kbd>↵</kbd>
+                        </button>
+                      </div>
+                    </div>
+
+                    <div class="advanced-panel" id="advancedPanel" hidden>
+                      <label class="adv-field"><span>SEED</span><input type="text" placeholder="留空随机" value="20481196"></label>
+
+                      <section class="adv-sampling" id="archiveSampling">
+                        <header class="adv-sampling-head">
+                          <span class="adv-sampling-title"><svg class="icon"><use href="#i-ws-sliders"/></svg>采样参数</span>
+                          <span class="adv-sampling-hint">SAMPLER · EULER / SIMPLE</span>
+                        </header>
+                        <div class="adv-sampling-grid">
+                          <div class="adv-sampling-stage">
+                            <span class="adv-sampling-name"><i>01</i>主视觉</span>
+                            <label class="adv-sampling-field"><span>STEPS</span><input type="text" value="28"></label>
+                            <label class="adv-sampling-field"><span>CFG</span><input type="text" value="4.5"></label>
+                          </div>
+                          <div class="adv-sampling-stage">
+                            <span class="adv-sampling-name"><i>02</i>三视图</span>
+                            <label class="adv-sampling-field"><span>STEPS</span><input type="text" value="24"></label>
+                            <label class="adv-sampling-field"><span>CFG</span><input type="text" value="4.0"></label>
+                          </div>
+                          <div class="adv-sampling-stage">
+                            <span class="adv-sampling-name"><i>03</i>解构图</span>
+                            <label class="adv-sampling-field"><span>STEPS</span><input type="text" value="26"></label>
+                            <label class="adv-sampling-field"><span>CFG</span><input type="text" value="4.2"></label>
+                          </div>
+                        </div>
+                        <p class="adv-note adv-sampling-note">步数与 CFG 默认取工作流预设，可按段调整；SEED 会派生到三段。</p>
+                      </section>
+
+                      <template id="standardSampling">
+                        <div class="adv-field"><span>STEPS</span><input type="text" value="28"></div>
+                        <div class="adv-field"><span>CFG</span><input type="text" value="4.5"></div>
+                        <div class="adv-field adv-readonly"><span>SAMPLER</span><b>EULER · SIMPLE</b></div>
+                      </template>
+
+                      <section class="adv-stages" id="archiveStages">
+                        <header class="adv-stages-head">
+                          <span class="adv-stages-title"><svg class="icon"><use href="#i-ws-sliders"/></svg>分镜提示词</span>
+                          <span class="adv-stages-count">1 段已自定义</span>
+                        </header>
+
+                        <article class="stage-prompt is-open">
+                          <button type="button" class="stage-prompt-head" aria-expanded="true">
+                            <span class="stage-prompt-name"><span class="stage-prompt-index">01</span><b>主视觉</b></span>
+                            <span class="stage-prompt-state is-custom">已自定义</span>
+                            <svg class="icon chev"><use href="#i-chevron-down"/></svg>
+                          </button>
+                          <div class="stage-prompt-body">
+                            <label class="stage-prompt-field"><span>正向</span><textarea rows="2">白发动能装甲女武士，绯红长袍，黑金机械义体，站姿全身像，雨夜机库背景，电影级逆光。</textarea></label>
+                            <label class="stage-prompt-field"><span>追加负向</span><textarea rows="2" placeholder="留空时仅内置与共享负向生效"></textarea></label>
+                            <div class="stage-prompt-row">
+                              <label class="stage-prompt-check is-disabled"><input type="checkbox" disabled>替换内置负向</label>
+                            </div>
+                          </div>
+                        </article>
+
+                        <article class="stage-prompt">
+                          <button type="button" class="stage-prompt-head" aria-expanded="false">
+                            <span class="stage-prompt-name"><span class="stage-prompt-index">02</span><b>三视图</b></span>
+                            <span class="stage-prompt-state">内置</span>
+                            <svg class="icon chev"><use href="#i-chevron-down"/></svg>
+                          </button>
+                        </article>
+
+                        <article class="stage-prompt">
+                          <button type="button" class="stage-prompt-head" aria-expanded="false">
+                            <span class="stage-prompt-name"><span class="stage-prompt-index">03</span><b>解构图</b></span>
+                            <span class="stage-prompt-state">内置</span>
+                            <svg class="icon chev"><use href="#i-chevron-down"/></svg>
+                          </button>
+                        </article>
+                      </section>
+                    </div>
+                  </div>
+                </div>
+              </section>
+            </div>
+
+            <div class="proto-session-menu sf-site sf-portal ws-session-menu" id="sessionMenu" role="menu" aria-label="会话操作" hidden>
+              <button type="button" class="ws-session-menu-item" role="menuitem" data-toast="会话同步服务尚未开放">同步会话</button>
+              <button type="button" class="ws-session-menu-item" role="menuitem" data-view-target="upload">上传档案</button>
+              <button type="button" class="ws-session-menu-item danger" role="menuitem" data-view-target="delete">删除会话</button>
+            </div>
+          </div>
+        </main>
+
+        <section class="boot-screen" id="bootScreen" hidden aria-labelledby="bootTitle">
+          <div class="boot-backdrop" aria-hidden="true"></div>
+
+          <div class="boot-content">
+            <header class="boot-bar">
+              <span class="boot-seq"><i aria-hidden="true"></i>COLD START // SYSTEM BOOT</span>
+              <span class="boot-build">SF FORGE v0.1.1 · WIN32 X64</span>
+            </header>
+
+            <div class="boot-stage">
+              <div class="boot-intro">
+                <p class="boot-eyebrow">SPACEFORGE FORGE <span>//</span> LOCAL WORKSPACE</p>
+                <h1 id="bootTitle">正在启动<span>工作台</span></h1>
+                <p class="boot-lede">恢复本机登录态与会话索引，并探测本地 ComfyUI 链路。会话、参数与图片引用只保存在这台设备。</p>
+
+                <div class="boot-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="68" aria-label="启动进度 68%">
+                  <div class="boot-progress-head">
+                    <span class="boot-progress-state"><i aria-hidden="true"></i>INITIALIZING</span>
+                    <b>68<small>%</small></b>
+                  </div>
+                  <div class="boot-progress-track" aria-hidden="true"><span></span></div>
+                  <div class="boot-progress-meta">
+                    <span>RESTORING AUTH SESSION</span>
+                    <span>ETA &lt; 1S</span>
+                  </div>
+                </div>
+
+                <div class="boot-console" aria-hidden="true">
+                  <span>secure-store</span><em>READY</em>
+                  <span>cordis</span><em>MOUNTED</em>
+                  <span>auth</span><em class="is-live">RESTORING</em>
+                </div>
+              </div>
+
+              <div class="boot-visual" aria-hidden="true">
+                <span class="boot-axis boot-axis--h"></span>
+                <span class="boot-axis boot-axis--v"></span>
+                <div class="boot-rotor">
+                  <span class="boot-ring boot-ring--ticks"></span>
+                  <span class="boot-ring boot-ring--outer"></span>
+                  <span class="boot-sweep"></span>
+                  <span class="boot-ring boot-ring--inner"></span>
+                  <span class="boot-node boot-node--a"></span>
+                  <span class="boot-node boot-node--b"></span>
+                  <span class="boot-node boot-node--c"></span>
+                  <span class="boot-core"><span>SF</span><i>FORGE</i></span>
+                </div>
+                <span class="boot-tag boot-tag--a">SAFE STORAGE</span>
+                <span class="boot-tag boot-tag--b">CORDIS 4</span>
+                <span class="boot-tag boot-tag--c">COMFY // 8188</span>
+              </div>
+            </div>
+
+            <ol class="boot-steps" aria-label="启动步骤">
+              <li class="is-done">
+                <span class="boot-step-no">01</span>
+                <span class="boot-step-copy"><b>桌面外壳</b><small>SHELL</small></span>
+                <em><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>就绪</em>
+              </li>
+              <li class="is-done">
+                <span class="boot-step-no">02</span>
+                <span class="boot-step-copy"><b>安全存储</b><small>SAFE STORAGE</small></span>
+                <em><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>就绪</em>
+              </li>
+              <li class="is-active">
+                <span class="boot-step-no">03</span>
+                <span class="boot-step-copy"><b>登录态</b><small>AUTH RESTORE</small></span>
+                <em><i aria-hidden="true"></i>恢复中</em>
+              </li>
+              <li>
+                <span class="boot-step-no">04</span>
+                <span class="boot-step-copy"><b>会话索引</b><small>SESSION INDEX</small></span>
+                <em>等待</em>
+              </li>
+              <li>
+                <span class="boot-step-no">05</span>
+                <span class="boot-step-copy"><b>本地引擎</b><small>LOCAL ENGINE</small></span>
+                <em>等待</em>
+              </li>
+            </ol>
+
+            <footer class="boot-foot">
+              <span class="boot-privacy"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg>本地优先 · 不读取浏览器数据</span>
+              <span class="boot-runtime">CORDIS 4 · ELECTRON 45 · TAILWIND 4</span>
+              <div class="boot-demo" aria-label="原型演示出口">
+                <span>DEMO</span>
+                <button type="button" data-view-target="signin">无会话 · 登录门</button>
+                <button type="button" data-view-target="welcome">跳过启动<svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></button>
+              </div>
+            </footer>
+          </div>
+        </section>
+
+        <section class="settings-screen" id="settingsScreen" data-settings-page hidden aria-label="设置中心">
+          <aside class="settings-rail" aria-label="设置分类">
+            <button type="button" class="settings-back" data-settings-back>
+              <svg class="icon" aria-hidden="true"><use href="#i-arrow-left"/></svg>
+              返回应用
+            </button>
+
+            <label class="settings-search ui-control ui-control--sm">
+              <span class="ui-control__affix" aria-hidden="true"><svg class="icon"><use href="#i-search"/></svg></span>
+              <input id="settingsSearch" class="ui-control__input" type="search" placeholder="搜索设置" autocomplete="off" aria-label="搜索设置">
+            </label>
+
+            <nav class="settings-nav" id="settingsNav" aria-label="设置导航">
+              <div class="settings-group">
+                <div class="settings-group-label">账号 · ACCOUNT</div>
+                <button type="button" class="settings-nav-item is-active" data-settings-nav="profile" data-settings-keywords="profile account 个人资料 头像 昵称 邮箱 角色 等级 会员 登出">
+                  <svg class="icon" aria-hidden="true"><use href="#i-user"/></svg>
+                  个人资料
+                </button>
+              </div>
+
+              <div class="settings-group">
+                <div class="settings-group-label">偏好 · PREFERENCE</div>
+                <button type="button" class="settings-nav-item" data-settings-nav="general" data-settings-keywords="general 通用 启动 恢复 会话 引擎 检测 本地数据">
+                  <svg class="icon" aria-hidden="true"><use href="#i-ws-sliders"/></svg>
+                  通用
+                </button>
+                <button type="button" class="settings-nav-item" data-settings-nav="appearance" data-settings-keywords="appearance theme font text size language 外观 主题 字体 文字 大小 字号 语言 中文 english 日本語 한국어 deutsch ironcore nexus daylight 动效">
+                  <svg class="icon" aria-hidden="true"><use href="#i-palette"/></svg>
+                  主题外观
+                </button>
+              </div>
+
+              <div class="settings-group">
+                <div class="settings-group-label">工作台 · WORKSPACE</div>
+                <button type="button" class="settings-nav-item" data-settings-nav="skills" data-settings-keywords="skills 技能 工作流 提示词 自定义 导入 采样 档案 分镜">
+                  <svg class="icon" aria-hidden="true"><use href="#i-sparkles"/></svg>技能
+                </button>
+                <button type="button" class="settings-nav-item" data-settings-nav="connection" data-settings-keywords="connection comfyui 连接 端点 引擎 地址 探活 云端">
+                  <svg class="icon" aria-hidden="true"><use href="#i-cpu"/></svg>
+                  连接设置
+                </button>
+                <button type="button" class="settings-nav-item" data-settings-nav="shortcuts" data-settings-keywords="shortcuts 快捷键 键盘 enter esc">
+                  <svg class="icon" aria-hidden="true"><use href="#i-key"/></svg>
+                  快捷键
+                </button>
+              </div>
+
+              <div class="settings-group">
+                <div class="settings-group-label">扩展 · EXTENSIONS</div>
+                <button type="button" class="settings-nav-item" data-settings-nav="plugins" data-settings-keywords="plugins extensions 扩展 插件 安全模式 目录 shell 扫描">
+                  <svg class="icon" aria-hidden="true"><use href="#i-puzzle"/></svg>扩展
+                </button>
+              </div>
+
+              <div class="settings-group">
+                <div class="settings-group-label">关于 · ABOUT</div>
+                <button type="button" class="settings-nav-item" data-settings-nav="about" data-settings-keywords="about version 关于 版本 更新 官网 帮助">
+                  <svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>
+                  关于
+                </button>
+              </div>
+
+              <div class="settings-search-empty" id="settingsSearchEmpty" hidden>没有匹配的设置项</div>
+            </nav>
+
+            <footer class="settings-rail-foot">
+              <span>FORGE DESKTOP · v0.1.1</span>
+              <span>LOCAL PREFERENCES</span>
+            </footer>
+          </aside>
+
+          <div class="settings-content" id="settingsContent">
+            <div class="settings-inner">
+              <section class="settings-page" data-settings-panel="profile" aria-label="个人资料">
+                <header class="settings-profile">
+                  <span class="settings-avatar" aria-hidden="true">J<i></i></span>
+                  <div class="settings-identity">
+                    <div class="settings-name-row">
+                      <h1 tabindex="-1">jsongkey</h1>
+                      <span class="settings-chip">运营 · OPERATOR</span>
+                      <span class="settings-chip is-quiet">LV. 7</span>
+                      <span class="settings-vip-badge is-regular">普通会员</span>
+                    </div>
+                    <div class="settings-email">
+                      <span>jsongkey@outlook.com</span>
+                      <button type="button" class="settings-copy" aria-label="复制邮箱" data-settings-copy-email><svg class="icon"><use href="#i-copy"/></svg></button>
+                    </div>
+                  </div>
+                  <div class="settings-profile-actions">
+                    <button type="button" class="btn btn-ghost btn-sm" data-toast="资料编辑将在系统浏览器打开官网账号页"><svg class="icon"><use href="#i-external"/></svg>在官网管理</button>
+                  </div>
+                </header>
+
+                <div class="settings-stats" aria-label="账号与本地数据概览">
+                  <div class="settings-stat"><b>7</b><span>会话</span><small>本机记录</small></div>
+                  <div class="settings-stat"><b>12</b><span>归档图片</span><small>本地标记</small></div>
+                  <div class="settings-stat"><b>4.2 MB</b><span>本地占用</span><small>会话与偏好</small></div>
+                  <div class="settings-stat"><b>24 ms</b><span>引擎延迟</span><small>LOCAL COMFYUI</small></div>
+                </div>
+
+                <div class="settings-section">
+                  <div class="settings-section-head"><h2>账号</h2><span>ACCOUNT</span></div>
+                  <div class="settings-card">
+                    <div class="settings-row">
+                      <div class="settings-row-copy"><b>登录邮箱</b><small>账号服务返回的登录地址；桌面端不缓存密码。</small></div>
+                      <span class="settings-row-value">jsongkey@outlook.com</span>
+                    </div>
+                    <div class="settings-row">
+                      <div class="settings-row-copy"><b>账号角色</b><small>运营角色可在角色档案会话提交作品；投稿资格仍由服务端判定。</small></div>
+                      <span class="settings-badge is-accent">OPERATOR</span>
+                    </div>
+                    <div class="settings-row">
+                      <div class="settings-row-copy"><b>会员等级</b><small>非运营账号投稿需 VIP / SVIP 或等级大于 6；以服务端返回为准。</small></div>
+                      <span class="settings-badge">免费 · 运营免门槛</span>
+                    </div>
+                    <div class="settings-divider"></div>
+                    <div class="settings-row">
+                      <div class="settings-row-copy"><b>登出</b><small>清除本机登录凭证；本机会话与生成记录不会被删除。</small></div>
+                      <button type="button" class="settings-logout" data-view-target="signin" data-toast="已退出登录（演示）· 本机会话仍保留"><svg class="icon"><use href="#i-logout"/></svg>登出</button>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              <section class="settings-page" data-settings-panel="general" hidden aria-label="通用">
+                <header class="settings-page-head">
+                  <span class="settings-eyebrow">PREFERENCE // GENERAL</span>
+                  <h1 tabindex="-1">通用</h1>
+                  <p>启动行为与本地存储的默认选择；偏好保存在本机，不随账号同步。</p>
+                </header>
+
+                <div class="settings-section">
+                  <div class="settings-section-head"><h2>启动</h2><span>STARTUP</span></div>
+                  <div class="settings-card">
+                    <div class="settings-row">
+                      <div class="settings-row-copy"><b>恢复上次会话</b><small>启动后直接打开离开时的会话；关闭后从欢迎页开始。</small></div>
+                      <button type="button" class="ui-switch is-on" role="switch" aria-checked="true" aria-label="恢复上次会话" data-settings-switch="启动时恢复上次会话"><span class="ui-switch__thumb"></span></button>
+                    </div>
+                    <div class="settings-row">
+                      <div class="settings-row-copy"><b>自动检测本地引擎</b><small>进入工作台时检测 ComfyUI；关闭后仅在手动刷新或提交前检测。</small></div>
+                      <button type="button" class="ui-switch is-on" role="switch" aria-checked="true" aria-label="自动检测本地引擎" data-settings-switch="启动时自动检测本地引擎"><span class="ui-switch__thumb"></span></button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="settings-section">
+                  <div class="settings-section-head"><h2>本地数据</h2><span>LOCAL DATA</span></div>
+                  <div class="settings-card">
+                    <div class="settings-row">
+                      <div class="settings-row-copy"><b>会话存储</b><small>按账号隔离保存在本机 SQLite；当前快照加密为 workspace.db.enc，图片以文件引用写入索引。</small></div>
+                      <span class="settings-row-value">SQLite · 加密快照</span>
+                    </div>
+                    <div class="settings-row">
+                      <div class="settings-row-copy"><b>登录凭证</b><small>由系统安全存储加密；安全存储不可用时仅在本次运行有效。</small></div>
+                      <span class="settings-row-value">系统加密</span>
+                    </div>
+                    <div class="settings-row"><div class="settings-row-copy"><b>关闭到托盘</b><small>关闭窗口时保留进程与本地引擎，可从系统托盘恢复。</small></div><button type="button" class="ui-switch is-on" role="switch" aria-checked="true" data-settings-switch="关闭到托盘"><span class="ui-switch__thumb"></span></button></div>
+                    <div class="settings-row"><div class="settings-row-copy"><b>备份会话</b><small>将会话索引、图片引用与偏好导出为归档文件。</small></div><button type="button" class="btn btn-ghost btn-sm" data-toast="已选择备份保存位置">备份会话</button></div>
+                    <div class="settings-row"><div class="settings-row-copy"><b>还原会话</b><small>从桌面归档恢复会话，不会覆盖同名记录。</small></div><button type="button" class="btn btn-ghost btn-sm" data-toast="请选择桌面备份归档">还原会话</button></div>
+                    <div class="settings-row"><div class="settings-row-copy"><b>整理归档</b><small>重建缺失图片引用并清理不再使用的文件；执行前需要确认。</small></div><button type="button" class="btn btn-ghost btn-sm" data-toast="整理前将显示统计与确认">整理归档</button></div>
+                  </div>
+                </div>
+              </section>
+
+              <section class="settings-page" data-settings-panel="appearance" hidden aria-label="主题外观">
+                <header class="settings-page-head">
+                  <span class="settings-eyebrow">PREFERENCE // APPEARANCE</span>
+                  <h1 tabindex="-1">主题外观</h1>
+                  <p>选择界面主题、文字大小与界面语言；切换即时生效，仅影响本机显示。</p>
+                </header>
+
+                <div class="settings-section">
+                  <div class="settings-section-head"><h2>界面主题</h2><span>THEME</span></div>
+                  <div class="settings-theme-grid" role="radiogroup" aria-label="界面主题">
+                    <button type="button" class="settings-theme-card is-active" role="radio" aria-checked="true" data-settings-theme="ironcore">
+                      <span class="settings-theme-preview is-ironcore" aria-hidden="true"><i></i><b></b></span>
+                      <span class="settings-theme-copy"><b>IRONCORE</b><small>黑金 · 硬切角 · HUD</small></span>
+                      <span class="settings-theme-check"><svg class="icon"><use href="#i-check"/></svg></span>
+                    </button>
+                    <button type="button" class="settings-theme-card" role="radio" aria-checked="false" data-settings-theme="nexus">
+                      <span class="settings-theme-preview is-nexus" aria-hidden="true"><i></i><b></b></span>
+                      <span class="settings-theme-copy"><b>NEXUS</b><small>冷青 · 细描边 · 辉光</small></span>
+                      <span class="settings-theme-check"><svg class="icon"><use href="#i-check"/></svg></span>
+                    </button>
+                    <button type="button" class="settings-theme-card" role="radio" aria-checked="false" data-settings-theme="daylight">
+                      <span class="settings-theme-preview is-daylight" aria-hidden="true"><i></i><b></b></span>
+                      <span class="settings-theme-copy"><b>亮色晨曦</b><small>DAYLIGHT · 浅色 · 纸面 · 墨青</small></span>
+                      <span class="settings-theme-check"><svg class="icon"><use href="#i-check"/></svg></span>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="settings-section">
+                  <div class="settings-section-head"><h2>字体大小</h2><span>TEXT SIZE</span></div>
+                  <div class="settings-card">
+                    <div class="settings-row settings-row--stack-sm">
+                      <div class="settings-row-copy"><b>会话文字大小</b><small>调整会话内容与提示词输入框；默认「小」，不改变导航与设置界面。</small></div>
+                      <div class="settings-font-control" role="radiogroup" aria-label="字体大小">
+                        <label class="settings-font-option"><input type="radio" name="settingsFontSize" value="small" checked data-settings-font-size><span><i aria-hidden="true">A</i><b>小</b></span></label>
+                        <label class="settings-font-option"><input type="radio" name="settingsFontSize" value="medium" data-settings-font-size><span><i aria-hidden="true">A</i><b>中</b></span></label>
+                        <label class="settings-font-option"><input type="radio" name="settingsFontSize" value="large" data-settings-font-size><span><i aria-hidden="true">A</i><b>大</b></span></label>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="settings-section">
+                  <div class="settings-section-head"><h2>语言</h2><span>LANGUAGE</span></div>
+                  <div class="settings-card">
+                    <div class="settings-row settings-row--stack-sm">
+                      <div class="settings-row-copy"><b>界面语言</b><small>即时切换并保存在本机；缺失词条回退简体中文。</small></div>
+                      <div class="settings-language-select ui-select ui-select--sm">
+                        <div id="settingsLanguageTrigger" class="ui-select__trigger" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="settingsLanguageDropdown" aria-label="界面语言" tabindex="0" data-settings-language-trigger>
+                          <span class="ui-select__value" id="settingsLanguageValue">简体中文</span>
+                          <svg class="icon ui-select__chevron" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+                        </div>
+                        <div id="settingsLanguageDropdown" class="ui-select__dropdown settings-language-dropdown" role="listbox" aria-label="界面语言" hidden data-settings-language-dropdown>
+                          <div class="ui-select__list">
+                            <button type="button" class="ui-select__option is-selected" role="option" aria-selected="true" data-settings-language="简体中文"><span class="ui-select__option-label">简体中文</span><svg class="icon ui-select__option-check" aria-hidden="true"><use href="#i-check"/></svg></button>
+                            <button type="button" class="ui-select__option" role="option" aria-selected="false" data-settings-language="繁體中文"><span class="ui-select__option-label">繁體中文</span><svg class="icon ui-select__option-check" aria-hidden="true"><use href="#i-check"/></svg></button>
+                            <button type="button" class="ui-select__option" role="option" aria-selected="false" data-settings-language="English"><span class="ui-select__option-label">English</span><svg class="icon ui-select__option-check" aria-hidden="true"><use href="#i-check"/></svg></button>
+                            <button type="button" class="ui-select__option" role="option" aria-selected="false" data-settings-language="日本語"><span class="ui-select__option-label">日本語</span><svg class="icon ui-select__option-check" aria-hidden="true"><use href="#i-check"/></svg></button>
+                            <button type="button" class="ui-select__option" role="option" aria-selected="false" data-settings-language="한국어"><span class="ui-select__option-label">한국어</span><svg class="icon ui-select__option-check" aria-hidden="true"><use href="#i-check"/></svg></button>
+                            <button type="button" class="ui-select__option" role="option" aria-selected="false" data-settings-language="Deutsch"><span class="ui-select__option-label">Deutsch</span><svg class="icon ui-select__option-check" aria-hidden="true"><use href="#i-check"/></svg></button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <p class="settings-note">工作台、登录门、弹窗与错误提示同源切换。</p>
+                </div>
+
+                <div class="settings-section">
+                  <div class="settings-section-head"><h2>动效</h2><span>MOTION</span></div>
+                  <div class="settings-card">
+                    <div class="settings-row">
+                      <div class="settings-row-copy"><b>跟随系统减少动效</b><small>系统开启减少动效时，过渡与动画自动降级；桌面端不另设开关。</small></div>
+                      <span class="settings-row-value">跟随系统</span>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+
+              <section class="settings-page settings-page-skills" data-settings-panel="skills" hidden aria-label="技能">
+                <div class="skills-layout">
+                  <aside class="skills-rail">
+                    <header class="skills-rail-head"><span class="settings-eyebrow">WORKSPACE // SKILLS</span><div class="skills-rail-title"><h1 tabindex="-1">技能</h1><button type="button" class="btn btn-primary btn-sm" data-toast="选择 ComfyUI 工作流 JSON 以创建自定义技能"><svg class="icon"><use href="#i-plus"/></svg>导入技能</button></div><p class="skills-rail-desc">管理内置与自定义工作流。内置技能可修改提示词与采样默认值。</p><div class="settings-input-shell ui-control skills-search"><span class="ui-control__affix"><svg class="icon"><use href="#i-search"/></svg></span><input class="ui-control__input" type="search" placeholder="搜索技能" aria-label="搜索技能"></div></header>
+                    <div class="skills-groups">
+                      <div class="skills-group"><span class="skills-group-label">内置 · BUILT-IN<em>3</em></span>
+                        <div class="skills-item is-active"><button type="button" class="skills-item-main"><span class="skills-item-icon"><svg class="icon"><use href="#i-image"/></svg></span><span class="skills-item-copy"><b>文生图</b><small>从提示词生成概念图</small></span></button><button type="button" class="ui-switch is-on" role="switch" aria-checked="true" aria-label="启用文生图"><span class="ui-switch__thumb"></span></button></div>
+                        <div class="skills-item"><button type="button" class="skills-item-main"><span class="skills-item-icon"><svg class="icon"><use href="#i-ws-paperclip"/></svg></span><span class="skills-item-copy"><b>参考图编辑</b><small>保留结构并修改画面</small></span></button><button type="button" class="ui-switch is-on" role="switch" aria-checked="true" aria-label="启用参考图编辑"><span class="ui-switch__thumb"></span></button></div>
+                        <div class="skills-item"><button type="button" class="skills-item-main"><span class="skills-item-icon"><svg class="icon"><use href="#i-layers"/></svg></span><span class="skills-item-copy"><b>角色档案</b><small>主视觉 / 三视图 / 解构图</small></span></button><button type="button" class="ui-switch is-on" role="switch" aria-checked="true" aria-label="启用角色档案"><span class="ui-switch__thumb"></span></button></div>
+                      </div>
+                      <div class="skills-group"><span class="skills-group-label">自定义 · CUSTOM<em>1</em></span><div class="skills-item"><button type="button" class="skills-item-main"><span class="skills-item-icon"><svg class="icon"><use href="#i-sparkles"/></svg></span><span class="skills-item-copy"><b>产品氛围图</b><small>product-atmosphere-v2.json</small></span></button><button type="button" class="ui-switch" role="switch" aria-checked="false" aria-label="启用产品氛围图"><span class="ui-switch__thumb"></span></button></div></div>
+                    </div>
+                    <p class="skills-rail-foot">至少保留一个已启用技能 · 自定义工作流只读分析</p>
+                  </aside>
+                  <div class="skills-detail">
+                    <header class="skills-detail-head"><span class="skills-detail-icon"><svg class="icon"><use href="#i-image"/></svg></span><div class="skills-detail-copy"><div class="skills-detail-titleline"><h1 tabindex="-1">文生图</h1><span class="settings-chip is-quiet">内置</span><span class="settings-chip">工作流受保护</span></div><p class="skills-detail-desc">描述主体、服饰、材质与光影，生成单阶段概念图。</p></div><button type="button" class="ui-switch is-on" role="switch" aria-checked="true" aria-label="启用文生图"><span class="ui-switch__thumb"></span></button></header>
+                    <div class="skills-detail-body">
+                      <div class="settings-section"><div class="settings-section-head"><h2>提示词</h2><span>PROMPTS</span></div><div class="settings-card"><div class="settings-field"><label class="settings-field-label" for="skillDefaultPrompt">默认正向提示词</label><textarea id="skillDefaultPrompt" class="settings-textarea" rows="4">描述角色、服饰、材质与光影，生成概念图。</textarea></div><div class="settings-field"><label class="settings-field-label" for="skillDefaultNegative">默认负向提示词</label><textarea id="skillDefaultNegative" class="settings-textarea" rows="2">低清晰度，手部结构错误，水印，额外肢体。</textarea></div></div><p class="settings-note">只提供新会话默认值，不覆盖当前会话已经填写的内容。</p></div>
+                      <div class="settings-section"><div class="settings-section-head"><h2>生成参数</h2><span>GENERATION</span></div><div class="settings-card skills-stage-board"><div class="skills-stage-controls"><label class="adv-field"><span>STEPS</span><input value="28"></label><label class="adv-field"><span>CFG</span><input value="4.5"></label><label class="adv-field"><span>WIDTH</span><input value="888"></label><label class="adv-field"><span>HEIGHT</span><input value="1184"></label></div><p class="settings-note">像素按 8 取整；留空沿用工作流模板。</p></div></div>
+                    </div>
+                    <footer class="skills-detail-foot"><button type="button" class="btn btn-ghost btn-sm" data-toast="已恢复模板默认值">恢复默认</button><button type="button" class="btn btn-primary btn-sm" data-toast="技能设置已保存">保存技能</button></footer>
+                  </div>
+                </div>
+              </section>
+
+              <section class="settings-page" data-settings-panel="plugins" hidden aria-label="扩展">
+                <header class="settings-page-head"><span class="settings-eyebrow">EXTENSIONS // CORDIS</span><h1 tabindex="-1">扩展</h1><p>从本机扩展目录加载插件；欢迎页、账号菜单与设置页均可贡献界面。</p></header>
+                <div class="settings-section"><div class="settings-section-head"><h2>扩展管理</h2><span id="pluginCount">2 EXTENSIONS</span></div><div class="settings-card">
+                  <div class="settings-row"><div class="settings-row-copy"><b>扩展目录</b><small>仅加载用户目录中的本地扩展，不自动下载或执行远程代码。</small></div><button type="button" class="btn btn-ghost btn-sm" data-toast="已打开扩展目录">打开目录</button></div>
+                  <div class="settings-row"><div class="settings-row-copy"><b>界面壳</b><small>选择默认界面或已安装扩展提供的界面壳。</small></div><button type="button" class="settings-badge is-muted" data-toast="当前使用默认界面壳">默认界面</button></div>
+                  <div class="settings-row"><div class="settings-row-copy"><b>扫描与重载</b><small>重新读取扩展清单并应用启用状态；失败扩展会保留错误信息。</small></div><div class="settings-plugins-actions"><button type="button" class="btn btn-ghost btn-sm" data-toast="已重载扩展">重载</button><button type="button" class="btn btn-primary btn-sm" data-toast="扩展扫描完成">重新扫描</button></div></div>
+                </div></div>
+                <div class="settings-section"><div class="settings-section-head"><h2>已安装</h2><span>STATUS</span></div><div class="settings-card">
+                  <div class="settings-row settings-plugins-row"><div class="settings-row-copy"><b>Welcome Actions</b><small>在欢迎页贡献快捷工作流入口 · v0.2.0</small></div><div class="settings-plugins-actions"><span class="settings-chip is-active">运行中</span><button type="button" class="ui-switch is-on" role="switch" aria-checked="true" aria-label="Welcome Actions"><span class="ui-switch__thumb"></span></button></div></div>
+                  <div class="settings-row settings-plugins-row"><div class="settings-row-copy"><b>Cloud Bridge Preview</b><small>云端通道实验入口 · v0.1.0</small><small class="settings-plugins-error">清单缺少 capabilities 声明，已跳过加载。</small></div><div class="settings-plugins-actions"><span class="settings-chip is-failed">失败</span><button type="button" class="ui-switch" role="switch" aria-checked="false" aria-label="Cloud Bridge Preview" disabled><span class="ui-switch__thumb"></span></button></div></div>
+                </div><p class="settings-note">扩展与主程序同权限运行。仅安装可信来源；安全模式会跳过全部扩展。</p></div>
+              </section>
+
+              <section class="settings-page" data-settings-panel="connection" hidden aria-label="连接设置">
+                <header class="settings-page-head">
+                  <span class="settings-eyebrow">WORKSPACE // COMFYUI</span>
+                  <h1 tabindex="-1">连接设置</h1>
+                  <p>连接已有 ComfyUI，或由桌面端托管安装目录中的引擎进程。</p>
+                </header>
+
+                <div class="settings-card settings-engine">
+                  <span class="settings-engine-icon" aria-hidden="true"><svg class="icon"><use href="#i-cpu"/></svg></span>
+                  <div class="settings-engine-copy">
+                    <b>本地 ComfyUI <em id="settingsEngineState">ONLINE</em></b>
+                    <small><code id="settingsEngineEndpoint">http://127.0.0.1:8188</code> · 主进程直连</small>
+                  </div>
+                  <span class="settings-engine-latency"><b id="settingsLatency">24</b><small>MS</small></span>
+                  <button type="button" class="btn btn-ghost btn-sm" data-settings-probe><svg class="icon"><use href="#i-refresh"/></svg>重新检测</button>
+                </div>
+
+                <div class="settings-section"><div class="settings-section-head"><h2>引擎模式</h2><span>ENGINE MODE</span></div><div class="settings-card engine-mode-cards">
+                  <button type="button" class="engine-mode-option is-active" data-engine-mode="attach" aria-pressed="true"><b>连接已有引擎</b><small>连接本机或局域网中已经运行的 ComfyUI 服务。</small></button>
+                  <button type="button" class="engine-mode-option" data-engine-mode="managed" aria-pressed="false"><b>托管引擎</b><small>从安装目录启动、停止并管理 ComfyUI 进程。</small></button>
+                </div></div>
+                <div id="attachEngineSettings">
+                  <div class="settings-section"><div class="settings-section-head"><h2>端点</h2><span>ENDPOINT</span></div><div class="settings-card"><div class="settings-field"><label class="settings-field-label" for="settingsEndpoint">ComfyUI 地址</label><div class="settings-input-shell ui-control"><span class="ui-control__affix"><svg class="icon"><use href="#i-link"/></svg></span><input id="settingsEndpoint" class="ui-control__input" type="text" value="http://127.0.0.1:8188"><button type="button" class="settings-inline" data-settings-reset>恢复默认</button></div><p class="settings-field-hint">留空使用默认地址；必须包含 http:// 或 https://。</p><p class="settings-field-error" id="settingsEndpointError" role="alert" hidden>请输入合法的 http:// 或 https:// 地址。</p><div class="settings-field-actions"><span class="settings-default">默认 <code>http://127.0.0.1:8188</code></span><button type="button" class="btn btn-primary btn-sm" data-settings-save><svg class="icon"><use href="#i-refresh"/></svg>保存并检测</button></div></div></div></div>
+                </div>
+                <div id="managedEngineSettings" hidden>
+                  <div class="settings-section"><div class="settings-section-head"><h2>托管配置</h2><span>MANAGED ENGINE</span></div><div class="settings-card">
+                    <div class="settings-field"><label class="settings-field-label" for="engineInstallPath">安装目录</label><div class="settings-input-shell ui-control"><span class="ui-control__affix"><svg class="icon"><use href="#i-folder"/></svg></span><input id="engineInstallPath" class="ui-control__input" value="D:\ComfyUI"><button type="button" class="settings-inline" data-toast="选择 ComfyUI 安装目录">选择</button></div><p class="settings-field-hint">目录中应包含 main.py 与 python_embeded。</p></div>
+                    <div class="settings-field"><label class="settings-field-label" for="enginePythonPath">Python 可执行文件</label><div class="settings-input-shell ui-control"><span class="ui-control__affix"><svg class="icon"><use href="#i-cpu"/></svg></span><input id="enginePythonPath" class="ui-control__input" value="D:\ComfyUI\python_embeded\python.exe"><button type="button" class="settings-inline" data-toast="选择 Python 可执行文件">选择</button></div></div>
+                    <div class="settings-field"><label class="settings-field-label" for="engineMainPath">启动文件</label><div class="settings-input-shell ui-control"><span class="ui-control__affix"><svg class="icon"><use href="#i-file"/></svg></span><input id="engineMainPath" class="ui-control__input" value="D:\ComfyUI\main.py"><button type="button" class="settings-inline" data-toast="选择 ComfyUI main.py">选择</button></div></div>
+                    <div class="settings-field"><label class="settings-field-label" for="enginePort">监听端口</label><div class="settings-input-shell ui-control"><span class="ui-control__affix"><svg class="icon"><use href="#i-link"/></svg></span><input id="enginePort" class="ui-control__input" type="number" value="18188" min="1" max="65535"></div><p class="settings-field-hint">默认 18188；修改后需要保存并重新启动托管进程。</p></div>
+                    <div class="settings-row"><div class="settings-row-copy"><b>登录时自动启动</b><small>桌面端启动后自动拉起已配置的 ComfyUI 进程。</small></div><button type="button" class="ui-switch is-on" role="switch" aria-checked="true" data-settings-switch="自动启动托管引擎"><span class="ui-switch__thumb"></span></button></div>
+                  </div></div>
+                  <div class="settings-section"><div class="settings-section-head"><h2>模型目录</h2><span>EXTRA MODEL PATHS</span></div><div class="settings-card settings-model-dirs"><div class="engine-dir-row"><code>D:\AI\ComfyUI\models</code><button type="button" class="settings-inline" data-toast="已移除该模型目录">移除</button></div><div class="settings-field-actions"><span class="settings-field-hint">追加模型搜索路径，不移动或复制模型文件。</span><button type="button" class="btn btn-ghost btn-sm" data-toast="选择额外模型目录"><svg class="icon"><use href="#i-plus"/></svg>添加目录</button></div></div></div>
+                  <div class="settings-section"><details class="settings-advanced"><summary>高级路径、CORS 与启动参数</summary><div class="settings-card">
+                    <div class="settings-field"><label class="settings-field-label">用户目录</label><div class="settings-input-shell ui-control"><input class="ui-control__input" value="D:\ComfyUI\user"><button type="button" class="settings-inline" data-toast="留空使用默认目录">选择</button></div></div>
+                    <div class="settings-field"><label class="settings-field-label">输入目录</label><div class="settings-input-shell ui-control"><input class="ui-control__input" value="D:\ComfyUI\input"><button type="button" class="settings-inline">选择</button></div></div>
+                    <div class="settings-field"><label class="settings-field-label">输出目录</label><div class="settings-input-shell ui-control"><input class="ui-control__input" value="D:\ComfyUI\output"><button type="button" class="settings-inline">选择</button></div></div>
+                    <div class="settings-field"><label class="settings-field-label">临时目录</label><div class="settings-input-shell ui-control"><input class="ui-control__input" value="D:\ComfyUI\temp"><button type="button" class="settings-inline">选择</button></div></div>
+                    <div class="settings-field"><label class="settings-field-label">CORS Origin</label><div class="settings-input-shell ui-control"><input class="ui-control__input" value="http://127.0.0.1:*"></div></div>
+                    <div class="settings-field"><label class="settings-field-label">额外启动参数</label><textarea class="ui-control engine-extra-args" rows="3">--preview-method auto</textarea></div>
+                  </div></details></div>
+                  <div class="settings-section"><div class="settings-card settings-engine-actions"><div class="settings-row-copy"><b>托管状态</b><small>已停止 · 无进程</small></div><div class="settings-field-actions"><button type="button" class="btn btn-ghost btn-sm" data-toast="托管配置已保存">保存配置</button><button type="button" class="btn btn-primary btn-sm" data-toast="正在启动 ComfyUI"><svg class="icon"><use href="#i-play"/></svg>启动引擎</button><button type="button" class="btn btn-ghost btn-sm" disabled>停止引擎</button></div></div><details class="settings-advanced engine-log-details"><summary>运行日志</summary><pre class="engine-log">[info] Waiting for engine configuration…</pre></details></div>
+                </div>
+
+                <div class="settings-section">
+                  <div class="settings-section-head"><h2>通道</h2><span>CHANNELS</span></div>
+                  <div class="settings-card">
+                    <div class="settings-row">
+                      <div class="settings-row-copy"><b>本地 ComfyUI</b><small>主进程 HTTP 与 WebSocket，不受页面同源与 Origin 限制。</small></div>
+                      <span class="settings-badge is-accent">当前</span>
+                    </div>
+                    <div class="settings-row">
+                      <div class="settings-row-copy"><b>云端 ComfyUI</b><small>入口保留，开放后在这里切换；当前不可选。</small></div>
+                      <button type="button" class="settings-badge is-muted" data-toast="云端 ComfyUI 通道暂未开放">暂未开放</button>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              <section class="settings-page" data-settings-panel="shortcuts" hidden aria-label="快捷键">
+                <header class="settings-page-head">
+                  <span class="settings-eyebrow">WORKSPACE // SHORTCUTS</span>
+                  <h1 tabindex="-1">快捷键</h1>
+                  <p>沿用 Web 工作台；本期只读，不支持自定义。</p>
+                </header>
+
+                <div class="settings-section">
+                  <div class="settings-section-head"><h2>工作台</h2><span>WORKSPACE</span></div>
+                  <div class="settings-card">
+                    <div class="settings-row"><div class="settings-row-copy"><b>提交生成</b><small>提示词获得焦点且没有生成任务运行时。</small></div><span class="settings-kbd">Enter</span></div>
+                    <div class="settings-row"><div class="settings-row-copy"><b>提示词换行</b><small>输入法组合期间不会触发提交。</small></div><span class="settings-kbd">Shift + Enter</span></div>
+                    <div class="settings-row"><div class="settings-row-copy"><b>搜索会话</b><small>焦点进入左侧会话搜索。</small></div><span class="settings-kbd">/</span></div>
+                    <div class="settings-row"><div class="settings-row-copy"><b>新建会话</b><small>生成运行中不可用。</small></div><span class="settings-kbd">N</span></div>
+                    <div class="settings-row"><div class="settings-row-copy"><b>打开设置</b><small>从任意工作台状态进入设置中心。</small></div><span class="settings-kbd">Ctrl + ,</span></div>
+                    <div class="settings-row"><div class="settings-row-copy"><b>关闭当前层</b><small>依次关闭灯箱、弹窗、菜单或返回应用。</small></div><span class="settings-kbd">Esc</span></div>
+                    <div class="settings-row"><div class="settings-row-copy"><b>灯箱切换</b><small>在结果大图之间切换。</small></div><span class="settings-kbd">← / →</span></div>
+                  </div>
+                </div>
+              </section>
+
+              <section class="settings-page" data-settings-panel="about" hidden aria-label="关于">
+                <header class="settings-about-head">
+                  <span class="settings-about-mark" aria-hidden="true">SF</span>
+                  <div>
+                    <span class="settings-eyebrow">ABOUT // FORGE DESKTOP</span>
+                    <h1 tabindex="-1">SpaceForge Forge</h1>
+                    <p>面向本地 ComfyUI 的桌面生图控制台。</p>
+                  </div>
+                </header>
+
+                <div class="settings-section">
+                  <div class="settings-section-head"><h2>版本</h2><span>BUILD</span></div>
+                  <div class="settings-card">
+                    <div class="settings-row">
+                      <div class="settings-row-copy"><b>应用版本</b><small>当前安装版本，由应用清单注入。</small></div>
+                      <span class="settings-row-value">v0.1.1</span>
+                    </div>
+                    <div class="settings-row">
+                      <div class="settings-row-copy"><b>运行环境</b><small>Electron 45.4.1 · Chrome — · Node —</small></div>
+                      <span class="settings-row-value">DESKTOP</span>
+                    </div>
+                    <div class="settings-row">
+                      <div class="settings-row-copy"><b>更新方式</b><small>从官网下载并安装新版本；本期未启用自动更新与代码签名。</small></div>
+                      <span class="settings-row-value">手动安装</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="settings-section">
+                  <div class="settings-section-head"><h2>链接</h2><span>LINKS</span></div>
+                  <div class="settings-card">
+                    <div class="settings-row">
+                      <div class="settings-row-copy"><b>官方网站</b><small>账号、作品库与帮助文档仍在官网。</small></div>
+                      <button type="button" class="btn btn-ghost btn-sm" data-toast="将在系统浏览器打开 SpaceForge 官网"><svg class="icon"><use href="#i-external"/></svg>访问官网</button>
+                    </div>
+                    <div class="settings-row">
+                      <div class="settings-row-copy"><b>问题反馈</b><small>通过官网客服或帮助中心提交。</small></div>
+                      <button type="button" class="btn btn-ghost btn-sm" data-toast="将在系统浏览器打开帮助中心"><svg class="icon"><use href="#i-external"/></svg>帮助中心</button>
+                    </div>
+                  </div>
+                </div>
+
+                <p class="settings-footnote">SPACEFORGE FORGE · v0.1.1 · 2026.11.26</p>
+              </section>
+            </div>
+          </div>
+        </section>
+
+        <section class="signin-screen" data-signin hidden aria-label="登录 SpaceForge Forge">
+          <div class="signin-fx" aria-hidden="true"></div>
+          <main class="signin-main">
+            <section class="login-card">
+              <span class="login-corner login-corner--tl"></span><span class="login-corner login-corner--tr"></span><span class="login-corner login-corner--bl"></span><span class="login-corner login-corner--br"></span>
+              <button type="button" class="login-mode-tag" id="loginModeTag"><svg class="icon"><use href="#i-qrcode"/></svg><span>使用账号密码</span></button>
+              <div class="login-head"><p class="login-mono" id="loginMono">FORGE CLIENT // QR SIGN IN</p><h1 id="loginTitle">扫码登录工作台</h1><p class="login-sub" id="loginSub">使用 SpaceForge 手机 App 扫码，确认后即可进入桌面工作台。</p></div>
+
+              <div class="login-form-wrap" data-login-panel="qrcode">
+                <div class="login-qr"><div class="login-qr-frame"><svg id="loginQr" class="login-qr-svg" viewBox="0 0 25 25" shape-rendering="crispEdges" role="img" aria-label="登录二维码"><rect width="25" height="25" fill="#fff"/><path id="loginQrPath" fill="#08080f"/></svg><div class="login-qr-mask" id="loginQrMask" hidden><span class="login-qr-mask-code">EXPIRED</span><button type="button" class="login-qr-mask-btn" data-login-refresh>刷新二维码</button></div></div><p class="login-status" id="loginStatus">等待扫码 <span class="login-count">04:59</span></p><button class="login-refresh" type="button" data-login-refresh>刷新二维码</button></div>
+                <ol class="login-steps"><li><b>01</b><span>打开 SpaceForge 手机 App</span></li><li><b>02</b><span>扫描二维码并确认登录</span></li><li><b>03</b><span>回到桌面端自动进入工作台</span></li></ol>
+              </div>
+
+              <div class="login-form-wrap" data-login-panel="password" hidden>
+                <form class="login-form" onsubmit="return false">
+                  <div class="field login-field"><label class="field-label" for="signinEmail">邮箱 <em>EMAIL</em></label><div class="login-control"><svg class="icon login-control-icon"><use href="#i-mail"/></svg><input id="signinEmail" type="email" placeholder="name@example.com" autocomplete="username" spellcheck="false"></div></div>
+                  <div class="field login-field"><label class="field-label" for="signinPassword">密码 <em>PASSWORD</em></label><div class="login-control"><svg class="icon login-control-icon"><use href="#i-lock"/></svg><input id="signinPassword" type="password" placeholder="输入账号密码" autocomplete="current-password"><button type="button" class="login-control-action" id="passwordToggle" aria-label="显示密码"><svg class="icon"><use href="#i-eye"/></svg></button></div></div>
+                  <div class="login-mail-aux"><div class="login-remember"><button type="button" class="login-switch is-on" role="switch" aria-checked="true" data-settings-switch="记住此设备"><span></span></button><span class="login-switch-label">记住此设备</span></div><button type="button" class="login-forgot" data-toast="密码找回将在官网完成">忘记密码？</button></div>
+                  <button type="button" class="btn btn-primary btn-block login-submit" data-view-target="mfa">登录<svg class="icon"><use href="#i-arrow-right"/></svg></button>
+                </form>
+              </div>
+
+              <div class="login-form-wrap" data-login-panel="mfa" hidden><form class="login-form" onsubmit="return false"><p class="login-mfa-tip">输入验证器中的 6 位动态验证码，完成账号二次验证。</p><div class="field login-field"><label class="field-label" for="signinMfaCode">动态验证码 <em>2FA CODE</em></label><div class="login-control"><svg class="icon login-control-icon"><use href="#i-shield"/></svg><input id="signinMfaCode" type="text" maxlength="11" placeholder="000 000" autocomplete="one-time-code"></div></div><button type="button" class="login-forgot" data-login-password>返回账号密码</button><button type="button" class="btn btn-primary btn-block login-submit" data-view-target="welcome">验证并登录</button></form></div>
+
+              <div class="login-form-wrap" data-login-panel="enroll" hidden><form class="login-form" onsubmit="return false"><p class="login-mfa-tip">首次使用此账号，请先绑定验证器以保护账号。</p><div class="login-enroll-qr"><svg viewBox="0 0 25 25" shape-rendering="crispEdges" role="img" aria-label="MFA 绑定二维码"><rect width="25" height="25" fill="#fff"/><path id="enrollQrPath" fill="#08080f"/></svg></div><p class="login-mfa-tip break-all">绑定密钥：<span class="login-enroll-secret">JBSWY3DPEHPK3PXP</span><br><small>otpauth://totp/SpaceForge:jsongkey?secret=••••••••</small></p><div class="field login-field"><label class="field-label" for="signinEnrollCode">输入 6 位验证码 <em>6-DIGIT CODE</em></label><div class="login-control"><svg class="icon login-control-icon"><use href="#i-shield"/></svg><input id="signinEnrollCode" maxlength="6" placeholder="000000" autocomplete="one-time-code"></div></div><button type="button" class="login-forgot" data-login-password>返回账号密码</button><button type="button" class="btn btn-primary btn-block login-submit" data-view-target="recovery">验证并生成恢复码</button></form></div>
+
+              <div class="login-form-wrap" data-login-panel="recovery" hidden><form class="login-form" onsubmit="return false"><p class="login-mfa-tip">验证器已绑定。请将恢复码保存在安全位置；丢失验证器时可使用它们登录。</p><div class="login-enroll-codes"><span>4K7M-9Q2R</span><span>8F3N-6T1C</span><span>P5HW-2D9X</span><span>V7BJ-4L6S</span><span>M2QK-8R5A</span><span>C9TF-3N7P</span></div><button type="button" class="login-forgot" data-toast="恢复码已复制">复制恢复码</button><button type="button" class="btn btn-primary btn-block login-submit" data-view-target="welcome">我已安全保存，进入工作台</button></form></div>
+
+              <p class="login-legal">登录即表示同意 <button type="button" class="login-link" data-legal="user">用户协议</button> 与 <button type="button" class="login-link" data-legal="service">服务协议</button>。</p>
+              <p class="signin-note">注册、第三方登录与密码找回请在官网完成；凭证由系统安全存储保护。</p>
+              <footer class="signin-foot"><span class="signin-foot-secure"><i></i>SECURE STORAGE</span><span>v0.1.1 · DESKTOP</span></footer>
+            </section>
+          </main>
+        </section>
+
+        <div class="overlay-layer" id="overlayLayer" hidden>
+          <div class="ui-modal session-modal" id="workspaceEditModal" role="dialog" aria-modal="true" aria-labelledby="workspaceEditTitle" hidden>
+            <div class="ui-modal__backdrop" data-close-overlay></div><div class="ui-modal__panel ui-modal__panel--md"><span class="ui-modal__corner ui-modal__corner--tl"></span><span class="ui-modal__corner ui-modal__corner--tr"></span><span class="ui-modal__corner ui-modal__corner--bl"></span><span class="ui-modal__corner ui-modal__corner--br"></span>
+              <header class="ui-modal__header"><div class="me-modal-title"><p class="mono">WORKSPACE // EDIT</p><h2 id="workspaceEditTitle">编辑工作区</h2></div><button class="ui-modal__close" type="button" aria-label="关闭" data-close-overlay><svg class="icon"><use href="#i-close"/></svg></button></header>
+              <div class="ui-modal__body ws-page"><div class="ws-edit">
+                <section class="ws-edit-section"><p class="ws-edit-label">来源文件夹 · 主文件夹</p><div class="ws-edit-folder"><span class="ws-edit-preview"><svg class="icon"><use href="#i-sparkles"/></svg></span><span class="ws-edit-folder-name">D:\SpaceForge\workspaces\crimson-zero</span><em class="ws-edit-badge">只读</em></div></section>
+                <section class="ws-edit-section"><label class="ws-edit-label" for="workspaceName">工作区名称</label><input id="workspaceName" class="ui-control__input ws-edit-input" value="赤霄 · 角色资产" maxlength="40"></section>
+                <section class="ws-edit-section"><p class="ws-edit-label">工作区图标</p><div class="ws-edit-icons" role="radiogroup"><button class="ws-edit-icon is-active" role="radio" aria-checked="true" aria-label="火花"><svg class="icon"><use href="#i-sparkles"/></svg></button><button class="ws-edit-icon" role="radio" aria-checked="false" aria-label="图片"><svg class="icon"><use href="#i-image"/></svg></button><button class="ws-edit-icon" role="radio" aria-checked="false" aria-label="档案"><svg class="icon"><use href="#i-layers"/></svg></button><button class="ws-edit-icon" role="radio" aria-checked="false" aria-label="角色"><svg class="icon"><use href="#i-user"/></svg></button><button class="ws-edit-icon" role="radio" aria-checked="false" aria-label="电脑"><svg class="icon"><use href="#i-ws-pc"/></svg></button><button class="ws-edit-icon" role="radio" aria-checked="false" aria-label="立方体"><svg class="icon"><use href="#i-box"/></svg></button><button class="ws-edit-icon" role="radio" aria-checked="false" aria-label="文件夹"><svg class="icon"><use href="#i-folder"/></svg></button><button class="ws-edit-icon" role="radio" aria-checked="false" aria-label="闪光"><svg class="icon"><use href="#i-sparkles"/></svg></button></div></section>
+                <section class="ws-edit-section"><p class="ws-edit-label">标识颜色</p><div class="ws-edit-colors" role="radiogroup"><button class="ws-edit-swatch is-active" style="--swatch:#ff5964" role="radio" aria-checked="true" aria-label="绯红"></button><button class="ws-edit-swatch" style="--swatch:#47d7e8" role="radio" aria-checked="false" aria-label="青色"></button><button class="ws-edit-swatch" style="--swatch:#b2f36b" role="radio" aria-checked="false" aria-label="绿色"></button><button class="ws-edit-swatch" style="--swatch:#9c8cff" role="radio" aria-checked="false" aria-label="紫色"></button><button class="ws-edit-swatch" style="--swatch:#f4bf50" role="radio" aria-checked="false" aria-label="金色"></button></div></section>
+              </div></div>
+              <footer class="ui-modal__footer ws-edit-footer"><button class="btn btn-sm ws-btn-danger" type="button" data-toast="工作区已封存" data-close-overlay>封存工作区</button><div class="ws-edit-footer-actions"><button class="btn btn-ghost btn-sm" type="button" data-close-overlay>取消</button><button class="btn btn-primary btn-sm" type="button" data-toast="工作区已保存" data-close-overlay>保存</button></div></footer>
+            </div>
+          </div>
+
+          <div class="ui-modal session-modal" id="membershipModal" role="dialog" aria-modal="true" aria-labelledby="membershipTitle" hidden>
+            <div class="ui-modal__backdrop" data-close-overlay></div><div class="ui-modal__panel ui-modal__panel--sm"><span class="ui-modal__corner ui-modal__corner--tl"></span><span class="ui-modal__corner ui-modal__corner--tr"></span><span class="ui-modal__corner ui-modal__corner--bl"></span><span class="ui-modal__corner ui-modal__corner--br"></span>
+              <header class="ui-modal__header"><div class="me-modal-title"><p class="mono">MEMBERSHIP // LICENSE</p><h2 id="membershipTitle">需要有效会员</h2></div><button class="ui-modal__close" type="button" aria-label="关闭" data-close-overlay><svg class="icon"><use href="#i-close"/></svg></button></header>
+              <div class="ui-modal__body"><p class="ws-delete-copy">当前账号暂无此操作权限。可重新检查会员与设备状态，或前往官网查看会员方案。</p><div class="settings-note">许可到期、设备校验与离线检测失败时也会显示此弹窗。</div></div>
+              <footer class="ui-modal__footer"><button class="btn btn-ghost btn-sm" type="button" data-close-overlay>稍后再说</button><button class="btn btn-primary btn-sm" type="button" data-toast="正在重新检查会员状态">重新检查</button></footer>
+            </div>
+          </div>
+
+          <div class="ui-modal session-modal" id="legalModal" role="dialog" aria-modal="true" aria-labelledby="legalTitle" hidden>
+            <div class="ui-modal__backdrop" data-close-overlay></div><div class="ui-modal__panel ui-modal__panel--lg"><span class="ui-modal__corner ui-modal__corner--tl"></span><span class="ui-modal__corner ui-modal__corner--tr"></span><span class="ui-modal__corner ui-modal__corner--bl"></span><span class="ui-modal__corner ui-modal__corner--br"></span>
+              <header class="ui-modal__header"><div class="me-modal-title"><p class="mono">LEGAL // 2026.11.18</p><h2 id="legalTitle">用户协议</h2></div><button class="ui-modal__close" type="button" aria-label="关闭" data-close-overlay><svg class="icon"><use href="#i-close"/></svg></button></header>
+              <div class="ui-modal__body login-legal-doc"><p class="login-legal-summary">请阅读并同意使用 SpaceForge 服务所需遵守的条款。</p><section><h3>账号与安全</h3><p>你应妥善保管账号凭证与恢复码，并对使用账号进行的操作负责。</p></section><section><h3>内容与版权</h3><p>你保留合法生成内容的权利，并应确保上传内容不侵犯第三方权益。</p></section><section><h3>服务与隐私</h3><p>桌面端优先在本机处理会话；登录、会员与云端能力按官网隐私政策处理。</p></section></div>
+              <footer class="ui-modal__footer"><button class="btn btn-primary btn-sm" type="button" data-close-overlay>我已阅读</button></footer>
+            </div>
+          </div>
+
+          <div class="ui-modal session-modal" id="deleteModal" role="dialog" aria-modal="true" aria-labelledby="deleteTitle" hidden>
+            <div class="ui-modal__backdrop" data-close-overlay></div>
+            <div class="ui-modal__panel ui-modal__panel--sm">
+              <span class="ui-modal__corner ui-modal__corner--tl"></span><span class="ui-modal__corner ui-modal__corner--tr"></span><span class="ui-modal__corner ui-modal__corner--bl"></span><span class="ui-modal__corner ui-modal__corner--br"></span>
+              <header class="ui-modal__header">
+                <div class="me-modal-title"><p class="mono">SESSION // DELETE</p><h2 id="deleteTitle">删除会话</h2></div>
+                <button class="ui-modal__close" type="button" aria-label="关闭弹窗" data-close-overlay><svg class="icon"><use href="#i-close"/></svg></button>
+              </header>
+              <div class="ui-modal__body">
+                <p class="ws-delete-copy">确定删除会话「<b>赤霄·零式角色设定</b>」？删除后该会话不再出现在工作台，操作不可撤销。</p>
+              </div>
+              <footer class="ui-modal__footer">
+                <button class="btn btn-ghost btn-sm" type="button" data-close-overlay>取消</button>
+                <button class="btn btn-sm ws-btn-danger" type="button" data-toast="会话已删除" data-close-overlay>删除</button>
+              </footer>
+            </div>
+          </div>
+
+          <div class="ui-modal session-modal upload-modal" id="uploadModal" role="dialog" aria-modal="true" aria-labelledby="uploadTitle" hidden>
+            <div class="ui-modal__backdrop" data-close-overlay></div>
+            <div class="ui-modal__panel ui-modal__panel--lg">
+              <span class="ui-modal__corner ui-modal__corner--tl"></span><span class="ui-modal__corner ui-modal__corner--tr"></span><span class="ui-modal__corner ui-modal__corner--bl"></span><span class="ui-modal__corner ui-modal__corner--br"></span>
+              <header class="ui-modal__header">
+                <div class="me-modal-title"><p class="mono">ARCHIVE // UPLOAD</p><h2 id="uploadTitle">上传档案</h2></div>
+                <button class="ui-modal__close" type="button" aria-label="关闭弹窗" data-close-overlay><svg class="icon"><use href="#i-close"/></svg></button>
+              </header>
+              <div class="ui-modal__body upload-body">
+                <form class="upload-form" onsubmit="return false">
+                  <div class="upload-top">
+                    <div class="upload-main-field">
+                      <label class="field-label">主视觉 <em>MAIN IMAGE · 必填</em></label>
+                      <div class="upload-drop">
+                        <img src="assets/images/hero.jpg" alt="主视觉档案预览">
+                        <div class="upload-drop-overlay"><span>MAIN VISUAL</span><b>crimson-zero-hero.png</b><small>1024 × 1536 · JPG</small></div>
+                      </div>
+                    </div>
+                    <div class="upload-fields">
+                      <div class="upload-grid-2">
+                        <label class="upload-field"><span>作品名称 <em>必填</em></span><input type="text" value="赤霄·零式"></label>
+                        <label class="upload-field"><span>英文代号</span><input type="text" value="CRIMSON ZERO // MK-III"></label>
+                      </div>
+                      <label class="upload-field"><span>一句话标语</span><input type="text" value="以绯红为刃，在钢铁雨季里苏醒。"></label>
+                      <div class="upload-grid-3">
+                        <label class="upload-field"><span>分类</span><button type="button" class="upload-select">角色<svg class="icon"><use href="#i-chevron-down"/></svg></button></label>
+                        <label class="upload-field"><span>风格</span><button type="button" class="upload-select">赛博东方<svg class="icon"><use href="#i-chevron-down"/></svg></button></label>
+                        <label class="upload-field"><span>获取方式</span><button type="button" class="upload-select">免费（登录可下载）<svg class="icon"><use href="#i-chevron-down"/></svg></button></label>
+                      </div>
+                    </div>
+                  </div>
+                  <p class="upload-note">免费作品也需登录后下载；VIP/SVIP 作品仅对应有效会员或已兑换用户可下载。当前运营账号已具备投稿资格。</p>
+                  <div class="upload-grid-2">
+                    <label class="upload-field"><span>标签 <em>逗号分隔</em></span><input type="text" value="赛博武士, 角色设定, 三视图"></label>
+                    <label class="upload-field"><span>工作流</span><button type="button" class="upload-select upload-file"><svg class="icon"><use href="#i-file"/></svg>crimson-zero-v3.2.json<small>18 KB</small></button></label>
+                  </div>
+                  <label class="upload-field"><span>作品描述</span><textarea rows="2">白发动能装甲女武士，绯红破损长袍与黑金机械义体。档案包含主视觉、三视图与部件解构，统一使用雨夜机库光线与电影级逆光。</textarea></label>
+                  <div class="upload-sheet-row">
+                    <div class="upload-sheet"><img src="assets/images/turnaround.jpg" alt="三视图"><span><b>三视图</b><small>TURNAROUND</small></span><em>已就绪</em></div>
+                    <div class="upload-sheet"><img src="assets/images/breakdown.jpg" alt="解构图"><span><b>解构图</b><small>BREAKDOWN</small></span><em>已就绪</em></div>
+                  </div>
+                </form>
+              </div>
+              <footer class="ui-modal__footer">
+                <button class="btn btn-ghost btn-sm" type="button" data-close-overlay>取消</button>
+                <button class="btn btn-primary btn-sm" type="button" data-toast="档案已提交审核" data-close-overlay>上传档案</button>
+              </footer>
+            </div>
+          </div>
+        </div>
+
+        <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="图片预览" aria-hidden="true" hidden>
+          <button class="lightbox-close" type="button" aria-label="关闭预览" data-close-lightbox><svg class="icon"><use href="#i-close"/></svg></button>
+          <button class="lightbox-nav prev" type="button" aria-label="上一张" data-lightbox-step="-1"><svg class="icon"><use href="#i-chevron-left"/></svg></button>
+          <figure class="lightbox-figure">
+            <img class="lightbox-img" id="lightboxImage" src="assets/images/hero.jpg" alt="赤霄·零式主视觉生成结果">
+            <figcaption class="lightbox-caption"><span id="lightboxCaption">文生图 · 01</span><span class="mono" id="lightboxCounter">01 / 03</span></figcaption>
+          </figure>
+          <button class="lightbox-nav next" type="button" aria-label="下一张" data-lightbox-step="1"><svg class="icon"><use href="#i-chevron-right"/></svg></button>
+        </div>
+
+        <div class="proto-toast" id="protoToast" role="status" aria-live="polite"><svg class="icon"><use href="#i-check"/></svg><span></span></div>
+      </div>
+    </div>
+
+    <footer class="design-footer">
+      <span>SPACEFORGE FORGE · 工作台桌面客户端</span>
+      <span>静态高保真原型，仅用于评审；交互状态为演示数据。</span>
+      <span>IMPLEMENTATION SYNC · v0.1.1 · 2026.11.26</span>
+    </footer>
+  </div>
+
+  <script src="assets/app.js"></script>
+</body>
+</html>
