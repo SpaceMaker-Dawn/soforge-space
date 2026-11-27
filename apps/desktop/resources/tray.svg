@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none" role="img" aria-label="SpaceForge Archive">
+  <title>SpaceForge Archive · 简化版（≤32px favicon / 状态栏）
+  </title>
+  <defs>
+    <linearGradient id="smBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#16163A"/>
+      <stop offset="1" stop-color="#05050D"/>
+    </linearGradient>
+    <linearGradient id="smFrame" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#7CF9FF"/>
+      <stop offset=".5" stop-color="#00F0FF"/>
+      <stop offset="1" stop-color="#FF2D95"/>
+    </linearGradient>
+    <linearGradient id="smCore" x1="19" y1="17" x2="45" y2="47" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#C6FEFF"/>
+      <stop offset=".42" stop-color="#00F0FF"/>
+      <stop offset="1" stop-color="#FF2D95"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#smBg)"/>
+  <!-- 外框加粗，保证 16px 下可辨 -->
+    <path d="M21 7h22l14 14v22L43 57H21L7 43V21z" stroke="url(#smFrame)" stroke-width="4" stroke-linejoin="round"/>
+    <!-- 核心放大 -->
+      <path d="M32 15 48 32 32 49 16 32z" fill="url(#smCore)"/>
+      <path d="M32 15v34L16 32z" fill="#04040C" opacity=".26"/>
+      <path d="M32 15 48 32 32 32z" fill="#FFFFFF" opacity=".2"/>
+    </svg>

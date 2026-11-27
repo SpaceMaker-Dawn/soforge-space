@@ -1,0 +1,21 @@
+.settings-plugins-row {
+  align-items: flex-start;
+}
+
+.settings-plugins-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.settings-plugins-error {
+  color: var(--danger-6, #d4380d);
+}
+
+.settings-plugins-safe {
+  border-color: var(--warning-5, #d48806);
+}
+
+.settings-plugins-empty {
+  opacity: 0.8;
+}

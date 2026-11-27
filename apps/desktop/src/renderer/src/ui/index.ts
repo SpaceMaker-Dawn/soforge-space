@@ -1,0 +1,7 @@
+export { ContributionHost } from './ContributionHost'
+export { DefaultShell } from './DefaultShell'
+export { ErrorBoundary } from './ErrorBoundary'
+export { Icon } from './Icon'
+export { RenderRegion } from './RenderRegion'
+export { ShellHost, type ShellViewProps } from './ShellHost'
+export { SlotHost } from './SlotHost'

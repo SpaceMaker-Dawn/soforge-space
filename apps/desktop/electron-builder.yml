@@ -1,0 +1,22 @@
+appId: cn.krado.spaceforge.forge
+productName: SoForge Harness
+directories:
+  buildResources: build
+  output: ../../dist/desktop
+files:
+  - out/**/*
+  - resources/**/*
+  - package.json
+asar: true
+win:
+  icon: resources/icon.ico
+  target:
+    - target: nsis
+      arch:
+        - x64
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  shortcutName: SoForge Harness

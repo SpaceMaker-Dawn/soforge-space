@@ -1,0 +1,62 @@
+/**
+ * 开发态反向代理：与 deploy/gateway/Caddyfile 的分流逐条一致（1030）。
+ *
+ * account：平台认证、账号安全、会话、社交绑定、账号管理与平台 JWKS。
+ * oauth2：标准 OAuth2、开发者应用、授权管理与同意页（可选服务）。
+ * business：角色/权限、业务用户、资料、资产、评论与运营。
+ */
+
+/** account 在开发机上的监听地址 */
+export const ACCOUNT_ORIGIN = 'http://localhost:8081'
+/** oauth2 在开发机上的监听地址 */
+export const OAUTH2_ORIGIN = 'http://localhost:8082'
+/** 业务服务在开发机上的监听地址 */
+export const BUSINESS_ORIGIN = 'http://localhost:8080'
+
+/** 先于 account/oauth2 前缀命中的业务路径 */
+export const BUSINESS_OVERRIDES = [
+  '/api/v1/admin/users',
+  '/api/v1/user/permissions',
+]
+
+/** account 服务前缀 */
+export const ACCOUNT_PREFIXES = [
+  '/api/v1/auth',
+  '/api/v1/user/security',
+  '/api/v1/user/sessions',
+  '/api/v1/user/account',
+  '/api/v1/user/social',
+  '/api/v1/admin/account',
+  '/api/v1/admin/social',
+  '/api/v1/admin/system/security-policy',
+  '/.well-known/jwks.json',
+]
+
+/** oauth2 服务前缀（顺序敏感：/oauth/ 先于 /api） */
+export const OAUTH2_PREFIXES = [
+  '/oauth/',
+  '/api/v1/oauth',
+  '/api/v1/user/oauth',
+  '/api/v1/admin/oauth',
+  '/api/v1/developer',
+]
+
+const rule = (target) => ({ target, changeOrigin: true, secure: false, ws: true })
+
+/**
+ * 生成 vite server.proxy 配置。
+ * @param {{ account?: string, oauth2?: string, business?: string }} origins 覆盖默认上游
+ */
+export function devProxy(origins = {}) {
+  const account = origins.account || process.env.VITE_DEV_ACCOUNT_ORIGIN || ACCOUNT_ORIGIN
+  const oauth2 = origins.oauth2 || process.env.VITE_DEV_OAUTH2_ORIGIN || OAUTH2_ORIGIN
+  const business = origins.business || process.env.VITE_DEV_BUSINESS_ORIGIN || BUSINESS_ORIGIN
+  /** @type {Record<string, ReturnType<typeof rule>>} */
+  const proxy = {}
+  for (const context of BUSINESS_OVERRIDES) proxy[context] = rule(business)
+  for (const prefix of ACCOUNT_PREFIXES) proxy[prefix] = rule(account)
+  for (const prefix of OAUTH2_PREFIXES) proxy[prefix] = rule(oauth2)
+  proxy['/api'] = rule(business)
+  proxy['/files'] = rule(business)
+  return proxy
+}

@@ -1,0 +1,9 @@
+{
+  "id": "compact-shell",
+  "name": "Compact Shell",
+  "version": "0.1.0",
+  "apiVersion": 1,
+  "main": "main.js",
+  "description": "组合全部区域为紧凑布局，用于验证外壳替换与回退",
+  "permissions": ["ui.shell", "ui.style"]
+}

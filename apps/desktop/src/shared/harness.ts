@@ -1,0 +1,108 @@
+export const HARNESS_PROTOCOL_VERSIONS = [
+  '2025-03-26',
+  '2025-06-18',
+  '2025-11-25',
+  '2026-07-28',
+] as const
+
+export type HarnessProtocolVersion = (typeof HARNESS_PROTOCOL_VERSIONS)[number]
+export type HarnessRunStatus = 'queued' | 'running' | 'succeeded' | 'failed' | 'cancelled'
+export type HarnessSkillKind = 'builtin' | 'custom'
+export type HarnessErrorCode =
+  | 'invalid_arguments'
+  | 'not_authenticated'
+  | 'access_denied'
+  | 'skill_disabled'
+  | 'permission_denied'
+  | 'run_limit'
+  | 'engine_offline'
+  | 'run_not_found'
+  | 'forbidden'
+  | 'execution_failed'
+
+export interface HarnessReferenceInput {
+  name: string
+  mimeType: string
+  dataBase64: string
+}
+
+export interface HarnessInvokeArguments {
+  skillId: string
+  prompt: string
+  negativePrompt?: string
+  count?: number
+  ratio?: string
+  seed?: string
+  steps?: number
+  cfg?: number
+  reference?: HarnessReferenceInput
+  params?: Record<string, number | string | boolean>
+}
+
+export interface HarnessSkillParameter {
+  id: string
+  kind: 'number' | 'text' | 'boolean' | 'image'
+  label: string
+  min?: number
+  max?: number
+  step?: number
+  suggestions?: string[]
+}
+
+export interface HarnessSkillDescriptor {
+  skillId: string
+  kind: HarnessSkillKind
+  name: string
+  description: string
+  acceptsReference: boolean
+  parameters: HarnessSkillParameter[]
+}
+
+export interface HarnessImageResult {
+  index: number
+  filename: string
+  subfolder: string
+  type: string
+  mimeType: string
+  url: string
+}
+
+export interface HarnessRunError {
+  code: HarnessErrorCode
+  message: string
+}
+
+export interface HarnessRunSnapshot {
+  runId: string
+  skillId: string
+  status: HarnessRunStatus
+  progress: number
+  step: number
+  steps: number
+  stage?: 'upload' | 'generate' | 'main' | 'turnaround' | 'breakdown'
+  stageIndex?: number
+  promptId?: string
+  images: HarnessImageResult[]
+  error?: HarnessRunError
+}
+
+export interface HarnessAuditEntry {
+  time: string
+  client: string
+  tool: string
+  skillId?: string
+  runId?: string
+  confirmation?: 'allowed' | 'denied'
+  status?: HarnessRunStatus
+  errorCode?: HarnessErrorCode
+}
+
+export class HarnessToolError extends Error {
+  readonly code: HarnessErrorCode
+
+  constructor(code: HarnessErrorCode, message: string) {
+    super(message)
+    this.name = 'HarnessToolError'
+    this.code = code
+  }
+}

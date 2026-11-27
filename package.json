@@ -1,0 +1,20 @@
+{
+  "name": "soforge-space",
+  "version": "0.0.0",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace=@spaceforge/react-ui --",
+    "dev:desktop": "npm run dev --workspace=@spaceforge/desktop --",
+    "dev:desktop:web": "npm run dev:web --workspace=@spaceforge/desktop --",
+    "preview": "npm run preview --workspace=@spaceforge/react-ui --",
+    "build": "npm run build --workspaces --if-present --",
+    "build:playground": "npm run build:playground --workspace=@spaceforge/react-ui --",
+    "test": "npm test --workspaces --if-present --",
+    "test:watch": "npm run test:watch --workspace=@spaceforge/react-ui --",
+    "typecheck": "npm run typecheck --workspaces --if-present --"
+  }
+}

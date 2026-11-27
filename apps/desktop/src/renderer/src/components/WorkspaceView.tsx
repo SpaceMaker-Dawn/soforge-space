@@ -1,0 +1,2372 @@
+import {
+  forwardRef,
+  useCallback,
+  useEffect,
+  useImperativeHandle,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type RefObject,
+} from 'react'
+import { useStore } from '@/runtime'
+import { useI18n } from '@/i18n'
+import { getApiConfig } from '@/api/request'
+import { resolveMediaUrl } from '@/api/media'
+import * as workspaceApi from '@/api/workspace'
+import { createWorkspaceSync, type WorkspaceSyncSummary } from '@/workspace/data/workspaceSync'
+import { useAccountAvatar } from '@/services/avatar'
+import { authStore, currentRole } from '@/services/auth'
+import {
+  applyProgressEvent,
+  checkRunStart,
+  formatDuration,
+  isRunLive,
+  MAX_CONCURRENT_RUNS,
+  promptSummary,
+  reconcileInterruptedMessages,
+  sanitizeFileName,
+  sessionGroup,
+  sortWorkspaces as sortWorkspaceRecords,
+} from '@/core'
+import {
+  addWorkspace,
+  archiveWorkspace,
+  ensureDefaultWorkspace,
+  hasDesktopBridge,
+  listWorkspaces,
+  putThumbnail,
+  reportRunningTasks,
+  restoreWorkspace,
+  saveImageUrls,
+  saveWorkspaceOutput,
+  updateWorkspace,
+} from '@/services/desktop'
+import { engineStateStore, probeEngine } from '@/services/engine'
+import {
+  prefsService,
+  readLastSession,
+  readLastWorkspace,
+  readRailWidth,
+  writeLastSession,
+  writeLastWorkspace,
+  writeRailWidth,
+} from '@/services/prefs'
+import {
+  customSkillsStore,
+  enabledSkillEntries,
+  loadSkillSettings,
+  skillSettingsStore,
+  skillTitle,
+  useCustomSkills,
+  useSkillSettings,
+} from '@/services/skills'
+import { showToast } from '@/services/toast'
+import { ArchiveUploadModal } from '@/components/workspace/ArchiveUploadModal'
+import { DeleteSessionModal } from '@/components/workspace/DeleteSessionModal'
+import { ImageLightbox, type LightboxItem } from '@/components/workspace/ImageLightbox'
+import { WorkspaceEditModal, type WorkspaceEditPatch } from '@/components/workspace/WorkspaceEditModal'
+import { WorkspaceStageHeader } from '@/components/workspace/WorkspaceStageHeader'
+import { WorkspaceThread } from '@/components/workspace/WorkspaceThread'
+import { WorkspaceWelcome } from '@/components/workspace/WorkspaceWelcome'
+import {
+  WorkspaceContextMenus,
+  type SessionMenuState,
+  type WorkspaceMenuState,
+} from '@/components/workspace/WorkspaceContextMenus'
+import { WorkspaceComposer, type WorkspaceComposerHandle } from '@/components/WorkspaceComposer'
+import { WorkspaceRail, type WorkspaceRailHandle } from '@/components/WorkspaceRail'
+import { WorkspaceLayout } from '@/layouts'
+import {
+  comfyViewUrl,
+  runComfyWorkflow,
+  stopComfyPrompt,
+  uploadComfyImage,
+} from '@/workspace/data/comfyClient'
+import { comfyEndpointValue } from '@/workspace/data/config'
+import { thumbnailUrl, workspaceFileUrl } from '@/workspace/data/media'
+import type { WorkspaceSessionStore } from '@/workspace/data/sessionStore'
+import { prepareWorkflow } from '@/workspace/data/workflows'
+import type {
+  ComfyInvocationMode,
+  GenerationRequest,
+  StageState,
+  WorkspaceFileSource,
+  WorkspaceGenerationMessage,
+  WorkspaceGenerationMessageDoc,
+  WorkspaceImage,
+  WorkspaceImageDoc,
+  WorkspaceMessage,
+  WorkspaceMessageDoc,
+  WorkspaceModeId,
+  WorkspaceRecord,
+  WorkspaceReference,
+  WorkspaceRequestDoc,
+  WorkspaceSession,
+  WorkspaceSessionDoc,
+  WorkspaceSyncState,
+  WorkspaceUserMessageDoc,
+} from '@/workspace/types'
+import {
+  copyPlainText,
+  createImageThumbnail,
+  createUlid,
+  formatDate,
+  imageAltText,
+  imageLabelText,
+} from '@/workspace/utils'
+
+export interface WorkspaceViewHandle {
+  newSession(): void
+  stopForQuit(): Promise<void>
+}
+
+interface WorkspaceViewProps {
+  store: WorkspaceSessionStore
+  userId: string
+  memberActive: boolean
+  visible?: boolean
+  onOpenSettings: (section?: 'profile' | 'general' | 'appearance' | 'skills' | 'connection') => void
+  onLogout: () => void
+  onTitle: (title: string) => void
+  onStats: (payload: { sessions: number; archived: number; bytes: number }) => void
+  onMembershipRequired: () => void
+}
+
+interface WorkspaceRun {
+  sessionId: string
+  workspaceId: string
+  generationId: string
+  controller: AbortController
+  promptId: string | null
+  labelKey: string
+  /** 已结算：消息状态与登记表都已收敛，晚到的传输结果不再回写 */
+  settled: boolean
+}
+
+interface UploadSource {
+  src: string
+  name?: string
+}
+
+interface ViewHandlers {
+  loadSessions: () => Promise<void>
+  bindStageScroller: () => void
+  updateScrollCue: () => void
+  onDocumentPointerDown: (event: PointerEvent) => void
+  onWindowResize: () => void
+  onKeydown: (event: KeyboardEvent) => void
+  onOnline: () => void
+}
+
+const SESSION_MENU_WIDTH = 168
+const WORKSPACE_MENU_WIDTH = 176
+const SCROLL_CUE_DISTANCE = 140
+
+function useLive<T>(initial: T): [T, (next: T) => void, RefObject<T>] {
+  const [value, setValue] = useState<T>(initial)
+  const ref = useRef<T>(initial)
+  const update = useCallback((next: T) => {
+    ref.current = next
+    setValue(next)
+  }, [])
+  return [value, update, ref]
+}
+
+export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>(
+  function WorkspaceView(
+    {
+      store,
+      userId,
+      memberActive,
+      visible = true,
+      onOpenSettings,
+      onLogout,
+      onTitle,
+      onStats,
+      onMembershipRequired,
+    },
+    ref,
+  ) {
+    const { t } = useI18n()
+    const auth = useStore(authStore)
+    useSkillSettings()
+    useCustomSkills()
+    const { avatarUrl: accountAvatar } = useAccountAvatar()
+
+    const storeRef = useRef(store)
+    storeRef.current = store
+    const userIdRef = useRef(userId)
+    userIdRef.current = userId
+    const memberActiveRef = useRef(memberActive)
+    memberActiveRef.current = memberActive
+
+    const [messages, setMessages, messagesRef] = useLive<WorkspaceMessage[]>([])
+    const [threadDate, setThreadDate] = useLive(formatDate())
+    const [workspaces, setWorkspaces, workspacesRef] = useLive<WorkspaceRecord[]>([])
+    const [activeWorkspaceId, setActiveWorkspaceId, activeWorkspaceIdRef] = useLive<string | null>(null)
+    const [sessions, setSessions, sessionsRef] = useLive<WorkspaceSession[]>([])
+    const [activeSessionId, setActiveSessionId, activeSessionIdRef] = useLive<string | null>(null)
+    const [view, setView, viewRef] = useLive<'thread' | 'welcome'>('welcome')
+    const [stageTitleText, setStageTitleText] = useLive<string | null>(null)
+    const [stageState, setStageState] = useLive<StageState | null>(null)
+    const [prompt, setPrompt, promptRef] = useLive('')
+    const [mode, setMode, modeRef] = useLive<WorkspaceModeId>('t2i')
+    const [invocation] = useState<ComfyInvocationMode>('local')
+    const [deleteTarget, setDeleteTarget, deleteTargetRef] = useLive<WorkspaceSession | null>(null)
+    const [deleting, setDeleting, deletingRef] = useLive(false)
+    const [uploadOpen, setUploadOpen] = useLive(false)
+    const [uploadSources, setUploadSources] = useLive<UploadSource[]>([])
+    const [lightboxIndex, setLightboxIndex, lightboxIndexRef] = useLive<number | null>(null)
+    const [showScrollCue, setShowScrollCue] = useLive(false)
+    const [syncing, setSyncing] = useLive(false)
+    const [editTarget, setEditTarget, editTargetRef] = useLive<WorkspaceRecord | null>(null)
+    const [savingWorkspace, setSavingWorkspace, savingWorkspaceRef] = useLive(false)
+    const [sessionMenu, setSessionMenu, sessionMenuRef] = useLive<SessionMenuState>({
+      open: false,
+      x: 0,
+      y: 0,
+      session: null,
+    })
+    const [workspaceMenu, setWorkspaceMenu, workspaceMenuRef] = useLive<WorkspaceMenuState>({
+      open: false,
+      x: 0,
+      y: 0,
+      workspace: null,
+    })
+    const [railWidth, setRailWidth] = useLive<number>(useMemo(readRailWidth, []))
+    const [tick, setTick] = useState(0)
+
+    const bump = useCallback(() => setTick((value) => value + 1), [])
+
+    const runsRef = useRef(new Map<string, WorkspaceRun>())
+    const sessionMessagesRef = useRef(new Map<string, WorkspaceMessage[]>())
+    const requestsRef = useRef(new Map<string, GenerationRequest>())
+    const objectUrlsRef = useRef(new Set<string>())
+    const sessionRevisionsRef = useRef(new Map<string, number>())
+    const sessionSyncStatesRef = useRef(new Map<string, WorkspaceSyncState>())
+    const searchIndexRef = useRef<Record<string, string>>({})
+    const saveQueueRef = useRef<Promise<void>>(Promise.resolve())
+    const storageWarnedRef = useRef(false)
+    const disposedRef = useRef(false)
+    const syncEngineRef = useRef<ReturnType<typeof createWorkspaceSync> | null>(null)
+    const initialSyncTimerRef = useRef<number | null>(null)
+    const scrollListenElementRef = useRef<HTMLElement | null>(null)
+    const stageBodyRef = useRef<HTMLDivElement | null>(null)
+    const railRef = useRef<WorkspaceRailHandle | null>(null)
+    const composerRef = useRef<WorkspaceComposerHandle | null>(null)
+
+    function commitMessages() {
+      setMessages([...messagesRef.current])
+    }
+
+    function commitSessions() {
+      setSessions([...sessionsRef.current])
+    }
+
+    const accountName =
+      auth.profile?.nickname ||
+      auth.session?.user.nickname ||
+      auth.profile?.email?.split('@')[0] ||
+      auth.session?.user.email?.split('@')[0] ||
+      'FORGE'
+    const accountEmail = auth.profile?.email || auth.session?.user.email || ''
+    const accountRole = currentRole()
+    const operator = accountName.toUpperCase()
+    const canUploadArchive = accountRole === 'operator'
+    const stageTitle = stageTitleText ?? skillTitle(mode)
+    const stageCrumb =
+      view === 'welcome' ? 'WORKSPACE / NEW SESSION' : `WORKSPACE / ${modeTag(mode)}`
+
+    const liveRunCountValue = useMemo(() => countLiveRuns(), [tick])
+    const runningIds = useMemo(
+      () =>
+        [...runsRef.current.values()]
+          .filter((run) => runIsLive(run))
+          .map((run) => run.sessionId),
+      [tick],
+    )
+    const activeRun = useMemo(
+      () => liveRunOf(activeSessionId),
+      [tick, activeSessionId],
+    )
+    const running = Boolean(activeRun)
+
+    const activeGeneration = useMemo(() => {
+      for (let index = messages.length - 1; index >= 0; index -= 1) {
+        const message = messages[index]
+        if (message?.kind === 'generation' && message.status === 'running') return message
+      }
+      return null
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [messages, tick])
+    const runProgress = activeGeneration?.progress ?? 0
+    const runStep = activeGeneration?.step ?? 0
+    const runSteps = activeGeneration?.steps ?? 0
+    const runCount = activeGeneration?.count ?? 0
+    const runStage = (activeGeneration?.stageIndex ?? 0) + 1
+    const runArchive = activeGeneration?.mode === 'archive'
+    const gallery = useMemo<LightboxItem[]>(() => buildGallery(messages), [messages, tick])
+
+    const styleVars = useMemo<CSSProperties>(() => {
+      const vars = { '--rail-w': `${railWidth}px` } as CSSProperties
+      return visible === false ? { ...vars, display: 'none' } : vars
+    }, [railWidth, visible])
+
+    const enabledSignature = enabledSkillEntries()
+      .map((entry) => entry.id)
+      .join('|')
+    const enabledSignatureRef = useRef(enabledSignature)
+
+    const reportedRunsRef = useRef(liveRunCountValue)
+    const memberActivePrevRef = useRef(memberActive)
+
+    useEffect(() => {
+      onTitle(stageTitle)
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [stageTitle])
+
+    useEffect(() => {
+      if (reportedRunsRef.current === liveRunCountValue) return
+      reportedRunsRef.current = liveRunCountValue
+      void reportRunningTasks(liveRunCountValue)
+    }, [liveRunCountValue])
+
+    useEffect(() => {
+      const frame = requestAnimationFrame(() => {
+        bindStageScroller()
+        updateScrollCue()
+      })
+      return () => cancelAnimationFrame(frame)
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [view])
+
+    useEffect(() => {
+      const frame = requestAnimationFrame(updateScrollCue)
+      return () => cancelAnimationFrame(frame)
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [messages.length])
+
+    useEffect(() => {
+      const previous = memberActivePrevRef.current
+      memberActivePrevRef.current = memberActive
+      if (previous === memberActive) return
+      if (!hasDesktopBridge() || !storeRef.current.persistent) return
+      if (memberActive) {
+        if (!syncEngineRef.current) openSyncEngine()
+        return
+      }
+      closeSyncEngine()
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [memberActive])
+
+    useEffect(() => {
+      if (enabledSignatureRef.current === enabledSignature) return
+      enabledSignatureRef.current = enabledSignature
+      const entries = enabledSkillEntries()
+      if (!entries.length) return
+      if (!entries.some((entry) => entry.id === modeRef.current)) {
+        selectMode(entries[0]!.id)
+      }
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [enabledSignature])
+
+    const handlersRef = useRef<ViewHandlers | null>(null)
+    handlersRef.current = {
+      loadSessions,
+      bindStageScroller,
+      updateScrollCue,
+      onDocumentPointerDown,
+      onWindowResize,
+      onKeydown,
+      onOnline,
+    }
+
+    const pointerListenerRef = useRef((event: PointerEvent) => {
+      handlersRef.current?.onDocumentPointerDown(event)
+    })
+    const keyListenerRef = useRef((event: KeyboardEvent) => {
+      handlersRef.current?.onKeydown(event)
+    })
+    const resizeListenerRef = useRef(() => {
+      handlersRef.current?.onWindowResize()
+    })
+    const onlineListenerRef = useRef(() => {
+      handlersRef.current?.onOnline()
+    })
+    const scrollListenerRef = useRef(() => {
+      handlersRef.current?.updateScrollCue()
+    })
+
+    useEffect(() => {
+      disposedRef.current = false
+      document.addEventListener('pointerdown', pointerListenerRef.current, true)
+      window.addEventListener('keydown', keyListenerRef.current)
+      window.addEventListener('resize', resizeListenerRef.current)
+      window.addEventListener('online', onlineListenerRef.current)
+      const frame = requestAnimationFrame(() => handlersRef.current?.bindStageScroller())
+      void handlersRef.current?.loadSessions()
+      return () => {
+        disposedRef.current = true
+        cancelAnimationFrame(frame)
+        scrollListenElementRef.current?.removeEventListener('scroll', scrollListenerRef.current)
+        scrollListenElementRef.current = null
+        document.removeEventListener('pointerdown', pointerListenerRef.current, true)
+        window.removeEventListener('keydown', keyListenerRef.current)
+        window.removeEventListener('resize', resizeListenerRef.current)
+        window.removeEventListener('online', onlineListenerRef.current)
+        closeSyncEngine()
+        abortAllRuns()
+        void reportRunningTasks(0)
+        objectUrlsRef.current.forEach((url) => URL.revokeObjectURL(url))
+        objectUrlsRef.current.clear()
+      }
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [])
+
+    useImperativeHandle(ref, () => ({ newSession, stopForQuit }))
+
+    function createId() {
+      if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+        return crypto.randomUUID()
+      }
+      return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`
+    }
+
+    function apiMediaOrigin() {
+      const base = getApiConfig().baseURL ?? ''
+      return /^https?:\/\//i.test(base) ? new URL(base).origin : ''
+    }
+
+    function remoteMediaUrl(url: string) {
+      return resolveMediaUrl(url, apiMediaOrigin())
+    }
+
+    function workspaceByRemoteId(remoteId: string) {
+      return workspacesRef.current.find((item) => item.remoteId === remoteId) ?? null
+    }
+
+    function workspaceByLocalId(localId: string) {
+      return workspacesRef.current.find((item) => item.id === localId) ?? null
+    }
+
+    function uiWorkspaceId(remoteId: string) {
+      return workspaceByRemoteId(remoteId)?.id ?? remoteId
+    }
+
+    function docWorkspaceId(localId: string) {
+      return workspaceByLocalId(localId)?.remoteId ?? localId
+    }
+
+    function imageSourceUrl(image: WorkspaceImageDoc) {
+      if (image.source.kind === 'comfy') return comfyViewUrl(image.source)
+      if (image.source.kind === 'file') return workspaceFileUrl(image.source)
+      return remoteMediaUrl(image.source.url)
+    }
+
+    function sessionFromDoc(doc: WorkspaceSessionDoc): WorkspaceSession {
+      return {
+        id: doc.id,
+        workspaceId: uiWorkspaceId(doc.workspaceId),
+        title: doc.title,
+        thumb: doc.cover ? imageSourceUrl(doc.cover) : '',
+        imageCount: doc.imageCount,
+        group: sessionGroup(doc.updatedAt),
+        mode: doc.skill,
+        createdAt: doc.createdAt,
+        updatedAt: doc.updatedAt,
+      }
+    }
+
+    function toLiveRequest(doc: WorkspaceRequestDoc): GenerationRequest {
+      return {
+        ...doc,
+        ratio: { ...doc.ratio },
+        stagePrompts: doc.stagePrompts ? { ...doc.stagePrompts } : undefined,
+        stageSampling: doc.stageSampling ? { ...doc.stageSampling } : undefined,
+        skillConfig: doc.skillConfig ? { ...doc.skillConfig } : undefined,
+        customParams: doc.customParams ? { ...doc.customParams } : undefined,
+        invocation: 'local',
+        endpoint: comfyEndpointValue(),
+      }
+    }
+
+    function hydrateMessages(docs: WorkspaceMessageDoc[]): WorkspaceMessage[] {
+      return docs.map((doc) => {
+        if (doc.kind === 'user') {
+          const reference = doc.reference
+          const thumbUrl = reference?.thumbUrl ? remoteMediaUrl(reference.thumbUrl) : ''
+          const src =
+            thumbUrl ||
+            (reference?.thumbRef ? thumbnailUrl(reference.thumbRef) : reference?.thumbDataUrl)
+          return {
+            kind: 'user',
+            id: doc.id,
+            text: doc.text,
+            time: doc.time,
+            reference:
+              reference && src
+                ? {
+                    src,
+                    alt: reference.alt,
+                    label: reference.label,
+                    note: reference.note,
+                    thumbRef: reference.thumbRef,
+                    thumbDataUrl: reference.thumbDataUrl,
+                    thumbUrl: reference.thumbUrl,
+                  }
+                : undefined,
+          }
+        }
+
+        if (doc.request) requestsRef.current.set(doc.id, toLiveRequest(doc.request))
+        return {
+          kind: 'generation',
+          id: doc.id,
+          batch: doc.batch,
+          mode: doc.mode,
+          prompt: doc.prompt,
+          status: doc.status === 'running' ? 'cancelled' : doc.status,
+          time: doc.time,
+          duration: doc.duration,
+          count: doc.count,
+          ratio: doc.ratio,
+          ratioCss: doc.ratioCss,
+          resolution: doc.resolution,
+          seed: doc.seed,
+          steps: doc.steps,
+          cfg: doc.cfg,
+          progress: doc.status === 'done' ? 100 : 0,
+          step: 0,
+          error: doc.error,
+          images: doc.images.map((image) => ({
+            id: image.id,
+            src: imageSourceUrl(image),
+            label: { ...image.label },
+            archived: image.archived,
+            ratioCss: image.ratioCss,
+            source: { ...image.source },
+          })),
+        }
+      })
+    }
+
+    function refreshSearchIndex(sessionId: string) {
+      const session = sessionsRef.current.find((item) => item.id === sessionId)
+      if (!session) {
+        delete searchIndexRef.current[sessionId]
+        bump()
+        return
+      }
+      const items = sessionMessagesRef.current.get(sessionId) ?? []
+      const parts = [session.title]
+      for (const message of items) {
+        if (message.kind === 'user') parts.push(message.text)
+        else parts.push(message.prompt)
+      }
+      searchIndexRef.current[sessionId] = parts.join(' ')
+      bump()
+    }
+
+    function trackMessages(sessionId: string, list: WorkspaceMessage[]) {
+      sessionMessagesRef.current.set(sessionId, list)
+      return list
+    }
+
+    function applySessionDocs(docs: WorkspaceSessionDoc[]) {
+      // 运行中的会话以内存消息为准：磁盘上那条生成还是 running，读回来会被归一为已取消
+      const live = new Set(
+        [...runsRef.current.values()].filter((run) => runIsLive(run)).map((run) => run.sessionId),
+      )
+      const previous = new Map(sessionsRef.current.map((item) => [item.id, item]))
+      setSessions(
+        docs.map(
+          (doc) => (live.has(doc.id) ? previous.get(doc.id) : undefined) ?? sessionFromDoc(doc),
+        ),
+      )
+      for (const doc of docs) {
+        if (live.has(doc.id) && sessionMessagesRef.current.has(doc.id)) continue
+        const reconciled = reconcileInterruptedMessages(doc)
+        const sync: WorkspaceSyncState = reconciled.interrupted
+          ? { ...doc.sync, state: doc.sync.state === 'local' ? 'local' : 'pending' }
+          : { ...doc.sync }
+        sessionRevisionsRef.current.set(doc.id, reconciled.revision)
+        trackMessages(doc.id, hydrateMessages(reconciled.messages))
+        sessionSyncStatesRef.current.set(doc.id, sync)
+        refreshSearchIndex(doc.id)
+
+        if (reconciled.interrupted) {
+          const nextDoc: WorkspaceSessionDoc = {
+            ...doc,
+            messages: reconciled.messages,
+            revision: reconciled.revision,
+            sync,
+          }
+          void storeRef.current.put(nextDoc).catch(() => warnStorageFailure())
+        }
+      }
+      reapDeadRuns()
+      bump()
+    }
+
+    function resetWorkspaceState() {
+      setWorkspaces([])
+      setActiveWorkspaceId(null)
+      setSessions([])
+      sessionMessagesRef.current.clear()
+      requestsRef.current.clear()
+      sessionRevisionsRef.current.clear()
+      sessionSyncStatesRef.current.clear()
+      searchIndexRef.current = {}
+      setSyncing(false)
+      setActiveSessionId(null)
+      setMessages([])
+      setView('welcome')
+      setStageTitleText(null)
+      setStageState(null)
+      setLightboxIndex(null)
+      setPrompt('')
+      setDeleteTarget(null)
+      setUploadOpen(false)
+      storageWarnedRef.current = false
+      setThreadDate(formatDate())
+      composerRef.current?.clearAfterSend()
+      scrollThreadToTop()
+      bump()
+    }
+
+    async function loadSessions() {
+      resetWorkspaceState()
+      try {
+        const hasBridge = hasDesktopBridge()
+        if (hasBridge) {
+          await ensureDefaultWorkspace(
+            userIdRef.current,
+            t('workspace.defaultWorkspace.name'),
+          ).catch(() => null)
+        }
+        const [workspaceRecords, docs] = await Promise.all([
+          hasBridge ? listWorkspaces(userIdRef.current, true) : Promise.resolve([] as WorkspaceRecord[]),
+          storeRef.current.list(),
+          loadSkillSettings(userIdRef.current),
+        ])
+        if (disposedRef.current) return
+        const sorted = sortWorkspaceRecords(workspaceRecords)
+        setWorkspaces(sorted)
+        const known = new Set(workspaceRecords.map((item) => item.remoteId))
+        const visibleRecords = sorted.filter((item) => !item.archived)
+        const stored = readLastWorkspace(userIdRef.current)
+        const activeId =
+          visibleRecords.find((item) => item.id === stored)?.id ??
+          visibleRecords[0]?.id ??
+          sorted.find((item) => item.isDefault)?.id ??
+          null
+        setActiveWorkspaceId(activeId)
+        if (activeId) writeLastWorkspace(userIdRef.current, activeId)
+        applySessionDocs(docs.filter((doc) => known.has(doc.workspaceId)))
+        const lastId = prefsService.state.restoreLastSession
+          ? readLastSession(userIdRef.current)
+          : null
+        const last = lastId
+          ? sessionsRef.current.find(
+              (item) => item.id === lastId && item.workspaceId === activeId,
+            )
+          : undefined
+        if (last && !liveRunOf(activeSessionIdRef.current)) selectSession(last, true)
+        if (viewRef.current === 'welcome') applySkillDefaults(modeRef.current)
+        void emitStats()
+        if (hasBridge && storeRef.current.persistent && memberActiveRef.current) openSyncEngine()
+        if (!storeRef.current.persistent) showToast(t('workspace.toasts.storageUnavailable'))
+      } catch {
+        warnStorageFailure()
+      }
+    }
+
+    function warnStorageFailure() {
+      if (disposedRef.current || storageWarnedRef.current) return
+      storageWarnedRef.current = true
+      showToast(t('workspace.toasts.storageFailed'))
+    }
+
+    function syncCursorKey(id: string) {
+      return `spaceforge.workspace.sync.cursor.${id}`
+    }
+
+    function readSyncCursor(id: string) {
+      try {
+        const value = Number(localStorage.getItem(syncCursorKey(id)) ?? 0)
+        return Number.isFinite(value) && value > 0 ? Math.trunc(value) : 0
+      } catch {
+        return 0
+      }
+    }
+
+    function writeSyncCursor(id: string, value: number) {
+      try {
+        localStorage.setItem(syncCursorKey(id), String(value))
+      } catch {
+        // 本地存储不可写时，本轮同步仍以内存游标推进
+      }
+    }
+
+    async function fetchImageBlob(source: WorkspaceImageDoc['source']): Promise<Blob | null> {
+      if (source.kind === 'remote') return null
+      const url = source.kind === 'comfy' ? comfyViewUrl(source) : workspaceFileUrl(source)
+      try {
+        const response = await fetch(url)
+        return response.ok ? await response.blob() : null
+      } catch {
+        return null
+      }
+    }
+
+    async function fetchThumbnailBlob(reference: {
+      thumbRef?: string
+      thumbDataUrl?: string
+      note: string
+    }): Promise<Blob | null> {
+      const url = reference.thumbRef ? thumbnailUrl(reference.thumbRef) : reference.thumbDataUrl
+      if (!url) return null
+      try {
+        const response = await fetch(url)
+        return response.ok ? await response.blob() : null
+      } catch {
+        return null
+      }
+    }
+
+    async function refreshAfterSync() {
+      await saveQueueRef.current
+      if (disposedRef.current || !storeRef.current.persistent || countLiveRuns() > 0) return
+      const target = storeRef.current
+      let docs: WorkspaceSessionDoc[]
+      let records: WorkspaceRecord[]
+      try {
+        ;[records, docs] = await Promise.all([listWorkspaces(userIdRef.current, true), target.list()])
+      } catch {
+        return
+      }
+      if (disposedRef.current || target !== storeRef.current || countLiveRuns() > 0) return
+
+      const known = new Set(records.map((item) => item.remoteId))
+      const sorted = sortWorkspaceRecords(records)
+      setWorkspaces(sorted)
+      const currentWorkspace = sorted.find(
+        (item) => item.id === activeWorkspaceIdRef.current && !item.archived,
+      )
+      if (!currentWorkspace) {
+        const next =
+          sorted.find((item) => item.isDefault && !item.archived) ??
+          sorted.find((item) => !item.archived) ??
+          null
+        setActiveWorkspaceId(next?.id ?? null)
+        writeLastWorkspace(userIdRef.current, next?.id ?? null)
+      }
+
+      const currentId = activeSessionIdRef.current
+      const keepThread = viewRef.current === 'thread'
+      applySessionDocs(docs.filter((doc) => known.has(doc.workspaceId)))
+      if (!currentId) return
+      const current = sessionsRef.current.find((item) => item.id === currentId)
+      if (!current || current.workspaceId !== activeWorkspaceIdRef.current) {
+        setActiveSessionId(null)
+        setMessages([])
+        setView('welcome')
+        setStageTitleText(null)
+        setStageState(null)
+        writeLastSession(userIdRef.current, null)
+        return
+      }
+      setActiveSessionId(current.id)
+      setMessages(sessionMessagesRef.current.get(current.id) ?? [])
+      setMode(current.mode)
+      setStageTitleText(current.title)
+      if (keepThread) setView('thread')
+    }
+
+    function closeSyncEngine() {
+      if (initialSyncTimerRef.current !== null) {
+        window.clearTimeout(initialSyncTimerRef.current)
+        initialSyncTimerRef.current = null
+      }
+      syncEngineRef.current?.dispose()
+      syncEngineRef.current = null
+    }
+
+    function openSyncEngine() {
+      const targetStore = storeRef.current
+      closeSyncEngine()
+      syncEngineRef.current = createWorkspaceSync({
+        userId: userIdRef.current,
+        store: {
+          listAll: () => targetStore.listAll(),
+          put: (doc) => targetStore.put(doc),
+          listWorkspaces: () => targetStore.listWorkspaces(),
+          putWorkspace: (doc) => targetStore.putWorkspace(doc),
+        },
+        api: {
+          push: workspaceApi.pushSession,
+          pull: workspaceApi.pullSessionChanges,
+          uploadMedia: workspaceApi.uploadWorkspaceMedia,
+          listWorkspaces: workspaceApi.listWorkspaces,
+          pushWorkspace: workspaceApi.pushWorkspace,
+        },
+        fetchImage: fetchImageBlob,
+        fetchThumbnail: fetchThumbnailBlob,
+        resolveRemoteUrl: remoteMediaUrl,
+        copySuffix: () => t('workspace.sync.copySuffix'),
+        cursor: {
+          read: () => readSyncCursor(userIdRef.current),
+          write: (value) => writeSyncCursor(userIdRef.current, value),
+          reset: () => writeSyncCursor(userIdRef.current, 0),
+        },
+        isGenerating: () => countLiveRuns() > 0,
+        syncMedia: false,
+        onProgress: () => {
+          if (!disposedRef.current && targetStore === storeRef.current) setSyncing(true)
+        },
+        onComplete: (summary) => {
+          if (disposedRef.current || targetStore !== storeRef.current) return
+          setSyncing(false)
+          void refreshAfterSync()
+          if (summary.error && summary.error.reason !== 'generating') {
+            console.warn('[workspace-sync]', summary.error.reason, summary.error.message)
+          }
+        },
+      })
+      initialSyncTimerRef.current = window.setTimeout(() => {
+        initialSyncTimerRef.current = null
+        if (!disposedRef.current && targetStore === storeRef.current) void syncNow(false)
+      }, 1000)
+    }
+
+    function reportSync(summary: WorkspaceSyncSummary) {
+      if (summary.compatibility) showToast(t('workspace.toasts.syncAppUnavailable'))
+      const reason = summary.error?.reason
+      if (reason === 'generating') {
+        showToast(t('workspace.toasts.syncGenerating'))
+        return
+      }
+      if (reason === 'workspaceUnknown') {
+        showToast(t('workspace.toasts.syncWorkspaceUnknown'))
+        return
+      }
+      if (reason === 'workspaceId') {
+        showToast(t('workspace.toasts.syncWorkspaceInvalid'))
+        return
+      }
+      if (reason === 'defaultWorkspace') {
+        showToast(t('workspace.toasts.syncDefaultWorkspace'))
+        return
+      }
+      if (reason === 'sessionQuota') {
+        showToast(t('workspace.toasts.syncQuotaSession'))
+        return
+      }
+      if (reason === 'mediaQuota') {
+        showToast(t('workspace.toasts.syncQuotaMedia'))
+        return
+      }
+      if (reason === 'mediaTooLarge') {
+        showToast(t('workspace.toasts.syncMediaTooLarge'))
+        return
+      }
+      if (reason === 'documentTooLarge') {
+        showToast(t('workspace.toasts.syncDocTooLarge'))
+        return
+      }
+      if (reason === 'membershipRequired') {
+        onMembershipRequired()
+        closeSyncEngine()
+        return
+      }
+      if (reason) {
+        showToast(t('workspace.toasts.syncFailed'))
+        return
+      }
+      const sessionChanges = summary.pushed + summary.pulled
+      const workspaceChanges = summary.workspacesPushed + summary.workspacesPulled
+      if (sessionChanges > 0) {
+        showToast(t('workspace.toasts.syncDone', { pushed: summary.pushed, pulled: summary.pulled }))
+      } else if (workspaceChanges > 0) {
+        showToast(t('workspace.toasts.syncMetaDone'))
+      }
+      if (summary.conflicts > 0) {
+        showToast(t('workspace.toasts.syncConflict', { count: summary.conflicts }))
+      }
+      if (summary.workspaceConflicts > 0) {
+        showToast(t('workspace.toasts.syncWorkspaceConflict', { count: summary.workspaceConflicts }))
+      }
+      if (
+        sessionChanges === 0 &&
+        workspaceChanges === 0 &&
+        summary.conflicts === 0 &&
+        summary.workspaceConflicts === 0
+      ) {
+        showToast(t('workspace.toasts.syncNoChange'))
+      }
+    }
+
+    async function syncNow(manual: boolean) {
+      if (!memberActiveRef.current) {
+        if (manual) onMembershipRequired()
+        return
+      }
+      const engine = syncEngineRef.current
+      if (!engine) {
+        if (manual) showToast(t('workspace.toasts.syncFailed'))
+        return
+      }
+      if (manual && syncing) {
+        showToast(t('workspace.toasts.syncBusy'))
+        return
+      }
+      if (countLiveRuns() > 0) {
+        if (manual) showToast(t('workspace.toasts.syncGenerating'))
+        return
+      }
+      await saveQueueRef.current
+      if (disposedRef.current || engine !== syncEngineRef.current) return
+      try {
+        const summary = await engine.sync()
+        if (
+          !disposedRef.current &&
+          (manual || summary.error?.reason === 'membershipRequired')
+        ) {
+          reportSync(summary)
+        }
+      } finally {
+        if (engine === syncEngineRef.current) setSyncing(false)
+      }
+    }
+
+    function onOnline() {
+      void syncNow(false)
+    }
+
+    function findGeneration(sessionId: string, generationId: string) {
+      const list = sessionMessagesRef.current.get(sessionId)
+      if (!list) return null
+      for (let index = list.length - 1; index >= 0; index -= 1) {
+        const message = list[index]
+        if (message.kind === 'generation' && message.id === generationId) return message
+      }
+      return null
+    }
+
+    function runIsLive(run: WorkspaceRun | null | undefined): boolean {
+      if (!run) return false
+      const generation = findGeneration(run.sessionId, run.generationId)
+      return isRunLive(run.settled, generation?.status ?? null)
+    }
+
+    function liveRunOf(sessionId: string | null): WorkspaceRun | null {
+      const run = sessionId ? runsRef.current.get(sessionId) ?? null : null
+      return run && runIsLive(run) ? run : null
+    }
+
+    function countLiveRuns() {
+      let count = 0
+      for (const run of runsRef.current.values()) {
+        if (runIsLive(run)) count += 1
+      }
+      return count
+    }
+
+    function touchSession(session: WorkspaceSession) {
+      session.updatedAt = Date.now()
+      session.group = sessionGroup(session.updatedAt)
+      const list = sessionsRef.current
+      const index = list.indexOf(session)
+      if (index > 0) {
+        list.splice(index, 1)
+        list.unshift(session)
+      } else if (index === -1) {
+        list.unshift(session)
+      }
+      commitSessions()
+    }
+
+    function ensureActiveSession(request: GenerationRequest, workspaceId: string) {
+      const current = activeSessionIdRef.current
+        ? sessionsRef.current.find((item) => item.id === activeSessionIdRef.current)
+        : undefined
+      if (current) return current
+
+      const now = Date.now()
+      const session: WorkspaceSession = {
+        id: createUlid(now),
+        workspaceId,
+        title: promptSummary(request.prompt, t('workspace.untitled')),
+        thumb: '',
+        imageCount: 0,
+        group: sessionGroup(now),
+        mode: request.mode,
+        createdAt: now,
+        updatedAt: now,
+      }
+      setSessions([session, ...sessionsRef.current])
+      trackMessages(session.id, messagesRef.current)
+      setActiveSessionId(session.id)
+      setThreadDate(formatDate(new Date(now)))
+      writeLastSession(userIdRef.current, session.id)
+      return session
+    }
+
+    function persistActiveSession() {
+      const id = activeSessionIdRef.current
+      if (!id) return
+      const session = sessionsRef.current.find((item) => item.id === id)
+      if (!session) return
+      touchSession(session)
+      void queueSave(id)
+    }
+
+    /**
+     * 结算一条运行：先把生成消息收敛为已取消、把条目移出登记表，再中止传输。
+     * 停止不能等传输层自己 reject——历史轮询等 IPC 无法被打断。
+     */
+    function abortRun(run: WorkspaceRun) {
+      if (run.settled) return
+      run.settled = true
+      const generation = findGeneration(run.sessionId, run.generationId)
+      if (generation && generation.status === 'running') {
+        generation.status = 'cancelled'
+        generation.progress = 0
+        generation.stage = undefined
+        generation.stageIndex = undefined
+        generation.error = undefined
+        if (activeSessionIdRef.current === run.sessionId) commitMessages()
+      }
+      if (runsRef.current.get(run.sessionId) === run) runsRef.current.delete(run.sessionId)
+      if (activeSessionIdRef.current === run.sessionId) setStageState(null)
+      if (run.promptId) void stopComfyPrompt(run.promptId)
+      run.controller.abort()
+      bump()
+    }
+
+    function abortAllRuns(persist = true) {
+      const affected = [...runsRef.current.keys()]
+      for (const run of [...runsRef.current.values()]) abortRun(run)
+      if (!persist) return
+      for (const sessionId of affected) {
+        const session = sessionsRef.current.find((item) => item.id === sessionId)
+        if (!session) continue
+        touchSession(session)
+        void queueSave(sessionId)
+      }
+    }
+
+    function hasLiveRun(sessionId: string) {
+      return liveRunOf(sessionId) !== null
+    }
+
+    function reapDeadRuns() {
+      for (const run of [...runsRef.current.values()]) {
+        if (!runIsLive(run)) abortRun(run)
+      }
+    }
+
+    function queueSave(sessionId: string) {
+      saveQueueRef.current = saveQueueRef.current
+        .then(async () => {
+          const session = sessionsRef.current.find((item) => item.id === sessionId)
+          const sessionMessageList = sessionMessagesRef.current.get(sessionId)
+          if (!session || !sessionMessageList) return
+          const revision = (sessionRevisionsRef.current.get(sessionId) ?? 0) + 1
+          sessionRevisionsRef.current.set(sessionId, revision)
+          refreshSearchIndex(sessionId)
+          await storeRef.current.put(buildSessionDoc(session, sessionMessageList, revision))
+          if (!disposedRef.current) syncEngineRef.current?.schedule()
+        })
+        .catch(() => warnStorageFailure())
+      return saveQueueRef.current
+    }
+
+    function queueDelete(sessionId: string) {
+      saveQueueRef.current = saveQueueRef.current
+        .then(async () => {
+          await storeRef.current.remove(sessionId)
+          if (!disposedRef.current) syncEngineRef.current?.schedule()
+        })
+        .catch(() => warnStorageFailure())
+      return saveQueueRef.current
+    }
+
+    function toImageDoc(image: WorkspaceImage): WorkspaceImageDoc | null {
+      if (!image.source) return null
+      return {
+        id: image.id,
+        label: { ...image.label },
+        archived: image.archived,
+        ratioCss: image.ratioCss,
+        source: { ...image.source },
+      }
+    }
+
+    function toRequestDoc(request: GenerationRequest): WorkspaceRequestDoc {
+      return {
+        mode: request.mode,
+        prompt: request.prompt,
+        count: request.count,
+        ratio: { ...request.ratio },
+        negative: request.negative,
+        seed: request.seed,
+        steps: request.steps,
+        cfg: request.cfg,
+        stagePrompts: request.stagePrompts ? { ...request.stagePrompts } : undefined,
+        stageSampling: request.stageSampling ? { ...request.stageSampling } : undefined,
+        skillConfig: request.skillConfig ? { ...request.skillConfig } : undefined,
+        customParams: request.customParams ? { ...request.customParams } : undefined,
+      }
+    }
+
+    function toMessageDoc(message: WorkspaceMessage): WorkspaceMessageDoc | null {
+      if (message.kind === 'user') {
+        const doc: WorkspaceUserMessageDoc = {
+          kind: 'user',
+          id: message.id,
+          text: message.text,
+          time: message.time,
+        }
+        if (message.reference) {
+          const reference: NonNullable<WorkspaceUserMessageDoc['reference']> = {
+            alt: message.reference.alt,
+            label: message.reference.label,
+            note: message.reference.note,
+          }
+          if (message.reference.thumbRef) reference.thumbRef = message.reference.thumbRef
+          if (message.reference.thumbDataUrl) reference.thumbDataUrl = message.reference.thumbDataUrl
+          if (message.reference.thumbUrl) reference.thumbUrl = message.reference.thumbUrl
+          doc.reference = reference
+        }
+        return doc
+      }
+
+      const images = message.images
+        .map((image) => toImageDoc(image))
+        .filter((image): image is WorkspaceImageDoc => image !== null)
+      const request = requestsRef.current.get(message.id)
+      const doc: WorkspaceGenerationMessageDoc = {
+        kind: 'generation',
+        id: message.id,
+        batch: message.batch,
+        mode: message.mode,
+        prompt: message.prompt,
+        status: message.status,
+        time: message.time,
+        duration: message.duration,
+        count: message.count,
+        ratio: message.ratio,
+        ratioCss: message.ratioCss,
+        resolution: message.resolution,
+        seed: message.seed,
+        steps: message.steps,
+        cfg: message.cfg,
+        error: message.error,
+        images,
+        request: request ? toRequestDoc(request) : undefined,
+      }
+      return doc
+    }
+
+    function findCover(items: WorkspaceMessage[]): WorkspaceImageDoc | null {
+      for (const message of items) {
+        if (message.kind !== 'generation') continue
+        for (const image of message.images) {
+          const doc = toImageDoc(image)
+          if (doc) return doc
+        }
+      }
+      return null
+    }
+
+    function buildSessionDoc(
+      session: WorkspaceSession,
+      sessionMessageList: WorkspaceMessage[],
+      revision: number,
+    ): WorkspaceSessionDoc {
+      const workspaceId = docWorkspaceId(session.workspaceId)
+      const previous = sessionSyncStatesRef.current.get(session.id)
+      const sync: WorkspaceSyncState = previous
+        ? { ...previous, state: previous.state === 'local' ? 'local' : 'pending' }
+        : { state: 'pending', lastSyncedAt: null, remoteRevision: null }
+      sessionSyncStatesRef.current.set(session.id, sync)
+      return {
+        schemaVersion: 1,
+        id: session.id,
+        userId: userIdRef.current,
+        workspaceId,
+        skill: session.mode,
+        title: session.title,
+        cover: findCover(sessionMessageList),
+        imageCount: session.imageCount,
+        messages: sessionMessageList
+          .map((message) => toMessageDoc(message))
+          .filter((doc): doc is WorkspaceMessageDoc => doc !== null),
+        createdAt: session.createdAt,
+        updatedAt: session.updatedAt,
+        revision,
+        deletedAt: null,
+        sync,
+      }
+    }
+
+    function timeLabel() {
+      const now = new Date()
+      return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`
+    }
+
+    function createBatchId() {
+      return `SF-${Date.now().toString(36).toUpperCase()}`
+    }
+
+    function modeTag(id: WorkspaceModeId) {
+      if (id === 't2i') return 'T2I'
+      if (id === 'edit') return 'REFERENCE EDIT'
+      if (id === 'archive') return 'CHARACTER SHEET'
+      const custom = customSkillsStore.get().find((item) => item.skillId === id)
+      return custom ? custom.name.toUpperCase().slice(0, 18) : 'CUSTOM'
+    }
+
+    function describeError(error: unknown) {
+      if (error instanceof DOMException && error.name === 'AbortError') {
+        return t('workspace.errors.cancelled')
+      }
+      if (error instanceof TypeError) return t('workspace.errors.connect')
+      return error instanceof Error && error.message ? error.message : t('workspace.errors.generic')
+    }
+
+    async function createReference(file: WorkspaceFileSource): Promise<WorkspaceReference> {
+      const src = file instanceof Blob ? URL.createObjectURL(file) : ''
+      if (src) objectUrlsRef.current.add(src)
+      const thumbDataUrl = file instanceof Blob ? await createImageThumbnail(file) : ''
+      let thumbRef: string | undefined
+      let inline = thumbDataUrl || undefined
+      if (thumbDataUrl && hasDesktopBridge()) {
+        try {
+          thumbRef = (await putThumbnail(thumbDataUrl)).ref
+          inline = undefined
+        } catch {
+          showToast(t('workspace.reference.storeFailed'))
+        }
+      }
+      return {
+        src,
+        alt: t('workspace.reference.alt'),
+        label: 'REFERENCE',
+        note: file.name,
+        thumbRef,
+        thumbDataUrl: inline,
+      }
+    }
+
+    function stageScroller(): HTMLElement | null {
+      const body = stageBodyRef.current
+      if (!body) return null
+      const scroller = body.closest('.stage-scroll')
+      return scroller instanceof HTMLElement ? scroller : body
+    }
+
+    function updateScrollCue() {
+      const element = stageScroller()
+      const distance = element
+        ? element.scrollHeight - element.scrollTop - element.clientHeight
+        : 0
+      setShowScrollCue(viewRef.current === 'thread' && distance > SCROLL_CUE_DISTANCE)
+    }
+
+    function bindStageScroller() {
+      const element = stageScroller()
+      if (element === scrollListenElementRef.current) {
+        updateScrollCue()
+        return
+      }
+      scrollListenElementRef.current?.removeEventListener('scroll', scrollListenerRef.current)
+      scrollListenElementRef.current = element
+      scrollListenElementRef.current?.addEventListener('scroll', scrollListenerRef.current, {
+        passive: true,
+      })
+      updateScrollCue()
+    }
+
+    function scrollThreadToBottom() {
+      requestAnimationFrame(() => {
+        const element = stageScroller()
+        if (element) element.scrollTo({ top: element.scrollHeight, behavior: 'smooth' })
+      })
+    }
+
+    function scrollThreadToTop() {
+      requestAnimationFrame(() => {
+        const element = stageScroller()
+        if (element) element.scrollTo({ top: 0 })
+      })
+    }
+
+    async function emitStats() {
+      const archived = [...sessionMessagesRef.current.values()].reduce(
+        (sum, items) =>
+          sum +
+          items.reduce(
+            (count, message) =>
+              count +
+              (message.kind === 'generation'
+                ? message.images.filter((image) => image.archived).length
+                : 0),
+            0,
+          ),
+        0,
+      )
+      let bytes = 0
+      try {
+        const estimate = await navigator.storage?.estimate?.()
+        bytes = estimate?.usage ?? 0
+      } catch {
+        bytes = 0
+      }
+      onStats({ sessions: sessionsRef.current.length, archived, bytes })
+    }
+
+    function onSessionSync() {
+      closeSessionMenu()
+      void syncNow(true)
+    }
+
+    function onSessionUploadArchive() {
+      const session = sessionMenuRef.current.session
+      closeSessionMenu()
+      if (!session || session.mode !== 'archive' || !canUploadArchive) return
+      const items = sessionMessagesRef.current.get(session.id) ?? []
+      for (let index = items.length - 1; index >= 0; index -= 1) {
+        const message = items[index]
+        if (message?.kind === 'generation' && message.mode === 'archive' && message.images.length) {
+          openUpload(message)
+          return
+        }
+      }
+      openUpload(null)
+    }
+
+    function openUpload(message: WorkspaceGenerationMessage | null) {
+      setUploadSources(
+        message
+          ? message.images.map((image, index) => ({
+              src: image.src,
+              name: `${message.batch}-${String(index + 1).padStart(2, '0')}.png`,
+            }))
+          : [],
+      )
+      setUploadOpen(true)
+      closeSessionMenu()
+    }
+
+    function requestDeleteSession(session: WorkspaceSession) {
+      if (hasLiveRun(session.id)) {
+        showToast(t('workspace.toasts.deleteRunningBlocked'))
+        return
+      }
+      setDeleteTarget(session)
+    }
+
+    function closeDeleteDialog() {
+      if (deletingRef.current) return
+      setDeleteTarget(null)
+    }
+
+    function removeSessionLocally(session: WorkspaceSession) {
+      const list = sessionsRef.current
+      const index = list.findIndex((item) => item.id === session.id)
+      if (index >= 0) list.splice(index, 1)
+      setSessions([...list])
+      delete searchIndexRef.current[session.id]
+
+      for (const message of sessionMessagesRef.current.get(session.id) ?? []) {
+        if (message.kind === 'generation') {
+          requestsRef.current.delete(message.id)
+        } else if (message.reference?.src && objectUrlsRef.current.has(message.reference.src)) {
+          URL.revokeObjectURL(message.reference.src)
+          objectUrlsRef.current.delete(message.reference.src)
+        }
+      }
+      sessionMessagesRef.current.delete(session.id)
+      sessionRevisionsRef.current.delete(session.id)
+      sessionSyncStatesRef.current.delete(session.id)
+
+      if (activeSessionIdRef.current === session.id) {
+        setActiveSessionId(null)
+        setMessages([])
+        setView('welcome')
+        setStageTitleText(null)
+        setStageState(null)
+        setThreadDate(formatDate())
+        setPrompt('')
+        writeLastSession(userIdRef.current, null)
+        composerRef.current?.clearAfterSend()
+        scrollThreadToTop()
+      }
+      void emitStats()
+      bump()
+    }
+
+    async function confirmDeleteSession() {
+      const session = deleteTargetRef.current
+      if (!session || deletingRef.current) return
+      if (hasLiveRun(session.id)) {
+        setDeleteTarget(null)
+        showToast(t('workspace.toasts.deleteRunningBlocked'))
+        return
+      }
+      setDeleting(true)
+      try {
+        await queueDelete(session.id)
+        if (disposedRef.current) return
+        removeSessionLocally(session)
+        setDeleteTarget(null)
+        showToast(t('workspace.toasts.sessionDeleted'))
+      } finally {
+        setDeleting(false)
+      }
+    }
+
+    async function copyMessage(text: string) {
+      const copied = await copyPlainText(text)
+      showToast(copied ? t('workspace.toasts.copied') : t('workspace.toasts.copyFailed'))
+    }
+
+    async function checkComfyLink(): Promise<boolean> {
+      showToast(t('workspace.toasts.checkingLink'))
+      const online = await probeEngine(3000)
+      showToast(
+        online
+          ? t('workspace.toasts.linkOnline', {
+              endpoint: comfyEndpointValue().replace(/^https?:\/\//, ''),
+            })
+          : t('workspace.toasts.linkOffline'),
+      )
+      return online
+    }
+
+    function clearThreadState() {
+      setActiveSessionId(null)
+      setMessages([])
+      setPrompt('')
+      setView('welcome')
+      setThreadDate(formatDate())
+      setStageTitleText(null)
+      setStageState(null)
+      writeLastSession(userIdRef.current, null)
+      scrollThreadToTop()
+      composerRef.current?.clearAfterSend()
+      requestAnimationFrame(() => applySkillDefaults(modeRef.current))
+    }
+
+    function newSession() {
+      if (!activeWorkspace()) {
+        showToast(t('workspace.toasts.needWorkspace'))
+        return
+      }
+      clearThreadState()
+      composerRef.current?.focusInput()
+      showToast(t('workspace.toasts.newSession'))
+    }
+
+    async function stopForQuit() {
+      abortAllRuns()
+      await saveQueueRef.current
+    }
+
+    function activeWorkspace(): WorkspaceRecord | null {
+      return (
+        workspacesRef.current.find((item) => item.id === activeWorkspaceIdRef.current) ?? null
+      )
+    }
+
+    function selectWorkspace(workspace: WorkspaceRecord) {
+      if (workspace.archived) {
+        showToast(t('workspace.toasts.workspaceArchivedSelect'))
+        return
+      }
+      setActiveWorkspaceId(workspace.id)
+      writeLastWorkspace(userIdRef.current, workspace.id)
+      closeSessionMenu()
+      closeWorkspaceMenu()
+      const current = activeSessionIdRef.current
+        ? sessionsRef.current.find((item) => item.id === activeSessionIdRef.current)
+        : undefined
+      if (!current || current.workspaceId !== workspace.id) clearThreadState()
+      showToast(t('workspace.toasts.workspaceSwitched', { name: workspace.name }))
+    }
+
+    async function handleAddWorkspace() {
+      if (!hasDesktopBridge()) {
+        showToast(t('workspace.toasts.storageUnavailable'))
+        return
+      }
+      try {
+        const record = await addWorkspace(userIdRef.current)
+        if (disposedRef.current || !record) return
+        const existing = workspacesRef.current.find((item) => item.id === record.id)
+        if (existing) {
+          existing.lastOpenedAt = record.lastOpenedAt
+          setActiveWorkspaceId(record.id)
+        } else {
+          setWorkspaces([...workspacesRef.current, record])
+          setActiveWorkspaceId(record.id)
+        }
+        sortWorkspaces()
+        writeLastWorkspace(userIdRef.current, record.id)
+        closeSessionMenu()
+        closeWorkspaceMenu()
+        const current = activeSessionIdRef.current
+          ? sessionsRef.current.find((item) => item.id === activeSessionIdRef.current)
+          : undefined
+        if (!current || current.workspaceId !== record.id) clearThreadState()
+        composerRef.current?.focusInput()
+        showToast(t('workspace.toasts.workspaceAdded', { name: record.name }))
+      } catch (error) {
+        showToast(describeError(error))
+      }
+    }
+
+    function applyWorkspaceUpdate(record: WorkspaceRecord) {
+      setWorkspaces(
+        workspacesRef.current.map((item) => (item.id === record.id ? record : item)),
+      )
+    }
+
+    function sortWorkspaces() {
+      setWorkspaces(sortWorkspaceRecords(workspacesRef.current))
+    }
+
+    function isWorkspaceRunning(workspace: WorkspaceRecord) {
+      for (const run of runsRef.current.values()) {
+        if (run.workspaceId === workspace.id && runIsLive(run)) return true
+      }
+      return false
+    }
+
+    async function toggleWorkspacePin() {
+      const workspace = workspaceMenuRef.current.workspace
+      closeWorkspaceMenu()
+      if (!workspace) return
+      try {
+        const updated = await updateWorkspace(userIdRef.current, workspace.id, {
+          pinned: !workspace.pinned,
+        })
+        applyWorkspaceUpdate(updated)
+        sortWorkspaces()
+        showToast(
+          t(updated.pinned ? 'workspace.toasts.workspacePinned' : 'workspace.toasts.workspaceUnpinned', {
+            name: updated.name,
+          }),
+        )
+      } catch (error) {
+        showToast(describeError(error))
+      }
+    }
+
+    function openWorkspaceEdit() {
+      const workspace = workspaceMenuRef.current.workspace
+      closeWorkspaceMenu()
+      if (workspace) setEditTarget(workspace)
+    }
+
+    function closeWorkspaceEdit() {
+      if (savingWorkspaceRef.current) return
+      setEditTarget(null)
+    }
+
+    async function saveWorkspaceEdit(patch: WorkspaceEditPatch) {
+      const workspace = editTargetRef.current
+      if (!workspace || savingWorkspaceRef.current) return
+      setSavingWorkspace(true)
+      try {
+        const updated = await updateWorkspace(userIdRef.current, workspace.id, patch)
+        applyWorkspaceUpdate(updated)
+        setEditTarget(null)
+        showToast(t('workspace.toasts.workspaceSaved', { name: updated.name }))
+      } catch (error) {
+        showToast(describeError(error))
+      } finally {
+        setSavingWorkspace(false)
+      }
+    }
+
+    async function reloadWorkspaceRecords(preferredId?: string) {
+      const records = sortWorkspaceRecords(await listWorkspaces(userIdRef.current, true))
+      if (disposedRef.current) return
+      setWorkspaces(records)
+      const preferred = preferredId
+        ? records.find((item) => item.id === preferredId && !item.archived)
+        : undefined
+      const current = records.find((item) => item.id === activeWorkspaceIdRef.current)
+      if (preferred) {
+        setActiveWorkspaceId(preferred.id)
+      } else if (!current || current.archived) {
+        const next =
+          records.find((item) => item.isDefault && !item.archived) ??
+          records.find((item) => !item.archived)
+        setActiveWorkspaceId(next?.id ?? null)
+      }
+      writeLastWorkspace(userIdRef.current, activeWorkspaceIdRef.current)
+      const session = activeSessionIdRef.current
+        ? sessionsRef.current.find((item) => item.id === activeSessionIdRef.current)
+        : undefined
+      if (!session || session.workspaceId !== activeWorkspaceIdRef.current) clearThreadState()
+    }
+
+    async function performArchiveWorkspace(workspace: WorkspaceRecord) {
+      if (workspace.isDefault) {
+        showToast(t('workspace.toasts.defaultWorkspaceLocked'))
+        return
+      }
+      await archiveWorkspace(userIdRef.current, workspace.id)
+      setEditTarget(null)
+      await reloadWorkspaceRecords()
+      showToast(t('workspace.toasts.workspaceArchived', { name: workspace.name }))
+    }
+
+    async function restoreWorkspaceFromMenu() {
+      const workspace = workspaceMenuRef.current.workspace
+      closeWorkspaceMenu()
+      if (!workspace) return
+      try {
+        await restoreWorkspace(userIdRef.current, workspace.id)
+        await reloadWorkspaceRecords(workspace.id)
+        showToast(t('workspace.toasts.workspaceRestored', { name: workspace.name }))
+      } catch (error) {
+        showToast(describeError(error))
+      }
+    }
+
+    async function archiveWorkspaceFromMenu() {
+      const workspace = workspaceMenuRef.current.workspace
+      closeWorkspaceMenu()
+      if (!workspace) return
+      if (isWorkspaceRunning(workspace)) {
+        showToast(t('workspace.toasts.archiveRunningBlocked'))
+        return
+      }
+      try {
+        await performArchiveWorkspace(workspace)
+      } catch (error) {
+        showToast(describeError(error))
+      }
+    }
+
+    async function archiveWorkspaceFromEdit() {
+      const workspace = editTargetRef.current
+      if (!workspace || savingWorkspaceRef.current) return
+      if (isWorkspaceRunning(workspace)) {
+        showToast(t('workspace.toasts.archiveRunningBlocked'))
+        return
+      }
+      setSavingWorkspace(true)
+      try {
+        await performArchiveWorkspace(workspace)
+      } catch (error) {
+        showToast(describeError(error))
+      } finally {
+        setSavingWorkspace(false)
+      }
+    }
+
+    function selectSession(session: WorkspaceSession, silent = false) {
+      if (session.workspaceId !== activeWorkspaceIdRef.current) {
+        setActiveWorkspaceId(session.workspaceId)
+        writeLastWorkspace(userIdRef.current, session.workspaceId)
+      }
+      setActiveSessionId(session.id)
+      setMessages(sessionMessagesRef.current.get(session.id) ?? [])
+      setMode(session.mode)
+      setView('thread')
+      setThreadDate(formatDate(new Date(session.createdAt)))
+      setStageTitleText(session.title)
+      const run = liveRunOf(session.id)
+      setStageState(run ? { labelKey: run.labelKey, tone: 'run' } : null)
+      writeLastSession(userIdRef.current, session.id)
+      scrollThreadToTop()
+      bump()
+      if (!silent) showToast(t('workspace.toasts.sessionLoaded', { title: session.title }))
+    }
+
+    function applySkillDefaults(id: WorkspaceModeId, previous?: WorkspaceModeId) {
+      const settings = skillSettingsStore.get()
+      const setting = settings[id]
+      const previousDefaults = previous ? settings[previous] : null
+      const nextPrompt = setting?.prompt.trim() ?? ''
+      const currentPrompt = promptRef.current.trim()
+      const previousPrompt = previousDefaults?.prompt.trim() ?? ''
+      if (!currentPrompt || (previousPrompt && currentPrompt === previousPrompt)) {
+        setPrompt(nextPrompt)
+      }
+      const composer = composerRef.current
+      if (!composer) return
+      const nextNegative = setting?.negativePrompt.trim() ?? ''
+      const currentNegative = composer.negativeValue().trim()
+      const previousNegative = previousDefaults?.negativePrompt.trim() ?? ''
+      if (!currentNegative || (previousNegative && currentNegative === previousNegative)) {
+        composer.setNegativeText(nextNegative)
+      }
+    }
+
+    function selectMode(id: WorkspaceModeId) {
+      if (id === modeRef.current) return
+      const previous = modeRef.current
+      setMode(id)
+      setStageTitleText(null)
+      setStageState(null)
+      composerRef.current?.focusInput()
+      requestAnimationFrame(() => applySkillDefaults(id, previous))
+      showToast(t('workspace.toasts.modeSelected', { title: skillTitle(id) }))
+    }
+
+    function updateSessionAfterSuccess(session: WorkspaceSession, images: WorkspaceImage[]) {
+      const first = images[0]
+      if (!session.thumb && first) session.thumb = first.src
+      session.imageCount = images.length
+    }
+
+    async function startGeneration(request: GenerationRequest, addUserMessage: boolean) {
+      if (!memberActiveRef.current) {
+        onMembershipRequired()
+        return
+      }
+      if (!request.prompt.trim()) return
+      if (request.mode === 'edit' && !request.reference) {
+        showToast(t('workspace.toasts.editNeedsReference'))
+        return
+      }
+      const workspace = activeWorkspace()
+      if (!workspace) {
+        showToast(t('workspace.toasts.needWorkspace'))
+        return
+      }
+      reapDeadRuns()
+      const decision = checkRunStart(Boolean(liveRunOf(activeSessionIdRef.current)), countLiveRuns())
+      if (decision === 'session-running') {
+        showToast(t('workspace.toasts.running'))
+        return
+      }
+      if (decision === 'limit') {
+        showToast(t('workspace.toasts.runLimit', { max: MAX_CONCURRENT_RUNS }))
+        return
+      }
+
+      const session = ensureActiveSession(request, workspace.id)
+      const generationId = createId()
+      const labelKey = addUserMessage
+        ? 'workspace.stageState.generating'
+        : 'workspace.stageState.regenerating'
+      const controller = new AbortController()
+      const run: WorkspaceRun = {
+        sessionId: session.id,
+        workspaceId: workspace.id,
+        generationId,
+        controller,
+        promptId: null,
+        labelKey,
+        settled: false,
+      }
+      runsRef.current.set(session.id, run)
+      bump()
+      const isCurrent = () => activeSessionIdRef.current === session.id
+
+      try {
+        if (engineStateStore.get().state !== 'online') {
+          const online = await checkComfyLink()
+          if (disposedRef.current || controller.signal.aborted) return
+          if (!online) return
+        }
+
+        const prepared = prepareWorkflow(request, customSkillsStore.get())
+        const meta = prepared.meta
+        const now = timeLabel()
+        const reference = request.reference ? await createReference(request.reference) : undefined
+        if (disposedRef.current || controller.signal.aborted) return
+        const thread = sessionMessagesRef.current.get(session.id) ?? messagesRef.current
+
+        if (addUserMessage) {
+          thread.push({
+            kind: 'user',
+            id: createId(),
+            text: request.prompt,
+            time: now,
+            reference,
+          })
+          if (isCurrent()) {
+            setPrompt('')
+            composerRef.current?.clearAfterSend()
+          }
+        }
+
+        const generation: WorkspaceGenerationMessage = {
+          kind: 'generation',
+          id: generationId,
+          batch: createBatchId(),
+          mode: request.mode,
+          prompt: request.prompt,
+          status: 'running',
+          time: now,
+          count: meta.count,
+          ratio: meta.ratio,
+          ratioCss: meta.ratioCss,
+          resolution: meta.resolution,
+          seed: String(meta.seed),
+          steps: meta.steps,
+          cfg: meta.cfg,
+          progress: 0,
+          step: 0,
+          stage: request.mode === 'archive' ? 'main' : 'generate',
+          stageIndex: 0,
+          images: [],
+        }
+        thread.push(generation)
+        requestsRef.current.set(generationId, request)
+
+        if (isCurrent()) {
+          setView('thread')
+          setStageTitleText(session.title)
+          setStageState({ labelKey, tone: 'run' })
+          scrollThreadToBottom()
+        }
+        session.mode = request.mode
+        touchSession(session)
+        void queueSave(session.id)
+        bump()
+
+        const startedAt = performance.now()
+
+        try {
+          let referenceName: string | undefined
+          const customSkill = customSkillsStore.get().find((item) => item.skillId === request.mode)
+          const acceptsReference =
+            request.mode === 'edit' || Boolean(customSkill?.analysis.imageInputId)
+          if (acceptsReference && request.reference) {
+            generation.stage = 'upload'
+            referenceName = await uploadComfyImage(request.reference)
+            if (controller.signal.aborted) throw new DOMException('Aborted', 'AbortError')
+          }
+
+          generation.stage = request.mode === 'archive' ? 'main' : 'generate'
+          const workflow = prepared.build(referenceName, generationId)
+          const result = await runComfyWorkflow({
+            workflow,
+            outputNodes: meta.outputNodes,
+            progressNodes: meta.progressNodes,
+            progressLabels: meta.progressLabels,
+            signal: controller.signal,
+            onQueued: (promptId) => {
+              run.promptId = promptId
+            },
+            onProgress: (event) => {
+              Object.assign(generation, applyProgressEvent(generation, event, meta.progressLabels))
+              bump()
+            },
+            onImage: ({ image, index }) => {
+              if (disposedRef.current) return
+              generation.images[index] = {
+                id: `${generationId}-${index}`,
+                src: comfyViewUrl(image),
+                label: meta.labels[index] ?? { kind: 'mode', mode: request.mode, index },
+                archived: false,
+                ratioCss: meta.imageRatios[index] ?? meta.ratioCss,
+                source: {
+                  kind: 'comfy' as const,
+                  filename: image.filename,
+                  subfolder: image.subfolder,
+                  type: image.type,
+                },
+              }
+              bump()
+            },
+          })
+
+          if (disposedRef.current || run.settled) return
+          const saved = await Promise.all(
+            result.images.map((image, index) =>
+              saveWorkspaceOutput({
+                workspaceId: session.workspaceId,
+                sessionId: session.id,
+                endpoint: request.endpoint || comfyEndpointValue(),
+                image: { filename: image.filename, subfolder: image.subfolder, type: image.type },
+                name: `sf-${result.promptId.slice(0, 8)}-${String(index + 1).padStart(2, '0')}`,
+              }).catch(() => null),
+            ),
+          )
+          if (disposedRef.current || run.settled) return
+          const images: WorkspaceImage[] = result.images.map((image, index) => {
+            const file = saved[index]
+            return {
+              id: `${result.promptId}-${index}`,
+              src: file ? workspaceFileUrl(file) : comfyViewUrl(image),
+              label: meta.labels[index] ?? { kind: 'mode', mode: request.mode, index },
+              archived: false,
+              ratioCss: meta.imageRatios[index] ?? meta.ratioCss,
+              source: file
+                ? { kind: 'file' as const, workspaceId: file.workspaceId, relPath: file.relPath }
+                : {
+                    kind: 'comfy' as const,
+                    filename: image.filename,
+                    subfolder: image.subfolder,
+                    type: image.type,
+                  },
+            }
+          })
+          if (saved.some((item) => item === null)) {
+            showToast(t('workspace.toasts.outputSaveFailed'))
+          }
+
+          generation.images = images
+          generation.count = images.length
+          generation.status = 'done'
+          generation.progress = 100
+          generation.stage = undefined
+          generation.stageIndex = undefined
+          generation.duration = formatDuration((performance.now() - startedAt) / 1000)
+          engineStateStore.set({ ...engineStateStore.get(), state: 'online', phase: 'online' })
+          updateSessionAfterSuccess(session, images)
+          touchSession(session)
+          void queueSave(session.id)
+          void emitStats()
+          bump()
+          if (isCurrent()) {
+            setStageState({ labelKey: 'workspace.stageState.done', tone: 'done' })
+            scrollThreadToBottom()
+            showToast(
+              t('workspace.toasts.done', {
+                n: images.length,
+                duration: generation.duration ?? '',
+              }),
+            )
+          } else {
+            showToast(
+              t('workspace.toasts.doneBackground', {
+                title: session.title,
+                count: images.length,
+                duration: generation.duration ?? '',
+              }),
+            )
+          }
+        } catch (error) {
+          if (
+            disposedRef.current ||
+            run.settled ||
+            runsRef.current.get(session.id) !== run
+          ) {
+            return
+          }
+          generation.progress = 0
+          generation.stage = undefined
+          generation.stageIndex = undefined
+          if (isCurrent()) setStageState(null)
+          if (error instanceof DOMException && error.name === 'AbortError') {
+            generation.status = 'cancelled'
+            showToast(t('workspace.toasts.aborted'))
+          } else {
+            const message = describeError(error)
+            generation.status = 'error'
+            generation.error = message
+            if (
+              countLiveRuns() <= 1 &&
+              (error instanceof TypeError || (error instanceof Error && /HTTP 5\d\d/.test(error.message)))
+            ) {
+              engineStateStore.set({
+                ...engineStateStore.get(),
+                state: 'offline',
+                phase: 'offline',
+              })
+            }
+            if (isCurrent()) showToast(t('workspace.toasts.failed', { message }))
+            else showToast(t('workspace.toasts.failedBackground', { title: session.title, message }))
+          }
+          touchSession(session)
+          void queueSave(session.id)
+          bump()
+        }
+      } catch (error) {
+        if (!disposedRef.current && !run.settled) showToast(describeError(error))
+      } finally {
+        run.settled = true
+        if (runsRef.current.get(session.id) === run) runsRef.current.delete(session.id)
+        bump()
+      }
+    }
+
+    function handleSubmit(request: GenerationRequest) {
+      void startGeneration(request, true)
+    }
+
+    function cancelGeneration() {
+      const run = liveRunOf(activeSessionIdRef.current)
+      if (!run) return
+      abortRun(run)
+      const session = sessionsRef.current.find((item) => item.id === run.sessionId)
+      if (session) {
+        touchSession(session)
+        void queueSave(session.id)
+      }
+      showToast(t('workspace.toasts.aborted'))
+    }
+
+    function regenerate(message: WorkspaceGenerationMessage) {
+      if (liveRunOf(activeSessionIdRef.current)) {
+        showToast(t('workspace.toasts.running'))
+        return
+      }
+      const request = requestsRef.current.get(message.id)
+      if (!request) {
+        showToast(t('workspace.toasts.paramsReleased'))
+        return
+      }
+      if (request.mode === 'edit' && !request.reference) {
+        showToast(t('workspace.toasts.regenerateNeedsReference'))
+        return
+      }
+      void startGeneration({ ...request, prompt: message.prompt, seed: message.seed }, false)
+    }
+
+    function zoomImage(image: WorkspaceImage) {
+      const index = buildGallery(messagesRef.current).findIndex((item) => item.src === image.src)
+      setLightboxIndex(index >= 0 ? index : 0)
+    }
+
+    async function saveImages(base: string, urls: string[]) {
+      if (!urls.length) return
+      try {
+        const result = await saveImageUrls(base, urls)
+        if (result.canceled) showToast(t('toasts.downloadCanceled'))
+        else if (result.saved) showToast(t('toasts.downloadSaved'))
+      } catch {
+        showToast(t('toasts.downloadFailed'))
+      }
+    }
+
+    function handleDownload(image: WorkspaceImage) {
+      const caption = sanitizeFileName(imageLabelText(image.label))
+      void saveImages(`spaceforge-${caption}`, [image.src])
+    }
+
+    function toggleArchive(image: WorkspaceImage) {
+      const nextArchived = !image.archived
+      for (const message of messagesRef.current) {
+        if (message.kind !== 'generation') continue
+        const index = message.images.indexOf(image)
+        if (index === -1) continue
+        message.images = message.images.map((item, position) =>
+          position === index ? { ...item, archived: nextArchived } : item,
+        )
+        break
+      }
+      commitMessages()
+      persistActiveSession()
+      void emitStats()
+      showToast(
+        nextArchived ? t('workspace.toasts.archived') : t('workspace.toasts.unarchived'),
+      )
+    }
+
+    function copyPrompt(message: WorkspaceGenerationMessage) {
+      void copyMessage(message.prompt)
+    }
+
+    function downloadAll(message: WorkspaceGenerationMessage) {
+      if (!message.images.length) return
+      void saveImages(
+        `spaceforge-${message.batch}`,
+        message.images.map((image) => image.src),
+      )
+    }
+
+    function archiveAll(message: WorkspaceGenerationMessage) {
+      message.images = message.images.map((image) =>
+        image.archived ? image : { ...image, archived: true },
+      )
+      commitMessages()
+      persistActiveSession()
+      void emitStats()
+      showToast(t('workspace.toasts.archiveAll'))
+    }
+
+    function iterate(message: WorkspaceGenerationMessage) {
+      setPrompt(message.prompt)
+      composerRef.current?.focusInput()
+      showToast(message.mode === 'edit' ? t('workspace.toasts.iterateEdit') : t('workspace.toasts.iterate'))
+    }
+
+    function stepLightbox(direction: number) {
+      const current = lightboxIndexRef.current
+      if (current === null) return
+      const next = Math.min(gallery.length - 1, Math.max(0, current + direction))
+      setLightboxIndex(next)
+    }
+
+    function openWorkspaceMenu(workspace: WorkspaceRecord, anchor: HTMLElement) {
+      const rect = anchor.getBoundingClientRect()
+      const heightEstimate = 120
+      const x = Math.min(
+        window.innerWidth - WORKSPACE_MENU_WIDTH - 10,
+        Math.max(10, rect.right - WORKSPACE_MENU_WIDTH),
+      )
+      let y = rect.bottom + 6
+      if (y + heightEstimate > window.innerHeight - 10) {
+        y = Math.max(10, rect.top - heightEstimate - 6)
+      }
+      closeSessionMenu()
+      setWorkspaceMenu({ open: true, x, y, workspace })
+    }
+
+    function closeWorkspaceMenu() {
+      setWorkspaceMenu({ ...workspaceMenuRef.current, open: false, workspace: null })
+    }
+
+    function openSessionMenu(session: WorkspaceSession, anchor: HTMLElement) {
+      const rect = anchor.getBoundingClientRect()
+      const heightEstimate = 132
+      const x = Math.min(
+        window.innerWidth - SESSION_MENU_WIDTH - 10,
+        Math.max(10, rect.right - SESSION_MENU_WIDTH),
+      )
+      let y = rect.bottom + 6
+      if (y + heightEstimate > window.innerHeight - 10) {
+        y = Math.max(10, rect.top - heightEstimate - 6)
+      }
+      closeWorkspaceMenu()
+      setSessionMenu({ open: true, x, y, session })
+    }
+
+    function closeSessionMenu() {
+      setSessionMenu({ ...sessionMenuRef.current, open: false, session: null })
+    }
+
+    function onDocumentPointerDown(event: PointerEvent) {
+      const target = event.target as HTMLElement | null
+      if (sessionMenuRef.current.open) {
+        if (!target?.closest('.proto-session-menu') && !target?.closest('.session-more')) {
+          closeSessionMenu()
+        }
+      }
+      if (workspaceMenuRef.current.open) {
+        if (!target?.closest('.ws-workspace-menu') && !target?.closest('.ws-more')) {
+          closeWorkspaceMenu()
+        }
+      }
+    }
+
+    function onWindowResize() {
+      if (sessionMenuRef.current.open) closeSessionMenu()
+      if (workspaceMenuRef.current.open) closeWorkspaceMenu()
+      updateScrollCue()
+    }
+
+    function onKeydown(event: KeyboardEvent) {
+      if (lightboxIndexRef.current !== null) return
+      if (event.key === 'Escape') {
+        if (sessionMenuRef.current.open) {
+          closeSessionMenu()
+          return
+        }
+        if (workspaceMenuRef.current.open) {
+          closeWorkspaceMenu()
+          return
+        }
+        if (editTargetRef.current) {
+          closeWorkspaceEdit()
+          return
+        }
+        if (deleteTargetRef.current) {
+          closeDeleteDialog()
+          return
+        }
+        if (uploadOpen) {
+          setUploadOpen(false)
+          return
+        }
+      }
+      if ((event.ctrlKey || event.metaKey) && event.key === ',') {
+        event.preventDefault()
+        onOpenSettings('general')
+        return
+      }
+      const target = event.target as HTMLElement | null
+      const typing =
+        target?.tagName === 'INPUT' ||
+        target?.tagName === 'TEXTAREA' ||
+        Boolean(target?.isContentEditable)
+      if (typing) return
+      if (deleteTargetRef.current || editTargetRef.current || uploadOpen) return
+      if (event.key === 'n' || event.key === 'N') {
+        event.preventDefault()
+        newSession()
+        return
+      }
+      if (event.key === '/') {
+        event.preventDefault()
+        requestAnimationFrame(() => railRef.current?.focusSearch())
+      }
+    }
+
+    async function handleLogout() {
+      abortAllRuns()
+      await saveQueueRef.current
+      onLogout()
+    }
+
+    return (
+      <WorkspaceLayout
+        styleVars={styleVars}
+        openSettings={() => onOpenSettings('general')}
+        sidebar={
+          <WorkspaceRail
+            ref={railRef}
+            workspaces={workspaces}
+            activeWorkspaceId={activeWorkspaceId}
+            sessions={sessions}
+            activeId={activeSessionId}
+            runningIds={runningIds}
+            searchIndex={searchIndexRef.current}
+            accountName={accountName}
+            accountEmail={accountEmail}
+            accountRole={accountRole}
+            railWidth={railWidth}
+            onResizeRail={setRailWidth}
+            onCommitRail={writeRailWidth}
+            onNewSession={newSession}
+            onAddWorkspace={() => void handleAddWorkspace()}
+            onSelectWorkspace={selectWorkspace}
+            onWorkspaceMenu={openWorkspaceMenu}
+            onSelect={selectSession}
+            onSessionMenu={openSessionMenu}
+            onSettings={(section) => onOpenSettings(section)}
+            onLogout={() => void handleLogout()}
+          />
+        }
+        stageHeader={<WorkspaceStageHeader title={stageTitle} crumb={stageCrumb} state={stageState} />}
+        thread={
+          <div ref={stageBodyRef} className="stage-body">
+            {showScrollCue ? (
+              <div className="stage-scroll-cue-anchor">
+                <button
+                  type="button"
+                  className="stage-scroll-cue"
+                  aria-label={t('workspace.scrollToLatest')}
+                  onClick={scrollThreadToBottom}
+                >
+                  <span aria-hidden="true"></span>
+                  <span aria-hidden="true"></span>
+                  <span aria-hidden="true"></span>
+                </button>
+              </div>
+            ) : null}
+            {view === 'welcome' ? (
+              <WorkspaceWelcome
+                createSession={newSession}
+                openSettings={() => onOpenSettings('general')}
+              />
+            ) : (
+              <WorkspaceThread
+                messages={messages}
+                date={threadDate}
+                operator={operator}
+                avatarUrl={accountAvatar}
+                canUploadArchive={canUploadArchive}
+                onCopy={copyMessage}
+                onZoom={zoomImage}
+                onDownload={handleDownload}
+                onArchive={toggleArchive}
+                onCopyPrompt={copyPrompt}
+                onDownloadAll={downloadAll}
+                onArchiveAll={archiveAll}
+                onIterate={iterate}
+                onRegenerate={regenerate}
+                onUpload={openUpload}
+                onSettings={() => onOpenSettings('connection')}
+              />
+            )}
+          </div>
+        }
+        composer={
+          <WorkspaceComposer
+            ref={composerRef}
+            value={prompt}
+            mode={mode}
+            running={running}
+            runProgress={runProgress}
+            runStep={runStep}
+            runSteps={runSteps}
+            runCount={runCount}
+            runStage={runStage}
+            runArchive={runArchive}
+            invocation={invocation}
+            onChange={setPrompt}
+            onModeChange={selectMode}
+            onSubmit={handleSubmit}
+            onCancel={cancelGeneration}
+          />
+        }
+        overlay={
+          <WorkspaceContextMenus
+            workspaceMenu={workspaceMenu}
+            sessionMenu={sessionMenu}
+            syncing={syncing}
+            canUploadArchive={canUploadArchive}
+            closeSessionMenu={closeSessionMenu}
+            onRestoreWorkspace={() => void restoreWorkspaceFromMenu()}
+            onTogglePin={toggleWorkspacePin}
+            onEditWorkspace={openWorkspaceEdit}
+            onArchiveWorkspace={() => void archiveWorkspaceFromMenu()}
+            onSync={onSessionSync}
+            onUploadArchive={onSessionUploadArchive}
+            onDeleteSession={requestDeleteSession}
+          />
+        }
+      >
+        {editTarget ? (
+          <WorkspaceEditModal
+            workspace={editTarget}
+            saving={savingWorkspace}
+            onClose={closeWorkspaceEdit}
+            onSave={(patch) => void saveWorkspaceEdit(patch)}
+            onArchive={() => void archiveWorkspaceFromEdit()}
+          />
+        ) : null}
+
+        {deleteTarget ? (
+          <DeleteSessionModal
+            title={deleteTarget.title}
+            deleting={deleting}
+            onClose={closeDeleteDialog}
+            onConfirm={confirmDeleteSession}
+          />
+        ) : null}
+
+        <ArchiveUploadModal
+          open={uploadOpen}
+          sourceImages={uploadSources}
+          onClose={() => setUploadOpen(false)}
+          onSubmitted={() => setUploadOpen(false)}
+        />
+
+        <ImageLightbox
+          items={gallery}
+          index={lightboxIndex}
+          onClose={() => setLightboxIndex(null)}
+          onStep={stepLightbox}
+        />
+      </WorkspaceLayout>
+    )
+  },
+)
+
+function buildGallery(messages: WorkspaceMessage[]): LightboxItem[] {
+  return messages.flatMap((message) =>
+    message.kind === 'generation'
+      ? message.images.map((image) => ({
+          src: image.src,
+          caption: imageLabelText(image.label),
+          alt: imageAltText(image.label),
+        }))
+      : [],
+  )
+}

@@ -1,0 +1,9 @@
+{
+  "id": "composer-stamp",
+  "name": "Composer Stamp",
+  "version": "0.1.0",
+  "apiVersion": 1,
+  "main": "main.js",
+  "description": "在输入区工具条添加一个示例按钮",
+  "permissions": ["ui.slot", "ui.settings", "notify"]
+}

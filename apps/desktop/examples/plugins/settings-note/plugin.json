@@ -1,0 +1,9 @@
+{
+  "id": "settings-note",
+  "name": "Settings Note",
+  "version": "0.1.0",
+  "apiVersion": 1,
+  "main": "main.mjs",
+  "description": "在设置中新增只读说明分区",
+  "permissions": ["ui.settings"]
+}
