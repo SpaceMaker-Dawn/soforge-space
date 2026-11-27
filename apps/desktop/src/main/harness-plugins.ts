@@ -1,4 +1,5 @@
 import type { HarnessContext, HarnessPluginId, HarnessPluginTable } from '@spaceforge/harness-core'
+import { ToolRegistry } from '@spaceforge/harness-core'
 import {
   HarnessMcpServer,
   HarnessRuntime,
@@ -14,8 +15,10 @@ export const HARNESS_PLUGIN_IDS: readonly HarnessPluginId[] = [
   'auth-bridge',
   'audit-jsonl',
   'confirm-native',
+  'tool-registry',
   'skill-registry',
   'runtime-core',
+  'tool-comfy-image',
   'transport-mcp',
 ]
 
@@ -44,6 +47,14 @@ declare module 'cordis' {
 export function createHarnessPlugins(deps: HarnessPluginDeps): HarnessPluginTable {
   return {
     ...createInfrastructurePlugins(deps),
+    'tool-registry': {
+      component: {
+        name: 'tool-registry',
+        apply(ctx: HarnessContext) {
+          ctx.provide('tools', new ToolRegistry())
+        },
+      },
+    },
     'skill-registry': {
       component: {
         name: 'skill-registry',
@@ -75,6 +86,47 @@ export function createHarnessPlugins(deps: HarnessPluginDeps): HarnessPluginTabl
           })
           ctx.provide('harness', runtime)
           ctx.effect(() => () => runtime.dispose())
+        },
+      },
+    },
+    'tool-comfy-image': {
+      component: {
+        name: 'tool-comfy-image',
+        inject: ['tools'],
+        apply(ctx: HarnessContext) {
+          const registry = ctx.tools!
+          const disposers = [
+            registry.register({
+              name: 'comfy.probe',
+              description: '探测 ComfyUI 端点是否在线',
+              invoke: () => deps.comfy.probe(deps.endpoint()),
+            }),
+            registry.register({
+              name: 'comfy.upload',
+              description: '上传参考图并返回 ComfyUI 引用',
+              invoke: (input: { filename: string; mimeType: string; bytes: ArrayBuffer }) =>
+                deps.comfy.upload(deps.endpoint(), input.filename, input.mimeType, input.bytes),
+            }),
+            registry.register({
+              name: 'comfy.queue',
+              description: '提交工作流并返回 promptId',
+              invoke: (input: { workflow: unknown; clientId: string }) =>
+                deps.comfy.queue(deps.endpoint(), input.workflow, input.clientId),
+            }),
+            registry.register({
+              name: 'comfy.history',
+              description: '读取一次 prompt 的历史结果',
+              invoke: (input: { promptId: string }) => deps.comfy.history(deps.endpoint(), input.promptId),
+            }),
+            registry.register({
+              name: 'comfy.stop',
+              description: '停止指定 prompt',
+              invoke: (input: { promptId: string }) => deps.comfy.stop(deps.endpoint(), input.promptId),
+            }),
+          ]
+          ctx.effect(() => () => {
+            for (const dispose of disposers) dispose()
+          })
         },
       },
     },

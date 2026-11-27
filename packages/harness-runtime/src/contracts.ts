@@ -68,6 +68,10 @@ export interface HarnessSkillDescriptor {
   description: string
   acceptsReference: boolean
   parameters: HarnessSkillParameter[]
+  /** 输出图片的阶段标签；缺省时调用方按 mode + index 生成 */
+  imageLabels?: Array<'main' | 'turnaround' | 'breakdown'>
+  /** 每张输出的画面比例 CSS；缺省时沿用请求比例 */
+  imageRatios?: string[]
 }
 
 export interface HarnessImageResult {

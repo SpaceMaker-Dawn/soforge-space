@@ -15,7 +15,7 @@ import {
   type SkillParamField,
   type WorkspaceFileSource,
 } from '@spaceforge/harness-domain/workspace'
-import { modeConfig, ratioOptionOf, ratioOptions } from '@spaceforge/harness-domain/workflow/config'
+import { archiveImageRatios, modeConfig, ratioOptionOf, ratioOptions } from '@spaceforge/harness-domain/workflow/config'
 import { archiveSamplingDefaults } from '@spaceforge/harness-domain/workflow/workflows'
 
 const MAX_REFERENCE_BYTES = 50 * 1024 * 1024
@@ -88,6 +88,9 @@ export class HarnessSkillCatalog {
         ...BUILTIN_SKILLS[skillId],
         acceptsReference: skillId === 'edit',
         parameters: builtinParameters(skillId),
+        ...(skillId === 'archive'
+          ? { imageLabels: ['main', 'turnaround', 'breakdown'] as const, imageRatios: archiveImageRatios }
+          : {}),
       })
     }
     for (const skill of this.db.listCustomSkills(ownerId)) {

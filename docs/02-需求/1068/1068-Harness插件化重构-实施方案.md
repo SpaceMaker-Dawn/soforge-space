@@ -287,3 +287,17 @@
 | 验证 | typecheck 0、build 0；desktop 170/170；smoke PASS（7 插件、exit 0） |
 
 【约定】AC-09 的「渲染层无 workflow 引用」仍未完全满足：标签与比例元数据仍由 `harness-domain` 的 workflow 模块解析。彻底达成需要把图片标签、比例与阶段信息下沉到技能描述（协议字段），属于下一批协议演进。
+
+
+### 8.9 2026-11-28：技能描述承载元数据 + ctx.tools
+
+| 项 | 结果 |
+| --- | --- |
+| 描述符 | `HarnessSkillDescriptor` 增加 `imageLabels`、`imageRatios`；archive 返回三段标签与比例，其余沿用请求比例 |
+| 渲染层 | WorkspaceView 用描述符生成消息占位，不再 `import` workflow；`describeGeneration` 删除 |
+| 工具表 | `packages/harness-core` 新增 `ToolRegistry`/`defineTool` 形态的 `register/get/list/execute`，挂到 `ctx.tools` |
+| 工具提供方 | `tool-registry` + `tool-comfy-image` 两个插件，注册 `comfy.probe/upload/queue/history/stop`，卸载时成对注销 |
+| 装配 | desktop 内核 9 个插件：4 基础设施 + tools + skills + runtime + comfy 工具 + mcp |
+| 验证 | typecheck 0、build 0；desktop 170/170、harness-core 7/7；smoke PASS：active 9、八服务全 true |
+
+【约定】`ctx.tools` 已可用，但当前消费方只有未来的 tool-loop/智能体；MCP 四工具契约按 AC-07 保持冻结，不随工具表扩张。

@@ -35,6 +35,8 @@ export interface HarnessSkillDescriptor {
   description: string
   acceptsReference: boolean
   parameters: HarnessSkillParameter[]
+  imageLabels?: Array<'main' | 'turnaround' | 'breakdown'>
+  imageRatios?: string[]
 }
 
 export interface HarnessImageResult {

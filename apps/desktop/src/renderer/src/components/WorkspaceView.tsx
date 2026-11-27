@@ -76,13 +76,12 @@ import {
 import { WorkspaceComposer, type WorkspaceComposerHandle } from '@/components/WorkspaceComposer'
 import { WorkspaceRail, type WorkspaceRailHandle } from '@/components/WorkspaceRail'
 import { WorkspaceLayout } from '@/layouts'
-import type { HarnessInvokeArguments } from '@desktop/shared/ipc'
+import type { HarnessInvokeArguments, HarnessSkillDescriptor } from '@desktop/shared/ipc'
 import { comfyViewUrl } from '@/workspace/data/comfyClient'
 import { comfyEndpointValue } from '@/workspace/data/config'
 import { runSkillInvocation } from '@/workspace/data/harnessRun'
 import { thumbnailUrl, workspaceFileUrl } from '@/workspace/data/media'
 import type { WorkspaceSessionStore } from '@/workspace/data/sessionStore'
-import { describeGeneration } from '@spaceforge/harness-domain/workflow/workflows'
 import type {
   ComfyInvocationMode,
   GenerationRequest,
@@ -247,6 +246,7 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
     const bump = useCallback(() => setTick((value) => value + 1), [])
 
     const runsRef = useRef(new Map<string, WorkspaceRun>())
+    const skillsRef = useRef<HarnessSkillDescriptor[]>([])
     const sessionMessagesRef = useRef(new Map<string, WorkspaceMessage[]>())
     const requestsRef = useRef(new Map<string, GenerationRequest>())
     const objectUrlsRef = useRef(new Set<string>())
@@ -1788,7 +1788,33 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
           if (!online) return
         }
 
-        const meta = describeGeneration(request, customSkillsStore.get())
+        if (skillsRef.current.length === 0) {
+          const listed = await window.spaceforgeDesktop.harnessSkills()
+          if (listed.ok) skillsRef.current = listed.data
+        }
+        const descriptor = skillsRef.current.find((item) => item.skillId === request.mode)
+        const count = request.mode === 'archive' ? 3 : request.count
+        const labels = descriptor?.imageLabels?.length
+          ? descriptor.imageLabels.map((stage) => ({ kind: 'stage' as const, stage }))
+          : Array.from({ length: count }, (_, index) => ({
+              kind: 'mode' as const,
+              mode: request.mode,
+              index,
+            }))
+        const imageRatios = descriptor?.imageRatios?.length
+          ? descriptor.imageRatios
+          : Array.from({ length: count }, () => request.ratio.css)
+        const meta = {
+          count,
+          ratio: request.ratio.ratio,
+          ratioCss: request.ratio.css,
+          resolution: request.ratio.res,
+          seed: request.seed || '自动',
+          steps: request.steps,
+          cfg: request.cfg,
+          labels,
+          imageRatios,
+        }
         const now = timeLabel()
         const reference = request.reference ? await createReference(request.reference) : undefined
         if (disposedRef.current || controller.signal.aborted) return
@@ -1820,8 +1846,8 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
           ratio: meta.ratio,
           ratioCss: meta.ratioCss,
           resolution: meta.resolution,
-          seed: String(meta.seed),
-          steps: meta.steps,
+          seed: meta.seed,
+          steps: Number(meta.steps) || 0,
           cfg: meta.cfg,
           progress: 0,
           step: 0,
