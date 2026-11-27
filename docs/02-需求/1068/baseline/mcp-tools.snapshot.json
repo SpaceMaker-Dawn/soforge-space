@@ -1,0 +1,132 @@
+{
+  "source": "apps/desktop/src/main/harness-mcp.ts",
+  "toolCount": 4,
+  "tools": [
+    {
+      "name": "skills.list",
+      "description": "List the enabled built-in and custom skills for the current desktop account.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "skills.invoke",
+      "description": "Start an asynchronous skill run after native desktop confirmation. Returns an opaque runId immediately.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "skillId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "prompt": {
+            "type": "string",
+            "minLength": 1
+          },
+          "negativePrompt": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 4
+          },
+          "ratio": {
+            "type": "string"
+          },
+          "seed": {
+            "type": "string"
+          },
+          "steps": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 150
+          },
+          "cfg": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 30
+          },
+          "reference": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "mimeType": {
+                "type": "string",
+                "enum": [
+                  "image/png",
+                  "image/jpeg",
+                  "image/webp"
+                ]
+              },
+              "dataBase64": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "mimeType",
+              "dataBase64"
+            ],
+            "additionalProperties": false
+          },
+          "params": {
+            "type": "object",
+            "additionalProperties": {
+              "type": [
+                "number",
+                "string",
+                "boolean"
+              ]
+            }
+          }
+        },
+        "required": [
+          "skillId",
+          "prompt"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "runs.get",
+      "description": "Read task status, progress, errors and generated images. Completed runs also include MCP image content.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "runId": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "runId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "runs.cancel",
+      "description": "Cancel a queued or running task. Terminal tasks are returned unchanged.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "runId": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "runId"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "sha256": "d031e51e61291e15c5e50ee16c1663bce7183e14b78599a2b78980a4572401b6"
+}

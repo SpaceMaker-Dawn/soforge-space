@@ -11,6 +11,9 @@ import { HarnessStore } from './harness-store'
 import { HarnessSkillCatalog } from './harness-skills'
 import { HarnessRuntime, type HarnessConfirmationRequest } from './harness-runtime'
 import { HarnessMcpServer } from './harness-mcp'
+import { createHarnessKernelHost } from './harness-kernel-host'
+import { createInfrastructurePlugins } from './harness-bindings'
+import { resolveHarnessRuntimeMode } from './harness-mode'
 import { effectiveComfyEndpoint } from '../shared/engine'
 import { pickImages, pickWorkflow, saveImages } from './files'
 import { SCHEMA_VERSION, WorkspaceDb, type WorkspaceStartupNotice } from './workspace-db'
@@ -860,6 +863,24 @@ if (!singleInstance) {
     void harnessServer.listen().catch((error) => {
       console.error('Harness MCP startup failed', error)
     })
+    const kernelHost = createHarnessKernelHost(createInfrastructurePlugins({
+      db,
+      authStore: auth,
+      license,
+      auditStore: harnessStore,
+      confirm: confirmHarnessInvocation,
+    }))
+    if (resolveHarnessRuntimeMode() === 'cordis') {
+      void kernelHost.start()
+        .then((status) => {
+          if (status.state === 'running') {
+            console.info('[harness] cordis kernel running', status)
+          } else {
+            console.error('[harness] cordis kernel failed', status.issues)
+          }
+        })
+        .catch((error) => console.error('[harness] cordis kernel start failed', error))
+    }
     engine.autoStart()
     win.webContents.once('did-finish-load', () => {
       const notice = db.consumeStartupNotice()
@@ -884,6 +905,7 @@ if (!singleInstance) {
       void (async () => {
         await harnessServer.close().catch(() => null)
         await harnessRuntime.dispose()
+        await kernelHost.stop()
         if (engine.isRunning()) await engine.dispose().catch(() => null)
         app.quit()
       })()
@@ -891,6 +913,7 @@ if (!singleInstance) {
 
     app.on('quit', () => {
       void harnessRuntime.dispose()
+      void kernelHost.stop()
       comfy.dispose()
       tray?.destroy()
       license.flush()

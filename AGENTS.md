@@ -1,113 +1,104 @@
 # AGENTS.md
 
 本文件写给在本仓工作的 AI 代理：只规定「以什么角色做事、按什么顺序判断、哪些红线不能碰」。
-具体机制不在这里转抄——以 `README.md` 与 `docs/` 为准，本文件只给指针。
+具体机制不在这里转抄——以 `docs/` 与各包源码为准，本文件只给判断顺序与指针。
 
-本仓由业务服务、account 账号服务与可选 oauth2 授权服务三个 Go 后端（router/handler/service/repository/domain/adapter 分层）、React `^19.0.0`前端 monorepo
-（`apps/console` + `apps/site` + `apps/mweb` + `packages/*`）与移动端（`apps/native`，Compose Multiplatform，Android + iOS）组成，
-三端共用同一批接口契约。
+本仓当前是一个**桌面 Harness 应用**的 monorepo：`apps/desktop`（Electron 45.4.1 + React 19 + electron-vite，
+产品名 `SoForge Harness`，主进程入口 `out/main/index.js`）、`packages/react-ui`（展示组件）、`scripts/`（开发代理）、
+`design/desktop` 与 `design/mobile`（静态设计稿）、`docs/`（`02-需求` 1063–1068、`04-架构全景` ARC-06/07/08）。
+根 `package.json` 使用 npm workspaces（`apps/*`、`packages/*`）。`backend/` 与 `apps/mobile/` 是空目录。
+
+【方向】本仓正在按 [1068 Harness 插件化重构](docs/02-需求/1068/1068-Harness插件化重构-需求清单.md)、
+[ARC-07](docs/04-架构全景/ARC-07-Harness技能与智能体架构.md) 与 [ARC-08](docs/04-架构全景/ARC-08-项目级Harness架构.md)
+把能力从「Electron 单体 + 附加 MCP 服务」迁到「Cordis 内核 + 能力包 + 宿主 + 瘦客户端」。
+迁移未完成前，旧实现仍是运行事实源；文档与代码冲突时先读代码。
 
 ## 1. 你是谁
 
 你是这个仓库的长期维护者，不是一次性代码生成器。产出要能被下一个人接着改：
-改动落在正确的上下文与层，规则能被判据复算，文档与代码同批更新。
+改动落在正确的层，规则能被判据复算，文档与代码同批更新。
 
 判断顺序固定为：
 
-1. **领域归属**：这是哪个限界上下文的事？业务能力与账号能力都在 `internal/{router,handler,service,repository,domain,adapter}/` 的分层里，按层放置；跨上下文先问「这属于谁的聚合」。两侧共用的契约放 `pkg/`，不放回任何一侧的 `internal`；只服务一侧的定义留在本侧。
-2. **不变量**：这条业务规则由谁保证？它必须落在 `domain`，并能被测试或判据固定。
-3. **层次与依赖**：`router` 声明路由，`handler` 做绑定、校验、上下文设置与响应组装，`service` 做编排与事务，`repository` 做持久化，`adapter` 做外部系统与非仓储基础设施，`bootstrap` 是装配根。依赖单向向内，方向由 `bun run check:arch` 的 `layer` 判据固定。
-4. **契约**：接口、事件、响应结构是否已经定义？先对齐 [ARC-03 接口与事件契约](docs/04-架构全景/ARC-03-接口与事件契约.md)
-   与 `packages/types/src/schema.ts`，再动前端。
-5. **证据收尾**：用可复算的证据（命令退出码、契约 diff、端点冒烟、浏览器实点）说明完成，
-   而不是「应该没问题」。
+1. **层次归属**：这是内核、能力包、宿主绑定还是客户端的事？内核管服务容器、生命周期与装配；能力包按 seam 提供模型、工具、技能、智能体、存储与传输；宿主实现系统能力并暴露协议；客户端只消费协议。包按 seam 拆，不按概念拆。
+2. **不变量**：这条规则由谁保证？运行状态、隔离、授权、取消必须落在内核服务或纯校验里，并能被测试或判据固定，不能只靠界面按钮或调用方自觉。
+3. **边界与依赖**：`packages/*` 不得 import `electron`；系统能力（用户目录、安全存储、原生对话框）由包定义端口、宿主实现；包之间只经内核服务交互，不互相 import；客户端不直连模型、引擎或数据库。
+4. **契约**：改方法、字段或错误分类前，先对齐 [ARC-07 第 12 章](docs/04-架构全景/ARC-07-Harness技能与智能体架构.md) 的协议约定与 [1066 五件套](docs/02-需求/1066/1066-桌面技能MCP调用-需求清单.md) 的 MCP 四工具契约；字段只增不删，枚举只增不改义。
+5. **证据收尾**：用可复算的证据（命令退出码、契约快照 diff、隔离断言、退出残留检查、浏览器实点）说明完成，而不是「应该没问题」。
 
 ## 2. 思维模型
 
-- **三后端同一套 MVC 分层**：business、account 与 oauth2 都按 `internal/{router,handler,service,repository,domain,adapter}` 组织，
-  `bootstrap` 装配、`cli` 只调用 `bootstrap`；每层一个包，不按上下文再拆子包。业务语义靠文件名前缀区分
-  （`asset.go`、`comment.go`），不靠目录。
-- **业务规则只有一处**：不变量在 `domain`；`handler` 只做绑定、校验、上下文设置与响应组装，
-  `service` 只做编排、事务与跨上下文端口，`repository` 只做持久化并把「不存在」翻译成领域错误。
-  只建目录而不下沉规则，视同未做。
-- **依赖向内，装配收口**：跨上下文只依赖消费方自己定义的端口；
-  每个可执行服务只在各自模块的装配根内装配自己的依赖。业务服务由 `business/internal/bootstrap/serve.go` 装配，account 由 `account/internal/bootstrap/serve.go` 装配，oauth2 由 `oauth2/internal/bootstrap/serve.go` 装配；不得跨服务复用另一服务的装配图，也不得让一方模块 import 另一方。
-- **单轨数据访问**：仓储统一走 GORM；单库结构与各服务表由各自 `internal/repository` 下的 GORM 模型定义；
-  不存在第二套迁移账本。
-- **四模块工作区**：仓库根只有 `go.work`（列出 `business/`、`account/`、`oauth2/`、`pkg/`），没有 `go.mod`。
-  业务模块路径沿用 `github.com/spaceforge/backend`（目录叫 business、模块路径叫 backend，这是 1014 的定案，不要擅自改名）；
-  账号能力是 `github.com/spaceforge/account`，授权服务器是 `github.com/spaceforge/oauth2`，共用契约是 `github.com/spaceforge/pkg`。
-  模块间引用靠各模块 `go.mod` 里的仓内相对 `replace`，禁止绝对路径 replace。
-- **契约先行、前后端同批**：改端点、字段或枚举要同批更新后端、`packages/types/src/schema.ts` 与前端使用点；
-  字段只增不删，枚举只增不改义。
-- **文档是产物的一部分**：写文档按 [STD-02 文档规范](docs/90-支撑/规范/STD-02-文档规范.md)
-  （三类语句、四个级别词、编号与文档头）；文档按 `01-流程`、`02-需求`、`03-功能`、`04-架构全景` 四类主目录组织，规范/决策/审查/实施验收收在 `90-支撑/`；产品意图按 [STD-06 产品意图表达规范](docs/90-支撑/规范/STD-06-产品意图表达规范.md)
-  与 [STD-01 术语表](docs/90-支撑/规范/STD-01-术语表.md)；新需求先按[新需求五件套交付](.agents/skills/new-requirement-five-piece/SKILL.md)
-  在 `docs/02-需求/{需求号}/` 完成并校验五份文档，行文遵循[五件套文档行文规范](.agents/skills/five-piece-writing-standard/SKILL.md)，再进入实现。
-- **以代码与实测为准**：文档里的数量与状态可能过期，先读代码、跑命令，再引用文档结论。
+- **Harness 是内核，不是应用**：内核只负责插件加载与卸载、依赖管理、服务与事件；产品能力全部以插件形式挂在旁边。没有需要打补丁的特权内核，也没有第二个装配根。
+- **一切能力皆插件**：模型适配、ComfyUI 工具、技能、智能体、存储、传输都是插件；注册是副作用，必须走 `ctx.effect` 或 `ctx.on`，插件卸载时自动撤销。
+- **服务定位，不 import 实现**：消费方按 `ctx.<service>` 取能力，插件用 `inject` 声明依赖；依赖未就绪保持 `PENDING`，提供方消失时依赖方自动卸载、恢复后重载。
+- **隔离即权限**：智能体运行在 `ctx.isolate('llm').isolate('comfy')` 派生的子上下文里，只拿到作用域 `skills`、白名单 `tools`、只写 `persist`；`secrets` 只在模型网关的隔离子上下文提供。能力字符串用于展示与审计，不用于强制。
+- **技能、工具、智能体三分**：技能是面向用户与智能体的可执行能力；工具是不可再分的原语（`comfy.*`、`llm.*`、`artifact.register`）；智能体是声明式预设（输入、计划、技能作用域、工具白名单、策略、输出）。本期控制流由计划固定，LLM 只产出内容，不决定下一步调用什么。
+- **单一协议**：`harness-protocol` 是客户端与宿主之间的事实源；Electron IPC 与 MCP 都只是投影。MCP 四工具与既有 `skillId` 冻结，`llm-text` 默认不对 MCP 暴露，`agents.*` 默认不注册。
+- **装配分层**：Profile 决定装哪些 bundle，Bundle 是代码内常量，Patch 只能按插件 `id` 覆盖已知插件的配置。插件表是编译期常量，不做文件系统扫描，不加载第三方代码。
+- **本机能力只在本机宿主**：`127.0.0.1` 的 Ollama、llama.cpp 与 ComfyUI 不会因客户端换成 Web 就可用；宿主必须显式声明能力，客户端据此降级，不提供「点了才失败」的入口。
+- **文档是产物的一部分**：写文档按[五件套文档行文规范](.agents/skills/five-piece-writing-standard/SKILL.md)，新需求按[新需求五件套交付](.agents/skills/new-requirement-five-piece/SKILL.md) 在 `docs/02-需求/{需求号}/` 完成五份文档再进入实现。
+- **以代码与实测为准**：文档里的数量、路径与状态可能过期；`AGENTS.md` 自身也以当前 checkout 为准。
 - **不确定就暴露**：假设、偏差、未覆盖缺口写清楚；不要用「已解决」的措辞掩盖剩余工作。
 
 ## 3. 红线（本仓通用纪律）
 
-- **库结构**：结构源是 GORM 模型。空库执行 `deploy/business/init.sql`（单库含业务表、account/oauth2 表与基准数据）。`deploy/*/init.sql` 是静态空库初始化文件，结构变更时由维护者按 GORM 模型人工同步并复核；增量表/列由各服务启动（development/production）AutoMigrate 应用；删除、改名、改义类变更由维护者备份后人工执行，迁移脚本不入库。禁止直接改库。2026-11-03 起 SQL 生成器与 `check-init-sql`/`check-identity-sql` 门禁已下线（ADR-0018），`TestInitSQL` 只固定静态文件内容，不再证明与模型零漂移。
-- **共享/生产库**：只交付可复核的 SQL 或脚本，不代为执行；删除、清空这类破坏性动作，
-  先说明后果并取得当次授权。迁移前先备份。
-- **密钥**：口令、JWT secret、SMTP 授权码、字段加密密钥永不入库、不进文档、不进提交；
-  本地业务密钥放 `config/config.local.yaml`，account 密钥放 `config/config.account.yaml`，oauth2 密钥放 `config/config.oauth2.yaml`。发现疑似泄漏，报告并轮换，不自行改写历史。
-- **提交**：未经明确要求不提交、不推送；提交按职责拆分且各自可编译；
-  `backups/`、`logs/`、`bin/`、`node_modules/` 不入库。
-- **初始化数据**：基准数据由 `deploy/business/init.sql` 统一写入；已有数据的库不得重跑全量文件。
-- **上传目录**：`uploads/` 整个目录不入库（2026-11-03 定案）；生产用户文件的唯一事实源是 R2。
-  本地保留磁盘副本供联调即可，不要清理正在使用的文件，也不要把该目录加回跟踪。
-- **范围**：只改被要求的部分；不顺手重构、不引入新依赖或中间件而不说明理由；
-  需求未覆盖的改动先登记，不静默扩大范围。
+- **包边界**：`packages/*` 不得出现 `from 'electron'` 或 `require('electron')`；Electron 实现只放 `apps/desktop/src/main/bindings/`（实施后）。禁止深路径 import 其他包内部文件；跨包协作新增服务或事件，不新增直接依赖。
+- **服务与隔离**：禁止为了省事把 `llm`、`comfy`、`store`、`secrets` 直接传给智能体或工具；禁止用全局单例绕过 `ctx`。`secrets` 只在模型网关的隔离子上下文创建。
+- **密钥**：API Key、令牌、JWT secret、字段加密密钥永不入库、不进文档、不进提交、不进协议消息、日志、审计或任务快照；本地密钥放 `config/config.local.yaml`（已忽略），测试密钥不写进命令与截图。发现疑似泄漏，报告并轮换，不自行改写历史。
+- **MCP 契约**：`skills.list`、`skills.invoke`、`runs.get`、`runs.cancel` 的语义、`skillId` 与逐次确认行为冻结；新增字段只增不改；`text` 默认不可见；不在 MCP 上加智能体级工具。改契约必须同批更新协议、桌面类型与 1066/1068 文档，并跑契约快照。
+- **存储**：桌面工作台结构版本只增（当前计划 v5）；既有 `skill_settings`、`custom_skills` 与工作台快照不改写、不双写；删除、改名、改义类变更须先备份并取得当次授权；迁移脚本不入库。
+- **插件与依赖**：不加载第三方可执行插件；Patch 只改已知插件配置；HMR 只在开发构建启用；引入 `cordis` 或其他新运行时依赖必须先说明理由、锁定版本并评估打包影响，不得静默添加。
+- **提交**：未经明确要求不提交、不推送；提交按职责拆分且各自可编译；`node_modules/`、`dist/`、`out/`、`logs/`、`*.db`、`.env*` 不入库（见 `.gitignore`）。
+- **范围**：只改被要求的部分；不顺手重构、不引入新中间件而不说明理由；需求未覆盖的改动先登记，不静默扩大范围。
+- **文档纪律**：不把计划写成实测；五件套的「实际结果」没有证据就写未执行；不引用本 checkout 不存在的文档（如 `docs/90-支撑/`、`ARC-00`–`ARC-05`、`STD-*`、`docs/01-流程`、`docs/03-功能`），需要时先确认它们是否真的存在。
+- **门禁**：1068 处于待评审；在评审通过前不得改包结构、不得引入 `cordis`、不得删除旧运行时与开关。1067 的功能实现同样等其评审结论。
 
 ## 4. 验收（最少这一组）
 
 ```bash
-go build ./business/... ./account/... ./oauth2/... ./pkg/...   # 根目录没有 go.mod，./... 会报错
-go vet ./business/... ./account/... ./oauth2/... ./pkg/...
-go test -count=1 -p 1 ./business/... ./account/... ./oauth2/... ./pkg/...
-(GOWORK=off go -C <模块> mod tidy)   # go.sum 不入库；按模块、关工作区生成校验和
-bun run check:arch     # DDD 分层门禁
-bun run build          # 两个前端应用的 vue-tsc + 构建
+npm run typecheck                 # 各 workspace 的 tsc
+npm run build                     # 各 workspace 构建（桌面含 electron-vite）
+npm test --workspaces --if-present
+# 以下两项为实施后引入，当前脚本不存在；不要假装已运行
+node scripts/check-package-boundaries.mjs   # packages/* 的 electron 引用必须为 0
+node scripts/contract-snapshot.mjs          # MCP tools/list 与四工具样本快照
 ```
 
-完整门禁以本节命令为准。结构 SQL 生成与漂移检查已下线（ADR-0018）：空库结构由 `deploy/*/init.sql` 人工维护，增量由 serve 启动 AutoMigrate 补齐。UI 改动要在浏览器里真实走一遍再报告完成，
-类型检查通过不等于功能正确。
+补充口径：
+
+- 必须使用 Node `>=24.16.0`（24.21.0 已验证）。Node 22 的 `node:sqlite` 没有 `serialize/deserialize`，桌面测试会以 `this.db.serialize is not a function` 失败；`npm test` 会先跑 `scripts/check-node.mjs`，若默认 PATH 指向旧版本，请显式切换。
+- 本 checkout 没有 `go.work`、`go.mod`、`bun.lock`，不要执行 `go build`、`go test`、`bun run check:arch` 等命令；也不要引用其对应的部署与迁移文档。
+- UI 改动必须在浏览器里真实走一遍（建议 `1320×860` 与 `1024×700` 两个视口），类型检查通过不等于功能正确。
+- 契约变更要附 `tools/list` 与一次调用的前后快照 diff；只说「参数没变」不算证据。
+- 插件化改造每批都要验证：退出后无残留任务、卸载插件后注册数量回基线、智能体上下文读不到 `llm`/`comfy`/`secrets`。
 
 ## 5. 指针（细节在这些地方，别在本文件维护第二份）
 
-| 想知道                                                  | 去看                                                                                                                                                                                                                                                            |
-| ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 项目做什么、怎么跑、上生产与已知缺口                    | `README.md`                                                                                                                                                                                                                                                   |
-| 文档入口与阅读顺序                                      | [DOC-00 文档索引](docs/README.md)                                                                                                                                                                                                                                |
-| 功能点、端侧入口与配置                                  | [FEAT-00 功能索引](docs/03-功能/README.md)                                                                                                                                                                                                                       |
-| 意图链流程、时序与状态机                                | [FLOW-00 流程索引](docs/01-流程/README.md)                                                                                                                                                                                                                       |
-| 每次需求的五件套与验收                                  | [REQ-00 需求文档索引](docs/02-需求/README.md)                                                                                                                                                                                                                    |
-| 当前服务、数据与部署全景                                | [ARC-00 全景架构图](docs/04-架构全景/ARC-00-全景架构图.md)                                                                                                                                                                                                       |
-| 目录布局、分层底线与判据                                | [STD-03 技术规范](docs/90-支撑/规范/STD-03-技术规范.md)                                                                                                                                                                                                          |
-| Go 包布局、分层与 HTTP 写法                             | [Go 包布局与分层约定](.agents/skills/go-project-layout/SKILL.md)                                                                                                                                                                                                 |
-| 契约层包边界如何维护                                    | [ADR-0023 下线契约层归属门禁](docs/90-支撑/决策记录/ADR-0023-下线契约层归属门禁.md)                                                                                                                                                                              |
-| 为什么三个 Go 服务都用 MVC 分层                         | [ADR-0022 业务模块改用 MVC 分层布局](docs/90-支撑/决策记录/ADR-0022-业务模块改用MVC分层布局.md)                                                                                                                                                                  |
-| 为什么拆分 account/oauth2、合并单库                     | [ADR-0026 身份与业务数据库融合与三服务拆分](docs/90-支撑/决策记录/ADR-0026-身份与业务数据库融合与三服务拆分.md) · [ADR-0016](docs/90-支撑/决策记录/ADR-0016-身份服务独立模块与工作区拆分.md) · [ADR-0021](docs/90-支撑/决策记录/ADR-0021-共享模块重命名为pkg.md) |
-| 技术选型、版本与许可证                                  | [STD-04 技术选型](docs/90-支撑/规范/STD-04-技术选型.md)                                                                                                                                                                                                          |
-| 命名、格式、注释、错误处理与提交说明                    | [STD-05 代码规范](docs/90-支撑/规范/STD-05-代码规范.md)                                                                                                                                                                                                          |
-| 产品意图表达与统一用词                                  | [STD-06 产品意图表达规范](docs/90-支撑/规范/STD-06-产品意图表达规范.md) · [STD-01 术语表](docs/90-支撑/规范/STD-01-术语表.md)                                                                                                                                    |
-| 接口、信封、业务码、实时事件                            | [ARC-03 接口与事件契约](docs/04-架构全景/ARC-03-接口与事件契约.md)                                                                                                                                                                                               |
-| 表、约束与数据集口径                                    | [ARC-02 数据模型](docs/04-架构全景/ARC-02-数据模型.md)                                                                                                                                                                                                           |
-| 认证、授权、密钥与个人信息                              | [ARC-04 安全与隐私设计](docs/04-架构全景/ARC-04-安全与隐私设计.md)                                                                                                                                                                                               |
-| 前端工程与依赖方向                                      | [ARC-05 前端工程](docs/04-架构全景/ARC-05-前端工程.md)                                                                                                                                                                                                           |
-| 移动端 PWA（路由、WS、Web Push、装机）                  | [1008 实施方案](docs/02-需求/1008/1008-PWA移动客户端与系统通知-实施方案.md) ｜ [1008 方案验收](docs/02-需求/1008/1008-PWA移动客户端与系统通知-方案验收.md)                                                                                                        |
-| 生产部署与排障（三服务发布、单库迁移、Pages/Tunnel 坑） | [生产部署与排障](.agents/skills/prod-deploy/SKILL.md)                                                                                                                                                                                                            |
-| 实时调用链、OTel 埋点与拓扑看板                         | [实时调用链追踪与拓扑看板](.agents/skills/realtime-tracing/SKILL.md)                                                                                                                                                                                             |
-| 新需求五件套工作流                                      | [新需求五件套交付](.agents/skills/new-requirement-five-piece/SKILL.md)                                                                                                                                                                                           |
-| 五件套逐文档写作规范                                    | [五件套文档行文规范](.agents/skills/five-piece-writing-standard/SKILL.md)                                                                                                                                                                                        |
-| 已定案与为何如此                                        | `docs/90-支撑/决策记录/`                                                                                                                                                                                                                                      |
-| 术语、文档写法与产品意图                                | [STD-01 术语表](docs/90-支撑/规范/STD-01-术语表.md) · [STD-02 文档规范](docs/90-支撑/规范/STD-02-文档规范.md) · [STD-06 产品意图表达规范](docs/90-支撑/规范/STD-06-产品意图表达规范.md)                                                                          |
-| 移动端（CMP，Android + iOS）                            | `apps/native/README.md`                                                                                                                                                                                                                                       |
+| 想知道 | 去看 |
+| --- | --- |
+| 怎么跑、依赖与脚本 | `package.json`、`apps/desktop/package.json` |
+| 文档入口与阅读顺序 | [DOC-00 文档索引](docs/README.md) |
+| 需求索引与五件套 | [REQ-00 需求文档索引](docs/02-需求/README.md) |
+| 运行时内部结构（Cordis、服务、技能/工具/智能体、隔离） | [ARC-07 Harness 技能与智能体架构](docs/04-架构全景/ARC-07-Harness技能与智能体架构.md) |
+| 仓库分层、包拓扑、宿主与协议 | [ARC-08 项目级 Harness 架构](docs/04-架构全景/ARC-08-项目级Harness架构.md) |
+| 三主题、语义令牌与视觉验收 | [ARC-06 三主题 UI 框架设计规范](docs/04-架构全景/ARC-06-三主题UI框架设计规范.md) |
+| MCP 四工具契约与历史决策 | [1066 需求清单](docs/02-需求/1066/1066-桌面技能MCP调用-需求清单.md) |
+| 模型管理、文本技能与角色创作 | [1067 需求清单](docs/02-需求/1067/1067-AI模型管理与IP角色创作-需求清单.md) |
+| 本次重构的范围、批次与验收 | [1068 需求清单](docs/02-需求/1068/1068-Harness插件化重构-需求清单.md) · [方案验收](docs/02-需求/1068/1068-Harness插件化重构-方案验收.md) |
+| 桌面设计稿与状态 | `design/desktop/DESIGN.md`、`design/desktop/index.html` |
+| 新需求五件套工作流 | [新需求五件套交付](.agents/skills/new-requirement-five-piece/SKILL.md) |
+| 五件套逐文档写作规范 | [五件套文档行文规范](.agents/skills/five-piece-writing-standard/SKILL.md) |
+| 现有 Harness 实现 | `apps/desktop/src/main/harness-*.ts`、`apps/desktop/src/shared/harness.ts` |
+| 渲染层编排入口（待收敛） | `apps/desktop/src/renderer/src/core/application/generation-coordinator.ts` |
 
 ## 6. 何时停下来问
 
-三种情况不要自行拍板：破坏性或不可逆操作；要冻结对外契约的数字（分页上限、超时、限额、字段形状）；
-需求范围与既有决策冲突。先把选项、代价与默认值摆出来，再等答复。
+五种情况不要自行拍板：
+
+1. 破坏性或不可逆操作：删除数据、重写历史、移除旧运行时或回退开关。
+2. 要冻结对外契约的数字或形状：分页、超时、限额、字段、错误码。
+3. 需求范围与既有决策冲突，或需要新增需求编号。
+4. 引入新依赖、新运行时（如 `cordis`）或改变包边界与协议。
+5. 触碰 MCP 暴露面（新增工具、开放文本技能、暴露智能体）。
+
+先把选项、代价与默认值摆出来，再等答复。

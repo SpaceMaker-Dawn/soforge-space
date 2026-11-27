@@ -15,6 +15,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@spaceforge/harness-core": "*",
     "@spaceforge/react-ui": "*",
     "qrcode-generator": "^1.4.4",
     "react": "^19.0.0",
