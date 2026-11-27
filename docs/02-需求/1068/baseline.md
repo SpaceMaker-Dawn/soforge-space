@@ -57,3 +57,17 @@
 | `baseline.md` | 本文件 |
 
 【约定】基线是对比起点，不是验收结论。AC-01 在 Node 24 下通过；Electron 实点与运行时样本仍未采集，相关 AC 保持未执行。
+
+## 6. AC-05/AC-06 冒烟实点（2026-11-28 01:48–01:50）
+
+| 项 | 值 |
+| --- | --- |
+| 启动方式 | `electron.exe apps/desktop`；临时 `APPDATA`/`LOCALAPPDATA`；清空 `ELECTRON_RUN_AS_NODE`（当前 shell 默认为 1，不清空会按 Node 运行主进程） |
+| 自动退出 | `SOFORGE_SMOKE_QUIT_MS=6000`（仅非打包构建）；生命周期日志写 `SOFORGE_SMOKE_LOG` 文件 |
+| legacy 结果 | exit 0；顺序：`mode=legacy` → `smoke quit` → `closing mcp` → `disposing runs` → `disposing kernel` → `disposing engine` → `done` |
+| cordis 结果 | exit 0；`cordis kernel running {"state":"running","plugins":4,"active":4,"services":{"store":true,"auth":true,"audit":true,"confirm":true},"issues":[]}`；退出顺序同上 |
+| 残留 | 两次运行结束后无 electron 进程 |
+
+【事实】首次实点发现一个真实缺陷：清理流程完成后进程不退出。原因是 `app.quit()` 触发窗口 close，被「关闭到托盘」拦截。修复为 `tray.beginQuit()` 在 `before-quit` 清理前放行窗口 close；修复后两模式均 exit 0。采集方式为两次冒烟日志与退出码。
+
+【约定】本次未执行登录与设置页交互（临时用户目录无账号），AC-05 的界面部分仍待人工补；AC-06 的「重启显示中断」仍依赖运行持久化。

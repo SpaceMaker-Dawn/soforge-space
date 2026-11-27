@@ -212,3 +212,16 @@
 【约定】AC-05、AC-06 的窗口实点仍未执行，状态保持未执行。实点方式：分别以 `SOFORGE_HARNESS_RUNTIME=legacy` 与 `cordis` 启动应用，登录并进入设置；`cordis` 模式应在主进程日志看到 `[harness] cordis kernel running` 与四个服务 `true`；退出时应依次完成关闭 MCP、取消运行、卸载内核，进程无残留。
 
 【约定】`legacy` 与 `cordis` 都不改变现有业务调用路径：本批只证明内核可与应用同生共死，不把技能/运行迁移到内核。真正切换调用路径在 I-04 之后。
+
+### 8.4 2026-11-28：AC-05/AC-06 冒烟实点与退出修复
+
+| 项 | 结果 |
+| --- | --- |
+| 方法 | 临时 `APPDATA`/`LOCALAPPDATA` 隔离用户数据；清空 `ELECTRON_RUN_AS_NODE`；`SOFORGE_SMOKE_QUIT_MS=6000` 自动退出；`SOFORGE_SMOKE_LOG` 落盘 |
+| legacy | exit 0；`mode=legacy` → `smoke quit` → `closing mcp` → `disposing runs` → `disposing kernel` → `disposing engine` → `done` |
+| cordis | exit 0；`cordis kernel running {plugins:4, active:4, services all true, issues:[]}`，退出顺序同上 |
+| 残留 | 运行结束后无 electron 进程 |
+| 缺陷与修复 | 首次实点发现清理完成后进程不退出：`app.quit()` 关闭窗口时被「关闭到托盘」拦截。已在 `before-quit` 清理前调用 `tray.beginQuit()` 放行，复测两模式均 exit 0 |
+| 冒烟钩子 | 仅非打包构建生效；生产环境不设置环境变量即无效 |
+
+【约定】AC-05 的登录与设置页交互未执行（临时目录无账号），保持部分通过；AC-06 的「重启显示中断」仍依赖 1067 的运行持久化，不属于本批。

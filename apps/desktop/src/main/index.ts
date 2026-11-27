@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, normalize, resolve, sep } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { app, BrowserWindow, clipboard, dialog, ipcMain, Menu, nativeImage, net, protocol, screen, safeStorage, session, shell } from 'electron'
@@ -788,6 +788,19 @@ async function confirmHarnessInvocation(request: HarnessConfirmationRequest): Pr
   return result.response === 0
 }
 
+const smokeLogPath = process.env.SOFORGE_SMOKE_LOG
+
+/** 主进程日志在 Windows GUI 下不落到终端；冒烟时用环境变量指定文件。 */
+function smokeLog(line: string): void {
+  console.info(line)
+  if (!smokeLogPath) return
+  try {
+    appendFileSync(smokeLogPath, `${new Date().toISOString()} ${line}\n`)
+  } catch {
+    // 冒烟日志写入失败不影响启动
+  }
+}
+
 const singleInstance = app.requestSingleInstanceLock()
 if (!singleInstance) {
   app.quit()
@@ -870,18 +883,29 @@ if (!singleInstance) {
       auditStore: harnessStore,
       confirm: confirmHarnessInvocation,
     }))
-    if (resolveHarnessRuntimeMode() === 'cordis') {
+    const runtimeMode = resolveHarnessRuntimeMode()
+    smokeLog(`[harness] runtime mode=${runtimeMode}`)
+    if (runtimeMode === 'cordis') {
       void kernelHost.start()
         .then((status) => {
           if (status.state === 'running') {
-            console.info('[harness] cordis kernel running', status)
+            smokeLog(`[harness] cordis kernel running ${JSON.stringify(status)}`)
           } else {
-            console.error('[harness] cordis kernel failed', status.issues)
+            smokeLog(`[harness] cordis kernel failed ${JSON.stringify(status.issues)}`)
           }
         })
-        .catch((error) => console.error('[harness] cordis kernel start failed', error))
+        .catch((error) => smokeLog(`[harness] cordis kernel start failed ${String(error)}`))
     }
     engine.autoStart()
+    if (!app.isPackaged) {
+      const smokeQuitMs = Number(process.env.SOFORGE_SMOKE_QUIT_MS ?? '')
+      if (Number.isFinite(smokeQuitMs) && smokeQuitMs > 0) {
+        setTimeout(() => {
+          smokeLog(`[harness] smoke quit after ${smokeQuitMs}ms`)
+          app.quit()
+        }, smokeQuitMs).unref()
+      }
+    }
     win.webContents.once('did-finish-load', () => {
       const notice = db.consumeStartupNotice()
       if (notice) showStartupNotice(win, notice)
@@ -902,11 +926,17 @@ if (!singleInstance) {
       if (quitStarted) return
       event.preventDefault()
       quitStarted = true
+      tray?.beginQuit()
       void (async () => {
+        smokeLog('[harness] quit: closing mcp')
         await harnessServer.close().catch(() => null)
+        smokeLog('[harness] quit: disposing runs')
         await harnessRuntime.dispose()
+        smokeLog('[harness] quit: disposing kernel')
         await kernelHost.stop()
+        smokeLog('[harness] quit: disposing engine')
         if (engine.isRunning()) await engine.dispose().catch(() => null)
+        smokeLog('[harness] quit: done')
         app.quit()
       })()
     })

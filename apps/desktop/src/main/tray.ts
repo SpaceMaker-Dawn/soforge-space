@@ -129,6 +129,11 @@ export class TrayController {
     this.quitting = true
   }
 
+  /** 由主进程在 before-quit 清理前调用，放行窗口 close，避免退出被「关闭到托盘」拦截。 */
+  beginQuit() {
+    this.quitting = true
+  }
+
   async requestQuit() {
     if (this.quitting) return
     if (shouldConfirmQuit(this.runningTasks) && !(await this.confirmQuit())) return
