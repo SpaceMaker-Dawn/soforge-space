@@ -217,11 +217,11 @@
 
 | 项 | 结果 |
 | --- | --- |
-| 方法 | 临时 `APPDATA`/`LOCALAPPDATA` 隔离用户数据；清空 `ELECTRON_RUN_AS_NODE`；`SOFORGE_SMOKE_QUIT_MS=6000` 自动退出；`SOFORGE_SMOKE_LOG` 落盘 |
+| 方法 | 临时 `APPDATA`/`LOCALAPPDATA` 隔离用户数据；清空 `ELECTRON_RUN_AS_NODE`；`npm run smoke:desktop -- --mode legacy|cordis` 启动，`--quit-ms` 控制自动退出，启动器负责断言与日志 |
 | legacy | exit 0；`mode=legacy` → `smoke quit` → `closing mcp` → `disposing runs` → `disposing kernel` → `disposing engine` → `done` |
 | cordis | exit 0；`cordis kernel running {plugins:4, active:4, services all true, issues:[]}`，退出顺序同上 |
 | 残留 | 运行结束后无 electron 进程 |
 | 缺陷与修复 | 首次实点发现清理完成后进程不退出：`app.quit()` 关闭窗口时被「关闭到托盘」拦截。已在 `before-quit` 清理前调用 `tray.beginQuit()` 放行，复测两模式均 exit 0 |
-| 冒烟钩子 | 仅非打包构建生效；生产环境不设置环境变量即无效 |
+| 冒烟注入 | 只在 `apps/desktop/smoke-main.cjs` 与 `scripts/smoke-desktop.mjs`；主进程无冒烟环境变量、无文件写入；`smoke-main.cjs` 不在 `electron-builder.yml` 的 `files` 白名单内 |
 
 【约定】AC-05 的登录与设置页交互未执行（临时目录无账号），保持部分通过；AC-06 的「重启显示中断」仍依赖 1067 的运行持久化，不属于本批。

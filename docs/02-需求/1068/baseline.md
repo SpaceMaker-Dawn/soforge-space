@@ -62,8 +62,8 @@
 
 | 项 | 值 |
 | --- | --- |
-| 启动方式 | `electron.exe apps/desktop`；临时 `APPDATA`/`LOCALAPPDATA`；清空 `ELECTRON_RUN_AS_NODE`（当前 shell 默认为 1，不清空会按 Node 运行主进程） |
-| 自动退出 | `SOFORGE_SMOKE_QUIT_MS=6000`（仅非打包构建）；生命周期日志写 `SOFORGE_SMOKE_LOG` 文件 |
+| 启动方式 | `npm run smoke:desktop -- --mode legacy` / `--mode cordis`；启动器在临时 `APPDATA`/`LOCALAPPDATA` 下运行，清空 `ELECTRON_RUN_AS_NODE`（当前 shell 默认为 1） |
+| 注入方式 | `apps/desktop/smoke-main.cjs` 记录 `console` 输出与 app 生命周期事件并定时 `app.quit()`；主进程本身不含冒烟开关 |
 | legacy 结果 | exit 0；顺序：`mode=legacy` → `smoke quit` → `closing mcp` → `disposing runs` → `disposing kernel` → `disposing engine` → `done` |
 | cordis 结果 | exit 0；`cordis kernel running {"state":"running","plugins":4,"active":4,"services":{"store":true,"auth":true,"audit":true,"confirm":true},"issues":[]}`；退出顺序同上 |
 | 残留 | 两次运行结束后无 electron 进程 |

@@ -16,7 +16,8 @@
     "test": "npm test --workspaces --if-present --",
     "test:watch": "npm run test:watch --workspace=@spaceforge/react-ui --",
     "typecheck": "npm run typecheck --workspaces --if-present --",
-    "pretest": "node scripts/check-node.mjs"
+    "pretest": "node scripts/check-node.mjs",
+    "smoke:desktop": "node scripts/smoke-desktop.mjs"
   },
   "engines": {
     "node": ">=24.16.0"
