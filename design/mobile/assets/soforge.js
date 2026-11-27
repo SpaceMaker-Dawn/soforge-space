@@ -128,6 +128,10 @@
     offline: {
       points: ['断线后明确可用与不可用能力，避免伪离线。', '待同步草稿和设置变更按队列展示。', '重新连接作为唯一主操作，恢复路径短。'],
       mapping: ['offline cache', 'pending sync', 'reconnect']
+    },
+    'ai-workspace': {
+      points: ['首页按移动参考图重排品牌欢迎区与底部输入胶囊，右上角提供社区入口。', '首页、输入区与会话抽屉消费三主题语义令牌，中央 SVG 标志随主题切换颜色。', '左侧抽屉复用桌面 WorkspaceRail 的工作区树、会话状态、搜索和账号卡。', '深度思考、智能搜索、附件、语音演示与停止生成均可直接交互演示。'],
+      mapping: ['IRONCORE / NEXUS / DAYLIGHT theme', 'WorkspaceRail', 'RailAccountCard', 'MobileComposer']
     }
   };
 
@@ -185,6 +189,10 @@
   function closeScreenOverlays(screen) {
     screen.querySelectorAll('.sheet-backdrop, .lightbox').forEach((overlay) => {
       overlay.hidden = true;
+      if (overlay.matches('[data-ai-drawer]')) {
+        screen.querySelector('[data-action="ai-history"]')?.setAttribute('aria-expanded', 'false');
+        closeAIAccountMenu(screen);
+      }
     });
   }
 
@@ -311,6 +319,256 @@
     if (lightbox) lightbox.hidden = false;
   }
 
+  function setAIView(screen, view) {
+    screen.querySelectorAll('[data-ai-view]').forEach((panel) => {
+      panel.hidden = panel.dataset.aiView !== view;
+    });
+  }
+
+  function updateAISendState(screen) {
+    const input = screen.querySelector('[data-ai-input]');
+    const send = screen.querySelector('[data-action="ai-send"]');
+    const voice = screen.querySelector('[data-action="ai-voice"]');
+    if (!input || !send || !voice) return;
+    const hasText = Boolean(input.value.trim()) || Boolean(screen._aiGenerating);
+    send.hidden = !hasText;
+    voice.hidden = hasText;
+    send.classList.toggle('is-empty', !input.value.trim() && !screen._aiGenerating);
+  }
+
+  function resetAISendButton(screen) {
+    const send = screen.querySelector('[data-action="ai-send"]');
+    if (!send) return;
+    send.classList.remove('is-generating');
+    send.setAttribute('aria-label', '发送消息');
+    const sendIcon = send.querySelector('.ai-send-icon');
+    const stopIcon = send.querySelector('.ai-stop-icon');
+    if (sendIcon) sendIcon.hidden = false;
+    if (stopIcon) stopIcon.hidden = true;
+    updateAISendState(screen);
+  }
+
+  function closeAIAccountMenu(screen) {
+    const menu = screen.querySelector('[data-ai-account-menu]');
+    const user = screen.querySelector('.rail-user');
+    if (menu) menu.hidden = true;
+    if (user) user.classList.remove('is-open');
+    screen.querySelectorAll('[data-action="ai-account"]').forEach((button) => button.setAttribute('aria-expanded', 'false'));
+  }
+
+  function openAIDrawer(screen, trigger) {
+    const drawer = screen.querySelector('[data-ai-drawer]');
+    const menuButton = screen.querySelector('[data-action="ai-history"]');
+    screen._aiDrawerReturnFocus = trigger || menuButton;
+    drawer.hidden = false;
+    menuButton?.setAttribute('aria-expanded', 'true');
+    requestAnimationFrame(() => screen.querySelector('[data-ai-session-search]')?.focus());
+  }
+
+  function closeAIDrawer(screen, restoreFocus = true) {
+    const drawer = screen.querySelector('[data-ai-drawer]');
+    if (!drawer || drawer.hidden) return;
+    drawer.hidden = true;
+    screen.querySelector('[data-action="ai-history"]')?.setAttribute('aria-expanded', 'false');
+    closeAIAccountMenu(screen);
+    if (restoreFocus && screen._aiDrawerReturnFocus instanceof HTMLElement) screen._aiDrawerReturnFocus.focus();
+    screen._aiDrawerReturnFocus = null;
+  }
+
+  function filterAISessions(screen) {
+    const search = screen.querySelector('[data-ai-session-search]');
+    const query = search.value.trim().toLowerCase();
+    const nodes = [...screen.querySelectorAll('[data-ai-workspace]')];
+    let visibleNodes = 0;
+
+    nodes.forEach((node) => {
+      if (!query) {
+        if (node._aiWasExpanded !== undefined) {
+          node.classList.toggle('is-expanded', node._aiWasExpanded);
+          const list = node.querySelector('[data-ai-session-list]');
+          const toggle = node.querySelector('[data-action="ai-toggle-workspace"]');
+          if (list) list.hidden = !node._aiWasExpanded;
+          if (toggle) {
+            toggle.setAttribute('aria-expanded', String(node._aiWasExpanded));
+            toggle.setAttribute('aria-label', node._aiWasExpanded ? '折叠工作区' : '展开工作区');
+            toggle.querySelector('use')?.setAttribute('href', node._aiWasExpanded ? '#i-chevron-down' : '#i-chevron-right');
+          }
+        }
+      } else if (node._aiWasExpanded === undefined) {
+        node._aiWasExpanded = node.classList.contains('is-expanded');
+      }
+
+      const workspaceTitle = node.querySelector('.ws-select span')?.textContent.toLowerCase() || '';
+      const rows = [...node.querySelectorAll('.ws-session-row')];
+      let visibleRows = 0;
+      rows.forEach((row) => {
+        const visible = !query || row.textContent.toLowerCase().includes(query);
+        row.hidden = !visible;
+        if (visible) visibleRows += 1;
+      });
+      const visible = !query || workspaceTitle.includes(query) || visibleRows > 0;
+      node.hidden = !visible;
+      if (visible) visibleNodes += 1;
+      const empty = node.querySelector('[data-ai-session-empty]');
+      if (empty) empty.hidden = !query || visibleRows > 0;
+      if (query && visible) {
+        node.classList.add('is-expanded');
+        const list = node.querySelector('[data-ai-session-list]');
+        const toggle = node.querySelector('[data-action="ai-toggle-workspace]');
+        if (list) list.hidden = false;
+        if (toggle) {
+          toggle.setAttribute('aria-expanded', 'true');
+          toggle.setAttribute('aria-label', '折叠工作区');
+          toggle.querySelector('use')?.setAttribute('href', '#i-chevron-down');
+        }
+      }
+    });
+
+    const searchEmpty = screen.querySelector('[data-ai-search-empty]');
+    if (searchEmpty) searchEmpty.hidden = !query || visibleNodes > 0;
+    if (!query) nodes.forEach((node) => { delete node._aiWasExpanded; });
+  }
+
+  function resetAIWorkspace(screen) {
+    clearTimeout(screen._aiResponseTimer);
+    screen._aiGenerating = false;
+    setAIView(screen, 'welcome');
+    const title = screen.querySelector('[data-ai-title]');
+    if (title) title.textContent = 'AI 工作区';
+    const conversation = screen.querySelector('[data-ai-conversation]');
+    conversation.querySelectorAll('.ai-dynamic-turn').forEach((turn) => turn.remove());
+    const demoTurn = conversation.querySelector('.ai-demo-turn');
+    if (demoTurn) demoTurn.hidden = false;
+    conversation.scrollTop = 0;
+    const input = screen.querySelector('[data-ai-input]');
+    input.value = '';
+    input.style.height = 'auto';
+    screen.querySelectorAll('[data-ai-mode]').forEach((button) => {
+      button.classList.remove('is-active');
+      button.setAttribute('aria-pressed', 'false');
+    });
+    const attachment = screen.querySelector('[data-ai-attachment]');
+    attachment.hidden = true;
+    const drawer = screen.querySelector('[data-ai-drawer]');
+    if (!drawer.hidden) closeAIDrawer(screen);
+    const search = screen.querySelector('[data-ai-session-search]');
+    if (search) search.value = '';
+    screen.querySelectorAll('.ws-session-row').forEach((row) => row.classList.remove('is-active'));
+    filterAISessions(screen);
+    resetAISendButton(screen);
+  }
+
+  function scrollAIToLatest(screen) {
+    requestAnimationFrame(() => {
+      const panel = screen.querySelector('[data-ai-view="conversation"]');
+      if (panel) panel.scrollTop = panel.scrollHeight;
+    });
+  }
+
+  function finishAIResponse(screen, turn, stopped = false) {
+    const status = turn.querySelector('.ai-status');
+    const answer = turn.querySelector('.ai-answer');
+    const send = screen.querySelector('[data-action="ai-send"]');
+    const sendIcon = send.querySelector('.ai-send-icon');
+    const stopIcon = send.querySelector('.ai-stop-icon');
+    const statusText = status.querySelector('span');
+    const statusIcon = status.querySelector('use');
+    status.classList.remove('is-thinking');
+    statusIcon.setAttribute('href', stopped ? '#i-clock' : '#i-check-circle');
+    statusText.textContent = stopped ? '已停止生成' : '回答已生成';
+    const paragraph = document.createElement('p');
+    paragraph.textContent = stopped
+      ? '已停止。你可以继续补充信息后重新发送。'
+      : '我会把这个目标拆成三个阶段：先确认现状，再列出关键依赖，最后形成可执行的下一步清单。如果你补充期望的交付形式和时间范围，我可以继续细化。';
+    answer.replaceChildren(paragraph);
+    screen._aiGenerating = false;
+    resetAISendButton(screen);
+    scrollAIToLatest(screen);
+  }
+
+  function sendAIMessage(screen) {
+    const input = screen.querySelector('[data-ai-input]');
+    const text = input.value.trim();
+    if (screen._aiGenerating) {
+      clearTimeout(screen._aiResponseTimer);
+      const turn = screen.querySelector('.ai-dynamic-turn:last-of-type');
+      if (turn) finishAIResponse(screen, turn, true);
+      return;
+    }
+    if (!text) {
+      showToast('先输入一条消息，再发送给 SoForge');
+      input.focus();
+      return;
+    }
+
+    const deep = screen.querySelector('[data-ai-mode="deep"]').classList.contains('is-active');
+    const search = screen.querySelector('[data-ai-mode="search"]').classList.contains('is-active');
+    const conversation = screen.querySelector('[data-ai-conversation]');
+    const demoTurn = conversation.querySelector('.ai-demo-turn');
+    if (demoTurn) demoTurn.hidden = true;
+
+    const turn = document.createElement('div');
+    turn.className = 'ai-dynamic-turn';
+    const user = document.createElement('div');
+    user.className = 'ai-user-message';
+    const userText = document.createElement('p');
+    userText.textContent = text;
+    user.append(userText);
+
+    const assistant = document.createElement('article');
+    assistant.className = 'ai-assistant-message';
+    const meta = document.createElement('div');
+    meta.className = 'ai-assistant-meta';
+    const avatar = document.createElement('span');
+    avatar.className = 'ai-assistant-avatar';
+    const avatarSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    avatarSvg.setAttribute('class', 'ai-logo');
+    avatarSvg.setAttribute('aria-hidden', 'true');
+    const avatarUse = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+    avatarUse.setAttribute('href', '#i-soforge-logo');
+    avatarSvg.append(avatarUse);
+    avatar.append(avatarSvg);
+    const metaCopy = document.createElement('span');
+    const metaName = document.createElement('b');
+    metaName.textContent = 'SoForge';
+    const metaRole = document.createElement('small');
+    metaRole.textContent = '工作区助手';
+    metaCopy.append(metaName, metaRole);
+    meta.append(avatar, metaCopy);
+
+    const status = document.createElement('div');
+    status.className = 'ai-status is-thinking';
+    const statusSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    statusSvg.setAttribute('class', 'icon');
+    const statusUse = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+    statusUse.setAttribute('href', deep ? '#i-sparkles' : '#i-sync');
+    statusSvg.append(statusUse);
+    const statusText = document.createElement('span');
+    statusText.textContent = deep && search ? '深度思考并搜索工作区…' : deep ? '深度思考中…' : search ? '正在搜索工作区资料…' : '正在组织回答…';
+    status.append(statusSvg, statusText);
+
+    const answer = document.createElement('div');
+    answer.className = 'ai-answer';
+    assistant.append(meta, status, answer);
+    turn.append(user, assistant);
+    conversation.append(turn);
+
+    setAIView(screen, 'conversation');
+    const title = screen.querySelector('[data-ai-title]');
+    title.textContent = text.length > 14 ? `${text.slice(0, 14)}…` : text;
+    input.value = '';
+    input.style.height = 'auto';
+    screen._aiGenerating = true;
+    const send = screen.querySelector('[data-action="ai-send"]');
+    send.classList.remove('is-empty');
+    send.classList.add('is-generating');
+    send.setAttribute('aria-label', '停止生成');
+    send.querySelector('.ai-send-icon').hidden = true;
+    send.querySelector('.ai-stop-icon').hidden = false;
+    scrollAIToLatest(screen);
+    screen._aiResponseTimer = setTimeout(() => finishAIResponse(screen, turn), 1200);
+  }
+
   function handleAction(action, target) {
     const screen = activeScreenFrom(target);
     if (!screen) return;
@@ -351,6 +609,115 @@
       openLightbox(screen);
       return;
     }
+    if (action === 'ai-history') {
+      openAIDrawer(screen, target);
+      return;
+    }
+    if (action === 'ai-close-history') {
+      closeAIDrawer(screen);
+      return;
+    }
+    if (action === 'ai-new') {
+      resetAIWorkspace(screen);
+      showToast('已开启新对话');
+      return;
+    }
+    if (action === 'ai-session') {
+      const drawer = screen.querySelector('[data-ai-drawer]');
+      drawer.querySelectorAll('.ws-session-row').forEach((row) => row.classList.toggle('is-active', row === target.closest('.ws-session-row')));
+      const title = screen.querySelector('[data-ai-title]');
+      if (title) title.textContent = target.dataset.aiSessionTitle;
+      setAIView(screen, target.dataset.aiSessionView);
+      closeAIDrawer(screen);
+      scrollAIToLatest(screen);
+      return;
+    }
+    if (action === 'ai-toggle-workspace') {
+      const node = target.closest('[data-ai-workspace]');
+      const expanded = !node.classList.contains('is-expanded');
+      node.classList.toggle('is-expanded', expanded);
+      node.querySelector('[data-ai-session-list]').hidden = !expanded;
+      target.setAttribute('aria-expanded', String(expanded));
+      target.setAttribute('aria-label', expanded ? '折叠工作区' : '展开工作区');
+      target.querySelector('use')?.setAttribute('href', expanded ? '#i-chevron-down' : '#i-chevron-right');
+      return;
+    }
+    if (action === 'ai-select-workspace') {
+      screen.querySelectorAll('.ws-node').forEach((node) => node.classList.toggle('is-selected', node === target.closest('.ws-node')));
+      showToast(`已切换工作区 · ${target.querySelector('span')?.textContent || ''}`);
+      return;
+    }
+    if (action === 'ai-add-workspace') {
+      showToast('添加工作区入口已就绪');
+      return;
+    }
+    if (action === 'ai-workspace-menu' || action === 'ai-session-menu') {
+      showToast(action === 'ai-workspace-menu' ? '工作区更多操作' : '会话更多操作');
+      return;
+    }
+    if (action === 'ai-archive') {
+      showToast('归档会话 · 3 项');
+      return;
+    }
+    if (action === 'ai-account') {
+      const menu = screen.querySelector('[data-ai-account-menu]');
+      const open = menu.hidden;
+      closeAIAccountMenu(screen);
+      menu.hidden = !open;
+      screen.querySelector('.rail-user')?.classList.toggle('is-open', open);
+      screen.querySelectorAll('[data-action="ai-account"]').forEach((button) => button.setAttribute('aria-expanded', String(open)));
+      return;
+    }
+    if (action === 'ai-account-profile' || action === 'ai-account-theme' || action === 'ai-account-settings') {
+      closeAIAccountMenu(screen);
+      showToast(action === 'ai-account-profile' ? '个人资料入口' : action === 'ai-account-theme' ? '外观主题入口' : '通用设置入口');
+      return;
+    }
+    if (action === 'ai-logout') {
+      closeAIAccountMenu(screen);
+      showToast('退出登录为设计演示');
+      return;
+    }
+    if (action === 'ai-voice') {
+      return;
+    }
+    if (action === 'ai-suggestion') {
+      const input = screen.querySelector('[data-ai-input]');
+      input.value = target.dataset.aiPrompt;
+      input.style.height = 'auto';
+      input.style.height = `${Math.min(input.scrollHeight, 104)}px`;
+      updateAISendState(screen);
+      input.focus();
+      return;
+    }
+    if (action === 'ai-attach') {
+      screen.querySelector('[data-ai-attachment]').hidden = false;
+      showToast('已添加参考图 · hero_final.png');
+      return;
+    }
+    if (action === 'ai-remove-attachment') {
+      screen.querySelector('[data-ai-attachment]').hidden = true;
+      return;
+    }
+    if (action === 'ai-send') {
+      sendAIMessage(screen);
+      return;
+    }
+    if (action === 'ai-copy') {
+      showToast('回答已复制');
+      return;
+    }
+    if (action === 'ai-retry') {
+      showToast('正在重新生成回答…');
+      setTimeout(() => showToast('已更新回答'), 700);
+      return;
+    }
+    if (action === 'ai-feedback') {
+      const active = target.classList.toggle('is-active');
+      target.setAttribute('aria-pressed', String(active));
+      if (active) showToast('感谢反馈');
+      return;
+    }
     if (action === 'select-all') {
       showToast('已选择 4 张生成结果');
       return;
@@ -361,9 +728,14 @@
   }
 
   document.addEventListener('click', (event) => {
-    const target = event.target.closest('button, [data-toggle], [data-tab], [data-archive-stage], [data-task-filter], [data-board-filter], [data-choice], [data-close-sheet], [data-close-lightbox]');
+    const target = event.target.closest('button, a[data-action], [data-toggle], [data-tab], [data-archive-stage], [data-task-filter], [data-board-filter], [data-choice], [data-close-sheet], [data-close-lightbox]');
     if (!target) return;
 
+    if (target.dataset.aiMode) {
+      const active = target.classList.toggle('is-active');
+      target.setAttribute('aria-pressed', String(active));
+      return;
+    }
     if (target.dataset.go) {
       if (currentMode !== 'single') setMode('single');
       showScreen(target.dataset.go);
@@ -451,8 +823,45 @@
   });
 
   document.addEventListener('click', (event) => {
+    const screen = activeScreenFrom(event.target);
+    if (event.target.matches('[data-ai-drawer]')) {
+      closeAIDrawer(screen);
+      return;
+    }
     if (event.target.classList.contains('sheet-backdrop')) event.target.hidden = true;
+    if (screen && !event.target.closest('.rail-user')) closeAIAccountMenu(screen);
   });
+
+  document.addEventListener('input', (event) => {
+    const screen = activeScreenFrom(event.target);
+    if (event.target.matches('[data-ai-input]')) {
+      event.target.style.height = 'auto';
+      event.target.style.height = `${Math.min(event.target.scrollHeight, 104)}px`;
+      updateAISendState(screen);
+      return;
+    }
+    if (event.target.matches('[data-ai-session-search]')) filterAISessions(screen);
+  });
+
+  document.addEventListener('pointerdown', (event) => {
+    const voice = event.target.closest('[data-action="ai-voice"]');
+    if (!voice) return;
+    event.preventDefault();
+    voice.setPointerCapture(event.pointerId);
+    voice.classList.add('is-recording');
+    voice.setAttribute('aria-pressed', 'true');
+    showToast('正在聆听…');
+  });
+
+  function finishVoiceDemo(voice, cancelled = false) {
+    if (!voice?.classList.contains('is-recording')) return;
+    voice.classList.remove('is-recording');
+    voice.setAttribute('aria-pressed', 'false');
+    showToast(cancelled ? '已取消语音输入' : '语音输入演示已完成');
+  }
+
+  document.addEventListener('pointerup', (event) => finishVoiceDemo(event.target.closest('[data-action="ai-voice"]')));
+  document.addEventListener('pointercancel', (event) => finishVoiceDemo(event.target.closest('[data-action="ai-voice"]'), true));
 
   screenSelect.addEventListener('change', () => showScreen(screenSelect.value));
   document.getElementById('prevScreen').addEventListener('click', () => {
@@ -467,9 +876,42 @@
   document.addEventListener('keydown', (event) => {
     const typing = event.target.matches('input, textarea, select, [contenteditable="true"]');
     if (event.key === 'Escape') {
+      const activeScreen = document.querySelector('.app-screen.is-active');
+      const drawer = activeScreen?.querySelector('[data-ai-drawer]');
+      if (drawer && !drawer.hidden) {
+        event.preventDefault();
+        closeAIDrawer(activeScreen);
+        return;
+      }
+      const accountMenu = activeScreen?.querySelector('[data-ai-account-menu]');
+      if (accountMenu && !accountMenu.hidden) {
+        closeAIAccountMenu(activeScreen);
+        return;
+      }
       document.querySelectorAll('.app-screen.is-active .sheet-backdrop, .app-screen.is-active .lightbox').forEach((overlay) => {
         overlay.hidden = true;
       });
+      return;
+    }
+    if (event.key === 'Tab') {
+      const activeScreen = document.querySelector('.app-screen.is-active');
+      const drawer = activeScreen?.querySelector('[data-ai-drawer]');
+      if (!drawer || drawer.hidden) return;
+      const focusable = [...drawer.querySelectorAll('button:not([hidden]), input:not([hidden]), a[href]')].filter((element) => element.offsetParent !== null);
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last?.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first?.focus();
+      }
+      return;
+    }
+    if (event.target.matches('[data-ai-input]') && event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
+      event.preventDefault();
+      sendAIMessage(activeScreenFrom(event.target));
       return;
     }
     if (typing || currentMode !== 'single') return;

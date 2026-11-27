@@ -816,5 +816,5 @@
   })
 
   applyTheme('ironcore')
-  applyView('boot')
+  applyView(new URLSearchParams(location.search).get('view') || 'boot')
 })()
