@@ -473,36 +473,6 @@ function registerIpc(
   handle(IPC.comfyProbe, (_event, endpoint, timeoutMs) =>
     comfy.probe(endpoint, typeof timeoutMs === 'number' ? timeoutMs : undefined),
   )
-  handle(IPC.comfyUpload, (_event, endpoint, filename, mimeType, bytes) => {
-    currentWorkspaceUser()
-    return comfy.upload(endpoint, filename, mimeType, bytes)
-  })
-  handle(IPC.comfyQueue, (_event, endpoint, workflow, clientId) => {
-    currentWorkspaceUser()
-    return comfy.queue(endpoint, workflow, clientId)
-  })
-  handle(IPC.comfyConnect, async (_event, endpoint, clientId) => {
-    currentWorkspaceUser()
-    await comfy.connect(endpoint, clientId)
-    return null
-  })
-  handle(IPC.comfyDisconnect, (_event, clientId) => {
-    if (typeof clientId === 'string') comfy.disconnect(clientId)
-    return null
-  })
-  handle(IPC.comfyStop, (_event, endpoint, promptId) => {
-    currentWorkspaceUser()
-    return comfy.stop(endpoint, promptId)
-  })
-  handle(IPC.comfyHistory, (_event, endpoint, promptId) => {
-    currentWorkspaceUser()
-    return comfy.history(endpoint, promptId)
-  })
-  handle(IPC.comfyQueueState, (_event, endpoint, promptId) => {
-    currentWorkspaceUser()
-    return comfy.queueState(endpoint, promptId)
-  })
-
   handle<ComfyEngineConfig>(IPC.engineGetConfig, () => engine.getConfig())
   handle(IPC.engineSaveConfig, (_event, config) => engine.saveConfig(config))
   handle(IPC.engineStatus, () => engine.getStatus())

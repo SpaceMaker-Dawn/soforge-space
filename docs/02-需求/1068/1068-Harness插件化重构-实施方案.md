@@ -275,3 +275,15 @@
 【事实】删除后 typecheck 0、build 0；desktop 测试 178 → 170（-7 协调器、-1 生成入口）；渲染层产物 1,802 KB → 1,787 KB；smoke PASS（7 插件、窗口 431ms、exit 0）。
 
 【约定】`WorkspaceService.runningSessionIds` 自本批起恒为空：运行态归主进程 `ctx.harness`，插件若需要运行数量应改走协议查询，不再依赖渲染层服务。
+
+
+### 8.8 2026-11-28：收敛渲染层与 IPC 表面
+
+| 项 | 结果 |
+| --- | --- |
+| 元数据 | domain 新增 `describeGeneration`，只解析 seed/count/ratio/labels/imageRatios，不构建 workflow；WorkspaceView 改用该函数 |
+| IPC 清理 | 删除未被渲染层使用的 `comfy:upload/queue/connect/disconnect/stop/history/queue-state` 与 `onComfyEvent`；保留 `comfy:configure/probe` 供引擎设置 |
+| 影响 | 渲染层不再调用 `prepareWorkflow`/`build`；产物 1,787 KB → 1,777 KB |
+| 验证 | typecheck 0、build 0；desktop 170/170；smoke PASS（7 插件、exit 0） |
+
+【约定】AC-09 的「渲染层无 workflow 引用」仍未完全满足：标签与比例元数据仍由 `harness-domain` 的 workflow 模块解析。彻底达成需要把图片标签、比例与阶段信息下沉到技能描述（协议字段），属于下一批协议演进。

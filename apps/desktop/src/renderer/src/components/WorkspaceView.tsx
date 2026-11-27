@@ -82,7 +82,7 @@ import { comfyEndpointValue } from '@/workspace/data/config'
 import { runSkillInvocation } from '@/workspace/data/harnessRun'
 import { thumbnailUrl, workspaceFileUrl } from '@/workspace/data/media'
 import type { WorkspaceSessionStore } from '@/workspace/data/sessionStore'
-import { prepareWorkflow } from '@/workspace/data/workflows'
+import { describeGeneration } from '@spaceforge/harness-domain/workflow/workflows'
 import type {
   ComfyInvocationMode,
   GenerationRequest,
@@ -1788,8 +1788,7 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
           if (!online) return
         }
 
-        const prepared = prepareWorkflow(request, customSkillsStore.get())
-        const meta = prepared.meta
+        const meta = describeGeneration(request, customSkillsStore.get())
         const now = timeLabel()
         const reference = request.reference ? await createReference(request.reference) : undefined
         if (disposedRef.current || controller.signal.aborted) return

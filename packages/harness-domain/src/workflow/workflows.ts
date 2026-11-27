@@ -551,6 +551,22 @@ function buildGraph(request: GenerationRequest, meta: WorkflowMeta, referenceNam
   return workflow
 }
 
+/** 只解析展示元数据，不构建工作流；渲染层用它生成消息占位。 */
+export function describeGeneration(
+  request: GenerationRequest,
+  customSkills: CustomSkillRecord[] = [],
+  translate?: WorkflowTranslator,
+): WorkflowMeta {
+  return withLocalizedErrors(() => {
+    if (!isBuiltinSkillId(request.mode)) {
+      const skill = customSkills.find((item) => item.skillId === request.mode)
+      if (!skill) throw new WorkflowPlanningError('workspace.errors.skillMissing', undefined, '技能不存在')
+      return resolveCustomMeta(request, skill)
+    }
+    return resolveMeta(request)
+  }, translate)
+}
+
 export function prepareWorkflow(
   request: GenerationRequest,
   customSkills: CustomSkillRecord[] = [],

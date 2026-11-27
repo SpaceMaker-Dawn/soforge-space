@@ -5,7 +5,6 @@ import type {
   AppCommand,
   AuthSession,
   ComfyEngineStatus,
-  ComfyEvent,
   DesktopBridge,
   WindowState,
 } from '../shared/ipc'
@@ -44,25 +43,10 @@ const bridge: DesktopBridge = {
 
   comfyConfigure: (endpoint) => ipcRenderer.invoke(IPC.comfyConfigure, endpoint),
   comfyProbe: (endpoint, timeoutMs) => ipcRenderer.invoke(IPC.comfyProbe, endpoint, timeoutMs),
-  comfyUpload: (endpoint, filename, mimeType, bytes) =>
-    ipcRenderer.invoke(IPC.comfyUpload, endpoint, filename, mimeType, bytes),
-  comfyQueue: (endpoint, workflow, clientId) =>
-    ipcRenderer.invoke(IPC.comfyQueue, endpoint, workflow, clientId),
-  comfyConnect: (endpoint, clientId) => ipcRenderer.invoke(IPC.comfyConnect, endpoint, clientId),
-  comfyDisconnect: (clientId) => ipcRenderer.invoke(IPC.comfyDisconnect, clientId),
-  comfyStop: (endpoint, promptId) => ipcRenderer.invoke(IPC.comfyStop, endpoint, promptId),
-  comfyHistory: (endpoint, promptId) => ipcRenderer.invoke(IPC.comfyHistory, endpoint, promptId),
-  comfyQueueState: (endpoint, promptId) =>
-    ipcRenderer.invoke(IPC.comfyQueueState, endpoint, promptId),
   harnessSkills: () => ipcRenderer.invoke(IPC.harnessSkills),
   harnessInvoke: (args) => ipcRenderer.invoke(IPC.harnessInvoke, args),
   harnessRunGet: (runId) => ipcRenderer.invoke(IPC.harnessRunGet, runId),
   harnessRunCancel: (runId) => ipcRenderer.invoke(IPC.harnessRunCancel, runId),
-  onComfyEvent: (listener) => {
-    const handler = (_event: IpcRendererEvent, payload: ComfyEvent) => listener(payload)
-    ipcRenderer.on(IPC.comfyEvent, handler)
-    return () => ipcRenderer.removeListener(IPC.comfyEvent, handler)
-  },
 
   engineGetConfig: () => ipcRenderer.invoke(IPC.engineGetConfig),
   engineSaveConfig: (config) => ipcRenderer.invoke(IPC.engineSaveConfig, config),

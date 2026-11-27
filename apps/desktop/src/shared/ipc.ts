@@ -342,18 +342,10 @@ export interface DesktopBridge {
 
   comfyConfigure(endpoint: string): Promise<IpcResult<{ endpoint: string }>>
   comfyProbe(endpoint: string, timeoutMs?: number): Promise<IpcResult<ComfyProbeResult>>
-  comfyUpload(endpoint: string, filename: string, mimeType: string, bytes: ArrayBuffer): Promise<IpcResult<ComfyImageRef>>
-  comfyQueue(endpoint: string, workflow: unknown, clientId: string): Promise<IpcResult<ComfyQueueResult>>
-  comfyConnect(endpoint: string, clientId: string): Promise<IpcResult<null>>
-  comfyDisconnect(clientId: string): Promise<IpcResult<null>>
-  comfyStop(endpoint: string, promptId: string): Promise<IpcResult<ComfyStopResult>>
-  comfyHistory(endpoint: string, promptId: string): Promise<IpcResult<unknown>>
-  comfyQueueState(endpoint: string, promptId: string): Promise<IpcResult<ComfyQueueSnapshot>>
   harnessSkills(): Promise<IpcResult<HarnessSkillDescriptor[]>>
   harnessInvoke(args: HarnessInvokeArguments): Promise<IpcResult<HarnessRunSnapshot>>
   harnessRunGet(runId: string): Promise<IpcResult<HarnessRunSnapshot>>
   harnessRunCancel(runId: string): Promise<IpcResult<HarnessRunSnapshot>>
-  onComfyEvent(listener: (event: ComfyEvent) => void): () => void
 
   engineGetConfig(): Promise<IpcResult<ComfyEngineConfig>>
   engineSaveConfig(config: ComfyEngineConfig): Promise<IpcResult<ComfyEngineSaveResult>>
