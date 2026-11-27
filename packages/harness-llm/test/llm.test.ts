@@ -9,6 +9,63 @@ const base = {
   model: 'demo',
 }
 
+test('baseUrl 与 model 都存在时 configured 为 true', () => {
+  const llm = createOpenAiCompatibleLlm(base)
+  assert.equal(llm.configured, true)
+  assert.equal(llm.model, 'demo')
+})
+
+test('没有 apiKey 也可配置：本地兼容端点不需要密钥', () => {
+  const llm = createOpenAiCompatibleLlm({ baseUrl: base.baseUrl, model: base.model })
+  assert.equal(llm.configured, true)
+})
+
+test('缺少 baseUrl 时 configured 为 false，model 仍可读', () => {
+  const llm = createOpenAiCompatibleLlm({ model: 'demo' })
+  assert.equal(llm.configured, false)
+  assert.equal(llm.model, 'demo')
+})
+
+test('缺少 model 时 configured 为 false，model 为 null', () => {
+  const llm = createOpenAiCompatibleLlm({ baseUrl: base.baseUrl })
+  assert.equal(llm.configured, false)
+  assert.equal(llm.model, null)
+})
+
+test('空白配置按未配置处理', () => {
+  const llm = createOpenAiCompatibleLlm({
+    baseUrl: '   ',
+    model: '   ',
+    apiKey: '   ',
+  })
+  assert.equal(llm.configured, false)
+  assert.equal(llm.model, null)
+})
+
+test('configured 时请求使用去除尾斜杠的 baseUrl 与去空格的 model', async () => {
+  const calls: string[] = []
+  let body: Record<string, unknown> = {}
+  const fetchImpl = (async (url: string, init: RequestInit) => {
+    calls.push(url)
+    body = JSON.parse(String(init.body)) as Record<string, unknown>
+    return new Response(JSON.stringify({ choices: [{ message: { content: 'ok' } }] }), {
+      status: 200,
+    })
+  }) as unknown as typeof fetch
+
+  const llm = createOpenAiCompatibleLlm({
+    baseUrl: ' https://llm.example/v1/// ',
+    model: ' demo ',
+    fetchImpl,
+  })
+  assert.equal(llm.configured, true)
+  assert.equal(llm.model, 'demo')
+
+  await llm.complete({ messages: [{ role: 'user', content: 'hi' }] })
+  assert.deepEqual(calls, ['https://llm.example/v1/chat/completions'])
+  assert.equal(body.model, 'demo')
+})
+
 test('成功返回文本、模型与用量', async () => {
   const fetchImpl = (async () => new Response(JSON.stringify({
     model: 'demo-20260101',
