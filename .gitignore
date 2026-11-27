@@ -1,0 +1,74 @@
+# Dependencies and package-manager caches
+node_modules/
+.npm/
+.pnpm-store/
+.yarn/cache/
+.pnp.*
+
+# Build, package and test output
+dist/
+dist-playground/
+build/
+out/
+coverage/
+.vite/
+.turbo/
+.parcel-cache/
+.artifacts/
+.cache/
+.nyc_output/
+*.tsbuildinfo
+*.tgz
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+!.env.template
+**/config/config.local.yaml
+**/config/config.account.yaml
+**/config/config.oauth2.yaml
+
+# Runtime data
+backups/
+bin/
+logs/
+uploads/
+tmp/
+temp/
+*.db
+*.db.enc
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+*.sqlite-shm
+*.sqlite-wal
+
+# Logs and tool caches
+*.log
+.eslintcache
+.stylelintcache
+
+# Temporary editor and OS files
+.idea/
+.vscode/
+.history/
+.DS_Store
+._*
+Thumbs.db
+Desktop.ini
+*.suo
+*.user
+*.swp
+*.swo
+*~
+*.bak
+*.orig
+*.rej
+*.tmp
+*.temp
+
+# Keep the workspace lockfile; package-local copies are redundant.
+package-lock.json
+!/package-lock.json
