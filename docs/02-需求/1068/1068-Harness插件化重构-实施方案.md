@@ -254,3 +254,24 @@
 | 未验证 | 真实 ComfyUI 生图、取消、产物保存（AC-10）；`prepareWorkflow` 仍参与标签元数据，未完全移除 |
 
 【约定】渲染层现在只有一条生成入口：`skills.invoke`。但 `ElectronComfyGateway` / `GenerationCoordinator` 仍作为未被工作台使用的另一条适配路径存在，删除它需要一并清理 account runtime，留到下一批。
+
+
+### 8.7 2026-11-28：删除渲染层旧 Comfy 生成路径
+
+| 删除 | 说明 |
+| --- | --- |
+| `core/application/generation-coordinator.ts`（296 行） | 旧生成协调器，工作台已改 skills.invoke |
+| `core/ports/comfy-gateway.ts`（39 行） | 仅协调器使用的端口 |
+| `runtime/adapters/electron/comfy.ts`（227 行） | ElectronComfyGateway，走 comfy:queue/history/stop |
+| `tests/core/generation-coordinator.test.ts` | 7 个用例随实现删除 |
+
+| 修改 | 说明 |
+| --- | --- |
+| `runtime/account.ts` | 去掉 comfy/coordinator 服务与 comfy 工厂；账号作用域只剩 sessions/skills/workspace |
+| `core/application/workspace-service.ts` | 去掉 coordinator 依赖与 startGeneration/stopGeneration；`runningSessionIds` 恒为空 |
+| `core/index.ts` | 移除 comfy-gateway 与 generation-coordinator 导出 |
+| `tests/core/fakes.ts`、`workspace-service.test.ts` | 删除 FakeComfyGateway 与生成用例；reset 用例改为只测账号与选择 |
+
+【事实】删除后 typecheck 0、build 0；desktop 测试 178 → 170（-7 协调器、-1 生成入口）；渲染层产物 1,802 KB → 1,787 KB；smoke PASS（7 插件、窗口 431ms、exit 0）。
+
+【约定】`WorkspaceService.runningSessionIds` 自本批起恒为空：运行态归主进程 `ctx.harness`，插件若需要运行数量应改走协议查询，不再依赖渲染层服务。

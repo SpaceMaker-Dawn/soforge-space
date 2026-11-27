@@ -1,7 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import type { GenerationPlan } from '@/core'
 import {
-  GenerationCoordinator,
   lastSessionKey,
   lastWorkspaceKey,
   SessionService,
@@ -10,25 +8,11 @@ import {
 } from '@/core'
 import {
   FakeClock,
-  FakeComfyGateway,
-  FakeIds,
-  flush,
   MemoryKeyValueStore,
   MemorySessionRepository,
   sessionDoc,
   workspaceRecord,
 } from './fakes'
-
-const plan: GenerationPlan = {
-  build: () => ({}),
-  outputNodes: ['9'],
-  progressNodes: { '1': [0, 100] },
-  progressLabels: { '1': 'generate' },
-  labels: [{ kind: 'mode', mode: 't2i', index: 0 }],
-  ratios: ['1 / 1'],
-  acceptsReference: false,
-  initialStage: 'generate',
-}
 
 function setup() {
   const repo = new MemorySessionRepository()
@@ -41,10 +25,8 @@ function setup() {
   const store = new MemoryKeyValueStore()
   const sessions = new SessionService(repo)
   const skills = new SkillService({ repo, clock })
-  const gateway = new FakeComfyGateway()
-  const coordinator = new GenerationCoordinator({ gateway, clock, ids: new FakeIds() })
-  const service = new WorkspaceService({ sessions, skills, coordinator, store })
-  return { repo, store, sessions, skills, gateway, coordinator, service }
+  const service = new WorkspaceService({ sessions, skills, store })
+  return { repo, store, sessions, skills, service }
 }
 
 describe('工作台服务', () => {
@@ -139,51 +121,10 @@ describe('工作台服务', () => {
     expect(state.workspaces.map((item) => item.id)).toEqual(['w9'])
   })
 
-  test('生成入口只接受已装载的会话，停止针对当前会话', async () => {
-    const { service, gateway } = setup()
-    await service.load('u1')
-    service.selectSession('s1')
-
-    expect(() =>
-      service.startGeneration({
-        endpoint: 'http://comfy',
-        sessionId: 'missing',
-        workspaceId: 'w1',
-        mode: 't2i',
-        prompt: 'x',
-        plan,
-      }),
-    ).toThrow()
-
-    expect(
-      service.startGeneration({
-        endpoint: 'http://comfy',
-        sessionId: 's1',
-        workspaceId: 'w1',
-        mode: 't2i',
-        prompt: 'x',
-        plan,
-      }),
-    ).toMatchObject({ ok: true })
-    await flush()
-    gateway.pending().handlers.onQueued?.('p1')
-    expect(service.getState().runningSessionIds).toEqual(['s1'])
-    expect(service.stopGeneration()).toBe(true)
-    expect(service.getState().runningSessionIds).toEqual([])
-  })
-
-  test('reset 清理账号、选择与运行', async () => {
+  test('reset 清理账号与选择', async () => {
     const { service } = setup()
     await service.load('u1')
     service.selectSession('s1')
-    service.startGeneration({
-      endpoint: 'http://comfy',
-      sessionId: 's1',
-      workspaceId: 'w1',
-      mode: 't2i',
-      prompt: 'x',
-      plan,
-    })
     service.reset()
     expect(service.getState()).toMatchObject({
       ownerId: null,

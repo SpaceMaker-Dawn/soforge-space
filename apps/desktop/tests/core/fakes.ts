@@ -1,17 +1,11 @@
-import type { ComfyImageRef } from '@desktop/shared/ipc'
 import type {
   CustomSkillRecord,
   SkillConfig,
-  WorkspaceFileSource,
   WorkspaceRecord,
   WorkspaceSessionDoc,
 } from '@desktop/shared/workspace'
 import type {
   Clock,
-  ComfyGateway,
-  ComfyRunHandlers,
-  ComfyRunInput,
-  ComfyRunResult,
   IdGenerator,
   KeyValueStore,
   SessionRepository,
@@ -207,51 +201,6 @@ export class MemorySessionRepository implements SessionRepository {
       userId,
       (this.customSkills.get(userId) ?? []).filter((item) => item.skillId !== skillId),
     )
-  }
-}
-
-interface PendingRun {
-  endpoint: string
-  input: ComfyRunInput
-  handlers: ComfyRunHandlers
-  resolve(result: ComfyRunResult): void
-  reject(error: unknown): void
-}
-
-export class FakeComfyGateway implements ComfyGateway {
-  readonly runs: PendingRun[] = []
-  readonly stopped: string[] = []
-  uploadFails = false
-  stopFails = false
-
-  async probe() {
-    return { online: true, latencyMs: 1 }
-  }
-
-  async upload(_endpoint: string, file: WorkspaceFileSource): Promise<ComfyImageRef> {
-    if (this.uploadFails) throw new Error('upload failed')
-    return { filename: `upload-${file.name}` }
-  }
-
-  run(endpoint: string, input: ComfyRunInput, handlers: ComfyRunHandlers = {}): Promise<ComfyRunResult> {
-    return new Promise((resolve, reject) => {
-      this.runs.push({ endpoint, input, handlers, resolve, reject })
-    })
-  }
-
-  async stop(_endpoint: string, promptId: string): Promise<void> {
-    this.stopped.push(promptId)
-    if (this.stopFails) throw new Error('stop failed')
-  }
-
-  viewUrl(image: ComfyImageRef): string {
-    return `sf-media://${image.filename}`
-  }
-
-  pending(index = 0): PendingRun {
-    const run = this.runs[index]
-    if (!run) throw new Error(`missing pending run ${index}`)
-    return run
   }
 }
 

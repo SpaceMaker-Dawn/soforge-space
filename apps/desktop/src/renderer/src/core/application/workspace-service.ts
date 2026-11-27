@@ -8,7 +8,6 @@ import { lastSessionKey, lastWorkspaceKey } from '../domain/prefs'
 import { DesktopError } from '../errors'
 import type { KeyValueStore } from '../ports/key-value-store'
 import type { WorkspaceOutputInput } from '../ports/session-repository'
-import type { GenerationCoordinator, GenerationStartInput, GenerationStartResult } from './generation-coordinator'
 import type { SessionService } from './session-service'
 import type { SkillService } from './skill-service'
 import { createStateSubject } from './state'
@@ -29,7 +28,6 @@ export interface WorkspaceLoadOptions {
 interface WorkspaceServiceDeps {
   sessions: SessionService
   skills: SkillService
-  coordinator: GenerationCoordinator
   store: KeyValueStore
 }
 
@@ -47,7 +45,6 @@ export class WorkspaceService {
     this.unsubscribe.push(
       deps.sessions.subscribe(() => this.subject.publish()),
       deps.skills.subscribe(() => this.subject.publish()),
-      deps.coordinator.subscribe(() => this.subject.publish()),
     )
   }
 
@@ -71,10 +68,8 @@ export class WorkspaceService {
       sessions: sessions.sessions,
       activeWorkspaceId: this.activeWorkspaceId,
       activeSessionId: this.activeSessionId,
-      runningSessionIds: this.deps.coordinator
-        .getState()
-        .runs.filter((run) => run.status === 'running')
-        .map((run) => run.sessionId),
+      // 生成运行已迁到主进程 harness；渲染层服务不再掌握运行态。
+      runningSessionIds: [],
     }
   }
 
@@ -97,11 +92,7 @@ export class WorkspaceService {
     if (options.restoreLastSession !== false) {
       const lastId = this.storeGet(lastSessionKey(userId))
       const session = this.deps.sessions.getSession(lastId)
-      if (
-        session &&
-        session.workspaceId === workspaceId &&
-        this.deps.coordinator.getRun(session.id)?.status !== 'running'
-      ) {
+      if (session && session.workspaceId === workspaceId) {
         this.activeSessionId = session.id
       }
     }
@@ -176,27 +167,11 @@ export class WorkspaceService {
     return this.deps.sessions.saveOutput(input)
   }
 
-  startGeneration(input: GenerationStartInput): GenerationStartResult {
-    this.requireOwner()
-    if (!this.deps.sessions.getSession(input.sessionId)) {
-      throw new DesktopError('unknown', `未知会话：${input.sessionId}`)
-    }
-    const result = this.deps.coordinator.start(input)
-    this.subject.publish()
-    return result
-  }
-
-  stopGeneration(): boolean {
-    if (!this.activeSessionId) return false
-    return this.deps.coordinator.stop(this.activeSessionId)
-  }
-
   reset(): void {
     this.loadToken += 1
     this.ownerId = null
     this.activeWorkspaceId = null
     this.activeSessionId = null
-    this.deps.coordinator.reset()
     this.deps.skills.reset()
     this.deps.sessions.reset()
     this.subject.publish()
