@@ -18,6 +18,84 @@ export type IpcResult<T> =
   | { ok: true; data: T }
   | { ok: false; error: { code: string; message: string } }
 
+export interface HarnessSkillParameter {
+  id: string
+  kind: 'number' | 'text' | 'boolean' | 'image'
+  label: string
+  min?: number
+  max?: number
+  step?: number
+  suggestions?: string[]
+}
+
+export interface HarnessSkillDescriptor {
+  skillId: string
+  kind: 'builtin' | 'custom'
+  name: string
+  description: string
+  acceptsReference: boolean
+  parameters: HarnessSkillParameter[]
+}
+
+export interface HarnessImageResult {
+  index: number
+  filename: string
+  subfolder: string
+  type: string
+  mimeType: string
+  url: string
+}
+
+export type HarnessRunStatus = 'queued' | 'running' | 'succeeded' | 'failed' | 'cancelled'
+
+export interface HarnessRunSnapshot {
+  runId: string
+  skillId: string
+  status: HarnessRunStatus
+  progress: number
+  step: number
+  steps: number
+  stage?: 'upload' | 'generate' | 'main' | 'turnaround' | 'breakdown'
+  stageIndex?: number
+  promptId?: string
+  images: HarnessImageResult[]
+  error?: { code: string; message: string }
+}
+
+export interface HarnessInvokeArguments {
+  skillId: string
+  prompt: string
+  negativePrompt?: string
+  count?: number
+  ratio?: string
+  seed?: string
+  steps?: number
+  cfg?: number
+  reference?: { name: string; mimeType: string; dataBase64: string }
+  params?: Record<string, number | string | boolean>
+  stagePrompts?: Record<string, { positive?: string; negative?: string }>
+  stageSampling?: Record<string, {
+    steps: number
+    cfg: number
+    seed?: number
+    width?: number
+    height?: number
+    sampler?: string
+    scheduler?: string
+    denoise?: number
+  }>
+  skillConfig?: {
+    steps?: number
+    cfg?: number
+    seed?: number | null
+    width?: number
+    height?: number
+    sampler?: string
+    scheduler?: string
+    denoise?: number
+  }
+}
+
 export type AppLocale = 'zh-CN' | 'zh-TW' | 'en-US' | 'ja-JP' | 'ko-KR' | 'de-DE'
 
 export const APP_LOCALES: readonly AppLocale[] = ['zh-CN', 'zh-TW', 'en-US', 'ja-JP', 'ko-KR', 'de-DE']
@@ -271,6 +349,10 @@ export interface DesktopBridge {
   comfyStop(endpoint: string, promptId: string): Promise<IpcResult<ComfyStopResult>>
   comfyHistory(endpoint: string, promptId: string): Promise<IpcResult<unknown>>
   comfyQueueState(endpoint: string, promptId: string): Promise<IpcResult<ComfyQueueSnapshot>>
+  harnessSkills(): Promise<IpcResult<HarnessSkillDescriptor[]>>
+  harnessInvoke(args: HarnessInvokeArguments): Promise<IpcResult<HarnessRunSnapshot>>
+  harnessRunGet(runId: string): Promise<IpcResult<HarnessRunSnapshot>>
+  harnessRunCancel(runId: string): Promise<IpcResult<HarnessRunSnapshot>>
   onComfyEvent(listener: (event: ComfyEvent) => void): () => void
 
   engineGetConfig(): Promise<IpcResult<ComfyEngineConfig>>
@@ -348,6 +430,10 @@ export const IPC = {
   comfyHistory: 'comfy:history',
   comfyQueueState: 'comfy:queue-state',
   comfyEvent: 'comfy:event',
+  harnessSkills: 'harness:skills',
+  harnessInvoke: 'harness:invoke',
+  harnessRunGet: 'harness:run-get',
+  harnessRunCancel: 'harness:run-cancel',
   engineGetConfig: 'engine:get-config',
   engineSaveConfig: 'engine:save-config',
   engineStatus: 'engine:status',

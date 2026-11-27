@@ -54,6 +54,10 @@ const bridge: DesktopBridge = {
   comfyHistory: (endpoint, promptId) => ipcRenderer.invoke(IPC.comfyHistory, endpoint, promptId),
   comfyQueueState: (endpoint, promptId) =>
     ipcRenderer.invoke(IPC.comfyQueueState, endpoint, promptId),
+  harnessSkills: () => ipcRenderer.invoke(IPC.harnessSkills),
+  harnessInvoke: (args) => ipcRenderer.invoke(IPC.harnessInvoke, args),
+  harnessRunGet: (runId) => ipcRenderer.invoke(IPC.harnessRunGet, runId),
+  harnessRunCancel: (runId) => ipcRenderer.invoke(IPC.harnessRunCancel, runId),
   onComfyEvent: (listener) => {
     const handler = (_event: IpcRendererEvent, payload: ComfyEvent) => listener(payload)
     ipcRenderer.on(IPC.comfyEvent, handler)

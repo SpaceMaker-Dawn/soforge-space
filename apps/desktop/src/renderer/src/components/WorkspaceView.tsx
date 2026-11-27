@@ -18,7 +18,6 @@ import { createWorkspaceSync, type WorkspaceSyncSummary } from '@/workspace/data
 import { useAccountAvatar } from '@/services/avatar'
 import { authStore, currentRole } from '@/services/auth'
 import {
-  applyProgressEvent,
   checkRunStart,
   formatDuration,
   isRunLive,
@@ -77,13 +76,10 @@ import {
 import { WorkspaceComposer, type WorkspaceComposerHandle } from '@/components/WorkspaceComposer'
 import { WorkspaceRail, type WorkspaceRailHandle } from '@/components/WorkspaceRail'
 import { WorkspaceLayout } from '@/layouts'
-import {
-  comfyViewUrl,
-  runComfyWorkflow,
-  stopComfyPrompt,
-  uploadComfyImage,
-} from '@/workspace/data/comfyClient'
+import type { HarnessInvokeArguments } from '@desktop/shared/ipc'
+import { comfyViewUrl } from '@/workspace/data/comfyClient'
 import { comfyEndpointValue } from '@/workspace/data/config'
+import { runSkillInvocation } from '@/workspace/data/harnessRun'
 import { thumbnailUrl, workspaceFileUrl } from '@/workspace/data/media'
 import type { WorkspaceSessionStore } from '@/workspace/data/sessionStore'
 import { prepareWorkflow } from '@/workspace/data/workflows'
@@ -135,6 +131,7 @@ interface WorkspaceViewProps {
 
 interface WorkspaceRun {
   sessionId: string
+  harnessRunId: string | null
   workspaceId: string
   generationId: string
   controller: AbortController
@@ -142,6 +139,16 @@ interface WorkspaceRun {
   labelKey: string
   /** 已结算：消息状态与登记表都已收敛，晚到的传输结果不再回写 */
   settled: boolean
+}
+
+async function toHarnessReference(source: WorkspaceFileSource) {
+  const bytes = new Uint8Array(await source.arrayBuffer())
+  let binary = ''
+  const chunk = 0x8000
+  for (let offset = 0; offset < bytes.length; offset += chunk) {
+    binary += String.fromCharCode(...bytes.subarray(offset, offset + chunk))
+  }
+  return { name: source.name, mimeType: source.type, dataBase64: btoa(binary) }
 }
 
 interface UploadSource {
@@ -1040,7 +1047,7 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
       }
       if (runsRef.current.get(run.sessionId) === run) runsRef.current.delete(run.sessionId)
       if (activeSessionIdRef.current === run.sessionId) setStageState(null)
-      if (run.promptId) void stopComfyPrompt(run.promptId)
+      if (run.harnessRunId) void window.spaceforgeDesktop.harnessRunCancel(run.harnessRunId).catch(() => undefined)
       run.controller.abort()
       bump()
     }
@@ -1766,6 +1773,7 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
         generationId,
         controller,
         promptId: null,
+        harnessRunId: null,
         labelKey,
         settled: false,
       }
@@ -1839,49 +1847,51 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
         const startedAt = performance.now()
 
         try {
-          let referenceName: string | undefined
-          const customSkill = customSkillsStore.get().find((item) => item.skillId === request.mode)
-          const acceptsReference =
-            request.mode === 'edit' || Boolean(customSkill?.analysis.imageInputId)
-          if (acceptsReference && request.reference) {
-            generation.stage = 'upload'
-            referenceName = await uploadComfyImage(request.reference)
-            if (controller.signal.aborted) throw new DOMException('Aborted', 'AbortError')
-          }
-
           generation.stage = request.mode === 'archive' ? 'main' : 'generate'
-          const workflow = prepared.build(referenceName, generationId)
-          const result = await runComfyWorkflow({
-            workflow,
-            outputNodes: meta.outputNodes,
-            progressNodes: meta.progressNodes,
-            progressLabels: meta.progressLabels,
+          const args: HarnessInvokeArguments = {
+            skillId: request.mode,
+            prompt: request.prompt,
+            ...(request.negative.trim() ? { negativePrompt: request.negative } : {}),
+            count: request.count,
+            ratio: request.ratio.ratio,
+            ...(request.seed ? { seed: request.seed } : {}),
+            ...(Number(request.steps) > 0 ? { steps: Number(request.steps) } : {}),
+            ...(Number(request.cfg) > 0 ? { cfg: Number(request.cfg) } : {}),
+            ...(request.reference ? { reference: await toHarnessReference(request.reference) } : {}),
+            ...(request.customParams ? { params: request.customParams } : {}),
+            ...(request.stagePrompts ? { stagePrompts: request.stagePrompts } : {}),
+            ...(request.stageSampling ? { stageSampling: request.stageSampling } : {}),
+            ...(request.skillConfig ? { skillConfig: request.skillConfig } : {}),
+          }
+          const snapshot = await runSkillInvocation(window.spaceforgeDesktop, args, {
             signal: controller.signal,
-            onQueued: (promptId) => {
-              run.promptId = promptId
-            },
-            onProgress: (event) => {
-              Object.assign(generation, applyProgressEvent(generation, event, meta.progressLabels))
-              bump()
-            },
-            onImage: ({ image, index }) => {
-              if (disposedRef.current) return
-              generation.images[index] = {
-                id: `${generationId}-${index}`,
+            onSnapshot: (current) => {
+              run.harnessRunId = current.runId
+              run.promptId = current.promptId ?? run.promptId
+              Object.assign(generation, {
+                progress: current.progress,
+                step: current.step,
+                steps: current.steps,
+                stage: current.stage,
+                stageIndex: current.stageIndex,
+              })
+              generation.images = current.images.map((image) => ({
+                id: `${generationId}-${image.index}`,
                 src: comfyViewUrl(image),
-                label: meta.labels[index] ?? { kind: 'mode', mode: request.mode, index },
+                label: meta.labels[image.index] ?? { kind: 'mode', mode: request.mode, index: image.index },
                 archived: false,
-                ratioCss: meta.imageRatios[index] ?? meta.ratioCss,
+                ratioCss: meta.imageRatios[image.index] ?? meta.ratioCss,
                 source: {
                   kind: 'comfy' as const,
                   filename: image.filename,
                   subfolder: image.subfolder,
                   type: image.type,
                 },
-              }
+              }))
               bump()
             },
           })
+          const result = { promptId: snapshot.promptId ?? generationId, images: snapshot.images }
 
           if (disposedRef.current || run.settled) return
           const saved = await Promise.all(

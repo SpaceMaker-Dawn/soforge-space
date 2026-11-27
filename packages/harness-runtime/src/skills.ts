@@ -6,6 +6,7 @@ import {
 } from './contracts.ts'
 import {
   isBuiltinSkillId,
+  type ArchiveStageSampling,
   type CustomSkillRecord,
   type GenerationRequest,
   type RatioOption,
@@ -158,6 +159,13 @@ export class HarnessSkillCatalog {
           ...(config?.denoise !== undefined ? { denoise: config.denoise } : {}),
         }
       }
+      if (args.stageSampling) {
+        for (const stage of ['main', 'turnaround', 'breakdown'] as const) {
+          const override = args.stageSampling[stage]
+          if (!override) continue
+          stageSampling[stage] = { ...(stageSampling[stage] ?? {}), ...definedFields(override) } as ArchiveStageSampling
+        }
+      }
       const turnaround = saved?.turnaround
       const breakdown = saved?.breakdown
       if (turnaround?.positive || turnaround?.negative || breakdown?.positive || breakdown?.negative) {
@@ -170,6 +178,9 @@ export class HarnessSkillCatalog {
             : {}),
         }
       }
+      if (args.stagePrompts) {
+        stagePrompts = { ...(stagePrompts ?? {}), ...definedFields(args.stagePrompts) }
+      }
     } else {
       if (args.count !== undefined) count = integerOption(args.count, 'count', 1, 4)!
       else count = defaults.defaultCount
@@ -179,7 +190,7 @@ export class HarnessSkillCatalog {
       seed = optionalSeed(args.seed ?? saved?.seed ?? undefined)
       steps = integerOption(args.steps ?? saved?.steps, 'steps', 1, 150) ?? Number(defaults.defaultSteps)
       cfg = numberOption(args.cfg ?? saved?.cfg, 'cfg', 0, 30) ?? Number(defaults.defaultCfg)
-      skillConfig = generationFields(saved)
+      skillConfig = { ...generationFields(saved), ...definedFields(args.skillConfig) }
       if (skillId === 'edit') {
         reference = decodeReference(args.reference, true)
       } else if (args.reference !== undefined) {
@@ -409,4 +420,12 @@ function matchesImageMime(bytes: Buffer, mimeType: string): boolean {
 
 function invalid(message: string): never {
   throw new HarnessToolError('invalid_arguments', message)
+}
+
+/** 只保留显式传入的字段，避免 undefined 覆盖库内配置。 */
+function definedFields<T extends object>(value: T | undefined): Partial<T> {
+  if (!value) return {}
+  return Object.fromEntries(
+    Object.entries(value).filter(([, item]) => item !== undefined),
+  ) as Partial<T>
 }

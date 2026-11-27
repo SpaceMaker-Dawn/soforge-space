@@ -8,8 +8,8 @@ import { WorkbenchLicenseManager, desktopApiBase } from './workbench-license'
 import { ComfyBridge } from './comfy'
 import { EngineManager } from './engine-manager'
 import { HarnessStore } from './harness-store'
-import { HarnessRuntime, type HarnessConfirmationRequest } from '@spaceforge/harness-runtime'
-import { createHarnessKernelHost } from './harness-kernel-host'
+import { HarnessRuntime, type HarnessConfirmationRequest, type HarnessInvokeArguments } from '@spaceforge/harness-runtime'
+import { createHarnessKernelHost, type HarnessKernelHost } from './harness-kernel-host'
 import { HARNESS_PLUGIN_IDS, createHarnessPlugins } from './harness-plugins'
 import { effectiveComfyEndpoint } from '../shared/engine'
 import { pickImages, pickWorkflow, saveImages } from './files'
@@ -351,6 +351,7 @@ function registerIpc(
   license: WorkbenchLicenseManager,
   engine: EngineManager,
   onAccountChange?: (previousUserId: string) => void,
+  harnessHost?: HarnessKernelHost,
 ) {
   const handle = <T>(
     channel: string,
@@ -371,6 +372,23 @@ function registerIpc(
       }
     })
   }
+
+  const harnessContext = () => ({ client: 'desktop', signal: new AbortController().signal })
+  const harnessService = (): HarnessRuntime => {
+    const runtime = harnessHost?.getService<HarnessRuntime>('harness')
+    if (!runtime) throw new Error('Harness 运行时尚未就绪')
+    return runtime
+  }
+  handle(IPC.harnessSkills, () => harnessService().listSkills(harnessContext()))
+  handle(IPC.harnessInvoke, (_event, args) =>
+    harnessService().invoke(args as HarnessInvokeArguments, harnessContext()),
+  )
+  handle(IPC.harnessRunGet, (_event, runId) =>
+    harnessService().getRun(String(runId), harnessContext()),
+  )
+  handle(IPC.harnessRunCancel, (_event, runId) =>
+    harnessService().cancelRun(String(runId), harnessContext()),
+  )
 
   const workspaceUser = (userId: unknown): string => localWorkspaceUser(() => auth.currentUserId(), userId)
   const localSessionUser = (): string => requireLocalWorkspaceSession(() => auth.currentUserId())
@@ -843,7 +861,8 @@ if (!singleInstance) {
         authStore: auth,
         license,
         auditStore: harnessStore,
-        confirm: confirmHarnessInvocation,
+        confirm: (request) =>
+          request.client === 'desktop' ? Promise.resolve(true) : confirmHarnessInvocation(request),
         comfy,
         endpoint: () => effectiveComfyEndpoint(engine.getConfig()),
         transportStore: harnessStore,
@@ -854,7 +873,7 @@ if (!singleInstance) {
     const cancelPreviousAccountRuns = (previousUserId: string) =>
       kernelHost.getService<HarnessRuntime>('harness')?.cancelOwner(previousUserId)
     registerMediaProtocol(comfy, db, auth)
-    registerIpc(win, auth, comfy, db, license, engine, cancelPreviousAccountRuns)
+    registerIpc(win, auth, comfy, db, license, engine, cancelPreviousAccountRuns, kernelHost)
     void kernelHost.start()
       .then((status) => {
         if (status.state === 'running') {
@@ -874,7 +893,7 @@ if (!singleInstance) {
       if (!BrowserWindow.getAllWindows().length) {
         const next = createWindow()
         comfy.setWindow(next)
-        registerIpc(next, auth, comfy, db, license, engine, cancelPreviousAccountRuns)
+        registerIpc(next, auth, comfy, db, license, engine, cancelPreviousAccountRuns, kernelHost)
       } else {
         showMainWindow()
       }

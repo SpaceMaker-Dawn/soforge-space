@@ -239,3 +239,18 @@
 | 未完成 | 渲染层去编排（I-05）、模型与智能体（1067）、patch 与诊断 dump（I-08） |
 
 【约定】本批把「技能/运行/MCP」从 Electron 主进程搬进包，并让 Cordis 成为唯一装配方式；业务行为由原有 174 个测试覆盖，接口契约由 MCP 快照固定。渲染层仍走自有 ComfyUI 调用，属 I-05。
+
+
+### 8.6 2026-11-28：渲染层生成改走协议 + 技能调用（I-05 主体）
+
+| 项 | 结果 |
+| --- | --- |
+| 协议参数 | `HarnessInvokeArguments` 增加 `stagePrompts`、`stageSampling`、`skillConfig`，按次覆盖优先于库内配置；`skills.prepareBuiltin` 合并并保持默认值 |
+| IPC | 新增 `harness:skills`、`harness:invoke`、`harness:run-get`、`harness:run-cancel`；主进程从 `ctx.harness` 取运行服务，错误由既有 `IpcResult` 包装 |
+| 确认策略 | `client === 'desktop'` 跳过原生确认；MCP 调用仍逐次确认 |
+| 渲染层 | `WorkspaceView` 生成改为 `skills.invoke` + 700ms 轮询；取消下发 `runs.cancel`；图片按快照回填并用 `comfyViewUrl` 预览；`runSkillInvocation` 抽出并覆盖成功、失败、取消、中止四类测试 |
+| 清理 | `comfyClient` 删除直连执行函数（queue/connect/history/stop/upload），只剩预览地址；工作台不再自己拼 workflow 执行 |
+| 验证 | typecheck 0、build 0；desktop 178/178（新增 4 个）；`npm run smoke:desktop` PASS（7 插件、窗口 378ms、exit 0） |
+| 未验证 | 真实 ComfyUI 生图、取消、产物保存（AC-10）；`prepareWorkflow` 仍参与标签元数据，未完全移除 |
+
+【约定】渲染层现在只有一条生成入口：`skills.invoke`。但 `ElectronComfyGateway` / `GenerationCoordinator` 仍作为未被工作台使用的另一条适配路径存在，删除它需要一并清理 account runtime，留到下一批。

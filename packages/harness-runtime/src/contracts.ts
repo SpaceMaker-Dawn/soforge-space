@@ -1,3 +1,9 @@
+import type {
+  ArchiveStagePrompts,
+  ArchiveStageSamplingMap,
+  SkillGenerationConfig,
+} from '@spaceforge/harness-domain/workspace'
+
 export const HARNESS_PROTOCOL_VERSIONS = [
   '2025-03-26',
   '2025-06-18',
@@ -37,6 +43,12 @@ export interface HarnessInvokeArguments {
   cfg?: number
   reference?: HarnessReferenceInput
   params?: Record<string, number | string | boolean>
+  /** 角色档案：按次覆盖分阶段提示词 */
+  stagePrompts?: ArchiveStagePrompts
+  /** 角色档案：按次覆盖分阶段采样与分辨率 */
+  stageSampling?: ArchiveStageSamplingMap
+  /** 内置单段技能：按次覆盖分辨率、采样器、调度器与降噪 */
+  skillConfig?: SkillGenerationConfig
 }
 
 export interface HarnessSkillParameter {
