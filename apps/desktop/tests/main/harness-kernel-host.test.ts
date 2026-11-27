@@ -33,6 +33,7 @@ describe('内核宿主生命周期', () => {
       skills: false,
       harness: false,
       tools: false,
+      llm: false,
       mcp: false,
     })
     expect(running.issues).toEqual([])
@@ -67,6 +68,7 @@ describe('内核宿主生命周期', () => {
       skills: false,
       harness: false,
       tools: false,
+      llm: false,
       mcp: false,
     })
     await host.stop()

@@ -1,5 +1,6 @@
 import type { HarnessContext, HarnessPluginId, HarnessPluginTable } from '@spaceforge/harness-core'
 import { ToolRegistry } from '@spaceforge/harness-core'
+import { createOpenAiCompatibleLlm, type LlmService } from '@spaceforge/harness-llm'
 import {
   HarnessMcpServer,
   HarnessRuntime,
@@ -15,6 +16,7 @@ export const HARNESS_PLUGIN_IDS: readonly HarnessPluginId[] = [
   'auth-bridge',
   'audit-jsonl',
   'confirm-native',
+  'llm-gateway',
   'tool-registry',
   'skill-registry',
   'runtime-core',
@@ -24,6 +26,7 @@ export const HARNESS_PLUGIN_IDS: readonly HarnessPluginId[] = [
 
 export interface HarnessPluginDeps extends InfrastructureBindings {
   db: WorkspaceDb
+  llm?: { baseUrl?: string; apiKey?: string; model?: string }
   comfy: HarnessComfyGateway
   endpoint(): string
   transportStore: McpTransportStore
@@ -34,6 +37,7 @@ declare module 'cordis' {
   interface Context {
     skills?: HarnessSkillCatalog
     harness?: HarnessRuntime
+    llm?: LlmService
     mcp?: HarnessMcpServer
   }
 }
@@ -47,6 +51,14 @@ declare module 'cordis' {
 export function createHarnessPlugins(deps: HarnessPluginDeps): HarnessPluginTable {
   return {
     ...createInfrastructurePlugins(deps),
+    'llm-gateway': {
+      component: {
+        name: 'llm-openai',
+        apply(ctx: HarnessContext) {
+          ctx.provide('llm', createOpenAiCompatibleLlm(deps.llm ?? {}))
+        },
+      },
+    },
     'tool-registry': {
       component: {
         name: 'tool-registry',

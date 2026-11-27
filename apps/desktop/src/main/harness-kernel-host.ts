@@ -29,6 +29,7 @@ export interface KernelHostStatus {
     skills: boolean
     harness: boolean
     tools: boolean
+    llm: boolean
     mcp: boolean
   }
   issues: readonly AssemblyIssue[]
@@ -53,6 +54,7 @@ const IDLE: KernelHostStatus = {
     skills: false,
     harness: false,
     tools: false,
+    llm: false,
     mcp: false,
   },
   issues: [],
@@ -97,6 +99,7 @@ export function createHarnessKernelHost(
         skills: Boolean(next.context.skills),
         harness: Boolean(next.context.harness),
         tools: Boolean(next.context.tools),
+        llm: Boolean(next.context.llm),
         mcp: Boolean(next.context.mcp),
       },
       issues: next.issues,

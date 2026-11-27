@@ -33,7 +33,7 @@
 | AC-08 | P-02、R-11、I-04 | 停用一个技能、移除一个执行器 | 打开技能列表 | 条目显示不可用原因，不消失、不报“技能不存在” | 未执行 | 待采集 | 未执行 |
 | AC-09 | R-06、I-05 | 渲染层已改协议 | 触发一次本地生图 | 经协议完成；渲染层无 `shared/workflow` 引用 | 工作台生成已改 `skills.invoke` + 轮询：新增 `harness:skills/invoke/run-get/run-cancel` 四个 IPC 与 `runSkillInvocation`（4 个单测）；`WorkspaceView` 不再调用 `runComfyWorkflow/uploadComfyImage`，`comfyClient` 只剩预览地址；工作台生成已改 `skills.invoke` + 轮询；技能描述新增 `imageLabels`/`imageRatios`，渲染层不再引用 workflow 模块（设置页仍用 domain 的采样默认值）；`ElectronComfyGateway`/`GenerationCoordinator` 已删除 | 待采集 | 部分通过（代码就绪，未实点） |
 | AC-10 | P-01、I-05 | 本机 ComfyUI 在线 | 浏览器实点：生成、取消、再次生成 | 状态、产物、取消行为与重构前一致 | 未执行 | 待采集 | 未执行 |
-| AC-11 | R-03、I-06 | 测试提供方可用 | 设置页测试连接、生成一段结构化内容 | 成功返回延迟与模型摘要；非法 JSON 被判失败 | 未执行 | 待采集 | 未执行 |
+| AC-11 | R-03、I-06 | 测试提供方可用 | 设置页测试连接、生成一段结构化内容 | 成功返回延迟与模型摘要；非法 JSON 被判失败 | `ctx.llm` 已落地：OpenAI 兼容适配器覆盖成功、401、429、非法 JSON、缺 content、超时、未配置 7 类用例；未接真实模型，也未做设置页连接测试 | [harness-llm/test/llm.test.ts](../../../packages/harness-llm/test/llm.test.ts) | 部分通过（适配器级） |
 | AC-12 | R-06、I-06 | 文本技能已注册 | 以 MCP 客户端调用 `skills.list` 与 `skills.invoke`（含直接指定 `text`） | `text` 不可见，直接指定也被拒绝且不产生费用 | 未执行 | 待采集 | 未执行 |
 | AC-13 | R-12、E-04、I-07 | 智能体运行中 | 执行隔离断言测试 | `ctx.llm`、`ctx.comfy`、`ctx.secrets` 均为 `undefined` | 未执行 | 待采集 | 未执行 |
 | AC-14 | P-05、R-05、I-07 | 预设已注册 | 启动、取消、重试失败步骤 | 状态与步骤可见；成功产物不被覆盖；重试不重跑成功步骤 | 未执行 | 待采集 | 未执行 |

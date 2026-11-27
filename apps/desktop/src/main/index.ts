@@ -828,6 +828,11 @@ if (!singleInstance) {
     const kernelHost = createHarnessKernelHost(
       createHarnessPlugins({
         db,
+        llm: {
+          baseUrl: process.env.SOFORGE_LLM_BASE_URL,
+          apiKey: process.env.SOFORGE_LLM_API_KEY,
+          model: process.env.SOFORGE_LLM_MODEL,
+        },
         authStore: auth,
         license,
         auditStore: harnessStore,

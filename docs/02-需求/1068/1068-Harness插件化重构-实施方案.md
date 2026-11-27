@@ -301,3 +301,16 @@
 | 验证 | typecheck 0、build 0；desktop 170/170、harness-core 7/7；smoke PASS：active 9、八服务全 true |
 
 【约定】`ctx.tools` 已可用，但当前消费方只有未来的 tool-loop/智能体；MCP 四工具契约按 AC-07 保持冻结，不随工具表扩张。
+
+
+### 8.10 2026-11-28：ctx.llm 与 OpenAI 兼容适配器
+
+| 项 | 结果 |
+| --- | --- |
+| 包 | 新增 `packages/harness-llm`：`LlmService` 契约、错误分类、OpenAI 兼容 `chat/completions` 适配器 |
+| 插件 | `llm-gateway` 提供 `ctx.llm`；配置来自环境变量 `SOFORGE_LLM_BASE_URL`、`SOFORGE_LLM_API_KEY`、`SOFORGE_LLM_MODEL` |
+| 行为 | 未配置也可装配，`configured=false`，调用时抛 `not_configured`；401/403、429、超时、非法 JSON、缺 content 分别映射错误码 |
+| 装配 | desktop 内核 10 个插件，宿主状态增加 `llm` |
+| 验证 | typecheck 0、build 0；desktop 170/170、harness-core 7/7、harness-llm 7/7；smoke PASS：plugins 10、active 10、九服务全 true |
+
+【约定】本批只做配置项与环境变量，不做模型列表 UI；`llm.text` 工具与文本技能按用户口径留到下一批，MCP 仍不暴露 `text`。
