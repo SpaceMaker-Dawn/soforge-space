@@ -38,6 +38,15 @@ log(`[smoke] appPath=${app.getAppPath()} packaged=${app.isPackaged}`)
 app.on('before-quit', () => log('[smoke] event before-quit'))
 app.on('will-quit', () => log('[smoke] event will-quit'))
 app.on('quit', () => log('[smoke] event quit'))
+app.on('browser-window-created', (_event, window) => {
+  window.webContents.on('did-finish-load', () => log('[smoke] window did-finish-load'))
+  window.webContents.on('did-fail-load', (_e, code, description, url) => {
+    log(`[smoke] window did-fail-load code=${code} ${description} ${url}`)
+  })
+  window.webContents.on('render-process-gone', (_e, details) => {
+    log(`[smoke] render-process-gone reason=${details.reason} exitCode=${details.exitCode}`)
+  })
+})
 
 const entry = process.env.SOFORGE_APP_ENTRY
 if (!entry) {

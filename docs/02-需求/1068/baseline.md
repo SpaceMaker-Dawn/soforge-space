@@ -67,6 +67,7 @@
 | legacy 结果 | exit 0；顺序：`mode=legacy` → `smoke quit` → `closing mcp` → `disposing runs` → `disposing kernel` → `disposing engine` → `done` |
 | cordis 结果 | exit 0；`cordis kernel running {"state":"running","plugins":4,"active":4,"services":{"store":true,"auth":true,"audit":true,"confirm":true},"issues":[]}`；退出顺序同上 |
 | 残留 | 两次运行结束后无 electron 进程 |
+| 界面 | 两模式均记录 `window did-finish-load`（约 240–260ms）；无 `did-fail-load`、无 `render-process-gone`、无 `console.error` |
 
 【事实】首次实点发现一个真实缺陷：清理流程完成后进程不退出。原因是 `app.quit()` 触发窗口 close，被「关闭到托盘」拦截。修复为 `tray.beginQuit()` 在 `before-quit` 清理前放行窗口 close；修复后两模式均 exit 0。采集方式为两次冒烟日志与退出码。
 
