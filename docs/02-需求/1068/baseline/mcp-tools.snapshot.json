@@ -1,5 +1,5 @@
 {
-  "source": "apps/desktop/src/main/harness-mcp.ts",
+  "source": "packages/harness-runtime/src/mcp.ts",
   "toolCount": 4,
   "tools": [
     {
@@ -128,5 +128,5 @@
       }
     }
   ],
-  "sha256": "d031e51e61291e15c5e50ee16c1663bce7183e14b78599a2b78980a4572401b6"
+  "sha256": "adffc0121ed2ef5dfb4cd932881c8f0e6cbf5c6e13ad7ba17eaea73e0fd6afaf"
 }

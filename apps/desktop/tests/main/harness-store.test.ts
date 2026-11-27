@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import { HarnessStore } from '../../src/main/harness-store'
-import { HARNESS_PROTOCOL_VERSIONS, type HarnessAuditEntry } from '../../src/shared/harness'
+import { HARNESS_PROTOCOL_VERSIONS, type HarnessAuditEntry } from '@spaceforge/harness-runtime'
 
 const directories: string[] = []
 

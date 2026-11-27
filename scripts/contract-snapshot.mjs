@@ -2,7 +2,7 @@
 /**
  * MCP 契约快照（1068 I-01/I-02）。
  *
- * 直接从 apps/desktop/src/main/harness-mcp.ts 的 toolDefinitions() 提取四工具定义，
+ * 直接从 packages/harness-runtime/src/mcp.ts 的 toolDefinitions() 提取四工具定义，
  * 生成可 diff 的 JSON 快照。它证明的是「源码中的工具定义没变」，不是运行时行为；
  * 运行时行为仍需 AC-07 的真实调用样本。
  *
@@ -16,7 +16,7 @@ import { dirname, join } from 'node:path'
 import ts from 'typescript'
 
 const ROOT = process.cwd()
-const SOURCE = join(ROOT, 'apps/desktop/src/main/harness-mcp.ts')
+const SOURCE = join(ROOT, 'packages/harness-runtime/src/mcp.ts')
 const SNAPSHOT = join(ROOT, 'docs/02-需求/1068/baseline/mcp-tools.snapshot.json')
 
 function fail(message) {
@@ -50,7 +50,7 @@ try {
 if (!Array.isArray(tools)) fail('toolDefinitions() 未返回数组')
 
 const snapshot = {
-  source: 'apps/desktop/src/main/harness-mcp.ts',
+  source: 'packages/harness-runtime/src/mcp.ts',
   toolCount: tools.length,
   tools: tools.map((tool) => ({
     name: tool.name,

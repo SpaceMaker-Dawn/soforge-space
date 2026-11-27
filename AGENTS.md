@@ -11,7 +11,7 @@
 【方向】本仓正在按 [1068 Harness 插件化重构](docs/02-需求/1068/1068-Harness插件化重构-需求清单.md)、
 [ARC-07](docs/04-架构全景/ARC-07-Harness技能与智能体架构.md) 与 [ARC-08](docs/04-架构全景/ARC-08-项目级Harness架构.md)
 把能力从「Electron 单体 + 附加 MCP 服务」迁到「Cordis 内核 + 能力包 + 宿主 + 瘦客户端」。
-迁移未完成前，旧实现仍是运行事实源；文档与代码冲突时先读代码。
+Harness 技能、运行与 MCP 已迁入 `packages/harness-*` 并由 Cordis 装配，只有一个运行时；渲染层仍保留自有 ComfyUI 编排（I-05 未做）。文档与代码冲突时先读代码。
 
 ## 1. 你是谁
 
@@ -51,7 +51,7 @@
 - **提交**：未经明确要求不提交、不推送；提交按职责拆分且各自可编译；`node_modules/`、`dist/`、`out/`、`logs/`、`*.db`、`.env*` 不入库（见 `.gitignore`）。
 - **范围**：只改被要求的部分；不顺手重构、不引入新中间件而不说明理由；需求未覆盖的改动先登记，不静默扩大范围。
 - **文档纪律**：不把计划写成实测；五件套的「实际结果」没有证据就写未执行；不引用本 checkout 不存在的文档（如 `docs/90-支撑/`、`ARC-00`–`ARC-05`、`STD-*`、`docs/01-流程`、`docs/03-功能`），需要时先确认它们是否真的存在。
-- **门禁**：1068 处于待评审；在评审通过前不得改包结构、不得引入 `cordis`、不得删除旧运行时与开关。1067 的功能实现同样等其评审结论。
+- **门禁**：1068 实施中，包结构与运行时以 ARC-07/ARC-08 为准；不得回退到双运行时或重新引入 legacy 分支。1067 的功能实现仍等其评审结论。
 
 ## 4. 验收（最少这一组）
 
@@ -67,7 +67,7 @@ node scripts/contract-snapshot.mjs          # MCP tools/list 与四工具样本�
 补充口径：
 
 - 必须使用 Node `>=24.16.0`（24.21.0 已验证）。Node 22 的 `node:sqlite` 没有 `serialize/deserialize`，桌面测试会以 `this.db.serialize is not a function` 失败；`npm test` 会先跑 `scripts/check-node.mjs`，若默认 PATH 指向旧版本，请显式切换。
-- 验证桌面启动与退出：先 `npm run build -w @spaceforge/desktop`，再 `npm run smoke:desktop -- --mode legacy` 与 `--mode cordis`。启动器使用临时用户目录并断言日志；不要在 `apps/desktop/src/main` 里加冒烟开关或测试分支。
+- 验证桌面启动与退出：先 `npm run build -w @spaceforge/desktop`，再 `npm run smoke:desktop`。启动器使用临时用户目录并断言插件装配、窗口加载与退出顺序；不要在 `apps/desktop/src/main` 里加冒烟开关或测试分支。
 - 本 checkout 没有 `go.work`、`go.mod`、`bun.lock`，不要执行 `go build`、`go test`、`bun run check:arch` 等命令；也不要引用其对应的部署与迁移文档。
 - UI 改动必须在浏览器里真实走一遍（建议 `1320×860` 与 `1024×700` 两个视口），类型检查通过不等于功能正确。
 - 契约变更要附 `tools/list` 与一次调用的前后快照 diff；只说「参数没变」不算证据。

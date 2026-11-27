@@ -106,3 +106,32 @@ export class HarnessToolError extends Error {
     this.code = code
   }
 }
+
+/** ComfyUI 网关的结构化结果；由宿主实现，运行时只消费。 */
+export interface ComfyProbeResult {
+  online: boolean
+  latencyMs: number
+  status?: string
+}
+
+export interface ComfyImageRef {
+  filename: string
+  subfolder?: string
+  type?: string
+}
+
+export interface ComfyQueueResult {
+  promptId: string
+  number: number
+}
+
+export interface ComfyStopResult {
+  interrupted: boolean
+  removed: boolean
+}
+
+export interface ComfyEvent {
+  clientId: string
+  type: string
+  data: unknown
+}

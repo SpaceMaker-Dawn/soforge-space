@@ -10,7 +10,7 @@ import { join } from 'node:path'
 import {
   HARNESS_PROTOCOL_VERSIONS,
   type HarnessAuditEntry,
-} from '../shared/harness'
+} from '@spaceforge/harness-runtime'
 
 interface HarnessConfig {
   version: 1

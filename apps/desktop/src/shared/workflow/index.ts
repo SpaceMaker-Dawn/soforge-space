@@ -1,4 +1,1 @@
-export * from './archive'
-export * from './config'
-export * from './generation'
-export * from './workflows'
+export * from '@spaceforge/harness-domain/workflow'

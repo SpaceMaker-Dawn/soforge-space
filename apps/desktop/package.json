@@ -16,6 +16,8 @@
   },
   "dependencies": {
     "@spaceforge/harness-core": "*",
+    "@spaceforge/harness-domain": "*",
+    "@spaceforge/harness-runtime": "*",
     "@spaceforge/react-ui": "*",
     "qrcode-generator": "^1.4.4",
     "react": "^19.0.0",

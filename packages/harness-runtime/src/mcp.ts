@@ -4,12 +4,12 @@ import type { AddressInfo } from 'node:net'
 import {
   HARNESS_PROTOCOL_VERSIONS,
   HarnessToolError,
+  type HarnessAuditEntry,
   type HarnessInvokeArguments,
   type HarnessProtocolVersion,
   type HarnessRunSnapshot,
   type HarnessSkillDescriptor,
-} from '../shared/harness'
-import type { HarnessStore } from './harness-store'
+} from './contracts.ts'
 
 const BODY_LIMIT = 72 * 1024 * 1024
 const SERVER_INFO = { name: 'SoForge Harness', version: '0.1.0' }
@@ -37,8 +37,17 @@ export interface HarnessApi {
   getArtifact(runId: string, index: number, context: HarnessRequestContext): Promise<HarnessArtifact>
 }
 
+export interface McpTransportStore {
+  preferredPort: number
+  token: string
+  endpoint(port: number): string
+  updatePort(port: number): void
+  audit(entry: HarnessAuditEntry): void
+  auditRequired(entry: HarnessAuditEntry): void
+}
+
 interface HarnessMcpOptions {
-  store: HarnessStore
+  store: McpTransportStore
   api: HarnessApi
   serverVersion?: string
 }
@@ -59,7 +68,7 @@ class HttpFailure extends Error {
 }
 
 export class HarnessMcpServer {
-  private readonly store: HarnessStore
+  private readonly store: McpTransportStore
   private readonly api: HarnessApi
   private readonly serverInfo: { name: string; version: string }
   private server: Server | null = null

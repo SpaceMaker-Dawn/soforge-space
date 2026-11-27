@@ -27,9 +27,9 @@
 | AC-02 | R-01、E-05、I-01 | 重构前 | 运行 MCP 契约快照脚本，保存 `tools/list` 与四工具样本 | 快照文件入库，可作为后续对比基线 | 已生成 4 工具快照，sha256 `d031e51e6129…` | [baseline/mcp-tools.snapshot.json](baseline/mcp-tools.snapshot.json) | 通过（源码快照；运行时样本未采集） |
 | AC-03 | R-07、E-02、I-02 | 拆包后 | 运行 `node scripts/check-package-boundaries.mjs` | `packages/*` 中 electron 引用为 0，退出码 0 | 退出码 0，无违规项 | `scripts/check-package-boundaries.mjs` 输出 | 通过 |
 | AC-04 | E-01、I-02 | 拆包后 | `npm run typecheck`、`npm run build` | 退出码 0；构建产物可启动 | typecheck 0、build 0；未启动应用实点 | [baseline.md](baseline.md) | 通过（未验证启动） |
-| AC-05 | R-09、E-06、I-03 | 开关分别置 `legacy`、`cordis` | 启动应用，登录并进入设置 | 两种模式均可启动、登录、打开设置，无启动错误 | `legacy` 与 `cordis` 均启动成功、exit 0；`cordis` 内核 4 插件 ACTIVE、store/auth/audit/confirm 均为 true、issues 为空；未执行登录与设置页交互（临时用户目录无账号） | [baseline.md](baseline.md) 第 6 节 | 部分通过（启动已验证，界面待补） |
-| AC-06 | P-04、E-03、I-03 | 有进行中任务 | 退出应用；再启动后查看任务 | 退出无残留；重启后旧任务显示中断 | 两模式下退出顺序为 关闭 MCP → 取消运行 → 卸载内核 → 停引擎 → done，进程 exit 0，无残留 electron 进程；实点发现并修复「关闭到托盘拦截 app.quit」缺陷；「重启显示中断」依赖运行持久化（1067 I-05），未实现 | [baseline.md](baseline.md) 第 6 节 | 部分通过（退出已验证，重启中断待持久化） |
-| AC-07 | R-01、E-05、I-04 | 拆包后 | 对比 MCP `tools/list`、`skills.list`、一次 `skills.invoke` 样本 | 工具集与 `skillId` 不变；新增字段只增不改 | 未执行 | 待采集 | 未执行 |
+| AC-05 | R-09、E-06、I-03 | 单一 Cordis 运行时 | 启动应用，登录并进入设置 | 启动无错误、插件全部 ACTIVE、界面可用 | `kernel running`：plugins 7、active 7，store/auth/audit/confirm/skills/harness/mcp 全 true、issues 为空；窗口 599ms 完成加载；登录与设置页交互未执行（临时用户目录无账号） | [baseline.md](baseline.md) 第 6 节 | 部分通过（启动已验证，界面待补） |
+| AC-06 | P-04、E-03、I-03 | 有进行中任务 | 退出应用；再启动后查看任务 | 退出无残留；重启后旧任务显示中断 | 退出日志：`stopping kernel (mcp → runs → skills → infra)` → `disposing engine` → `done`，进程 exit 0，无残留 electron；内核卸载由插件 effect 逆序完成；「重启显示中断」依赖运行持久化（1067 I-05），未实现 | [baseline.md](baseline.md) 第 6 节 | 部分通过（退出已验证，重启中断待持久化） |
+| AC-07 | R-01、E-05、I-04 | 拆包后 | 对比 MCP `tools/list`、`skills.list`、一次 `skills.invoke` 样本 | 工具集与 `skillId` 不变；新增字段只增不改 | 源码级快照的 `tools` 数组与迁移前逐字节一致（4 工具）；快照 hash 变化仅因 `source` 路径改为 `packages/harness-runtime/src/mcp.ts`；运行时 `skills.invoke` 未采集 | [baseline/mcp-tools.snapshot.json](baseline/mcp-tools.snapshot.json) | 部分通过（源码级） |
 | AC-08 | P-02、R-11、I-04 | 停用一个技能、移除一个执行器 | 打开技能列表 | 条目显示不可用原因，不消失、不报“技能不存在” | 未执行 | 待采集 | 未执行 |
 | AC-09 | R-06、I-05 | 渲染层已改协议 | 触发一次本地生图 | 经协议完成；渲染层无 `shared/workflow` 引用 | 未执行 | 待采集 | 未执行 |
 | AC-10 | P-01、I-05 | 本机 ComfyUI 在线 | 浏览器实点：生成、取消、再次生成 | 状态、产物、取消行为与重构前一致 | 未执行 | 待采集 | 未执行 |
@@ -39,7 +39,7 @@
 | AC-14 | P-05、R-05、I-07 | 预设已注册 | 启动、取消、重试失败步骤 | 状态与步骤可见；成功产物不被覆盖；重试不重跑成功步骤 | 未执行 | 待采集 | 未执行 |
 | AC-15 | R-07、I-08 | 绑定收口后 | 检索 `electron` 引用位置 | 只出现在 `apps/desktop` 与 `apps/*` 的绑定层 | 未执行 | 待采集 | 未执行 |
 | AC-16 | P-03、I-08 | 开发构建 | 调用诊断 dump | 输出装配树与 Fiber 状态；不可用插件带原因 | 未执行 | 待采集 | 未执行 |
-| AC-17 | R-09、I-09 | 旧路径删除后 | 启动、登录、生图、MCP 调用 | 单运行时下全部通过，无 `legacy` 分支 | 未执行 | 待采集 | 未执行 |
+| AC-17 | R-09、I-09 | 旧路径删除后 | 启动、登录、生图、MCP 调用 | 单运行时下全部通过，无 `legacy` 分支 | `harness-mode.ts`、旧 `harness-mcp/runtime/skills` 已删除，`SOFORGE_HARNESS_RUNTIME` 不再存在；启动、构建、单测通过；生图与 MCP 运行时调用未实点 | [baseline.md](baseline.md) 第 6 节 | 部分通过（单运行时成立） |
 | AC-18 | E-01、I-09 | 收尾 | 全量构建、测试、契约快照对比 | 退出码 0；快照与 AC-02 一致或仅新增字段 | 未执行 | 待采集 | 未执行 |
 | AC-19 | R-10、I-10 | 收尾 | 阅读 `AGENTS.md` 与目录 | 描述与实际一致，无三服务/多前端等过期内容 | 未执行 | 待采集 | 未执行 |
 | AC-20 | R-10、I-10 | 收尾 | 相对链接检查、索引检查 | 链接 0 缺失；`docs/README.md` 与需求索引含 1068 | 未执行 | 待采集 | 未执行 |

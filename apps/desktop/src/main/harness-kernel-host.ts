@@ -21,7 +21,15 @@ export interface KernelHostStatus {
   state: KernelHostState
   plugins: number
   active: number
-  services: { store: boolean; auth: boolean; audit: boolean; confirm: boolean }
+  services: {
+    store: boolean
+    auth: boolean
+    audit: boolean
+    confirm: boolean
+    skills: boolean
+    harness: boolean
+    mcp: boolean
+  }
   issues: readonly AssemblyIssue[]
 }
 
@@ -29,13 +37,22 @@ export interface HarnessKernelHost {
   start(): Promise<KernelHostStatus>
   stop(): Promise<void>
   status(): KernelHostStatus
+  getService<T>(name: string): T | undefined
 }
 
 const IDLE: KernelHostStatus = {
   state: 'idle',
   plugins: 0,
   active: 0,
-  services: { store: false, auth: false, audit: false, confirm: false },
+  services: {
+    store: false,
+    auth: false,
+    audit: false,
+    confirm: false,
+    skills: false,
+    harness: false,
+    mcp: false,
+  },
   issues: [],
 }
 
@@ -47,14 +64,17 @@ const IDLE: KernelHostStatus = {
  * - 关键插件失败时整体卸载，状态置 failed，让应用继续走既有路径；
  * - stop 幂等，可重复调用，供退出与异常路径复用。
  */
-export function createHarnessKernelHost(plugins: HarnessPluginTable): HarnessKernelHost {
+export function createHarnessKernelHost(
+  plugins: HarnessPluginTable,
+  pluginIds: readonly HarnessPluginId[] = INFRA_PLUGIN_IDS,
+): HarnessKernelHost {
   let kernel: HarnessKernel | null = null
   let status: KernelHostStatus = IDLE
   let starting: Promise<KernelHostStatus> | null = null
 
   const bundles: HarnessBundle[] = PROFILE_BUNDLES.desktop.map((id) => ({
     id,
-    plugins: id === 'desktop-core' ? INFRA_PLUGIN_IDS.map((pluginId) => ({ id: pluginId })) : [],
+    plugins: id === 'desktop-core' ? pluginIds.map((pluginId) => ({ id: pluginId })) : [],
   }))
 
   const startOnce = async (): Promise<KernelHostStatus> => {
@@ -72,6 +92,9 @@ export function createHarnessKernelHost(plugins: HarnessPluginTable): HarnessKer
         auth: Boolean(next.context.auth),
         audit: Boolean(next.context.audit),
         confirm: Boolean(next.context.confirm),
+        skills: Boolean(next.context.skills),
+        harness: Boolean(next.context.harness),
+        mcp: Boolean(next.context.mcp),
       },
       issues: next.issues,
     }
@@ -87,6 +110,7 @@ export function createHarnessKernelHost(plugins: HarnessPluginTable): HarnessKer
 
   return {
     status: () => status,
+    getService: <T,>(name: string) => (kernel ? (kernel.context.get(name) as T | undefined) : undefined),
     start() {
       if (status.state === 'running') return Promise.resolve(status)
       if (starting) return starting

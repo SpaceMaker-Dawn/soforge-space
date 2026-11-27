@@ -25,7 +25,15 @@ describe('内核宿主生命周期', () => {
     expect(running.state).toBe('running')
     expect(running.plugins).toBe(4)
     expect(running.active).toBe(4)
-    expect(running.services).toEqual({ store: true, auth: true, audit: true, confirm: true })
+    expect(running.services).toEqual({
+      store: true,
+      auth: true,
+      audit: true,
+      confirm: true,
+      skills: false,
+      harness: false,
+      mcp: false,
+    })
     expect(running.issues).toEqual([])
 
     await host.stop()
@@ -50,7 +58,15 @@ describe('内核宿主生命周期', () => {
     expect(status.state).toBe('failed')
     expect(status.active).toBe(0)
     expect(status.issues.some((issue) => issue.code === 'plugin_missing')).toBe(true)
-    expect(status.services).toEqual({ store: false, auth: false, audit: false, confirm: false })
+    expect(status.services).toEqual({
+      store: false,
+      auth: false,
+      audit: false,
+      confirm: false,
+      skills: false,
+      harness: false,
+      mcp: false,
+    })
     await host.stop()
   })
 

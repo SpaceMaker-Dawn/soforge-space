@@ -213,7 +213,7 @@
 
 【约定】`legacy` 与 `cordis` 都不改变现有业务调用路径：本批只证明内核可与应用同生共死，不把技能/运行迁移到内核。真正切换调用路径在 I-04 之后。
 
-### 8.4 2026-11-28：AC-05/AC-06 冒烟实点与退出修复
+### 8.4 2026-11-28：AC-05/AC-06 冒烟实点与退出修复（历史：双运行时阶段，已被 8.5 取代）
 
 | 项 | 结果 |
 | --- | --- |
@@ -225,3 +225,17 @@
 | 冒烟注入 | 只在 `apps/desktop/smoke-main.cjs` 与 `scripts/smoke-desktop.mjs`；主进程无冒烟环境变量、无文件写入；`smoke-main.cjs` 不在 `electron-builder.yml` 的 `files` 白名单内 |
 
 【约定】AC-05 的登录与设置页交互未执行（临时目录无账号），保持部分通过；AC-06 的「重启显示中断」仍依赖 1067 的运行持久化，不属于本批。
+
+
+### 8.5 2026-11-28：Harness 运行时整体迁入 Cordis（I-04、I-09）
+
+| 项 | 结果 |
+| --- | --- |
+| 领域包 | 新增 `packages/harness-domain`：workspace 契约、workflow 构建与三份模板；应用 `shared/workspace`、`shared/types/workspace`、`shared/workflow/*` 改为再导出垫片 |
+| 运行时包 | 新增 `packages/harness-runtime`：`contracts`（技能/运行/审计类型）、`skills`（目录）、`runtime`（运行与 Comfy 执行）、`mcp`（四工具服务，端口改为 `McpTransportStore`） |
+| 插件装配 | `apps/desktop/src/main/harness-plugins.ts`：store/auth/audit/confirm/skill-registry/runtime-core/transport-mcp 七个插件；`inject` 声明依赖，effect 负责监听与卸载 |
+| 单一运行时 | 删除 `harness-mode.ts`、旧 `harness-mcp/runtime/skills` 与双运行时开关；主进程只走 Cordis，MCP 与取消链路由服务提供 |
+| 验证 | typecheck 0、build 0；desktop 174/174；`npm run smoke:desktop` PASS：plugins 7、active 7、七服务全 true、窗口 599ms 加载、退出 exit 0；MCP 快照 `tools` 与迁移前逐字节一致 |
+| 未完成 | 渲染层去编排（I-05）、模型与智能体（1067）、patch 与诊断 dump（I-08） |
+
+【约定】本批把「技能/运行/MCP」从 Electron 主进程搬进包，并让 Cordis 成为唯一装配方式；业务行为由原有 174 个测试覆盖，接口契约由 MCP 快照固定。渲染层仍走自有 ComfyUI 调用，属 I-05。

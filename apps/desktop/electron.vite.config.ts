@@ -7,7 +7,7 @@ const resolve = (path: string) => fileURLToPath(new URL(path, import.meta.url))
 
 export default defineConfig({
   main: {
-    plugins: [externalizeDepsPlugin({ exclude: ['@spaceforge/harness-core'] })],
+    plugins: [externalizeDepsPlugin({ exclude: ['@spaceforge/harness-core', '@spaceforge/harness-domain', '@spaceforge/harness-runtime'] })],
     build: {
       rollupOptions: {
         input: { index: resolve('./src/main/index.ts') },

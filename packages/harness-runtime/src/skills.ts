@@ -3,7 +3,7 @@ import {
   type HarnessInvokeArguments,
   type HarnessSkillDescriptor,
   type HarnessSkillParameter,
-} from '../shared/harness'
+} from './contracts.ts'
 import {
   isBuiltinSkillId,
   type CustomSkillRecord,
@@ -13,9 +13,9 @@ import {
   type SkillGenerationConfig,
   type SkillParamField,
   type WorkspaceFileSource,
-} from '../shared/workspace'
-import { modeConfig, ratioOptionOf, ratioOptions } from '../shared/workflow/config'
-import { archiveSamplingDefaults } from '../shared/workflow/workflows'
+} from '@spaceforge/harness-domain/workspace'
+import { modeConfig, ratioOptionOf, ratioOptions } from '@spaceforge/harness-domain/workflow/config'
+import { archiveSamplingDefaults } from '@spaceforge/harness-domain/workflow/workflows'
 
 const MAX_REFERENCE_BYTES = 50 * 1024 * 1024
 const MAX_TEXT_LENGTH = 100_000

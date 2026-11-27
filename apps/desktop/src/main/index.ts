@@ -8,12 +8,9 @@ import { WorkbenchLicenseManager, desktopApiBase } from './workbench-license'
 import { ComfyBridge } from './comfy'
 import { EngineManager } from './engine-manager'
 import { HarnessStore } from './harness-store'
-import { HarnessSkillCatalog } from './harness-skills'
-import { HarnessRuntime, type HarnessConfirmationRequest } from './harness-runtime'
-import { HarnessMcpServer } from './harness-mcp'
+import { HarnessRuntime, type HarnessConfirmationRequest } from '@spaceforge/harness-runtime'
 import { createHarnessKernelHost } from './harness-kernel-host'
-import { createInfrastructurePlugins } from './harness-bindings'
-import { resolveHarnessRuntimeMode } from './harness-mode'
+import { HARNESS_PLUGIN_IDS, createHarnessPlugins } from './harness-plugins'
 import { effectiveComfyEndpoint } from '../shared/engine'
 import { pickImages, pickWorkflow, saveImages } from './files'
 import { SCHEMA_VERSION, WorkspaceDb, type WorkspaceStartupNotice } from './workspace-db'
@@ -840,49 +837,33 @@ if (!singleInstance) {
       },
     })
     const harnessStore = new HarnessStore(app.getPath('userData'))
-    const harnessCatalog = new HarnessSkillCatalog({
-      db,
-      currentUserId: () => auth.currentUserId(),
-      requireAccess: (userId) => license.requireAccess(userId),
-    })
-    const harnessRuntime = new HarnessRuntime({
-      catalog: harnessCatalog,
-      comfy,
-      store: harnessStore,
-      endpoint: () => effectiveComfyEndpoint(engine.getConfig()),
-      confirm: confirmHarnessInvocation,
-    })
-    const harnessServer = new HarnessMcpServer({
-      store: harnessStore,
-      api: harnessRuntime,
-      serverVersion: app.getVersion(),
-    })
-    const cancelPreviousAccountRuns = (previousUserId: string) => harnessRuntime.cancelOwner(previousUserId)
+    const kernelHost = createHarnessKernelHost(
+      createHarnessPlugins({
+        db,
+        authStore: auth,
+        license,
+        auditStore: harnessStore,
+        confirm: confirmHarnessInvocation,
+        comfy,
+        endpoint: () => effectiveComfyEndpoint(engine.getConfig()),
+        transportStore: harnessStore,
+        serverVersion: app.getVersion(),
+      }),
+      HARNESS_PLUGIN_IDS,
+    )
+    const cancelPreviousAccountRuns = (previousUserId: string) =>
+      kernelHost.getService<HarnessRuntime>('harness')?.cancelOwner(previousUserId)
     registerMediaProtocol(comfy, db, auth)
     registerIpc(win, auth, comfy, db, license, engine, cancelPreviousAccountRuns)
-    void harnessServer.listen().catch((error) => {
-      console.error('Harness MCP startup failed', error)
-    })
-    const kernelHost = createHarnessKernelHost(createInfrastructurePlugins({
-      db,
-      authStore: auth,
-      license,
-      auditStore: harnessStore,
-      confirm: confirmHarnessInvocation,
-    }))
-    const runtimeMode = resolveHarnessRuntimeMode()
-    console.info(`[harness] runtime mode=${runtimeMode}`)
-    if (runtimeMode === 'cordis') {
-      void kernelHost.start()
-        .then((status) => {
-          if (status.state === 'running') {
-            console.info(`[harness] cordis kernel running ${JSON.stringify(status)}`)
-          } else {
-            console.error(`[harness] cordis kernel failed ${JSON.stringify(status.issues)}`)
-          }
-        })
-        .catch((error) => console.error('[harness] cordis kernel start failed', error))
-    }
+    void kernelHost.start()
+      .then((status) => {
+        if (status.state === 'running') {
+          console.info(`[harness] kernel running ${JSON.stringify(status)}`)
+        } else {
+          console.error(`[harness] kernel failed ${JSON.stringify(status.issues)}`)
+        }
+      })
+      .catch((error) => console.error('[harness] kernel start failed', error))
     engine.autoStart()
     win.webContents.once('did-finish-load', () => {
       const notice = db.consumeStartupNotice()
@@ -906,11 +887,7 @@ if (!singleInstance) {
       quitStarted = true
       tray?.beginQuit()
       void (async () => {
-        console.info('[harness] quit: closing mcp')
-        await harnessServer.close().catch(() => null)
-        console.info('[harness] quit: disposing runs')
-        await harnessRuntime.dispose()
-        console.info('[harness] quit: disposing kernel')
+        console.info('[harness] quit: stopping kernel (mcp → runs → skills → infra)')
         await kernelHost.stop()
         console.info('[harness] quit: disposing engine')
         if (engine.isRunning()) await engine.dispose().catch(() => null)
@@ -920,7 +897,6 @@ if (!singleInstance) {
     })
 
     app.on('quit', () => {
-      void harnessRuntime.dispose()
       void kernelHost.stop()
       comfy.dispose()
       tray?.destroy()

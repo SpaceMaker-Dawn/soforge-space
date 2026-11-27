@@ -10,7 +10,7 @@ import type {
   SkillBinding,
   StoreService,
 } from '@spaceforge/harness-core'
-import type { HarnessAuditEntry as AppAuditEntry } from '../shared/harness'
+import type { HarnessAuditEntry as AppAuditEntry } from '@spaceforge/harness-runtime'
 import type { WorkspaceDb } from './workspace-db'
 import type { HarnessStore } from './harness-store'
 

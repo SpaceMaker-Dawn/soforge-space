@@ -4,17 +4,17 @@ import {
   type HarnessAuditEntry,
   type HarnessInvokeArguments,
   type HarnessRunSnapshot,
-} from '../shared/harness'
+} from './contracts.ts'
 import type {
   ComfyEvent,
   ComfyImageRef,
   ComfyProbeResult,
   ComfyQueueResult,
   ComfyStopResult,
-} from '../shared/ipc'
-import { prepareWorkflow, type PreparedWorkflow } from '../shared/workflow/workflows'
-import { MAX_CONCURRENT_RUNS, MAX_OUTPUT_COUNT } from '../shared/workflow/generation'
-import type { HarnessInvocationPlan, HarnessSkillCatalog } from './harness-skills'
+} from './contracts.ts'
+import { prepareWorkflow, type PreparedWorkflow } from '@spaceforge/harness-domain/workflow/workflows'
+import { MAX_CONCURRENT_RUNS, MAX_OUTPUT_COUNT } from '@spaceforge/harness-domain/workflow/generation'
+import type { HarnessInvocationPlan, HarnessSkillCatalog } from './skills.ts'
 
 const HISTORY_INTERVAL_MS = 900
 const HISTORY_TIMEOUT_MS = 15_000
