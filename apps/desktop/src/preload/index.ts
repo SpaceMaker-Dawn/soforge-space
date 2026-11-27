@@ -47,6 +47,7 @@ const bridge: DesktopBridge = {
   harnessInvoke: (args) => ipcRenderer.invoke(IPC.harnessInvoke, args),
   harnessRunGet: (runId) => ipcRenderer.invoke(IPC.harnessRunGet, runId),
   harnessRunCancel: (runId) => ipcRenderer.invoke(IPC.harnessRunCancel, runId),
+  llmTest: () => ipcRenderer.invoke(IPC.llmTest),
 
   engineGetConfig: () => ipcRenderer.invoke(IPC.engineGetConfig),
   engineSaveConfig: (config) => ipcRenderer.invoke(IPC.engineSaveConfig, config),

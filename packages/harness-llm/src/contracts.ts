@@ -47,8 +47,18 @@ export class LlmError extends Error {
 }
 
 /** 模型访问的最小契约；提供商由插件装配，调用方只依赖这个接口。 */
+export interface LlmProbeResult {
+  ok: boolean
+  latencyMs: number
+  model: string | null
+  sample?: string
+  error?: { code: LlmErrorCode; message: string }
+}
+
 export interface LlmService {
   readonly configured: boolean
   readonly model: string | null
   complete(request: LlmRequest): Promise<LlmResult>
+  /** 可达性探测：一次最小补全，返回延迟与模型摘要，不抛错。 */
+  testConnection(signal?: AbortSignal): Promise<LlmProbeResult>
 }

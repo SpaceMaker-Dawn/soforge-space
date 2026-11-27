@@ -134,3 +134,40 @@ test('超时映射为 timeout', async () => {
     (error: unknown) => error instanceof LlmError && error.code === 'timeout',
   )
 })
+
+test('可达性探测成功返回延迟、模型与样例', async () => {
+  const fetchImpl = (async () => new Response(JSON.stringify({
+    model: 'demo-live',
+    choices: [{ message: { content: 'pong' } }],
+  }), { status: 200 })) as unknown as typeof fetch
+  const llm = createOpenAiCompatibleLlm({ ...base, fetchImpl })
+  const probe = await llm.testConnection()
+  assert.equal(probe.ok, true)
+  assert.equal(probe.model, 'demo-live')
+  assert.equal(probe.sample, 'pong')
+  assert.ok(probe.latencyMs >= 0)
+  assert.equal(probe.error, undefined)
+})
+
+test('可达性探测失败返回错误分类而不是抛错', async () => {
+  const fetchImpl = (async () => new Response('', { status: 401 })) as unknown as typeof fetch
+  const llm = createOpenAiCompatibleLlm({ ...base, fetchImpl })
+  const probe = await llm.testConnection()
+  assert.equal(probe.ok, false)
+  assert.equal(probe.error?.code, 'unauthorized')
+  assert.ok(probe.latencyMs >= 0)
+})
+
+test('未配置时可达性探测直接返回 not_configured 且不发请求', async () => {
+  let called = 0
+  const fetchImpl = (async () => {
+    called += 1
+    return new Response('', { status: 200 })
+  }) as unknown as typeof fetch
+  const llm = createOpenAiCompatibleLlm({ fetchImpl })
+  const probe = await llm.testConnection()
+  assert.equal(probe.ok, false)
+  assert.equal(probe.error?.code, 'not_configured')
+  assert.equal(probe.latencyMs, 0)
+  assert.equal(called, 0)
+})

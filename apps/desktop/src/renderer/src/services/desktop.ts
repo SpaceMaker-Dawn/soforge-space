@@ -10,6 +10,7 @@ import type {
   DataExportResult,
   DataImportResult,
   DataTidyResult,
+  LlmProbeResult,
   SaveImageEntry,
   SaveImagesResult,
   ThumbnailPutResult,
@@ -209,6 +210,10 @@ export function configureComfyEndpoint(endpoint: string): Promise<string> {
 
 export function probeComfyEndpoint(endpoint: string, timeoutMs?: number): Promise<ComfyProbeResult> {
   return callBridge((bridge) => bridge.comfyProbe(endpoint, timeoutMs))
+}
+
+export function testLlmConnection(): Promise<LlmProbeResult> {
+  return callBridge((bridge) => bridge.llmTest())
 }
 
 export function getEngineConfig(): Promise<ComfyEngineConfig> {

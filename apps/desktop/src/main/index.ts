@@ -9,6 +9,7 @@ import { ComfyBridge } from './comfy'
 import { EngineManager } from './engine-manager'
 import { HarnessStore } from './harness-store'
 import { HarnessRuntime, type HarnessConfirmationRequest, type HarnessInvokeArguments } from '@spaceforge/harness-runtime'
+import type { LlmService } from '@spaceforge/harness-llm'
 import { createHarnessKernelHost, type HarnessKernelHost } from './harness-kernel-host'
 import { HARNESS_PLUGIN_IDS, createHarnessPlugins } from './harness-plugins'
 import { effectiveComfyEndpoint } from '../shared/engine'
@@ -389,6 +390,11 @@ function registerIpc(
   handle(IPC.harnessRunCancel, (_event, runId) =>
     harnessService().cancelRun(String(runId), harnessContext()),
   )
+  handle(IPC.llmTest, () => {
+    const llm = harnessHost?.getService<LlmService>('llm')
+    if (!llm) throw new Error('模型服务尚未就绪')
+    return llm.testConnection()
+  })
 
   const workspaceUser = (userId: unknown): string => localWorkspaceUser(() => auth.currentUserId(), userId)
   const localSessionUser = (): string => requireLocalWorkspaceSession(() => auth.currentUserId())

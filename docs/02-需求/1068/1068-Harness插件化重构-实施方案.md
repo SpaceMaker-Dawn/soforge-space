@@ -314,3 +314,17 @@
 | 验证 | typecheck 0、build 0；desktop 170/170、harness-core 7/7、harness-llm 13/13；smoke PASS：plugins 10、active 10、九服务全 true |
 
 【约定】本批只做配置项与环境变量，不做模型列表 UI；`llm.text` 工具与文本技能按用户口径留到下一批，MCP 仍不暴露 `text`。
+
+
+### 8.11 2026-11-28：模型可达性（AC-11）
+
+| 项 | 结果 |
+| --- | --- |
+| 服务 | `LlmService.testConnection()`：一次最小补全，返回 `ok/latencyMs/model/sample/error`，不抛错；未配置直接返回 `not_configured` 且不发请求 |
+| IPC | 新增 `llm:test`；主进程从 `ctx.llm` 取服务，沿用 `IpcResult` |
+| 设置页 | 连接设置新增「模型连接」卡片：测试按钮、ONLINE/OFFLINE、延迟 + 模型 + 样例或错误码；六语言文案齐备 |
+| 测试 | 适配器 16/16（新增可达性成功、401 失败、未配置不发请求）；desktop 170/170、core 7/7 |
+| 验证 | typecheck 0、build 0；smoke PASS（10 插件、窗口 253ms、exit 0） |
+| 未验证 | 真实模型端点：本机无密钥，UI 只验证到 IPC 与错误分支；延迟与样例需接入真实端点后回填 |
+
+【约定】设置页只做连接测试，不做模型列表/切换；模型仍由 `SOFORGE_LLM_*` 环境变量决定。

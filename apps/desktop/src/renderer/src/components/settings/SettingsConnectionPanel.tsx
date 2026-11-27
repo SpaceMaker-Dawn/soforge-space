@@ -9,9 +9,10 @@ import {
 } from '@desktop/shared/engine'
 import { useI18n } from '@/i18n'
 import { engineConfigStore, engineStateStore, loadEngineConfig, probeEngine, saveEngine, startEngine, stopEngine, useEngineState } from '@/services/engine'
-import { pickEnginePath } from '@/services/desktop'
+import { pickEnginePath, testLlmConnection } from '@/services/desktop'
 import { showToast } from '@/services/toast'
 import { normalizeComfyEndpoint } from '@/workspace/data/config'
+import type { LlmProbeResult } from '@desktop/shared/ipc'
 
 const pathFields = ['userDir', 'inputDir', 'outputDir', 'tempDir'] as const
 
@@ -31,9 +32,22 @@ export function SettingsConnectionPanel({ style }: SettingsConnectionPanelProps)
   const [probing, setProbing] = useState(false)
   const [pathBusy, setPathBusy] = useState<ComfyEnginePickKind | null>(null)
   const [endpointError, setEndpointError] = useState('')
+  const [llmProbing, setLlmProbing] = useState(false)
+  const [llmProbe, setLlmProbe] = useState<LlmProbeResult | null>(null)
 
   const errorText = (error: unknown, fallback: string) =>
     error instanceof Error && error.message ? error.message : fallback
+
+  async function probeLlm() {
+    setLlmProbing(true)
+    try {
+      setLlmProbe(await testLlmConnection())
+    } catch (error) {
+      showToast(errorText(error, t('settings.connection.llmProbeFailed')))
+    } finally {
+      setLlmProbing(false)
+    }
+  }
 
   function updateManagedPath(field: 'userDir' | 'inputDir' | 'outputDir' | 'tempDir', value: string) {
     setDraft((current) => {
@@ -691,6 +705,53 @@ export function SettingsConnectionPanel({ style }: SettingsConnectionPanelProps)
         </>
       )}
 
+
+      <div className="settings-section">
+        <div className="settings-section-head">
+          <h2>{t('settings.connection.llmTitle')}</h2>
+          <span>{t('settings.connection.llmMono')}</span>
+        </div>
+        <div className="settings-card">
+          <div className="settings-row">
+            <div className="settings-row-copy">
+              <b>{t('settings.connection.llmModel')}</b>
+              <small>{t('settings.connection.llmDesc')}</small>
+            </div>
+            <button
+              type="button"
+              className="btn btn-primary btn-sm"
+              disabled={llmProbing}
+              onClick={() => void probeLlm()}
+            >
+              <svg className="icon">
+                <use href="#i-refresh" />
+              </svg>
+              {llmProbing ? t('settings.connection.checking') : t('settings.connection.llmProbe')}
+            </button>
+          </div>
+          {llmProbe && (
+            <div className="settings-row">
+              <div className="settings-row-copy">
+                <b>
+                  {llmProbe.ok
+                    ? t('settings.connection.llmOnline', { latency: llmProbe.latencyMs })
+                    : llmProbe.error?.code === 'not_configured'
+                      ? t('settings.connection.llmUnconfigured')
+                      : t('settings.connection.llmOffline')}
+                </b>
+                <small>
+                  {llmProbe.error
+                    ? `${llmProbe.error.code} · ${llmProbe.error.message}`
+                    : `${llmProbe.model ?? '—'} · ${llmProbe.sample ?? ''}`}
+                </small>
+              </div>
+              <span className={`settings-badge ${llmProbe.ok ? 'is-accent' : 'is-muted'}`}>
+                {llmProbe.ok ? 'ONLINE' : 'OFFLINE'}
+              </span>
+            </div>
+          )}
+        </div>
+      </div>
       <div className="settings-section">
         <div className="settings-section-head">
           <h2>{t('settings.connection.channels')}</h2>

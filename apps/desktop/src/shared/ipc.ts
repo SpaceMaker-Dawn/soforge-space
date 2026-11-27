@@ -64,6 +64,14 @@ export interface HarnessRunSnapshot {
   error?: { code: string; message: string }
 }
 
+export interface LlmProbeResult {
+  ok: boolean
+  latencyMs: number
+  model: string | null
+  sample?: string
+  error?: { code: string; message: string }
+}
+
 export interface HarnessInvokeArguments {
   skillId: string
   prompt: string
@@ -348,6 +356,7 @@ export interface DesktopBridge {
   harnessInvoke(args: HarnessInvokeArguments): Promise<IpcResult<HarnessRunSnapshot>>
   harnessRunGet(runId: string): Promise<IpcResult<HarnessRunSnapshot>>
   harnessRunCancel(runId: string): Promise<IpcResult<HarnessRunSnapshot>>
+  llmTest(): Promise<IpcResult<LlmProbeResult>>
 
   engineGetConfig(): Promise<IpcResult<ComfyEngineConfig>>
   engineSaveConfig(config: ComfyEngineConfig): Promise<IpcResult<ComfyEngineSaveResult>>
@@ -428,6 +437,7 @@ export const IPC = {
   harnessInvoke: 'harness:invoke',
   harnessRunGet: 'harness:run-get',
   harnessRunCancel: 'harness:run-cancel',
+  llmTest: 'llm:test',
   engineGetConfig: 'engine:get-config',
   engineSaveConfig: 'engine:save-config',
   engineStatus: 'engine:status',
