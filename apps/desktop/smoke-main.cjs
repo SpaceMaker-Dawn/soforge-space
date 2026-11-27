@@ -39,7 +39,13 @@ app.on('before-quit', () => log('[smoke] event before-quit'))
 app.on('will-quit', () => log('[smoke] event will-quit'))
 app.on('quit', () => log('[smoke] event quit'))
 app.on('browser-window-created', (_event, window) => {
-  window.webContents.on('did-finish-load', () => log('[smoke] window did-finish-load'))
+  window.webContents.on('did-finish-load', () => {
+    log('[smoke] window did-finish-load')
+    window.webContents
+      .executeJavaScript('window.spaceforgeDesktop.llmTest()')
+      .then((result) => log(`[smoke] llmTest ${JSON.stringify(result)}`))
+      .catch((error) => log(`[smoke] llmTest failed ${String(error)}`))
+  })
   window.webContents.on('did-fail-load', (_e, code, description, url) => {
     log(`[smoke] window did-fail-load code=${code} ${description} ${url}`)
   })

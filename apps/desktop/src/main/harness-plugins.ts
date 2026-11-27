@@ -55,7 +55,11 @@ export function createHarnessPlugins(deps: HarnessPluginDeps): HarnessPluginTabl
       component: {
         name: 'llm-openai',
         apply(ctx: HarnessContext) {
-          ctx.provide('llm', createOpenAiCompatibleLlm(deps.llm ?? {}))
+          const llm = createOpenAiCompatibleLlm(deps.llm ?? {})
+          ctx.provide('llm', llm)
+          console.info(
+            `[harness] llm configured=${llm.configured}${llm.model ? ` model=${llm.model}` : ''}`,
+          )
         },
       },
     },

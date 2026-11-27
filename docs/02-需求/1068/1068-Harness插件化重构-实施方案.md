@@ -328,3 +328,15 @@
 | 未验证 | 真实模型端点：本机无密钥，UI 只验证到 IPC 与错误分支；延迟与样例需接入真实端点后回填 |
 
 【约定】设置页只做连接测试，不做模型列表/切换；模型仍由 `SOFORGE_LLM_*` 环境变量决定。
+
+
+### 8.12 2026-11-28：接入 DeepSeek 实点（AC-11）
+
+| 项 | 结果 |
+| --- | --- |
+| 配置 | `apps/desktop/.env.local`（gitignore）写入 `SOFORGE_LLM_BASE_URL=https://api.deepseek.com/v1`、`SOFORGE_LLM_MODEL=deepseek-chat` 与本地密钥；主进程仅在非打包时读取，不入境安装包与仓库 |
+| 探测 | `scripts/llm-probe.mjs` 实调：`testConnection` 656ms、model=deepseek-flash、sample=Pong；结构化输出 `{"city":"北京","tempC":26}` 合法 |
+| 应用内 | 冒烟日志 `llm configured=true model=deepseek-chat`；preload 调 `llmTest` 返回 `ok:true`（4266ms，冷启动） |
+| 证据 | 密钥不入库；`git check-ignore` 确认 `.env.local` 被忽略 |
+
+【约定】开发期读取 `apps/desktop/.env.local` 与 `.env`，打包构建不读取；密钥轮换只需替换本地文件，不需要改代码。

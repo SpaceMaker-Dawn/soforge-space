@@ -779,6 +779,20 @@ async function confirmHarnessInvocation(request: HarnessConfirmationRequest): Pr
   return result.response === 0
 }
 
+/** 开发期读取 apps/desktop/.env.local / .env；打包后不读，避免把密钥带进安装包。 */
+function loadDevelopmentEnv(): void {
+  if (app.isPackaged) return
+  for (const name of ['.env.local', '.env']) {
+    const file = join(app.getAppPath(), name)
+    if (!existsSync(file)) continue
+    try {
+      process.loadEnvFile(file)
+    } catch {
+      // 格式错误交给使用方暴露，不阻断启动
+    }
+  }
+}
+
 const singleInstance = app.requestSingleInstanceLock()
 if (!singleInstance) {
   app.quit()
@@ -788,6 +802,7 @@ if (!singleInstance) {
   })
 
   app.whenReady().then(() => {
+    loadDevelopmentEnv()
     app.setAppUserModelId('cn.krado.spaceforge.forge')
     setAppLocale(systemLocale(app.getLocale()))
     Menu.setApplicationMenu(null)
