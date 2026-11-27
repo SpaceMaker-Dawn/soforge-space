@@ -4,14 +4,13 @@ import {
   WorkspaceService,
   type ApiClient,
   type Clock,
-  type IdGenerator,
   type KeyValueStore,
   type SessionRepository,
 } from '@/core'
 import { HttpApiClient } from './services/api'
 import { ElectronSessionRepository } from './adapters/electron/workspace'
 import { desktopStorage } from './adapters/storage/local-storage'
-import { systemClock, ulidGenerator } from './adapters/system'
+import { systemClock } from './adapters/system'
 
 export interface AccountServices {
   readonly userId: string
@@ -29,7 +28,6 @@ export interface AccountScope {
 export interface AccountFactories {
   repository(): SessionRepository
   clock(): Clock
-  ids(): IdGenerator
   store(): KeyValueStore
 }
 
@@ -122,6 +120,5 @@ export class AccountManager {
 export const accountManager = new AccountManager({
   repository: () => new ElectronSessionRepository(),
   clock: () => systemClock,
-  ids: () => ulidGenerator,
   store: () => desktopStorage,
 })
