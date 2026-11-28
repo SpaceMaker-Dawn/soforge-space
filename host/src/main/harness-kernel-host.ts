@@ -33,6 +33,8 @@ export interface KernelHostStatus {
     comfy: boolean
     engine: boolean
     mcp: boolean
+    /** 1070：智能体执行器 */
+    agents: boolean
   }
   issues: readonly AssemblyIssue[]
 }
@@ -66,6 +68,7 @@ const IDLE: KernelHostStatus = {
     comfy: false,
     engine: false,
     mcp: false,
+    agents: false,
   },
   issues: [],
 }
@@ -113,6 +116,7 @@ export function createHarnessKernelHost(
         comfy: Boolean(next.context.comfy),
         engine: Boolean(next.context.engine),
         mcp: Boolean(next.context.mcp),
+        agents: Boolean(next.context.agents),
       },
       issues: next.issues,
     }

@@ -84,7 +84,9 @@
     "titleAccent": "zum Asset",
     "desc": "Eine Generierungskonsole für ComfyUI. Workflow wählen, Prompt schreiben und unten Aufrufmodus und lokalen Verbindungsstatus prüfen.",
     "tipLead": "Alle drei Workflows verbinden direkt mit ComfyUI (",
-    "tipTail": "); der Cloud-Kanal ist vorerst ein Platzhalter."
+    "tipTail": "); der Cloud-Kanal ist vorerst ein Platzhalter.",
+    "agentRun": "IP-Charakter-Studio",
+    "newSession": "Neue Sitzung"
   },
   "composer": {
     "promptAria": "Prompt",

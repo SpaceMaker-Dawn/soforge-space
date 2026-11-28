@@ -219,7 +219,8 @@
       "connection": "Verbindung",
       "shortcuts": "Tastenkürzel",
       "about": "Über",
-      "plugins": "Erweiterungen"
+      "plugins": "Erweiterungen",
+      "agents": "Agenten"
     },
     "plugins": {
       "aria": "Erweiterungen",
@@ -618,6 +619,19 @@
       "siteToast": "Die SpaceForge-Website wird im Browser geöffnet",
       "helpToast": "Das Hilfezentrum wird im Browser geöffnet",
       "footnote": "SOFORGE HARNESS · DESKTOP · {version}"
+    },
+    "agents": {
+      "aria": "Agentenverwaltung",
+      "eyebrow": "WORKSPACE // AGENTS",
+      "title": "Agentenverwaltung",
+      "desc": "Agenten stammen aus dem Plugin-Laden, Presets sind im Code definiert; pro Konto aktivier- und deaktivierbar.",
+      "empty": "Noch keine Agenten vorhanden.",
+      "loadFailed": "Agentenkatalog konnte nicht geladen werden",
+      "saveFailed": "Status konnte nicht gespeichert werden",
+      "descFallback": "Agenten-Preset",
+      "enabled": "Aktiviert",
+      "disabled": "Deaktiviert",
+      "note": "Deaktivierte Agenten können keine neuen Läufe starten; Änderungen wirken sofort."
     }
   },
   "upload": {
@@ -722,5 +736,67 @@
     "expiredDesc": "Die Anmeldung ist abgelaufen. Lokale Inhalte bleiben verfügbar; nach erneuter Anmeldung funktionieren Generierung und Synchronisierung wieder.",
     "signIn": "Jetzt anmelden",
     "later": "Später"
+  },
+  "agents": {
+    "modal": {
+      "title": "Agentenlauf",
+      "descFallback": "Eingabeform wählen und Lauf starten"
+    },
+    "action": {
+      "run": "Lauf starten",
+      "cancel": "Lauf abbrechen",
+      "close": "Schließen"
+    },
+    "mode": {
+      "extract": "Aus Kapitel",
+      "create": "Frei erstellen"
+    },
+    "input": {
+      "chapterPlaceholder": "Romankapitel einfügen oder hochladen…",
+      "instructionPlaceholder": "Gestaltungsauftrag (z. B. Cyberpunk-Welt, Cyborg-Schwertkämpferin)"
+    },
+    "error": {
+      "noAgent": "Kein Agent verfügbar",
+      "loginRequired": "Bitte zuerst anmelden",
+      "needChapter": "Kapitelextraktion benötigt Kapiteltext",
+      "needInstruction": "Bitte Gestaltungsauftrag oder Kapiteltext angeben"
+    },
+    "progress": {
+      "title": "Lauf fortschritt"
+    },
+    "kind": {
+      "llm": "Text",
+      "skill": "Skill",
+      "persist": "Sichern",
+      "gate": "Gate"
+    },
+    "status": {
+      "queued": "Wartend",
+      "running": "Läuft",
+      "succeeded": "Fertig",
+      "failed": "Fehlgeschlagen",
+      "cancelled": "Abgebrochen",
+      "skipped": "Übersprungen",
+      "partial": "Teilweise",
+      "interrupted": "Unterbrochen",
+      "awaiting-confirmation": "Warte auf Bestätigung"
+    },
+    "result": {
+      "characterTitle": "Charakterprofil",
+      "imageAlt": "Generiertes Bild"
+    },
+    "history": {
+      "title": "Letzte Läufe"
+    },
+    "fields": {
+      "name": "Name",
+      "appearance": "Erscheinung",
+      "clothing": "Kleidung",
+      "race": "Spezies",
+      "basicInfo": "Basisdaten",
+      "weapons": "Waffen",
+      "backstory": "Vorgeschichte",
+      "worldview": "Weltsicht"
+    }
   }
 }

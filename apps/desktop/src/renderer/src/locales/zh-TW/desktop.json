@@ -219,7 +219,8 @@
       "connection": "連線設定",
       "shortcuts": "快速鍵",
       "about": "關於",
-      "plugins": "擴充與外掛"
+      "plugins": "擴充與外掛",
+      "agents": "智慧代理管理"
     },
     "plugins": {
       "aria": "擴充與外掛",
@@ -618,6 +619,19 @@
       "siteToast": "將在系統瀏覽器開啟 SpaceForge 官網",
       "helpToast": "將在系統瀏覽器開啟說明中心",
       "footnote": "SOFORGE HARNESS · DESKTOP · {version}"
+    },
+    "agents": {
+      "aria": "智慧代理管理",
+      "eyebrow": "WORKSPACE // AGENTS",
+      "title": "智慧代理管理",
+      "desc": "已裝配的智慧代理來自插件載入，預設內容由程式定義；可按帳號啟用或停用。",
+      "empty": "目前沒有已裝配的智慧代理。",
+      "loadFailed": "智慧代理目錄載入失敗",
+      "saveFailed": "啟停儲存失敗",
+      "descFallback": "智慧代理預設",
+      "enabled": "已啟用",
+      "disabled": "已停用",
+      "note": "停用後不可發起新的執行；變更即時生效，無需重新啟動。"
     }
   },
   "upload": {
@@ -722,5 +736,67 @@
     "expiredDesc": "登入憑證已過期，本機內容仍可使用；重新登入後才能繼續生成與同步。",
     "signIn": "立即登入",
     "later": "暫不登入"
+  },
+  "agents": {
+    "modal": {
+      "title": "智慧代理執行",
+      "descFallback": "選擇輸入形態並發起執行"
+    },
+    "action": {
+      "run": "發起執行",
+      "cancel": "取消執行",
+      "close": "關閉"
+    },
+    "mode": {
+      "extract": "從章節擷取",
+      "create": "從零創作"
+    },
+    "input": {
+      "chapterPlaceholder": "貼上或上傳小說章節文字…",
+      "instructionPlaceholder": "創作指令（如：賽博龐克世界，義體少女劍士）"
+    },
+    "error": {
+      "noAgent": "目前沒有可用的智慧代理",
+      "loginRequired": "請先登入後再執行智慧代理",
+      "needChapter": "章節擷取需要提供小說章節文字",
+      "needInstruction": "請填寫創作指令或章節文字"
+    },
+    "progress": {
+      "title": "執行進度"
+    },
+    "kind": {
+      "llm": "創作",
+      "skill": "技能",
+      "persist": "歸檔",
+      "gate": "確認"
+    },
+    "status": {
+      "queued": "排隊中",
+      "running": "進行中",
+      "succeeded": "已完成",
+      "failed": "失敗",
+      "cancelled": "已取消",
+      "skipped": "已跳過",
+      "partial": "部分完成",
+      "interrupted": "已中斷",
+      "awaiting-confirmation": "待確認"
+    },
+    "result": {
+      "characterTitle": "角色檔案",
+      "imageAlt": "生成圖像"
+    },
+    "history": {
+      "title": "歷史執行"
+    },
+    "fields": {
+      "name": "姓名",
+      "appearance": "形象",
+      "clothing": "服飾",
+      "race": "種族",
+      "basicInfo": "基礎資訊",
+      "weapons": "武器",
+      "backstory": "背景故事",
+      "worldview": "世界觀"
+    }
   }
 }

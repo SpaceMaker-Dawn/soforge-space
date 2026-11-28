@@ -7,6 +7,7 @@ import { slotsService, useStore, type SettingsSectionContribution } from '@/runt
 import { ContributionHost } from '@/ui'
 import { PluginsPanel } from '@/ui/PluginsPanel'
 import { SettingsAboutPanel } from './settings/SettingsAboutPanel'
+import { SettingsAgentsPanel } from './settings/SettingsAgentsPanel'
 import { SettingsAppearancePanel } from './settings/SettingsAppearancePanel'
 import { SettingsConnectionPanel } from './settings/SettingsConnectionPanel'
 import { SettingsGeneralPanel } from './settings/SettingsGeneralPanel'
@@ -91,6 +92,12 @@ export function SettingsScreen({
           keywords: 'skills 技能管理 技能 提示词 默认 prompt 启用 停用',
         },
         {
+          id: 'agents',
+          icon: 'i-sparkles',
+          label: t('settings.nav.agents'),
+          keywords: 'agents 智能体管理 智能体 agent 角色创作 启用 停用',
+        },
+        {
           id: 'connection',
           icon: 'i-cpu',
           label: t('settings.nav.connection'),
@@ -160,7 +167,7 @@ export function SettingsScreen({
 
   return (
     <SettingsLayout
-      skills={active === 'skills'}
+      skills={active === 'skills' || active === 'agents'}
       rail={
         <SettingsRail
           version={version}
@@ -188,6 +195,8 @@ export function SettingsScreen({
       <SettingsAppearancePanel style={visibility('appearance')} />
 
       <SettingsSkillsPanel style={visibility('skills')} />
+
+      <SettingsAgentsPanel style={visibility('agents')} />
 
       <SettingsConnectionPanel style={visibility('connection')} />
 

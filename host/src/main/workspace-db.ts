@@ -97,7 +97,7 @@ const EMPTY_ANALYSIS: SkillWorkflowAnalysis = {
   importedAt: 0,
 }
 
-export const SCHEMA_VERSION = 4
+export const SCHEMA_VERSION = 5
 /** 旧版按语言写入的默认工作区名称；用户自行改名后不再替换 */
 const LEGACY_DEFAULT_NAMES = new Set([
   '云端工作区',
@@ -300,6 +300,44 @@ const MIGRATIONS: ReadonlyArray<{ from: number; name: string; run: (db: Database
             sync_state = 'pending'
         WHERE updated_at IS NULL OR sync_state = 'local';
         CREATE UNIQUE INDEX IF NOT EXISTS idx_workspaces_remote ON workspaces(user_id, remote_id);
+      `)
+    },
+  },
+  {
+    // 1070：智能体设置与运行记录（结构只增；ARC-07 其余表随策略批次升 v6）
+    from: 4,
+    name: 'agent-tables',
+    run: (db) => {
+      db.exec(`
+        CREATE TABLE IF NOT EXISTS agent_settings (
+          user_id TEXT NOT NULL,
+          agent_id TEXT NOT NULL,
+          enabled INTEGER NOT NULL DEFAULT 1,
+          updated_at INTEGER NOT NULL,
+          PRIMARY KEY (user_id, agent_id)
+        );
+        CREATE TABLE IF NOT EXISTS agent_runs (
+          agent_run_id TEXT PRIMARY KEY,
+          user_id TEXT NOT NULL,
+          agent_id TEXT NOT NULL,
+          status TEXT NOT NULL,
+          input_json TEXT NOT NULL DEFAULT '{}',
+          outputs_json TEXT,
+          error_json TEXT,
+          created_at INTEGER NOT NULL,
+          updated_at INTEGER NOT NULL
+        );
+        CREATE INDEX IF NOT EXISTS idx_agent_runs_user ON agent_runs(user_id, updated_at DESC);
+        CREATE TABLE IF NOT EXISTS agent_steps (
+          agent_run_id TEXT NOT NULL,
+          user_id TEXT NOT NULL,
+          step_id TEXT NOT NULL,
+          seq INTEGER NOT NULL,
+          step_json TEXT NOT NULL,
+          updated_at INTEGER NOT NULL,
+          PRIMARY KEY (agent_run_id, step_id)
+        );
+        CREATE INDEX IF NOT EXISTS idx_agent_steps_run ON agent_steps(agent_run_id, seq);
       `)
     },
   },
@@ -1221,6 +1259,131 @@ export class WorkspaceDb {
       )
       .run(...values)
     this.persist()
+  }
+
+  /** 1070：智能体启停设置（按账号；缺省视为启用） */
+  listAgentSettings(userId: string): { agentId: string; enabled: boolean; updatedAt: number }[] {
+    const rows = this.db
+      .prepare(`SELECT agent_id, enabled, updated_at FROM agent_settings WHERE user_id = ?`)
+      .all(userId) as unknown as { agent_id: string; enabled: number; updated_at: number }[]
+    return rows.map((row) => ({ agentId: row.agent_id, enabled: row.enabled === 1, updatedAt: row.updated_at }))
+  }
+
+  putAgentSetting(userId: string, agentId: string, enabled: boolean): void {
+    this.db
+      .prepare(
+        `INSERT INTO agent_settings (user_id, agent_id, enabled, updated_at)
+         VALUES (?, ?, ?, ?)
+         ON CONFLICT(user_id, agent_id) DO UPDATE SET enabled = excluded.enabled, updated_at = excluded.updated_at`,
+      )
+      .run(userId, agentId, enabled ? 1 : 0, Date.now())
+    this.persist()
+  }
+
+  /** 1070：智能体运行快照（upsert；steps 全量替换） */
+  putAgentRun(
+    userId: string,
+    run: {
+      agentRunId: string
+      agentId: string
+      status: string
+      inputJson: string
+      outputsJson?: string
+      errorJson?: string
+      createdAt: number
+      updatedAt: number
+    },
+  ): void {
+    this.db
+      .prepare(
+        `INSERT INTO agent_runs (agent_run_id, user_id, agent_id, status, input_json, outputs_json, error_json, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+         ON CONFLICT(agent_run_id) DO UPDATE SET
+           status = excluded.status, outputs_json = excluded.outputs_json,
+           error_json = excluded.error_json, updated_at = excluded.updated_at`,
+      )
+      .run(
+        run.agentRunId,
+        userId,
+        run.agentId,
+        run.status,
+        run.inputJson,
+        run.outputsJson ?? null,
+        run.errorJson ?? null,
+        run.createdAt,
+        run.updatedAt,
+      )
+    this.persist()
+  }
+
+  getAgentRun(userId: string, agentRunId: string): { run: Record<string, unknown>; steps: Record<string, unknown>[] } | null {
+    const runRow = this.db
+      .prepare(
+        `SELECT agent_run_id, agent_id, status, input_json, outputs_json, error_json, created_at, updated_at
+         FROM agent_runs WHERE agent_run_id = ? AND user_id = ?`,
+      )
+      .get(agentRunId, userId) as
+      | { agent_run_id: string; agent_id: string; status: string; input_json: string; outputs_json: string | null; error_json: string | null; created_at: number; updated_at: number }
+      | undefined
+    if (!runRow) return null
+    const stepRows = this.db
+      .prepare(`SELECT step_json FROM agent_steps WHERE agent_run_id = ? AND user_id = ? ORDER BY seq`)
+      .all(agentRunId, userId) as unknown as { step_json: string }[]
+    return {
+      run: {
+        agentRunId: runRow.agent_run_id,
+        agentId: runRow.agent_id,
+        status: runRow.status,
+        input: parseJson(runRow.input_json, {}),
+        outputs: runRow.outputs_json ? parseJson(runRow.outputs_json, undefined) : undefined,
+        error: runRow.error_json ? parseJson(runRow.error_json, undefined) : undefined,
+        createdAt: runRow.created_at,
+        updatedAt: runRow.updated_at,
+      },
+      steps: stepRows.map((row) => parseJson<Record<string, unknown>>(row.step_json, {})),
+    }
+  }
+
+  putAgentSteps(userId: string, agentRunId: string, steps: unknown[]): void {
+    const now = Date.now()
+    this.db.prepare(`DELETE FROM agent_steps WHERE agent_run_id = ? AND user_id = ?`).run(agentRunId, userId)
+    const insert = this.db.prepare(
+      `INSERT OR REPLACE INTO agent_steps (agent_run_id, user_id, step_id, seq, step_json, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?)`,
+    )
+    steps.forEach((step, seq) => {
+      const stepId = (step as { stepId?: string }).stepId ?? `${seq}`
+      insert.run(agentRunId, userId, stepId, seq, JSON.stringify(step), now)
+    })
+    this.persist()
+  }
+
+  listAgentRuns(userId: string, limit = 50): Record<string, unknown>[] {
+    const rows = this.db
+      .prepare(
+        `SELECT agent_run_id, agent_id, status, input_json, outputs_json, error_json, created_at, updated_at
+         FROM agent_runs WHERE user_id = ? ORDER BY updated_at DESC LIMIT ?`,
+      )
+      .all(userId, limit) as unknown as {
+      agent_run_id: string
+      agent_id: string
+      status: string
+      input_json: string
+      outputs_json: string | null
+      error_json: string | null
+      created_at: number
+      updated_at: number
+    }[]
+    return rows.map((row) => ({
+      agentRunId: row.agent_run_id,
+      agentId: row.agent_id,
+      status: row.status,
+      input: parseJson(row.input_json, {}),
+      outputs: row.outputs_json ? parseJson(row.outputs_json, undefined) : undefined,
+      error: row.error_json ? parseJson(row.error_json, undefined) : undefined,
+      createdAt: row.created_at,
+      updatedAt: row.updated_at,
+    }))
   }
 
   listCustomSkills(userId: string): CustomSkillRecord[] {

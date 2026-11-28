@@ -84,7 +84,9 @@
     "titleAccent": "into assets",
     "desc": "A generation console built for ComfyUI. Pick a workflow, write a prompt, then confirm the invocation mode and local link state below.",
     "tipLead": "All three workflows connect directly to ComfyUI (",
-    "tipTail": "); the cloud channel is a placeholder for now."
+    "tipTail": "); the cloud channel is a placeholder for now.",
+    "agentRun": "IP character studio",
+    "newSession": "New session"
   },
   "composer": {
     "promptAria": "Prompt",

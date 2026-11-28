@@ -84,7 +84,9 @@
     "titleAccent": "鑄成資產",
     "desc": "面向 ComfyUI 的生圖主控台。選擇工作流、寫好提示詞，並在下方確認呼叫模式與本機鏈路狀態。",
     "tipLead": "三個工作流直連 ComfyUI（",
-    "tipTail": "），雲端通道暫為佔位。"
+    "tipTail": "），雲端通道暫為佔位。",
+    "agentRun": "IP 角色創作",
+    "newSession": "新增會話"
   },
   "composer": {
     "promptAria": "提示詞",

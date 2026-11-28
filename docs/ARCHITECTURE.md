@@ -27,13 +27,16 @@
 全部产品能力以插件形式装配，注册走 `ctx.effect`/`ctx.on`，卸载自动撤销；依赖用 `inject` 声明，
 未就绪保持 `PENDING`，提供方消失时依赖方自动卸载、恢复后重载。
 
-- **插件清单（16 个实现 / 22 个编译期 id）**：`store-workspace-db`、`auth-bridge`、`audit-jsonl`、
+- **插件清单（18 个实现 / 23 个编译期 id，1070 起）**：`store-workspace-db`、`auth-bridge`、`audit-jsonl`、
   `confirm-native`、`llm-gateway`、`comfy-gateway`、`engine-comfyui`、`tool-registry`、`skill-registry`、
-  `skill-provider-builtin`、`skill-provider-custom`、`runtime-core`、`tool-comfy-image`、`transport-mcp`、
-  `transport-ipc`、`dev-hmr`（仅未打包装配）。
-  已声明未实现：`tool-llm-text`、`skill-provider-extension`、`agent-runtime`、`agent-ip-character`、
-  `policy-approval/quota/egress`（归属 1067/I-07 后续批次）。
-- **根服务（11）**：`store`、`auth`、`audit`、`confirm`、`skills`、`tools`、`harness`、`llm`、`comfy`、`engine`、`mcp`。
+  `skill-provider-builtin`、`skill-provider-custom`、`runtime-core`、`tool-comfy-image`、`agent-runtime`、
+  `agent-ip-character`、`transport-mcp`、`transport-ipc`、`dev-hmr`（仅未打包装配）。
+  已声明未实现：`tool-llm-text`、`skill-provider-extension`、`policy-approval/quota/egress`
+  （归属策略批次）。
+- **根服务（12）**：`store`、`auth`、`audit`、`confirm`、`skills`、`tools`、`harness`、`llm`、`comfy`、`engine`、
+  `mcp`、`agents`（1070：智能体注册表 + 计划执行器，落位 `packages/harness-agent`；预设插件样例
+  `packages/harness-agent-ip-character`；隔离不变量——执行面经封闭 `AgentGateway` 访问宿主能力，
+  单测断言无 llm/comfy/store/secrets 句柄）。
 - **重载**：`reloadPlugin(id)` / `disposePlugin(id)`——卸载触发 cordis 原生依赖级联（依赖方自动
   PENDING→重提供自动 ACTIVE），注册数量回基线有测试断言；dev-hmr 提供 dump 与 dev IPC 触发入口。
 - **装配**：Profile（`desktop`/`mcp-only`/`dev`）→ Bundle（代码内常量）→ Patch（按插件 id 覆盖配置）；

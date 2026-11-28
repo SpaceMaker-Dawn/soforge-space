@@ -1,5 +1,6 @@
 import type { HarnessContext, HarnessPluginId, HarnessPluginTable } from '@spaceforge/harness-core'
 import { ToolRegistry } from '@spaceforge/harness-core'
+import type { AgentExecutor } from '@spaceforge/harness-agent'
 import { createOpenAiCompatibleLlm, type LlmService } from '@spaceforge/harness-llm'
 import {
   HarnessMcpServer,
@@ -10,6 +11,7 @@ import {
   type HarnessComfyGateway,
   type McpTransportStore,
 } from '@spaceforge/harness-runtime'
+import { createAgentHostPlugins } from './harness-agent-host'
 import { createInfrastructurePlugins, type InfrastructureBindings } from './harness-bindings'
 import type { WorkspaceDb } from './workspace-db'
 import type { EngineManager } from './engine-manager'
@@ -30,6 +32,8 @@ export const HARNESS_PLUGIN_IDS: readonly HarnessPluginId[] = [
   'skill-provider-custom',
   'runtime-core',
   'tool-comfy-image',
+  'agent-runtime',
+  'agent-ip-character',
   'transport-mcp',
 ]
 
@@ -40,6 +44,8 @@ export interface HarnessPluginDeps extends InfrastructureBindings {
   engine: EngineManager
   transportStore: McpTransportStore
   serverVersion: string
+  /** 1070：智能体步骤事件广播（窗口级） */
+  broadcastStep?(payload: { agentRunId: string; step: unknown }): void
 }
 
 /** ctx.engine 的宿主端口：引擎生命周期与当前端点；sendStatus/autoStart/dispose 留在宿主。 */
@@ -62,6 +68,8 @@ declare module 'cordis' {
     mcp?: HarnessMcpServer
     comfy?: HarnessComfyGateway
     engine?: HarnessEngineService
+    /** 1070：智能体执行器（注册表 + 计划执行） */
+    agents?: AgentExecutor
   }
 }
 
@@ -240,5 +248,9 @@ export function createHarnessPlugins(deps: HarnessPluginDeps): HarnessPluginTabl
         },
       },
     },
+    ...createAgentHostPlugins({
+      db: deps.db,
+      broadcastStep: deps.broadcastStep ?? (() => undefined),
+    }),
   }
 }

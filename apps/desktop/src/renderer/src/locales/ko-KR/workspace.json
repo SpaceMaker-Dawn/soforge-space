@@ -84,7 +84,9 @@
     "titleAccent": "에셋으로",
     "desc": "ComfyUI를 위한 이미지 생성 콘솔입니다. 워크플로를 고르고 프롬프트를 작성한 뒤, 아래에서 호출 모드와 로컬 연결 상태를 확인하세요.",
     "tipLead": "세 가지 워크플로가 ComfyUI에 직접 연결됩니다 (",
-    "tipTail": "). 클라우드 채널은 아직 자리만 잡아 둔 상태입니다."
+    "tipTail": "). 클라우드 채널은 아직 자리만 잡아 둔 상태입니다.",
+    "agentRun": "IP 캐릭터 창작",
+    "newSession": "새 세션"
   },
   "composer": {
     "promptAria": "프롬프트",

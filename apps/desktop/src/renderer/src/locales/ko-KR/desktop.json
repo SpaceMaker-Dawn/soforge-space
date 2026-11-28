@@ -219,7 +219,8 @@
       "connection": "연결 설정",
       "shortcuts": "단축키",
       "about": "정보",
-      "plugins": "확장 기능"
+      "plugins": "확장 기능",
+      "agents": "에이전트 관리"
     },
     "plugins": {
       "aria": "확장 기능",
@@ -618,6 +619,19 @@
       "siteToast": "브라우저에서 SpaceForge 공식 사이트를 엽니다",
       "helpToast": "브라우저에서 도움말 센터를 엽니다",
       "footnote": "SOFORGE HARNESS · DESKTOP · {version}"
+    },
+    "agents": {
+      "aria": "에이전트 관리",
+      "eyebrow": "WORKSPACE // AGENTS",
+      "title": "에이전트 관리",
+      "desc": "에이전트는 플러그인 방식으로 제공되며 프리셋은 코드로 정의됩니다. 계정별로 활성화/비활성화할 수 있습니다.",
+      "empty": "사용할 수 있는 에이전트가 없습니다.",
+      "loadFailed": "에이전트 목록을 불러오지 못했습니다",
+      "saveFailed": "상태 저장에 실패했습니다",
+      "descFallback": "에이전트 프리셋",
+      "enabled": "활성화됨",
+      "disabled": "비활성화됨",
+      "note": "비활성화된 에이전트는 새 실행을 시작할 수 없으며 변경 즉시 적용됩니다."
     }
   },
   "upload": {
@@ -722,5 +736,67 @@
     "expiredDesc": "로그인 자격 증명이 만료되었습니다. 로컬 콘텐츠는 계속 사용할 수 있으며, 다시 로그인하면 생성과 동기화를 계속할 수 있습니다.",
     "signIn": "지금 로그인",
     "later": "나중에"
+  },
+  "agents": {
+    "modal": {
+      "title": "에이전트 실행",
+      "descFallback": "입력 방식을 선택하고 실행하세요"
+    },
+    "action": {
+      "run": "실행",
+      "cancel": "실행 취소",
+      "close": "닫기"
+    },
+    "mode": {
+      "extract": "챕터에서 추출",
+      "create": "처음부터 창작"
+    },
+    "input": {
+      "chapterPlaceholder": "소설 챕터 본문을 붙여넣거나 업로드…",
+      "instructionPlaceholder": "창작 지시 (예: 사이버펑크 세계의 의체 소녀 검사)"
+    },
+    "error": {
+      "noAgent": "사용 가능한 에이전트가 없습니다",
+      "loginRequired": "먼저 로그인하세요",
+      "needChapter": "챕터 추출에는 본문이 필요합니다",
+      "needInstruction": "창작 지시 또는 챕터 본문을 입력하세요"
+    },
+    "progress": {
+      "title": "실행 진행"
+    },
+    "kind": {
+      "llm": "창작",
+      "skill": "스킬",
+      "persist": "저장",
+      "gate": "확인"
+    },
+    "status": {
+      "queued": "대기 중",
+      "running": "실행 중",
+      "succeeded": "완료",
+      "failed": "실패",
+      "cancelled": "취소됨",
+      "skipped": "건너뜀",
+      "partial": "부분 완료",
+      "interrupted": "중단됨",
+      "awaiting-confirmation": "확인 대기"
+    },
+    "result": {
+      "characterTitle": "캐릭터 프로필",
+      "imageAlt": "생성 이미지"
+    },
+    "history": {
+      "title": "실행 기록"
+    },
+    "fields": {
+      "name": "이름",
+      "appearance": "외형",
+      "clothing": "의상",
+      "race": "종족",
+      "basicInfo": "기본 정보",
+      "weapons": "무기",
+      "backstory": "배경 이야기",
+      "worldview": "세계관"
+    }
   }
 }

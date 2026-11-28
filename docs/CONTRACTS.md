@@ -38,7 +38,12 @@ Origin/Host 校验）暴露且仅暴露四个工具；`skillId` 与逐次确认�
 `HARNESS_METHODS`：`host.describe`、`skills.list`、`skills.invoke`、`runs.get`、`runs.cancel`、
 `agents.list`、`agents.run`、`agents.run.get`、`agents.run.cancel`、`sessions.list`。
 事件：`run/updated`、`skills/changed`、`host/status`、`agent/step`。
-`agents.*` 与 `sessions.list` 为类型级声明，宿主尚未实现（对应智能体批次）。
+`agents.list/run/run.get/run.cancel` 与 `agent/step` 已由宿主实现（1070；桌面 IPC 投影
+`agents:list/run/run-get/run-cancel/step-event`，另有账号级 `agents:settings-list/put`、
+`agents:runs-list`）；`agents.*` 仍不对 MCP 暴露；`sessions.list` 保持类型级声明（对应会话批次）。
+运行输入 `AgentRunInput = { mode: 'extract' | 'create', chapterText?, instruction? }`；
+枚举 1070 只增：`RunStatus` 增 `'skipped'`（计划条件步骤跳过）、`AgentStepKind` 增 `'llm'`
+（计划内文本步骤，提示词模板内置于步骤定义）。
 
 ## IPC 投影（桌面）
 
@@ -47,12 +52,16 @@ Origin/Host 校验）暴露且仅暴露四个工具；`skillId` 与逐次确认�
 - 云端 BFF 词表：`core/types/schema.ts`（与后端路由表同批维护）+ `core/types/index.ts`
   （ApiResponse/PageResult 信封与语义别名）；
 - handler 分域：`host/src/main/bindings/ipc/{app,window,auth,harness,comfy,engine,files,
-  workspace,session,data,skill,plugins}-ipc.ts`。
+  workspace,session,data,skill,agents,plugins}-ipc.ts`。
 
 ## 隔离与安全
 
-- 智能体上下文按 ARC-07 目标：`ctx.isolate('llm').isolate('comfy')`，只拿作用域 `skills`、
-  白名单 `tools`、只写 `persist`（落地于智能体批次）。
+- 智能体上下文（1070 落地）：执行面经封闭 `AgentGateway`（文本补全 / 技能调用 / 只写持久化 / 审计）
+  访问宿主能力，不把 `llm`、`comfy`、`store`、`secrets` 传给智能体执行面；单测断言执行器公开面
+  与上下文键集合。技能步骤沿用 `HarnessRuntime` 逐次确认与审计链；`ctx.isolate` 的等价语义
+  即此封闭网关（偏差记录见 1070 方案评估 D-03）。
+- 传输层内核服务解析（1070 修复）：IPC 请求期一律经内核宿主 `getService`（内核根上下文）解析，
+  不在插件作用域 ctx 上惰性读取其他插件的服务（cordis 以 without inject 拒绝）。
 - MCP 传输安全：Bearer token `timingSafeEqual`、Host/Origin 校验、72MB body 上限。
 - 密钥：API Key/令牌/加密密钥不进协议消息、日志、审计与任务快照；本地密钥走
   `config/config.local.yaml`（已忽略）。

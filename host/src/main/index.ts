@@ -11,6 +11,7 @@ import { McpTransportFileStore } from './mcp-transport-store'
 import { createHarnessKernelHost, type HarnessKernelHost } from './harness-kernel-host'
 import { HARNESS_PLUGIN_IDS, createHarnessPlugins } from './harness-plugins'
 import type { HarnessPluginId, HarnessPluginTable } from '@spaceforge/harness-core'
+import { broadcastAgentStep } from './harness-agent-host'
 import { createNativeConfirmBinding } from './bindings/confirm-native'
 import { createDevHmrPlugin } from './bindings/dev-hmr'
 import { createIpcTransportPlugin, type IpcModule } from './bindings/ipc/transport'
@@ -25,6 +26,7 @@ import { registerWorkspaceIpc } from './bindings/ipc/workspace-ipc'
 import { registerSessionIpc } from './bindings/ipc/session-ipc'
 import { registerDataIpc } from './bindings/ipc/data-ipc'
 import { registerSkillIpc } from './bindings/ipc/skill-ipc'
+import { registerAgentIpc } from './bindings/ipc/agent-ipc'
 import { registerPluginsIpc } from './bindings/ipc/plugins-ipc'
 import { MEDIA_SCHEME, registerMediaProtocol } from './bindings/media-protocol'
 import { WorkspaceDb, type WorkspaceStartupNotice } from './workspace-db'
@@ -395,6 +397,7 @@ if (!singleInstance) {
       registerSessionIpc,
       registerDataIpc,
       registerSkillIpc,
+      registerAgentIpc,
       registerPluginsIpc,
     ]
     let kernelHostRef: HarnessKernelHost | null = null
@@ -414,9 +417,16 @@ if (!singleInstance) {
         engine,
         transportStore: mcpStore,
         serverVersion: app.getVersion(),
+        broadcastStep: broadcastAgentStep,
       }),
       'transport-ipc': createIpcTransportPlugin(
-        { authStore: auth, license, db, tray: () => tray },
+        {
+          authStore: auth,
+          license,
+          db,
+          tray: () => tray,
+          kernelService: <T,>(name: string) => kernelHostRef?.getService<T>(name),
+        },
         ipcModules,
       ),
     }

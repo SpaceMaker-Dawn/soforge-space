@@ -17,7 +17,7 @@ function bindings() {
 }
 
 describe('内核宿主生命周期', () => {
-  it('启动后四个基础设施插件 ACTIVE，停止后收敛且可重复停止', async () => {
+  it('启动后四个基础设施插件 ACTIVE（服务位含 1070 agents），停止后收敛且可重复停止', async () => {
     const host = createHarnessKernelHost(bindings())
     expect(host.status().state).toBe('idle')
 
@@ -37,6 +37,7 @@ describe('内核宿主生命周期', () => {
       comfy: false,
       engine: false,
       mcp: false,
+      agents: false,
     })
     expect(running.issues).toEqual([])
 
@@ -74,6 +75,7 @@ describe('内核宿主生命周期', () => {
       comfy: false,
       engine: false,
       mcp: false,
+      agents: false,
     })
     await host.stop()
   })

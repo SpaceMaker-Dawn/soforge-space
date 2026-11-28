@@ -219,7 +219,8 @@
       "connection": "连接设置",
       "shortcuts": "快捷键",
       "about": "关于",
-      "plugins": "扩展与插件"
+      "plugins": "扩展与插件",
+      "agents": "智能体管理"
     },
     "plugins": {
       "aria": "扩展与插件",
@@ -618,6 +619,19 @@
       "siteToast": "将在系统浏览器打开 SpaceForge 官网",
       "helpToast": "将在系统浏览器打开帮助中心",
       "footnote": "SOFORGE HARNESS · DESKTOP · {version}"
+    },
+    "agents": {
+      "aria": "智能体管理",
+      "eyebrow": "WORKSPACE // AGENTS",
+      "title": "智能体管理",
+      "desc": "已装配的智能体来自插件装载，预设内容由代码定义；可按账号启用或停用。",
+      "empty": "当前没有已装配的智能体。",
+      "loadFailed": "智能体目录加载失败",
+      "saveFailed": "启停保存失败",
+      "descFallback": "智能体预设",
+      "enabled": "已启用",
+      "disabled": "已停用",
+      "note": "停用后不可发起新的运行；变更即时生效，无需重启。"
     }
   },
   "upload": {
@@ -722,5 +736,67 @@
     "expiredDesc": "登录凭证已过期，本地内容仍可使用；重新登录后才能继续生成与同步。",
     "signIn": "立即登录",
     "later": "暂不登录"
+  },
+  "agents": {
+    "modal": {
+      "title": "智能体运行",
+      "descFallback": "选择输入形态并发起运行"
+    },
+    "action": {
+      "run": "发起运行",
+      "cancel": "取消运行",
+      "close": "关闭"
+    },
+    "mode": {
+      "extract": "从章节提取",
+      "create": "从零创作"
+    },
+    "input": {
+      "chapterPlaceholder": "粘贴或上传小说章节文本…",
+      "instructionPlaceholder": "创作指令（如：赛博朋克世界，义体少女剑士）"
+    },
+    "error": {
+      "noAgent": "当前没有可用的智能体",
+      "loginRequired": "请先登录后再运行智能体",
+      "needChapter": "章节提取需要提供小说章节文本",
+      "needInstruction": "请填写创作指令或章节文本"
+    },
+    "progress": {
+      "title": "运行进度"
+    },
+    "kind": {
+      "llm": "创作",
+      "skill": "技能",
+      "persist": "归档",
+      "gate": "确认"
+    },
+    "status": {
+      "queued": "排队中",
+      "running": "进行中",
+      "succeeded": "已完成",
+      "failed": "失败",
+      "cancelled": "已取消",
+      "skipped": "已跳过",
+      "partial": "部分完成",
+      "interrupted": "已中断",
+      "awaiting-confirmation": "待确认"
+    },
+    "result": {
+      "characterTitle": "角色档案",
+      "imageAlt": "生成图像"
+    },
+    "history": {
+      "title": "历史运行"
+    },
+    "fields": {
+      "name": "姓名",
+      "appearance": "形象",
+      "clothing": "服饰",
+      "race": "种族",
+      "basicInfo": "基础信息",
+      "weapons": "武器",
+      "backstory": "背景故事",
+      "worldview": "世界观"
+    }
   }
 }

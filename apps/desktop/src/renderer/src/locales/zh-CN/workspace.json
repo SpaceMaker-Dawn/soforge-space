@@ -84,7 +84,9 @@
     "titleAccent": "铸成资产",
     "desc": "面向 ComfyUI 的生图控制台。选择工作流、写好提示词，并在下方确认调用模式与本地链路状态。",
     "tipLead": "三个工作流直连 ComfyUI（",
-    "tipTail": "），云端通道暂为占位。"
+    "tipTail": "），云端通道暂为占位。",
+    "agentRun": "IP 角色创作",
+    "newSession": "新建会话"
   },
   "composer": {
     "promptAria": "提示词",

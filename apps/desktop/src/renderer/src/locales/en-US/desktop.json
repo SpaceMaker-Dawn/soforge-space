@@ -219,7 +219,8 @@
       "connection": "Connection",
       "shortcuts": "Shortcuts",
       "about": "About",
-      "plugins": "Extensions"
+      "plugins": "Extensions",
+      "agents": "Agents"
     },
     "plugins": {
       "aria": "Extensions",
@@ -618,6 +619,19 @@
       "siteToast": "Opening the SpaceForge website in your browser",
       "helpToast": "Opening the help center in your browser",
       "footnote": "SOFORGE HARNESS · DESKTOP · {version}"
+    },
+    "agents": {
+      "aria": "Agent management",
+      "eyebrow": "WORKSPACE // AGENTS",
+      "title": "Agent management",
+      "desc": "Assembled agents come from plugin loading with code-defined presets; enable or disable them per account.",
+      "empty": "No assembled agents yet.",
+      "loadFailed": "Failed to load agent catalog",
+      "saveFailed": "Failed to save agent state",
+      "descFallback": "Agent preset",
+      "enabled": "Enabled",
+      "disabled": "Disabled",
+      "note": "Disabled agents cannot start new runs; changes apply immediately without restart."
     }
   },
   "upload": {
@@ -722,5 +736,67 @@
     "expiredDesc": "Your sign-in has expired. Local content stays available; sign in again to generate and sync.",
     "signIn": "Sign in now",
     "later": "Not now"
+  },
+  "agents": {
+    "modal": {
+      "title": "Agent run",
+      "descFallback": "Choose an input mode and start a run"
+    },
+    "action": {
+      "run": "Start run",
+      "cancel": "Cancel run",
+      "close": "Close"
+    },
+    "mode": {
+      "extract": "From chapter",
+      "create": "Create from scratch"
+    },
+    "input": {
+      "chapterPlaceholder": "Paste or upload a novel chapter…",
+      "instructionPlaceholder": "Creation instruction (e.g. cyberpunk world, cyborg swordswoman)"
+    },
+    "error": {
+      "noAgent": "No agent available",
+      "loginRequired": "Sign in before running agents",
+      "needChapter": "Chapter extraction requires the chapter text",
+      "needInstruction": "Provide a creation instruction or chapter text"
+    },
+    "progress": {
+      "title": "Run progress"
+    },
+    "kind": {
+      "llm": "Create",
+      "skill": "Skill",
+      "persist": "Persist",
+      "gate": "Gate"
+    },
+    "status": {
+      "queued": "Queued",
+      "running": "Running",
+      "succeeded": "Done",
+      "failed": "Failed",
+      "cancelled": "Cancelled",
+      "skipped": "Skipped",
+      "partial": "Partial",
+      "interrupted": "Interrupted",
+      "awaiting-confirmation": "Awaiting confirmation"
+    },
+    "result": {
+      "characterTitle": "Character profile",
+      "imageAlt": "Generated image"
+    },
+    "history": {
+      "title": "Recent runs"
+    },
+    "fields": {
+      "name": "Name",
+      "appearance": "Appearance",
+      "clothing": "Clothing",
+      "race": "Race",
+      "basicInfo": "Basic info",
+      "weapons": "Weapons",
+      "backstory": "Backstory",
+      "worldview": "Worldview"
+    }
   }
 }

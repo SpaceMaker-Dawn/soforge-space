@@ -138,6 +138,7 @@ export interface SkillInvokeParams {
   requestId: string
 }
 
+// 1070：枚举只增——'skipped' 供智能体计划的条件步骤跳过语义使用
 export type RunStatus =
   | 'queued'
   | 'running'
@@ -145,6 +146,7 @@ export type RunStatus =
   | 'failed'
   | 'cancelled'
   | 'interrupted'
+  | 'skipped'
 
 export interface RunImage {
   index: number
@@ -193,7 +195,8 @@ export type AgentRunStatus =
   | 'cancelled'
   | 'interrupted'
 
-export type AgentStepKind = 'skill' | 'gate' | 'persist'
+// 1070：枚举只增——'llm' 为计划内文本步骤（提示词模板 + 输出解析），'gate' 仍为策略批次预留
+export type AgentStepKind = 'skill' | 'gate' | 'persist' | 'llm'
 
 export interface AgentPresetDescriptor {
   presetId: string
@@ -202,6 +205,32 @@ export interface AgentPresetDescriptor {
   capabilities: readonly string[]
   available: boolean
   unavailableReason?: string
+  /** 1070 只增：管理界面展示与运行所需的可选描述字段 */
+  description?: string
+  icon?: string
+  skillScope?: readonly string[]
+  toolWhitelist?: readonly string[]
+  inputModes?: readonly AgentRunInputMode[]
+  plan?: readonly AgentPlanStepSummary[]
+}
+
+/** 1070：智能体运行输入形态（章节提取 / 从零创作） */
+export type AgentRunInputMode = 'extract' | 'create'
+
+export interface AgentRunInput {
+  mode: AgentRunInputMode
+  /** extract 模式的小说章节文本 */
+  chapterText?: string
+  /** create 模式的自由创作指令 */
+  instruction?: string
+}
+
+/** 1070：计划步骤概要（管理界面展示；执行细节在预设插件内） */
+export interface AgentPlanStepSummary {
+  key: string
+  kind: AgentStepKind
+  title: string
+  optional?: boolean
 }
 
 export interface AgentListResult {
@@ -222,6 +251,9 @@ export interface AgentStepSnapshot {
   attempt: number
   runId?: string
   error?: RunError
+  /** 1070 只增：步骤标题与输出摘要（技能产物图引用 / llm 解析结果） */
+  title?: string
+  output?: Readonly<Record<string, unknown>>
 }
 
 export interface AgentRunSnapshot {

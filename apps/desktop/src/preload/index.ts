@@ -50,6 +50,19 @@ const bridge: DesktopBridge = {
   harnessRunCancel: (runId) => ipcRenderer.invoke(IPC.harnessRunCancel, runId),
   llmTest: () => ipcRenderer.invoke(IPC.llmTest),
 
+  agentsList: () => ipcRenderer.invoke(IPC.agentsList),
+  agentsRun: (params) => ipcRenderer.invoke(IPC.agentsRun, params),
+  agentsRunGet: (agentRunId) => ipcRenderer.invoke(IPC.agentsRunGet, agentRunId),
+  agentsRunCancel: (agentRunId) => ipcRenderer.invoke(IPC.agentsRunCancel, agentRunId),
+  agentSettingsList: (userId) => ipcRenderer.invoke(IPC.agentSettingsList, userId),
+  agentSettingsPut: (userId, agentId, enabled) => ipcRenderer.invoke(IPC.agentSettingsPut, userId, agentId, enabled),
+  agentRunsList: (userId, agentId) => ipcRenderer.invoke(IPC.agentRunsList, userId, agentId),
+  onAgentStepEvent: (listener) => {
+    const handler = (_event: IpcRendererEvent, payload: { agentRunId: string; step: unknown }) => listener(payload as never)
+    ipcRenderer.on(IPC.agentStepEvent, handler)
+    return () => ipcRenderer.removeListener(IPC.agentStepEvent, handler)
+  },
+
   engineGetConfig: () => ipcRenderer.invoke(IPC.engineGetConfig),
   engineSaveConfig: (config) => ipcRenderer.invoke(IPC.engineSaveConfig, config),
   engineStatus: () => ipcRenderer.invoke(IPC.engineStatus),

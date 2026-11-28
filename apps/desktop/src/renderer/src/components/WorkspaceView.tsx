@@ -69,6 +69,7 @@ import { WorkspaceEditModal, type WorkspaceEditPatch } from '@/components/worksp
 import { WorkspaceStageHeader } from '@/components/workspace/WorkspaceStageHeader'
 import { WorkspaceThread } from '@/components/workspace/WorkspaceThread'
 import { WorkspaceWelcome } from '@/components/workspace/WorkspaceWelcome'
+import { AgentRunModal } from '@/components/workspace/AgentRunModal'
 import {
   WorkspaceContextMenus,
   type SessionMenuState,
@@ -229,6 +230,8 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
     const [invocation] = useState<ComfyInvocationMode>('local')
     const [deleteTarget, setDeleteTarget, deleteTargetRef] = useLive<WorkspaceSession | null>(null)
     const [deleting, setDeleting, deletingRef] = useLive(false)
+    // 1070：会话内智能体运行（IP 角色创作）
+    const [agentRunOpen, setAgentRunOpen] = useState(false)
     const [uploadOpen, setUploadOpen] = useLive(false)
     const [uploadSources, setUploadSources] = useLive<UploadSource[]>([])
     const [lightboxIndex, setLightboxIndex, lightboxIndexRef] = useLive<number | null>(null)
@@ -2341,6 +2344,7 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
               <WorkspaceWelcome
                 createSession={newSession}
                 openSettings={() => onOpenSettings('general')}
+                onAgentRun={() => setAgentRunOpen(true)}
               />
             ) : (
               <WorkspaceThread
@@ -2432,6 +2436,8 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
           onClose={() => setLightboxIndex(null)}
           onStep={stepLightbox}
         />
+
+        <AgentRunModal open={agentRunOpen} onClose={() => setAgentRunOpen(false)} />
       </WorkspaceLayout>
     )
   },

@@ -219,7 +219,8 @@
       "connection": "接続設定",
       "shortcuts": "ショートカット",
       "about": "情報",
-      "plugins": "拡張機能"
+      "plugins": "拡張機能",
+      "agents": "エージェント管理"
     },
     "plugins": {
       "aria": "拡張機能",
@@ -618,6 +619,19 @@
       "siteToast": "ブラウザで SpaceForge 公式サイトを開きます",
       "helpToast": "ブラウザでヘルプセンターを開きます",
       "footnote": "SOFORGE HARNESS · DESKTOP · {version}"
+    },
+    "agents": {
+      "aria": "エージェント管理",
+      "eyebrow": "WORKSPACE // AGENTS",
+      "title": "エージェント管理",
+      "desc": "組み込まれたエージェントはプラグイン方式で提供され、プリセットはコードで定義されます。アカウントごとに有効/無効を設定できます。",
+      "empty": "利用できるエージェントはありません。",
+      "loadFailed": "エージェント一覧の読み込みに失敗しました",
+      "saveFailed": "状態の保存に失敗しました",
+      "descFallback": "エージェントプリセット",
+      "enabled": "有効",
+      "disabled": "無効",
+      "note": "無効なエージェントは新規実行できません。変更は即時反映され、再起動は不要です。"
     }
   },
   "upload": {
@@ -722,5 +736,67 @@
     "expiredDesc": "ログイン情報の有効期限が切れました。ローカル内容はそのまま利用でき、再ログイン後に生成と同期を再開できます。",
     "signIn": "今すぐログイン",
     "later": "後で"
+  },
+  "agents": {
+    "modal": {
+      "title": "エージェント実行",
+      "descFallback": "入力形式を選んで実行します"
+    },
+    "action": {
+      "run": "実行",
+      "cancel": "実行をキャンセル",
+      "close": "閉じる"
+    },
+    "mode": {
+      "extract": "章から抽出",
+      "create": "ゼロから創作"
+    },
+    "input": {
+      "chapterPlaceholder": "小説の章テキストを貼り付け…",
+      "instructionPlaceholder": "創作指示（例：サイバーパンク世界の義体少女剣士）"
+    },
+    "error": {
+      "noAgent": "利用可能なエージェントがありません",
+      "loginRequired": "先にログインしてください",
+      "needChapter": "章抽出には章テキストが必要です",
+      "needInstruction": "創作指示または章テキストを入力してください"
+    },
+    "progress": {
+      "title": "実行状況"
+    },
+    "kind": {
+      "llm": "創作",
+      "skill": "スキル",
+      "persist": "保存",
+      "gate": "確認"
+    },
+    "status": {
+      "queued": "待機中",
+      "running": "実行中",
+      "succeeded": "完了",
+      "failed": "失敗",
+      "cancelled": "キャンセル",
+      "skipped": "スキップ",
+      "partial": "部分完了",
+      "interrupted": "中断",
+      "awaiting-confirmation": "確認待ち"
+    },
+    "result": {
+      "characterTitle": "キャラクタープロフィール",
+      "imageAlt": "生成画像"
+    },
+    "history": {
+      "title": "実行履歴"
+    },
+    "fields": {
+      "name": "名前",
+      "appearance": "外見",
+      "clothing": "服装",
+      "race": "種族",
+      "basicInfo": "基本情報",
+      "weapons": "武器",
+      "backstory": "背景",
+      "worldview": "世界観"
+    }
   }
 }

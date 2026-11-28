@@ -42,6 +42,10 @@ export type {
 // Harness 线上类型以 harness-protocol 为唯一定义源（B7 单源接线）；
 // IPC channel 常量与桌面专属类型（IpcResult/LlmProbeResult/ComfyQueueSnapshot）留在本文件。
 import type {
+  AgentListResult,
+  AgentRunParams,
+  AgentRunSnapshot,
+  AgentStepSnapshot,
   ComfyImageRef,
   ComfyProbeResult,
   HarnessInvokeArguments,
@@ -49,7 +53,34 @@ import type {
   HarnessSkillDescriptor,
 } from '@spaceforge/harness-protocol'
 
+/** 1070：智能体启停设置条目（按账号持久化） */
+export interface AgentSettingEntry {
+  agentId: string
+  enabled: boolean
+  updatedAt: number
+}
+
+/** 1070：智能体历史运行摘要（产物图引用含预览所需字段） */
+export interface AgentRunRecordSummary {
+  agentRunId: string
+  agentId: string
+  status: string
+  input: Record<string, unknown>
+  outputs?: Record<string, unknown>
+  error?: { code: string; message: string }
+  createdAt: number
+  updatedAt: number
+}
+
 export type {
+  AgentListResult,
+  AgentPresetDescriptor,
+  AgentRunInput,
+  AgentRunParams,
+  AgentRunSnapshot,
+  AgentRunStatus,
+  AgentStepKind,
+  AgentStepSnapshot,
   ComfyEvent,
   ComfyImageRef,
   ComfyProbeResult,
@@ -243,6 +274,16 @@ export interface DesktopBridge {
   harnessRunCancel(runId: string): Promise<IpcResult<HarnessRunSnapshot>>
   llmTest(): Promise<IpcResult<LlmProbeResult>>
 
+  /** 1070：智能体管理与会话内运行 */
+  agentsList(): Promise<IpcResult<AgentListResult>>
+  agentsRun(params: AgentRunParams): Promise<IpcResult<AgentRunSnapshot>>
+  agentsRunGet(agentRunId: string): Promise<IpcResult<AgentRunSnapshot>>
+  agentsRunCancel(agentRunId: string): Promise<IpcResult<AgentRunSnapshot>>
+  agentSettingsList(userId: string): Promise<IpcResult<AgentSettingEntry[]>>
+  agentSettingsPut(userId: string, agentId: string, enabled: boolean): Promise<IpcResult<null>>
+  agentRunsList(userId: string, agentId?: string): Promise<IpcResult<AgentRunRecordSummary[]>>
+  onAgentStepEvent(listener: (payload: { agentRunId: string; step: AgentStepSnapshot }) => void): () => void
+
   engineGetConfig(): Promise<IpcResult<ComfyEngineConfig>>
   engineSaveConfig(config: ComfyEngineConfig): Promise<IpcResult<ComfyEngineSaveResult>>
   engineStatus(): Promise<IpcResult<ComfyEngineStatus>>
@@ -315,6 +356,14 @@ export const IPC = {
   harnessRunGet: 'harness:run-get',
   harnessRunCancel: 'harness:run-cancel',
   llmTest: 'llm:test',
+  agentsList: 'agents:list',
+  agentsRun: 'agents:run',
+  agentsRunGet: 'agents:run-get',
+  agentsRunCancel: 'agents:run-cancel',
+  agentSettingsList: 'agents:settings-list',
+  agentSettingsPut: 'agents:settings-put',
+  agentRunsList: 'agents:runs-list',
+  agentStepEvent: 'agents:step-event',
   engineGetConfig: 'engine:get-config',
   engineSaveConfig: 'engine:save-config',
   engineStatus: 'engine:status',

@@ -1,0 +1,309 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { UiButton, UiModal } from '@spaceforge/react-ui'
+import { useI18n } from '@/i18n'
+import { comfyViewUrl } from '@/workspace/data/comfyClient'
+import type { AgentPresetDescriptor, AgentRunRecordSummary, AgentRunSnapshot } from '@desktop/shared/ipc'
+
+interface AgentStepImage {
+  index: number
+  filename: string
+  subfolder?: string
+  type?: string
+  url: string
+  mimeType: string
+}
+import {
+  applyAgentStep,
+  bindAgentStepEvents,
+  cancelAgentRun,
+  currentUserId,
+  loadAgentCatalog,
+  loadAgentHistory,
+  loadAgentSettings,
+  refreshAgentRun,
+  setAgentEnabled as _setAgentEnabled,
+  startAgentRun,
+  useAgentRunState,
+} from '@/services/agents'
+
+void _setAgentEnabled
+
+interface AgentRunModalProps {
+  open: boolean
+  onClose: () => void
+}
+
+type Mode = 'extract' | 'create'
+
+const STRUCTURE_LABEL_KEYS: Record<string, string> = {
+  name: 'name',
+  appearance: 'appearance',
+  clothing: 'clothing',
+  race: 'race',
+  basicInfo: 'basicInfo',
+  weapons: 'weapons',
+  backstory: 'backstory',
+  worldview: 'worldview',
+}
+
+function isTerminal(status: string): boolean {
+  return status === 'succeeded' || status === 'partial' || status === 'failed' || status === 'cancelled'
+}
+
+function stepImages(snapshot: AgentRunSnapshot): AgentStepImage[] {
+  const images: AgentStepImage[] = []
+  for (const step of snapshot.steps) {
+    const list = (step.output as { images?: AgentStepImage[] } | undefined)?.images
+    if (Array.isArray(list)) images.push(...list)
+  }
+  return images
+}
+
+/** 1070：会话内智能体运行弹窗（IP 角色创作）。运行态与历史经 agent_runs 持久化恢复。 */
+export function AgentRunModal({ open, onClose }: AgentRunModalProps) {
+  const { t } = useI18n()
+  const runState = useAgentRunState()
+  const [agents, setAgents] = useState<AgentPresetDescriptor[]>([])
+  const [agentId, setAgentId] = useState('')
+  const [mode, setMode] = useState<Mode>('extract')
+  const [chapterText, setChapterText] = useState('')
+  const [instruction, setInstruction] = useState('')
+  const [error, setError] = useState('')
+  const [submitting, setSubmitting] = useState(false)
+  const [viewingHistory, setViewingHistory] = useState<AgentRunRecordSummary | null>(null)
+  const pollRef = useRef<number | null>(null)
+
+  const active = runState.active
+
+  useEffect(() => {
+    const off = bindAgentStepEvents((agentRunId, step) => applyAgentStep(agentRunId, step))
+    return off
+  }, [])
+
+  useEffect(() => {
+    if (!open) return
+    let cancelled = false
+    void (async () => {
+      try {
+        const list = await loadAgentCatalog()
+        if (cancelled) return
+        setAgents(list)
+        setAgentId((current) => current || list[0]?.presetId || '')
+        const userId = currentUserId()
+        await loadAgentSettings(userId)
+        await loadAgentHistory(userId, list[0]?.presetId)
+      } catch (cause) {
+        if (!cancelled) setError(cause instanceof Error ? cause.message : '智能体目录加载失败')
+      }
+    })()
+    return () => {
+      cancelled = true
+    }
+  }, [open])
+
+  // 运行中轮询快照兜底（步骤事件丢失时仍能收敛终态）
+  useEffect(() => {
+    if (!active || isTerminal(active.status)) return
+    pollRef.current = window.setInterval(() => {
+      void refreshAgentRun(active.agentRunId).then((snapshot) => {
+        if (isTerminal(snapshot.status)) {
+          if (pollRef.current) window.clearInterval(pollRef.current)
+          void loadAgentHistory(currentUserId(), snapshot.presetId)
+        }
+      }).catch(() => undefined)
+    }, 1200)
+    return () => {
+      if (pollRef.current) window.clearInterval(pollRef.current)
+    }
+  }, [active])
+
+  const agent = useMemo(() => agents.find((item) => item.presetId === agentId) ?? null, [agents, agentId])
+  const running = active != null && !isTerminal(active.status)
+  const structured = (viewingHistory?.outputs ?? active?.outputs ?? null) as
+    | { structured?: Record<string, unknown>; images?: unknown[] }
+    | null
+  const resultImages = viewingHistory
+    ? ((viewingHistory.outputs?.images as AgentStepImage[] | undefined) ?? [])
+    : active
+      ? stepImages(active)
+      : []
+
+  async function submit() {
+    setError('')
+    if (!agent) {
+      setError(t('agents.error.noAgent'))
+      return
+    }
+    if (!currentUserId()) {
+      setError(t('agents.error.loginRequired'))
+      return
+    }
+    if (mode === 'extract' && !chapterText.trim()) {
+      setError(t('agents.error.needChapter'))
+      return
+    }
+    if (mode === 'create' && !instruction.trim() && !chapterText.trim()) {
+      setError(t('agents.error.needInstruction'))
+      return
+    }
+    setSubmitting(true)
+    setViewingHistory(null)
+    try {
+      await startAgentRun(agent.presetId, {
+        mode,
+        ...(mode === 'extract' ? { chapterText } : { instruction: instruction || chapterText, ...(chapterText ? { chapterText } : {}) }),
+      })
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : '运行发起失败')
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  async function cancel() {
+    if (!active) return
+    try {
+      await cancelAgentRun(active.agentRunId)
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : '取消失败')
+    }
+  }
+
+  return (
+    <UiModal
+      open={open}
+      onOpenChange={(next) => {
+        if (!next && !running) onClose()
+      }}
+      title={t('agents.modal.title')}
+      description={agent?.description ?? t('agents.modal.descFallback')}
+      size="large"
+      footer={
+        <>
+          {running ? (
+            <UiButton variant="secondary" size="small" onClick={() => void cancel()}>
+              {t('agents.action.cancel')}
+            </UiButton>
+          ) : (
+            <UiButton variant="secondary" size="small" onClick={onClose}>
+              {t('agents.action.close')}
+            </UiButton>
+          )}
+          <UiButton size="small" disabled={running || submitting || !agent} loading={submitting} onClick={() => void submit()}>
+            {t('agents.action.run')}
+          </UiButton>
+        </>
+      }
+    >
+      <div className="agent-run">
+        <div className="agent-run-form">
+          <div className="agent-run-modes" role="tablist">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mode === 'extract'}
+              className={`agent-run-mode${mode === 'extract' ? ' is-active' : ''}`}
+              onClick={() => setMode('extract')}
+            >
+              {t('agents.mode.extract')}
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mode === 'create'}
+              className={`agent-run-mode${mode === 'create' ? ' is-active' : ''}`}
+              onClick={() => setMode('create')}
+            >
+              {t('agents.mode.create')}
+            </button>
+          </div>
+          <textarea
+            className="agent-run-input"
+            rows={6}
+            value={chapterText}
+            placeholder={t('agents.input.chapterPlaceholder')}
+            onChange={(event) => setChapterText(event.target.value)}
+          />
+          {mode === 'create' && (
+            <input
+              className="agent-run-input"
+              value={instruction}
+              placeholder={t('agents.input.instructionPlaceholder')}
+              onChange={(event) => setInstruction(event.target.value)}
+            />
+          )}
+          {error && (
+            <p className="agent-run-error" role="alert">
+              {error}
+            </p>
+          )}
+        </div>
+
+        {active && (
+          <div className="agent-run-progress">
+            <div className="agent-run-progress-head">
+              <span>{t('agents.progress.title')}</span>
+              <b className={`agent-run-status is-${active.status}`}>{t(`agents.status.${active.status}`)}</b>
+            </div>
+            <ol className="agent-run-steps">
+              {active.steps.map((step) => (
+                <li key={step.stepId} className={`agent-run-step is-${step.status}`}>
+                  <span className="agent-run-step-kind">{t(`agents.kind.${step.kind}`)}</span>
+                  <span className="agent-run-step-title">{step.title}</span>
+                  <span className="agent-run-step-state">{t(`agents.status.${step.status}`)}</span>
+                  {step.error && <small className="agent-run-step-error">{step.error.message}</small>}
+                </li>
+              ))}
+            </ol>
+          </div>
+        )}
+
+        {resultImages.length > 0 && (
+          <div className="agent-run-images">
+            {resultImages.map((image) => (
+              <img
+                key={`${image.filename}-${image.index}`}
+                src={comfyViewUrl({ filename: image.filename, subfolder: image.subfolder, type: image.type })}
+                alt={t('agents.result.imageAlt')}
+              />
+            ))}
+          </div>
+        )}
+
+        {structured?.structured && (
+          <div className="agent-run-character">
+            <h3>{t('agents.result.characterTitle')}</h3>
+            <dl>
+              {Object.entries(structured.structured).map(([key, value]) => (
+                <div key={key} className="agent-run-character-row">
+                  <dt>{t(`agents.fields.${STRUCTURE_LABEL_KEYS[key] ?? key}`)}</dt>
+                  <dd>{typeof value === 'string' ? value : JSON.stringify(value)}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        )}
+
+        {runState.history.length > 0 && !running && (
+          <div className="agent-run-history">
+            <h3>{t('agents.history.title')}</h3>
+            <ul>
+              {runState.history.slice(0, 8).map((record) => (
+                <li key={record.agentRunId}>
+                  <button
+                    type="button"
+                    className={`agent-run-history-item${viewingHistory?.agentRunId === record.agentRunId ? ' is-active' : ''}`}
+                    onClick={() => setViewingHistory(viewingHistory?.agentRunId === record.agentRunId ? null : record)}
+                  >
+                    <span>{new Date(record.updatedAt).toLocaleString()}</span>
+                    <b className={`agent-run-status is-${record.status}`}>{t(`agents.status.${record.status}`)}</b>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </div>
+    </UiModal>
+  )
+}

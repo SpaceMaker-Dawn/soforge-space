@@ -9,6 +9,7 @@ import type {
   SaveDialogReturnValue,
 } from 'electron'
 import type { AuthService, HarnessContext } from '@spaceforge/harness-core'
+import type { AgentExecutor } from '@spaceforge/harness-agent'
 import type { HarnessComfyGateway, HarnessRuntime } from '@spaceforge/harness-runtime'
 import type { LlmService } from '@spaceforge/harness-llm'
 import type { AuthStore } from '../../auth-store'
@@ -30,6 +31,14 @@ export interface IpcHostBindings {
   license: WorkbenchLicenseManager
   db: WorkspaceDb
   tray(): TrayController | null
+  /**
+   * 1070：请求期解析内核服务（内核根上下文）。
+   *
+   * B0–B9 起的惰性访问器走插件作用域 ctx，请求期访问其他插件的服务会被 cordis
+   * 以 without inject 拒绝（llmTest/engine/agents 全部同病）；统一改经内核宿主
+   * getService 解析，保留「调用期解析 + 未就绪可读错误」语义。
+   */
+  kernelService<T>(name: string): T | undefined
 }
 
 /**
@@ -45,6 +54,8 @@ export interface IpcServices extends IpcHostBindings {
   llm(): LlmService
   comfy(): HarnessComfyGateway
   engine(): HarnessEngineService
+  /** 1070：智能体执行器（内核服务，调用期解析） */
+  agents(): AgentExecutor
 }
 
 /** workspace/session/skill/data 的归属与许可门禁（与原 index.ts 语义逐字一致）。 */
@@ -89,33 +100,20 @@ export function createIpcTransportPlugin(bindings: IpcHostBindings, modules: rea
     component: {
       name: 'transport-ipc',
       apply(ctx: HarnessContext) {
+        const kernelService = bindings.kernelService
+        const requireService = <T,>(name: string, label: string): T => {
+          const service = kernelService<T>(name)
+          if (!service) throw new Error(`${label}尚未就绪`)
+          return service
+        }
         const services: IpcServices = {
           ...bindings,
-          auth: () => {
-            const service = ctx.auth
-            if (!service) throw new Error('认证服务尚未就绪')
-            return service
-          },
-          harness: () => {
-            const service = ctx.harness
-            if (!service) throw new Error('Harness 运行时尚未就绪')
-            return service
-          },
-          llm: () => {
-            const service = ctx.llm
-            if (!service) throw new Error('模型服务尚未就绪')
-            return service
-          },
-          comfy: () => {
-            const service = ctx.comfy
-            if (!service) throw new Error('ComfyUI 网关尚未就绪')
-            return service
-          },
-          engine: () => {
-            const service = ctx.engine
-            if (!service) throw new Error('引擎服务尚未就绪')
-            return service
-          },
+          auth: () => requireService<AuthService>('auth', '认证服务'),
+          harness: () => requireService<HarnessRuntime>('harness', 'Harness 运行时'),
+          llm: () => requireService<LlmService>('llm', '模型服务'),
+          comfy: () => requireService<HarnessComfyGateway>('comfy', 'ComfyUI 网关'),
+          engine: () => requireService<HarnessEngineService>('engine', '引擎服务'),
+          agents: () => requireService<AgentExecutor>('agents', '智能体服务'),
         }
         const channels: string[] = []
         const handle: IpcHandle = (channel, fn) => {
