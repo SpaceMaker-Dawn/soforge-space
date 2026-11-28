@@ -4,8 +4,8 @@
 具体机制不在这里转抄——以 [README.md](README.md)、`docs/` 与各包源码为准，本文件只给判断顺序与指针。
 
 **SoForge Harness** 是参照 DeepSeek Harness（DSH）范式的 monorepo：一套核心执行体（`packages/harness-*`
-+ `host/` + `client-core/`），多形态客户端（桌面/Web/CLI/移动）即插即用，UI 交互层不影响工程执行——
-判据由 `scripts/check-package-boundaries.mjs` 复算（client-core 自包含、host 不引用客户端层）。
++ `host/` + `core/`），多形态客户端（桌面/Web/CLI/移动）即插即用，UI 交互层不影响工程执行——
+判据由 `scripts/check-package-boundaries.mjs` 复算（core 自包含、host 不引用客户端层）。
 桌面形态：`apps/desktop`（Electron 45.4.1 + React 19 + electron-vite，
 产品名 `SoForge Harness`，主进程入口 `out/main/index.js`）、`packages/react-ui`（展示组件）、`scripts/`（开发代理）、
 `design/desktop` 与 `design/mobile`（静态设计稿）、`docs/`（`02-需求` 1063–1068、`04-架构全景` ARC-06/07/08）。
@@ -14,7 +14,7 @@
 【方向】本仓正在按 [1068 Harness 插件化重构](docs/02-需求/1068/1068-Harness插件化重构-需求清单.md)、
 [ARC-07](docs/04-架构全景/ARC-07-Harness技能与智能体架构.md) 与 [ARC-08](docs/04-架构全景/ARC-08-项目级Harness架构.md)
 把能力从「Electron 单体 + 附加 MCP 服务」迁到「Cordis 内核 + 能力包 + 宿主 + 瘦客户端」。
-Harness 已全面运行在 Cordis 之上（1068 B0–B7，2026-11-28）：全部宿主能力（store/auth/audit/confirm/comfy/engine/skills/tools/harness/llm/mcp）以 16 个插件形式由内核装配，内核提供 reloadPlugin/disposePlugin 按插件重载。宿主层源码（主进程 + 绑定 + IPC 投影）位于仓库根目录 `host/`（1068 B9 提级）；客户端形态无关核心（领域/端口/应用服务/BFF API/协议数据层）位于仓库根目录 `client-core/`（1068 B10 提级），平板/手机等未来客户端直接复用该层；`apps/desktop` 只是桌面产品装配包——electron 构建/打包/资源图标 + 桌面 UI（renderer/preload/shared），其 electron-vite 主进程入口指向 `../../host/src/main/index.ts`。文档与代码冲突时先读代码。
+Harness 已全面运行在 Cordis 之上（1068 B0–B7，2026-11-28）：全部宿主能力（store/auth/audit/confirm/comfy/engine/skills/tools/harness/llm/mcp）以 16 个插件形式由内核装配，内核提供 reloadPlugin/disposePlugin 按插件重载。宿主层源码（主进程 + 绑定 + IPC 投影）位于仓库根目录 `host/`（1068 B9 提级）；客户端形态无关核心（领域/端口/应用服务/BFF API/协议数据层）位于仓库根目录 `core/`（1068 B10 提级），平板/手机等未来客户端直接复用该层；`apps/desktop` 只是桌面产品装配包——electron 构建/打包/资源图标 + 桌面 UI（renderer/preload/shared），其 electron-vite 主进程入口指向 `../../host/src/main/index.ts`。文档与代码冲突时先读代码。
 
 ## 1. 你是谁
 
@@ -48,6 +48,7 @@ Harness 已全面运行在 Cordis 之上（1068 B0–B7，2026-11-28）：全部
 - **包边界**：`packages/*` 不得出现 `from 'electron'` 或 `require('electron')`；Electron 实现只放 `apps/desktop/src/main/bindings/`（实施后）。禁止深路径 import 其他包内部文件；跨包协作新增服务或事件，不新增直接依赖。
 - **服务与隔离**：禁止为了省事把 `llm`、`comfy`、`store`、`secrets` 直接传给智能体或工具；禁止用全局单例绕过 `ctx`。`secrets` 只在模型网关的隔离子上下文创建。
 - **密钥**：API Key、令牌、JWT secret、字段加密密钥永不入库、不进文档、不进提交、不进协议消息、日志、审计或任务快照；本地密钥放 `config/config.local.yaml`（已忽略），测试密钥不写进命令与截图。发现疑似泄漏，报告并轮换，不自行改写历史。
+- **统一配置**：运行时配置收口在 `config/`——`config.yaml` 是基线/生产层（入库，随安装包 resources 携带，永不含密钥），`config.local.yaml` 是本地/开发覆盖层（已忽略，可含本机密钥）；加载优先级为内置默认 → config.yaml → config.local.yaml → 进程环境变量。改配置结构须同步 `apps/desktop/src/shared/config.ts` 的 schema（字段只增不改），新增解析依赖先按「插件与依赖」红线拍板。
 - **MCP 契约**：`skills.list`、`skills.invoke`、`runs.get`、`runs.cancel` 的语义、`skillId` 与逐次确认行为冻结；新增字段只增不改；`text` 默认不可见；不在 MCP 上加智能体级工具。改契约必须同批更新协议、桌面类型与 1066/1068 文档，并跑契约快照。
 - **存储**：桌面工作台结构版本只增（当前计划 v5）；既有 `skill_settings`、`custom_skills` 与工作台快照不改写、不双写；删除、改名、改义类变更须先备份并取得当次授权；迁移脚本不入库。
 - **插件与依赖**：不加载第三方可执行插件；Patch 只改已知插件配置；HMR 只在开发构建启用；引入 `cordis` 或其他新运行时依赖必须先说明理由、锁定版本并评估打包影响，不得静默添加。
@@ -92,7 +93,7 @@ node scripts/contract-snapshot.mjs --check  # MCP 四工具快照比对（不带
 | 桌面设计稿与状态 | `design/desktop/DESIGN.md`、`design/desktop/index.html` |
 | 新需求五件套工作流 | [新需求五件套交付](.agents/skills/new-requirement-five-piece/SKILL.md) |
 | 五件套逐文档写作规范 | [五件套文档行文规范](.agents/skills/five-piece-writing-standard/SKILL.md) |
-| 现有 Harness 实现 | `packages/harness-*`（内核/运行时/协议/领域）、`host/src/main/`（宿主：内核装配、系统绑定、`bindings/ipc/*` IPC 投影）、`client-core/`（客户端形态无关核心：领域/端口/应用服务/BFF API/协议数据层） |
+| 现有 Harness 实现 | `packages/harness-*`（内核/运行时/协议/领域）、`host/src/main/`（宿主：内核装配、系统绑定、`bindings/ipc/*` IPC 投影）、`core/`（客户端形态无关核心：领域/端口/应用服务/BFF API/协议数据层） |
 | 渲染层协议调用入口 | `apps/desktop/src/renderer/src/workspace/data/harnessRun.ts` |
 
 ## 6. 何时停下来问

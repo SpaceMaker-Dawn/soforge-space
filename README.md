@@ -12,7 +12,7 @@ SoForge Harness 是一套参照 DeepSeek Harness（DSH）架构范式构建的 A
 │  apps/desktop   桌面形态：Electron UI（renderer/preload）+ 产品装配与打包         │
 │  （未来）apps/web、apps/cli、apps/mobile —— 只自带 UI 交互层与适配装配           │
 ├───────────────────────── 客户端核心（形态无关，跨形态复用）──────────────────────┤
-│  client-core/   领域（domain）/ 端口（ports）/ 应用服务（application）/          │
+│  core/   领域（domain）/ 端口（ports）/ 应用服务（application）/          │
 │                 云端 BFF 客户端（api/）/ 协议数据层（harnessRun、workspaceSync）/ │
 │                 词表（types/）—— 纯 TS，零 DOM/Electron，零 @desktop 依赖        │
 ├───────────────────────── 宿主层（系统能力绑定，按形态提供）──────────────────────┤
@@ -30,31 +30,35 @@ SoForge Harness 是一套参照 DeepSeek Harness（DSH）架构范式构建的 A
 
 ## DSH 式分层契约（机械判据）
 
-依赖单向：**形态层 → client-core → 协议栈；宿主 ↔ 形态层只经协议交互**。
+依赖单向：**形态层 → core → 协议栈；宿主 ↔ 形态层只经协议交互**。
 以下判据由 `node scripts/check-package-boundaries.mjs` 复算，任何违规都会让门禁变红：
 
 1. `packages/*` 零 electron 引用；包之间只经入口导入，无深路径；
-2. `client-core/` 零 `@desktop/*`、零 `apps/*`、零 `host/*` 引用（自包含）；
-3. `host/src` 零 client-core、零渲染层引用（宿主与客户端只经协议交互）；
+2. `core/` 零 `@desktop/*`、零 `apps/*`、零 `host/*` 引用（自包含）；
+3. `host/src` 零 core、零渲染层引用（宿主与客户端只经协议交互）；
 4. `apps/desktop` 的 electron 代码只在产品装配与 `host/`；
 5. 密钥不进协议消息、日志、审计与任务快照；本地密钥走 `config/config.local.yaml`（已忽略）。
+
+运行时配置统一收口在 `config/`：`config.yaml` 为基线/生产层（入库，随安装包 resources 携带，永不含密钥），
+`config.local.yaml` 为本地/开发覆盖层（已忽略，可含本机密钥），加载优先级为
+内置默认 → config.yaml → config.local.yaml → 进程环境变量；模板见 `config/config.local.example.yaml`。
 
 ## 多形态接入路径（UI 交互层不影响工程执行）
 
 | 形态 | 宿主 | 客户端复用 | 状态 |
 | --- | --- | --- | --- |
-| 桌面（Electron） | `host/`（desktop profile，16 插件） | client-core + 协议栈 | ✅ 本期交付 |
-| CLI / Web / 移动 | 同一批 `packages/`，headless/远程宿主按 ARC-08 P-08 立项 | client-core + 协议栈 + 自带 UI | 架构就绪，立项即接 |
+| 桌面（Electron） | `host/`（desktop profile，16 插件） | core + 协议栈 | ✅ 本期交付 |
+| CLI / Web / 移动 | 同一批 `packages/`，headless/远程宿主按 ARC-08 P-08 立项 | core + 协议栈 + 自带 UI | 架构就绪，立项即接 |
 
 新增形态时：只新建 `apps/<form>/`（UI 交互层 + 适配装配），或为无系统能力的形态
-启用 headless/远程宿主 profile；内核、协议、宿主装配与 client-core 一行不改——
-这是 `client-core` 自包含门禁（判据 2/3）保证的。
+启用 headless/远程宿主 profile；内核、协议、宿主装配与 core 一行不改——
+这是 `core` 自包含门禁（判据 2/3）保证的。
 
 ## 工程命令
 
 ```bash
 npm run typecheck            # 全 workspace 类型检查
-npm test                     # 桌面/host/client-core/react-ui 四棵测试树
+npm test                     # 桌面/host/core/react-ui 四棵测试树
 npm run build                # 各 workspace 构建
 npm run smoke:desktop        # 桌面冒烟：装配/窗口/退出顺序 + 插件数断言
 node scripts/check-package-boundaries.mjs   # 分层门禁（见上）

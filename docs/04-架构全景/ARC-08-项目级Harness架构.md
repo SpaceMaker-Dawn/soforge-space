@@ -84,7 +84,7 @@
 
 【事实】（2026-11-28，1068 B9，用户拍板）宿主层源码提级到仓库根目录 `host/`（纯源码目录，非 npm workspace）：主进程、系统绑定、`bindings/ipc/*` IPC 投影、宿主测试全部随迁；`apps/desktop` 收敛为桌面产品装配包——仅保留 renderer/preload/shared 与 UI 测试，electron-vite 主进程入口指向 `../../host/src/main/index.ts`。本规划 §4 中「未来 `apps/host`」的 headless 宿主如需独立包，届时按 P-08 单独立项；在此之前 `host/` 即宿主层的唯一所在，其 electron 归属由拥有构建与打包的 `apps/desktop` 承载。
 
-【事实】（2026-11-28，1068 B10，用户拍板）客户端形态无关核心提级到仓库根目录 `client-core/`（纯源码目录，与 `host/` 对称）：领域（domain）、端口（ports）、应用服务（application）、BFF API 客户端、协议数据层（harnessRun 协议轮询、workspaceSync 云端同步引擎）。平板/手机/iPad 等未来客户端复用该层 + `packages/harness-*` 协议栈，仅自带各形态的 UI 交互层与适配装配（desktop 的 `runtime/` 即桌面形态的适配装配层，其他形态自带等价物）。client-core 的 IPC 类型词表暂经 desktop 的 `@desktop/shared` 别名解析（与 host 同模式）；独立客户端立项时下沉为共享类型包。
+【事实】（2026-11-28，1068 B10，用户拍板）客户端形态无关核心提级到仓库根目录 `core/`（纯源码目录，与 `host/` 对称）：领域（domain）、端口（ports）、应用服务（application）、BFF API 客户端、协议数据层（harnessRun 协议轮询、workspaceSync 云端同步引擎）。平板/手机/iPad 等未来客户端复用该层 + `packages/harness-*` 协议栈，仅自带各形态的 UI 交互层与适配装配（desktop 的 `runtime/` 即桌面形态的适配装配层，其他形态自带等价物）。core 的 IPC 类型词表暂经 desktop 的 `@desktop/shared` 别名解析（与 host 同模式）；独立客户端立项时下沉为共享类型包。
 
 ## 5. 宿主形态与能力可见性
 

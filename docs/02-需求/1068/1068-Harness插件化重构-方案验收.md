@@ -138,3 +138,12 @@
 | 项目定名 | 根 package.json `name: soforge-harness`（version 0.1.0）+ 项目描述；根 README.md（架构总览/分层契约/多形态接入路径/命令/文档指针） | README.md 入库 |
 
 【约定】「多形态 UI 交互层不影响工程执行」自 B12 起为机械判据（门禁规则 4/5）：新增形态只新建 `apps/<form>/` 与按需的宿主 profile，内核/协议/宿主装配/client-core 一行不改。
+
+## 10. 客户端核心正名与门禁默认态证据（2026-11-28，B13）
+
+用户指令：继续优化架构，client-core 重命名为 core。
+
+| 项 | 内容 | 证据 |
+| --- | --- | --- |
+| 正名 | `client-core/` → `core/`（git mv 保历史）；别名 `@client-core` → `@core`（与 `@host` 对称）；63 处导入 + 5 处配置 + 边界脚本同步 | grep 零残留；typecheck 0 错；24 文件/187 用例全过 |
+| 门禁默认态 | `contract-snapshot.mjs` 默认改为比对（`--check` 语义），覆写基线须显式 `--write`——消除「裸跑门禁误触发改基线」的隐患（B9/B12 两次登记的观察项） | 裸跑输出「快照一致」；`--write` 后基线逐字节不变 |
