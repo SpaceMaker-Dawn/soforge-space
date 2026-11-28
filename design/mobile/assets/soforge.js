@@ -129,9 +129,13 @@
       points: ['断线后明确可用与不可用能力，避免伪离线。', '待同步草稿和设置变更按队列展示。', '重新连接作为唯一主操作，恢复路径短。'],
       mapping: ['offline cache', 'pending sync', 'reconnect']
     },
+    community: {
+      points: ['社区是手机端独立界面，包含广场、档案、通知、我的四个 Tab。', '广场聚合贴吧讨论、社区精选与创作者动态，档案聚焦角色 IP 资产。', '通知与社区个人资料沿用移动端列表和个人中心视觉，全部使用主题语义令牌。'],
+      mapping: ['MobileCommunity', 'CharacterArchive', 'CommunityInbox', 'CreatorProfile']
+    },
     'ai-workspace': {
-      points: ['首页按移动参考图重排品牌欢迎区与底部输入胶囊，右上角提供社区入口。', '首页、输入区与会话抽屉消费三主题语义令牌，中央 SVG 标志随主题切换颜色。', '左侧抽屉复用桌面 WorkspaceRail 的工作区树、会话状态、搜索和账号卡。', '深度思考、智能搜索、附件、语音演示与停止生成均可直接交互演示。'],
-      mapping: ['IRONCORE / NEXUS / DAYLIGHT theme', 'WorkspaceRail', 'RailAccountCard', 'MobileComposer']
+      points: ['首页按移动参考图重排品牌欢迎区与底部输入胶囊，右上角社区按钮进入手机端社区。', '首页、输入区与会话抽屉消费三主题语义令牌，中央 SVG 标志随主题切换颜色。', '左侧抽屉复用桌面 WorkspaceRail 的工作区树、会话状态、搜索和账号卡。', '深度思考、智能搜索、附件、语音演示与停止生成均可直接交互演示。'],
+      mapping: ['IRONCORE / NEXUS / DAYLIGHT theme', 'WorkspaceRail', 'RailAccountCard', 'MobileComposer', 'MobileCommunity']
     }
   };
 
@@ -336,6 +340,36 @@
     send.classList.toggle('is-empty', !input.value.trim() && !screen._aiGenerating);
   }
 
+  function updateAICount(screen, value) {
+    const output = screen.querySelector('[data-ai-count]');
+    const decrease = screen.querySelector('[data-action="ai-count-down"]');
+    const increase = screen.querySelector('[data-action="ai-count-up"]');
+    const count = Math.max(1, Math.min(4, Number(value) || 1));
+    output.value = String(count);
+    output.textContent = String(count);
+    decrease.disabled = count <= 1;
+    increase.disabled = count >= 4;
+  }
+
+  function setAIAdvanced(screen, open) {
+    const panel = screen.querySelector('[data-ai-advanced]');
+    const toggle = screen.querySelector('[data-action="ai-advanced"]');
+    panel.hidden = !open;
+    toggle.classList.toggle('is-active', open);
+    toggle.setAttribute('aria-expanded', String(open));
+  }
+
+  function resetAIComposerControls(screen) {
+    screen.querySelector('[data-ai-skill]').value = 't2i';
+    screen.querySelector('[data-ai-ratio]').value = '3:4';
+    updateAICount(screen, 4);
+    setAIAdvanced(screen, false);
+    screen.querySelector('[data-ai-seed]').value = '824619037';
+    screen.querySelector('[data-ai-steps]').value = '28';
+    screen.querySelector('[data-ai-cfg]').value = '6.5';
+    screen.querySelector('[data-ai-negative]').value = '';
+  }
+
   function resetAISendButton(screen) {
     const send = screen.querySelector('[data-action="ai-send"]');
     if (!send) return;
@@ -343,8 +377,8 @@
     send.setAttribute('aria-label', '发送消息');
     const sendIcon = send.querySelector('.ai-send-icon');
     const stopIcon = send.querySelector('.ai-stop-icon');
-    if (sendIcon) sendIcon.hidden = false;
-    if (stopIcon) stopIcon.hidden = true;
+    if (sendIcon) sendIcon.toggleAttribute('hidden', false);
+    if (stopIcon) stopIcon.toggleAttribute('hidden', true);
     updateAISendState(screen);
   }
 
@@ -449,6 +483,7 @@
     });
     const attachment = screen.querySelector('[data-ai-attachment]');
     attachment.hidden = true;
+    resetAIComposerControls(screen);
     const drawer = screen.querySelector('[data-ai-drawer]');
     if (!drawer.hidden) closeAIDrawer(screen);
     const search = screen.querySelector('[data-ai-session-search]');
@@ -469,13 +504,15 @@
     const status = turn.querySelector('.ai-status');
     const answer = turn.querySelector('.ai-answer');
     const send = screen.querySelector('[data-action="ai-send"]');
-    const sendIcon = send.querySelector('.ai-send-icon');
-    const stopIcon = send.querySelector('.ai-stop-icon');
     const statusText = status.querySelector('span');
     const statusIcon = status.querySelector('use');
+    const assistantState = turn.querySelector('[data-ai-assistant-state]');
+    const resultNote = turn.querySelector('[data-ai-result-note]');
     status.classList.remove('is-thinking');
     statusIcon.setAttribute('href', stopped ? '#i-clock' : '#i-check-circle');
     statusText.textContent = stopped ? '已停止生成' : '回答已生成';
+    assistantState.textContent = stopped ? '已停止 · 等待继续输入' : '已回答 · 工作区上下文已应用';
+    resultNote.textContent = stopped ? 'WORKSPACE CONTEXT · 已停止' : 'WORKSPACE CONTEXT · 已应用';
     const paragraph = document.createElement('p');
     paragraph.textContent = stopped
       ? '已停止。你可以继续补充信息后重新发送。'
@@ -503,53 +540,31 @@
 
     const deep = screen.querySelector('[data-ai-mode="deep"]').classList.contains('is-active');
     const search = screen.querySelector('[data-ai-mode="search"]').classList.contains('is-active');
+    const skillSelect = screen.querySelector('[data-ai-skill]');
+    const ratioSelect = screen.querySelector('[data-ai-ratio]');
+    const count = screen.querySelector('[data-ai-count]').textContent;
     const conversation = screen.querySelector('[data-ai-conversation]');
     const demoTurn = conversation.querySelector('.ai-demo-turn');
     if (demoTurn) demoTurn.hidden = true;
 
     const turn = document.createElement('div');
     turn.className = 'ai-dynamic-turn';
-    const user = document.createElement('div');
-    user.className = 'ai-user-message';
-    const userText = document.createElement('p');
-    userText.textContent = text;
-    user.append(userText);
+    const user = screen.querySelector('[data-ai-user-template]').content.firstElementChild.cloneNode(true);
+    user.querySelector('[data-ai-user-text]').textContent = text;
+    user.querySelector('[data-ai-user-time]').textContent = new Intl.DateTimeFormat('zh-CN', {
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false
+    }).format(new Date());
 
-    const assistant = document.createElement('article');
-    assistant.className = 'ai-assistant-message';
-    const meta = document.createElement('div');
-    meta.className = 'ai-assistant-meta';
-    const avatar = document.createElement('span');
-    avatar.className = 'ai-assistant-avatar';
-    const avatarSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    avatarSvg.setAttribute('class', 'ai-logo');
-    avatarSvg.setAttribute('aria-hidden', 'true');
-    const avatarUse = document.createElementNS('http://www.w3.org/2000/svg', 'use');
-    avatarUse.setAttribute('href', '#i-soforge-logo');
-    avatarSvg.append(avatarUse);
-    avatar.append(avatarSvg);
-    const metaCopy = document.createElement('span');
-    const metaName = document.createElement('b');
-    metaName.textContent = 'SoForge';
-    const metaRole = document.createElement('small');
-    metaRole.textContent = '工作区助手';
-    metaCopy.append(metaName, metaRole);
-    meta.append(avatar, metaCopy);
-
-    const status = document.createElement('div');
-    status.className = 'ai-status is-thinking';
-    const statusSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    statusSvg.setAttribute('class', 'icon');
-    const statusUse = document.createElementNS('http://www.w3.org/2000/svg', 'use');
-    statusUse.setAttribute('href', deep ? '#i-sparkles' : '#i-sync');
-    statusSvg.append(statusUse);
-    const statusText = document.createElement('span');
-    statusText.textContent = deep && search ? '深度思考并搜索工作区…' : deep ? '深度思考中…' : search ? '正在搜索工作区资料…' : '正在组织回答…';
-    status.append(statusSvg, statusText);
-
-    const answer = document.createElement('div');
-    answer.className = 'ai-answer';
-    assistant.append(meta, status, answer);
+    const assistant = screen.querySelector('[data-ai-assistant-template]').content.firstElementChild.cloneNode(true);
+    assistant.querySelector('[data-ai-skill-param]').textContent = skillSelect.selectedOptions[0]?.textContent || '文生图';
+    assistant.querySelector('[data-ai-ratio-param]').textContent = ratioSelect.value;
+    assistant.querySelector('[data-ai-count-param]').textContent = `${count} 张`;
+    const thinkingText = deep && search ? '深度思考并搜索工作区…' : deep ? '深度思考中…' : search ? '正在搜索工作区资料…' : '正在组织回答…';
+    assistant.querySelector('[data-ai-assistant-state]').textContent = thinkingText;
+    assistant.querySelector('[data-ai-status-text]').textContent = thinkingText;
+    assistant.querySelector('.ai-status use').setAttribute('href', deep ? '#i-sparkles' : '#i-sync');
     turn.append(user, assistant);
     conversation.append(turn);
 
@@ -563,8 +578,8 @@
     send.classList.remove('is-empty');
     send.classList.add('is-generating');
     send.setAttribute('aria-label', '停止生成');
-    send.querySelector('.ai-send-icon').hidden = true;
-    send.querySelector('.ai-stop-icon').hidden = false;
+    send.querySelector('.ai-send-icon').toggleAttribute('hidden', true);
+    send.querySelector('.ai-stop-icon').toggleAttribute('hidden', false);
     scrollAIToLatest(screen);
     screen._aiResponseTimer = setTimeout(() => finishAIResponse(screen, turn), 1200);
   }
@@ -620,6 +635,20 @@
     if (action === 'ai-new') {
       resetAIWorkspace(screen);
       showToast('已开启新对话');
+      return;
+    }
+    if (action === 'ai-count-down' || action === 'ai-count-up') {
+      const current = Number(screen.querySelector('[data-ai-count]').textContent);
+      updateAICount(screen, current + (action === 'ai-count-up' ? 1 : -1));
+      return;
+    }
+    if (action === 'ai-advanced') {
+      const panel = screen.querySelector('[data-ai-advanced]');
+      setAIAdvanced(screen, panel.hidden);
+      return;
+    }
+    if (action === 'ai-copy-user') {
+      showToast('提示词已复制');
       return;
     }
     if (action === 'ai-session') {
@@ -780,12 +809,17 @@
     }
     if (target.dataset.tab) {
       const screen = activeScreenFrom(target);
-      screen.querySelectorAll('[data-tab]').forEach((button) => button.classList.toggle('is-active', button === target));
+      screen.querySelectorAll('[data-tab]').forEach((button) => {
+        const active = button === target;
+        button.classList.toggle('is-active', active);
+        if (button.getAttribute('role') === 'tab') button.setAttribute('aria-selected', String(active));
+      });
       screen.querySelectorAll('[data-panel]').forEach((panel) => {
         const active = panel.dataset.panel === target.dataset.tab;
         panel.classList.toggle('is-active', active);
         panel.hidden = !active;
       });
+      if (target.closest('.community-nav')) screen.querySelector('.community-scroll')?.scrollTo({ top: 0 });
       return;
     }
     if (target.dataset.archiveStage) {
@@ -886,6 +920,14 @@
       const accountMenu = activeScreen?.querySelector('[data-ai-account-menu]');
       if (accountMenu && !accountMenu.hidden) {
         closeAIAccountMenu(activeScreen);
+        return;
+      }
+      const advancedPanel = activeScreen?.querySelector('[data-ai-advanced]');
+      const advancedToggle = activeScreen?.querySelector('[data-action="ai-advanced"]');
+      if (advancedPanel && !advancedPanel.hidden) {
+        event.preventDefault();
+        setAIAdvanced(activeScreen, false);
+        advancedToggle?.focus();
         return;
       }
       document.querySelectorAll('.app-screen.is-active .sheet-backdrop, .app-screen.is-active .lightbox').forEach((overlay) => {

@@ -5,6 +5,7 @@
   const $ = (selector, root = document) => root.querySelector(selector)
   const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector))
   const hidden = (element, value) => { if (element) element.hidden = value }
+  const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char])
 
   const PREVIEWS = {
     boot: ['00', '启动 · 冷启动与依赖检查', '恢复安全存储、登录态、SQLite 会话索引，再探测本地生成引擎。'],
@@ -15,7 +16,7 @@
     menu: ['05', '工作区菜单 · 置顶 / 编辑 / 封存', '菜单从工作区行定位；默认工作区不可封存。'],
     advanced: ['06', '高级参数 · 分段采样', '档案技能按主视觉、三视图、解构图分别配置采样与提示词。'],
     settings: ['07', '设置中心 · 账号与偏好', '八个内置设置分组；扩展仍可贡献设置导航与面板。'],
-    skills: ['08', '技能 · 内置与自定义工作流', '内置技能可编辑提示词和采样默认值；自定义技能从工作流 JSON 导入。'],
+    skills: ['08', '技能 · ComfyUI 与大模型文本', '统一管理图片技能与文本技能；AI Harness 智能体扩展按权限调用。'],
     plugins: ['09', '扩展 · 加载状态与安全边界', '管理本地扩展目录、界面壳、重载与重新扫描，失败扩展保留诊断信息。'],
     managed: ['10', '连接设置 · 托管引擎', '连接已有 ComfyUI，或配置安装目录、Python、端口、模型路径并启停进程。'],
     upload: ['11', '上传档案 · 投稿表单', '提交主视觉、作品信息、工作流 JSON、三视图与解构图。'],
@@ -30,16 +31,27 @@
     recovery: ['20', '恢复码 · 安全保存', '展示绑定后恢复码，可复制并由用户确认已安全保存。'],
     membership: ['21', '会员提示 · 许可与设备校验', '无权限、许可到期、设备校验失败或离线时提供统一提示。'],
     safeMode: ['22', '安全模式 · 扩展暂停', '全局横幅提示扩展暂停，并允许以正常模式重新启动。'],
+    models: ['23', 'AI 模型 · 三类提供方', 'OpenAI 兼容、Ollama 与 llama.cpp 共用模型注册表；密钥只显示安全状态。'],
+    characterBrief: ['24', 'IP 角色创作 · 智能体简报', 'Harness 扩展编排文本创作、文生图、参考图编辑与角色档案技能。'],
+    characterProfile: ['25', 'IP 角色档案 · 技能执行轨迹', '文本与图片技能独立记录；主视觉、三视图和解构图保留部分结果。'],
+    characterPartial: ['26', '角色创作 · 部分失败', '三视图失败时保留完整文本和主视觉，可仅重试失败阶段。'],
+    characterPrivacy: ['27', '在线外发 · 数据范围确认', '发送角色材料前展示目标提供方、模型与材料范围；本地回环不触发此提示。'],
   }
 
   const MODES = { t2i: ['文生图', '3:4', 4], edit: ['参考图编辑', '16:9', 4], archive: ['角色档案', '9:16', 3] }
   const RATIOS = ['1:1', '2:3', '3:2', '3:4', '4:3', '9:16', '16:9', '21:9']
   const RESOLUTIONS = { '1:1': '1024 × 1024', '2:3': '840 × 1256', '3:2': '1256 × 840', '3:4': '888 × 1184', '4:3': '1184 × 888', '9:16': '768 × 1368', '16:9': '1368 × 768', '21:9': '1568 × 672' }
-  const SETTINGS_LABELS = { profile: '个人资料', general: '通用', appearance: '主题外观', skills: '技能', connection: '连接设置', shortcuts: '快捷键', plugins: '扩展', about: '关于' }
+  const SETTINGS_LABELS = { profile: '个人资料', general: '通用', appearance: '主题外观', models: 'AI 模型', skills: '技能', connection: '连接设置', shortcuts: '快捷键', plugins: '扩展', about: '关于' }
   const LANGUAGES = { '简体中文': 'zh-CN', '繁體中文': 'zh-TW', English: 'en-US', '日本語': 'ja-JP', '한국어': 'ko-KR', Deutsch: 'de-DE' }
   const THEMES = { ironcore: 'IRONCORE', nexus: 'NEXUS', daylight: '亮色晨曦' }
   const DEFAULT_ENDPOINT = 'http://127.0.0.1:8188'
   const DEFAULT_PROMPT = '描述角色、服饰、材质与光影，生成概念图…'
+  const SKILL_DETAILS = {
+    t2i: { title: '文生图', kind: 'ComfyUI', boundary: '工作流受保护', icon: '#i-image', description: '描述主体、服饰、材质与光影，生成单阶段概念图。' },
+    edit: { title: '参考图编辑', kind: 'ComfyUI', boundary: '图片引用受保护', icon: '#i-ws-paperclip', description: '保留参考图结构与角色特征，按指令完成局部调整。' },
+    archive: { title: '角色档案', kind: 'ComfyUI', boundary: '阶段任务受保护', icon: '#i-layers', description: '编排主视觉、三视图与解构图，每阶段独立确认和记录。' },
+    text: { title: '通用文本创作', kind: 'LLM 文本', boundary: '模型路由受保护', icon: '#i-sparkles', description: '为智能体扩展提供构思、结构化档案、局部重写与图片提示词能力。' },
+  }
   const EDIT_PROMPT = '将参考图的装甲改为黑金蚀刻配色，保留白色马尾与绯红长袍，背景换成雨夜机库。'
   const ARCHIVE_PROMPT = '为「赤霄·零式」生成角色档案：白发动能装甲女武士，绯红破损长袍，黑金机械义体，太刀与雨夜机库；主视觉、三视图、解构图保持同一角色设定。'
   const RESULT_PROMPT = '白发动能装甲女武士，绯红破损长袍与黑金机械义体，手持能量太刀，站姿全身像，雨夜机库背景，电影级逆光，概念设定图。'
@@ -53,6 +65,11 @@
     menu: { base: 'archive', workspaceMenu: true },
     advanced: { base: 'archive', advanced: true },
     settings: { settings: true, section: 'profile' },
+    models: { settings: true, section: 'models' },
+    characterBrief: { panel: 'characterBrief', session: 'crimson', crumb: 'CREATE / IP CHARACTER / BRIEF', title: 'IP 角色创作', windowSession: '赤霄 · 角色设定', panelMode: 'character', mode: 't2i', ratio: '3:4', count: 1 },
+    characterProfile: { panel: 'characterProfile', session: 'crimson', crumb: 'CREATE / IP CHARACTER / PROFILE', title: 'IP 角色档案', windowSession: '赤霄 · 角色档案', panelMode: 'character', mode: 't2i', ratio: '3:4', count: 1 },
+    characterPartial: { panel: 'characterProfile', session: 'crimson', crumb: 'CREATE / IP CHARACTER / PARTIAL', title: 'IP 角色档案', windowSession: '赤霄 · 角色档案', panelMode: 'character', mode: 't2i', ratio: '3:4', count: 1, characterPartial: true },
+    characterPrivacy: { panel: 'characterBrief', session: 'crimson', crumb: 'CREATE / IP CHARACTER / PRIVACY', title: 'IP 角色创作', windowSession: '赤霄 · 角色设定', panelMode: 'character', mode: 't2i', ratio: '3:4', count: 1, characterPrivacy: true },
     skills: { settings: true, section: 'skills' },
     plugins: { settings: true, section: 'plugins' },
     managed: { settings: true, section: 'connection', managed: true },
@@ -90,6 +107,23 @@
       { src: 'assets/images/turnaround.jpg', caption: '三视图 · 02', alt: '赤霄·零式三视图' },
       { src: 'assets/images/breakdown.jpg', caption: '解构图 · 03', alt: '赤霄·零式解构图' },
     ],
+  }
+
+  const CHARACTER_FIELD_LABELS = {
+    name: '角色名字', aliases: '别名 / 称号', identity: '身份定位', personality: '性格',
+    background: '背景故事', worldview: '世界观', motivation: '核心动机', speechStyle: '说话风格', visualTraits: '视觉特征',
+  }
+
+  const characterProfile = {
+    name: '赤霄 · 零式',
+    aliases: '零式、绯色行者',
+    identity: '守护旧城区边界的前机甲调查员，持有家传能量太刀。',
+    personality: '克制、克制中带锋利。对弱者保持距离，却会替陌生人挡住致命一击。',
+    background: '在雨夜机库事故中失去导师，带着被封印的义体离开第七区。她一直寻找事故真相，也害怕重新唤醒武器核心。',
+    worldview: '近未来东方都市。财团控制能源，街区以旧机库和黑市义体维持运转；人物命运围绕“记忆是否属于自己”展开。',
+    motivation: '查清导师失踪的真相，并决定是否摧毁会吞噬记忆的零式核心。',
+    speechStyle: '短句、冷静，偶尔用旧军用手册里的术语。承诺之前会先观察对方。',
+    visualTraits: '白色长发、绯红破损长袍、黑金机械义体、能量太刀、雨夜机库。',
   }
 
   const appWindow = $('#appWindow')
@@ -136,12 +170,20 @@
   let toastTimer = 0
   let lightboxGallery = GALLERIES.result
   let lightboxIndex = 0
+  let lightboxTrigger = null
   let standardFields = null
   let settingsReturnView = 'archive'
   let engineMode = 'attach'
   let loginPanel = 'qrcode'
   let qrTimer = 0
   let railWidth = 292
+  let activeProvider = 'online'
+  let llamaSecretSaved = false
+  let characterStep = 'brief'
+  let activeSkill = 't2i'
+  let characterXianxia = false
+  let characterSaved = false
+  let characterPrivacyAccepted = false
 
   function showToast(message) {
     if (!message) return
@@ -286,6 +328,7 @@
     hidden(signinScreen, true)
     hidden(settingsScreen, true)
     hidden(workspaceMain, false)
+    hidden(composer, Boolean(base.panelMode))
     hidden($('#safeModeBanner'), true)
     workspaceMain.removeAttribute('aria-hidden')
     $('#windowCrumb').textContent = '工作台'
@@ -408,6 +451,196 @@
     }, 1000)
   }
 
+  function setAiProvider(provider) {
+    activeProvider = ['online', 'ollama', 'llama'].includes(provider) ? provider : 'online'
+    $$('[data-ai-provider-tab]').forEach((button) => {
+      const active = button.dataset.aiProviderTab === activeProvider
+      button.classList.toggle('is-active', active)
+      button.setAttribute('aria-selected', String(active))
+      button.tabIndex = active ? 0 : -1
+    })
+    $$('[data-ai-provider-panel]').forEach((panel) => hidden(panel, panel.dataset.aiProviderPanel !== activeProvider))
+    const status = {
+      online: ['OPENAI COMPATIBLE', 'ONLINE', '已安全保存', '42'],
+      ollama: ['OLLAMA / LOCAL', 'ONLINE', '本机无需密钥', '18'],
+      llama: ['LLAMA.CPP / LOCAL', 'OFFLINE', llamaSecretSaved ? '已安全保存' : '本机无需密钥', '—'],
+    }[activeProvider]
+    $('#aiProtocol').textContent = status[0]
+    $('#aiConnectionState').textContent = status[1]
+    $('#aiConnectionState').classList.toggle('is-offline', status[1] === 'OFFLINE')
+    $('#aiSecretState').textContent = status[2]
+    $('#aiLatency').textContent = status[3]
+    hidden($('#aiLocalBoundary'), activeProvider === 'online')
+    hidden($('#aiOnlineBoundary'), activeProvider !== 'online')
+    const models = {
+      online: ['forge-text-large', 'forge-text-fast'],
+      ollama: ['qwen3:14b', 'llama3.2:latest'],
+      llama: ['local-chat.gguf', 'local-reasoner.gguf'],
+    }[activeProvider]
+    $$('[data-ai-model-name]').forEach((element, index) => {
+      element.textContent = models[index]
+      const row = element.closest('.ai-model-row')
+      $('.ui-switch', row)?.setAttribute('aria-label', `启用 ${models[index]}`)
+    })
+    $$('[data-model-default]').forEach((select) => {
+      const previous = select.value
+      select.innerHTML = models.map((model) => `<option value="${escapeHtml(model)}">${activeProvider === 'online' && select.dataset.modelDefault === 'profile' && model === 'forge-text-fast' ? 'forge-text-fast · 兼容模式' : escapeHtml(model)}</option>`).join('')
+      select.value = models.includes(previous) ? previous : models[0]
+      select.disabled = activeProvider === 'llama'
+    })
+    $('#aiRoutingNote').textContent = activeProvider === 'llama'
+      ? '当前提供方未通过检测，暂不可设为默认；检测成功后再选择。'
+      : '三个用途可指向同一模型；未通过检测的模型不能设为默认。'
+  }
+
+  function validateAiEndpoint() {
+    const panel = $(`[data-ai-provider-panel="${activeProvider}"]`)
+    const input = $('[data-ai-endpoint]', panel)
+    const error = $('[data-ai-endpoint-error]', panel)
+    if (!input || !error) return true
+    const raw = input.value.trim()
+    let valid = false
+    try {
+      const url = new URL(raw)
+      valid = ['http:', 'https:'].includes(url.protocol) && Boolean(url.hostname) && !url.username && !url.password
+      if (activeProvider !== 'online') valid = valid && url.hostname === '127.0.0.1'
+    } catch { valid = false }
+    input.setAttribute('aria-invalid', String(!valid))
+    input.closest('.ui-control')?.classList.toggle('is-invalid', !valid)
+    error.hidden = valid
+    return valid
+  }
+
+  function saveAiProvider() {
+    if (!validateAiEndpoint()) { showToast('请先修正模型服务地址'); return }
+    const panel = $(`[data-ai-provider-panel="${activeProvider}"]`)
+    const name = $('input[id$="Name"]', panel)?.value.trim()
+    const keyInput = activeProvider === 'online' ? $('#aiOnlineKey') : activeProvider === 'llama' ? $('#aiLlamaKey') : null
+    if (activeProvider === 'llama' && keyInput?.value.trim()) llamaSecretSaved = true
+    if (keyInput?.value) keyInput.value = ''
+    const state = activeProvider === 'online' ? '密钥状态已保留 · 提供方已保存' : activeProvider === 'ollama' ? '本机 Ollama 配置已保存' : '本机 llama.cpp 配置已保存'
+    $('#aiSecretState').textContent = activeProvider === 'online' || (activeProvider === 'llama' && llamaSecretSaved) ? '已安全保存' : '本机无需密钥'
+    showToast(name ? `${name} · ${state}` : state)
+  }
+
+  function testAiProvider() {
+    if (!validateAiEndpoint()) { showToast('请先修正模型服务地址'); return }
+    const button = $('#aiTestConnection')
+    const original = button.innerHTML
+    button.disabled = true
+    button.innerHTML = '<svg class="icon"><use href="#i-refresh"/></svg>检测中…'
+    $('#aiConnectionState').textContent = 'TESTING'
+    setTimeout(() => {
+      button.disabled = false
+      button.innerHTML = original
+      const online = activeProvider !== 'llama'
+      $('#aiConnectionState').textContent = online ? 'ONLINE' : 'OFFLINE'
+      $('#aiConnectionState').classList.toggle('is-offline', !online)
+      $('#aiLatency').textContent = online ? (activeProvider === 'online' ? '42' : '18') : '—'
+      showToast(online ? '连接成功 · 已发现可用模型' : '无法连接 llama.cpp · 请确认本机服务已启动')
+    }, 650)
+  }
+
+  function setCharacterStep(step) {
+    characterStep = step === 'profile' ? 'profile' : 'brief'
+    $$('[data-character-step]').forEach((button) => {
+      const active = button.dataset.characterStep === characterStep
+      button.classList.toggle('is-active', active)
+      button.setAttribute('aria-current', active ? 'step' : 'false')
+    })
+    hidden($('[data-panel="characterBrief"]'), characterStep !== 'brief')
+    hidden($('[data-panel="characterProfile"]'), characterStep !== 'profile')
+    $('#windowSession').textContent = characterStep === 'profile' ? '赤霄 · 角色档案' : '赤霄 · 角色设定'
+    stageTitle.textContent = characterStep === 'profile' ? 'IP 角色档案' : 'IP 角色创作'
+    stageCrumb.textContent = characterStep === 'profile' ? 'CREATE / IP CHARACTER / PROFILE' : 'CREATE / IP CHARACTER / BRIEF'
+    if (characterStep === 'profile') renderCharacterProfile()
+  }
+
+  function setCharacterWorldview(value) {
+    characterXianxia = value === 'xianxia'
+    hidden($('#characterXianxiaFields'), !characterXianxia)
+    $('#characterWorldview').value = characterXianxia ? 'xianxia' : 'near-future'
+    $('#characterBriefHint').textContent = characterXianxia
+      ? '修仙设定已展开：境界、修行体系与势力将进入本次生成。'
+      : '近未来设定：修仙专属字段不会提交给模型。'
+  }
+
+  function renderCharacterProfile() {
+    const root = $('#characterProfileFields')
+    if (!root) return
+    root.innerHTML = Object.entries(characterProfile).map(([field, value]) => {
+      const labels = CHARACTER_FIELD_LABELS
+      const long = ['personality', 'background', 'worldview', 'motivation', 'visualTraits'].includes(field)
+      return `<div class="character-field${long ? ' is-wide' : ''}"><div class="character-field-label"><label for="character-${field}">${labels[field]}</label><button type="button" data-character-regenerate="${field}" aria-label="重写${labels[field]}"><svg class="icon"><use href="#i-refresh"/></svg>重写</button></div>${long
+        ? `<textarea id="character-${field}" data-character-field="${field}" rows="3">${escapeHtml(value)}</textarea>`
+        : `<input id="character-${field}" data-character-field="${field}" value="${escapeHtml(value)}">`}</div>`
+    }).join('')
+    root.querySelectorAll('[data-character-field]').forEach((input) => input.addEventListener('input', () => {
+      characterProfile[input.dataset.characterField] = input.value
+      characterSaved = false
+      $('#characterSaveState').textContent = '有未保存修改'
+    }))
+  }
+
+  function startCharacterGeneration() {
+    const name = $('#characterNameHint').value.trim()
+    const idea = $('#characterIdea').value.trim()
+    if (!name || !idea) { showToast('请填写角色名字草案与核心设定'); return }
+    characterProfile.name = name
+    if (characterPrivacyAccepted) {
+      characterSaved = true
+      setCharacterStep('profile')
+      showToast('Harness 已创建角色创作任务 · 文本技能完成')
+      return
+    }
+    characterPrivacyAccepted = true
+    showToast('已确认文本技能外发范围 · 再次点击生成以继续')
+    $('#characterGenerate').innerHTML = '<svg class="icon"><use href="#i-sparkles"/></svg>确认并生成档案'
+    $('#characterPrivacyInline').hidden = false
+  }
+
+  function renderCharacterState(view) {
+    const base = VIEWS[view] || {}
+    const briefView = view === 'characterBrief' || view === 'characterPrivacy'
+    characterPrivacyAccepted = Boolean(base.characterPrivacy)
+    characterSaved = true
+    hidden($('#characterPrivacyInline'), !base.characterPrivacy)
+    const partial = Boolean(base.characterPartial)
+    hidden($('#characterPartialBanner'), !partial)
+    hidden($('#characterTurnaroundSuccess'), partial)
+    hidden($('#characterTurnaroundFailure'), !partial)
+    const retry = $('#characterRetryFailed')
+    if (retry) retry.hidden = !partial
+    const continueButton = $('#characterContinueArchive')
+    if (continueButton) continueButton.hidden = partial
+    $('#characterSaveState').textContent = '已保存 · 当前账号'
+    setCharacterStep(briefView ? 'brief' : 'profile')
+    if (briefView) {
+      setCharacterWorldview(characterXianxia ? 'xianxia' : 'near-future')
+      $('#characterPrivacyInline').hidden = !base.characterPrivacy
+      $('#characterGenerate').innerHTML = `<svg class="icon"><use href="#i-sparkles"/></svg>${characterPrivacyAccepted ? '确认并生成档案' : '生成角色档案'}`
+    }
+  }
+
+  function selectSkill(id) {
+    const detail = SKILL_DETAILS[id]
+    if (!detail) return
+    activeSkill = id
+    $$('[data-skill-select]').forEach((button) => {
+      const selected = button.dataset.skillSelect === id
+      button.closest('.skills-item').classList.toggle('is-active', selected)
+      button.setAttribute('aria-pressed', String(selected))
+    })
+    $$('[data-skill-detail]').forEach((panel) => hidden(panel, panel.dataset.skillDetail !== id))
+    $('#skillDetailTitle').textContent = detail.title
+    $('#skillDetailKind').textContent = detail.kind
+    $('#skillDetailBoundary').textContent = detail.boundary
+    $('#skillDetailIcon').setAttribute('href', detail.icon)
+    $('#skillDetailDescription').textContent = detail.description
+    $('#skillDetailSwitch').setAttribute('aria-label', `启用${detail.title}`)
+    $('#skillDetailTest').textContent = id === 'text' ? '测试文本模型' : '测试技能'
+  }
+
   function setSettingsSection(name) {
     const next = SETTINGS_LABELS[name] ? name : 'profile'
     $$('[data-settings-nav]').forEach((button) => {
@@ -417,6 +650,9 @@
     })
     $$('[data-settings-panel]').forEach((panel) => hidden(panel, panel.dataset.settingsPanel !== next))
     $('.settings-inner').classList.toggle('is-skills', next === 'skills')
+    $('.settings-inner').classList.toggle('is-models', next === 'models')
+    if (next === 'models') setAiProvider(activeProvider)
+    if (next === 'skills') selectSkill(activeSkill)
     $('#windowSession').textContent = SETTINGS_LABELS[next]
     settingsContent.scrollTop = 0
     if (next === 'connection' && VIEWS[currentView]?.managed) setEngineMode('managed')
@@ -545,7 +781,8 @@
     $('#lightboxCounter').textContent = `${String(lightboxIndex + 1).padStart(2, '0')} / ${String(lightboxGallery.length).padStart(2, '0')}`
   }
 
-  function openLightbox(index = 0, gallery = 'result') {
+  function openLightbox(index = 0, gallery = 'result', trigger = null) {
+    lightboxTrigger = trigger
     lightboxGallery = GALLERIES[gallery] || GALLERIES.result
     lightboxIndex = Math.max(0, Math.min(lightboxGallery.length - 1, index))
     renderLightbox()
@@ -560,6 +797,7 @@
     lightbox.setAttribute('aria-hidden', 'true')
     hidden(lightbox, true)
     if (currentView === 'lightbox') applyView('result')
+    else if (lightboxTrigger?.isConnected) lightboxTrigger.focus({ preventScroll: true })
   }
 
   function applyView(view, options = {}) {
@@ -576,6 +814,7 @@
     setPreview(view)
     const config = VIEWS[view]
     if (config.base || config.panel) renderBase(config.base || config.panel)
+    if (config.panelMode) renderCharacterState(view)
     if (config.boot) renderBoot()
     if (config.settings) renderSettings(config.section)
     if (config.signin) renderSignin(config.login)
@@ -624,6 +863,13 @@
     $('#settingsLanguageTrigger')?.setAttribute('aria-expanded', 'false')
   }
 
+  appWindow.addEventListener('keydown', (event) => {
+    const trigger = event.target.closest('[data-open-lightbox]')
+    if (!trigger || !['Enter', ' '].includes(event.key)) return
+    event.preventDefault()
+    trigger.click()
+  })
+
   appWindow.addEventListener('click', (event) => {
     const target = event.target.closest('button, [data-open-lightbox], [data-close-lightbox], [data-settings-back]')
     if (!target) return
@@ -637,7 +883,7 @@
       } else applyView(view)
       return
     }
-    if (target.matches('[data-open-lightbox]')) { openLightbox(Number(target.dataset.openLightbox), currentBase === 'archive' ? 'archive' : 'result'); return }
+    if (target.matches('[data-open-lightbox]')) { openLightbox(Number(target.dataset.openLightbox), currentBase === 'archive' || currentView.startsWith('character') ? 'archive' : 'result', target); return }
     if (target.matches('[data-close-lightbox]')) { closeLightbox(); return }
     if (target.matches('[data-close-overlay]')) { closeOverlay(); return }
     if (target.matches('[data-settings-back]')) { applyView(settingsReturnView); return }
@@ -646,6 +892,19 @@
     if (target.matches('[data-settings-reset]')) { $('#settingsEndpoint').value = ''; saveEndpoint(); return }
     if (target.matches('[data-settings-theme]')) { applyTheme(target.dataset.settingsTheme); return }
     if (target.matches('[data-engine-mode]')) { setEngineMode(target.dataset.engineMode); return }
+    if (target.matches('[data-ai-provider-tab]')) { setAiProvider(target.dataset.aiProviderTab); return }
+    if (target.matches('[data-ai-validate]')) { showToast(validateAiEndpoint() ? '地址格式有效 · 尚未发送网络请求' : '地址不符合提供方规则'); return }
+    if (target.matches('#aiTestConnection')) { testAiProvider(); return }
+    if (target.matches('[data-ai-save]')) { saveAiProvider(); return }
+    if (target.matches('[data-skill-select]')) { selectSkill(target.dataset.skillSelect); return }
+    if (target.matches('#skillDetailSave')) { showToast(`${SKILL_DETAILS[activeSkill].title}设置已保存`); return }
+    if (target.matches('#skillDetailTest')) { showToast(activeSkill === 'text' ? '文本模型协议检测通过 · 未执行生成' : 'ComfyUI 工作流检测通过 · 未执行生成'); return }
+    if (target.matches('[data-character-step]')) { setCharacterStep(target.dataset.characterStep); return }
+    if (target.matches('#characterGenerate')) { startCharacterGeneration(); return }
+    if (target.matches('#characterSave')) { characterSaved = true; $('#characterSaveState').textContent = '已保存 · 当前账号'; showToast('角色档案已保存'); return }
+    if (target.matches('[data-character-regenerate]')) { showToast(`Harness 文本技能已请求重写「${CHARACTER_FIELD_LABELS[target.dataset.characterRegenerate]}」· 其他字段保持不变`); return }
+    if (target.matches('#characterRetryFailed')) { applyView('characterProfile'); showToast('Harness 已创建仅针对三视图的技能子任务'); return }
+    if (target.matches('#characterContinueArchive')) { applyView('characterPartial'); showToast('Harness 三视图子任务失败 · 已保留文本与成功图片'); return }
     if (target.matches('[data-settings-switch], .ui-switch, .login-switch')) { target.classList.toggle('is-on'); target.setAttribute('aria-checked', String(target.classList.contains('is-on'))); return }
     if (target.matches('[data-toggle-workspace]')) { setWorkspaceOpen(target.closest('.ws-node'), !target.closest('.ws-node').classList.contains('is-open')); return }
     if (target.matches('[data-open-workspace-menu]')) { openMenu('workspace', target); return }
@@ -691,12 +950,23 @@
 
   $$('.state-btn').forEach((button) => button.addEventListener('click', () => applyView(button.dataset.viewTarget)))
   $$('[data-theme-target]').forEach((button) => button.addEventListener('click', () => applyTheme(button.dataset.themeTarget)))
+  $$('[data-ai-provider-tab]').forEach((button) => button.addEventListener('keydown', (event) => {
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return
+    event.preventDefault()
+    const tabs = $$('[data-ai-provider-tab]')
+    const index = tabs.indexOf(button)
+    const next = event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 : (index + (event.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length
+    setAiProvider(tabs[next].dataset.aiProviderTab)
+    tabs[next].focus()
+  }))
   $$('[data-settings-language]').forEach((button) => button.addEventListener('click', () => {
     applyLanguage(button.dataset.settingsLanguage)
     closeSettingsLanguage()
   }))
   $$('[data-settings-font-size]').forEach((input) => input.addEventListener('change', () => applyFontSize(input.value)))
   $$('[data-settings-nav]').forEach((button) => button.addEventListener('click', () => setSettingsSection(button.dataset.settingsNav)))
+  $('#characterWorldview')?.addEventListener('change', (event) => setCharacterWorldview(event.target.value))
+  $$('[data-model-default]').forEach((select) => select.addEventListener('change', () => showToast(`默认模型已切换为 ${select.value}`)))
   $$('[data-account-theme]').forEach((button) => button.addEventListener('click', () => applyTheme(button.dataset.accountTheme)))
 
   $('#settingsLanguageTrigger')?.addEventListener('click', () => {

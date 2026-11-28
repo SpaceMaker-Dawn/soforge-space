@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>SpaceForge Forge // 桌面工作台设计稿</title>
-  <meta name="description" content="SpaceForge 工作台桌面客户端高保真设计稿：Electron + Cordis + Vue 3 + Tailwind CSS 4。">
+  <meta name="description" content="SpaceForge 工作台桌面客户端高保真设计稿：Electron + React 19 + Vite，覆盖 ComfyUI、AI 模型与 IP 角色创作。">
   <meta name="theme-color" content="#0b0c0f">
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="assets/desktop.css">
@@ -109,6 +109,11 @@
         <button type="button" class="state-btn" data-view-target="recovery"><span>20</span>恢复码</button>
         <button type="button" class="state-btn" data-view-target="membership"><span>21</span>会员提示</button>
         <button type="button" class="state-btn" data-view-target="safeMode"><span>22</span>安全模式</button>
+        <button type="button" class="state-btn" data-view-target="models"><span>23</span>AI 模型</button>
+        <button type="button" class="state-btn" data-view-target="characterBrief"><span>24</span>角色简报</button>
+        <button type="button" class="state-btn" data-view-target="characterProfile"><span>25</span>角色档案</button>
+        <button type="button" class="state-btn" data-view-target="characterPartial"><span>26</span>部分失败</button>
+        <button type="button" class="state-btn" data-view-target="characterPrivacy"><span>27</span>外发确认</button>
       </nav>
 
       <div class="design-tools">
@@ -117,7 +122,7 @@
           <button type="button" class="theme-btn is-active" role="radio" aria-checked="true" data-theme-target="ironcore">IRONCORE</button>
           <button type="button" class="theme-btn" role="radio" aria-checked="false" data-theme-target="daylight" title="DAYLIGHT · 浅色纸面与墨青">亮色晨曦</button>
         </div>
-        <span class="design-spec">1320 × 860 · v0.1.1</span>
+        <span class="design-spec">1320 × 860 · v0.1.0</span>
       </div>
     </header>
 
@@ -132,7 +137,7 @@
       <div class="preview-legend">
         <span><i class="legend-dot legend-dot--cyan"></i>可交互</span>
         <span><i class="legend-dot legend-dot--gold"></i>待确认范围</span>
-        <span>Electron 45 · Cordis 4 · Vue 3.5 · Tailwind 4.3</span>
+        <span>Electron 45 · React 19 · Vite · 静态评审</span>
       </div>
     </div>
 
@@ -290,6 +295,7 @@
                       <div class="welcome-kicker">FORGE CONSOLE // COMFYUI WORKSPACE</div>
                       <h1>把想象，<span class="grad">铸成资产</span></h1>
                       <p>面向 ComfyUI 的生图控制台。选择工作流、写好提示词，并在下方确认调用模式与本地链路状态。</p>
+                      <div class="welcome-actions"><button type="button" class="btn btn-primary" data-view-target="characterBrief"><svg class="icon"><use href="#i-user"/></svg>创作 IP 角色</button><button type="button" class="btn btn-ghost" data-view-target="models" data-settings-section="models"><svg class="icon"><use href="#i-cpu"/></svg>配置 AI 模型</button></div><p class="welcome-actions-note">IP 角色创作由 AI Harness 扩展编排文本技能与 ComfyUI 基础技能。</p>
                       <div class="welcome-tip">
                         <svg class="icon" aria-hidden="true"><use href="#i-ws-pc"/></svg>
                         <span>三个工作流直连 ComfyUI（<code>127.0.0.1:8188</code>），云端通道暂为占位。</span>
@@ -374,7 +380,7 @@
                         </div>
 
                         <div class="shot-grid" style="--shot-ratio: 3 / 4;">
-                          <figure class="shot is-demo-tools" data-open-lightbox="0">
+                          <figure class="shot is-demo-tools" role="button" tabindex="0" data-open-lightbox="0">
                             <img src="assets/images/hero.jpg" alt="赤霄·零式主视觉生成结果">
                             <span class="shot-index">01</span>
                             <div class="shot-tools">
@@ -385,7 +391,7 @@
                             <figcaption class="shot-caption"><span>文生图 · 01</span><span class="state">待归档</span></figcaption>
                           </figure>
 
-                          <figure class="shot" data-open-lightbox="1">
+                          <figure class="shot" role="button" tabindex="0" data-open-lightbox="1">
                             <img src="assets/images/turnaround.jpg" alt="赤霄·零式三视图生成结果">
                             <span class="shot-index">02</span>
                             <div class="shot-tools">
@@ -396,7 +402,7 @@
                             <figcaption class="shot-caption"><span>文生图 · 02</span><span class="state">待归档</span></figcaption>
                           </figure>
 
-                          <figure class="shot is-archived" data-open-lightbox="2">
+                          <figure class="shot is-archived" role="button" tabindex="0" data-open-lightbox="2">
                             <img src="assets/images/breakdown.jpg" alt="赤霄·零式解构图生成结果">
                             <span class="shot-index">03</span>
                             <div class="shot-tools">
@@ -446,7 +452,7 @@
                         </div>
 
                         <div class="shot-grid is-archive" style="--shot-ratio: 9 / 16;">
-                          <figure class="shot shot-main is-archived is-demo-tools" data-open-lightbox="0">
+                          <figure class="shot shot-main is-archived is-demo-tools" role="button" tabindex="0" data-open-lightbox="0">
                             <img src="assets/images/hero.jpg" alt="赤霄·零式主视觉">
                             <span class="shot-index">01</span>
                             <div class="shot-tools">
@@ -458,7 +464,7 @@
                           </figure>
 
                           <div class="shot-stack">
-                            <figure class="shot" data-open-lightbox="1">
+                            <figure class="shot" role="button" tabindex="0" data-open-lightbox="1">
                               <img src="assets/images/turnaround.jpg" alt="赤霄·零式三视图">
                               <span class="shot-index">02</span>
                               <div class="shot-tools">
@@ -469,7 +475,7 @@
                               <figcaption class="shot-caption"><span>三视图 · 02</span><span class="state">待归档</span></figcaption>
                             </figure>
 
-                            <figure class="shot" data-open-lightbox="2">
+                            <figure class="shot" role="button" tabindex="0" data-open-lightbox="2">
                               <img src="assets/images/breakdown.jpg" alt="赤霄·零式解构图">
                               <span class="shot-index">03</span>
                               <div class="shot-tools">
@@ -531,9 +537,125 @@
                       </article>
                     </div>
                   </section>
-                </div>
 
-                <div class="composer-wrap" id="composerWrap">
+                  <section class="stage-panel" data-panel="characterBrief" hidden>
+                    <div class="character-workspace">
+                      <header class="character-flowbar">
+                        <nav class="character-steps" aria-label="角色创作步骤">
+                          <button type="button" class="character-step is-active" data-character-step="brief" aria-current="step"><span>01</span>设定简报</button>
+                          <button type="button" class="character-step" data-character-step="profile" aria-current="false"><span>02</span>角色档案</button>
+                          <button type="button" class="character-step" aria-current="false" data-toast="主视觉完成后可继续三视图与解构图"><span>03</span>角色立绘</button>
+                        </nav>
+                        <span class="character-model-ready"><i></i>forge-text-large · 可用</span>
+                      </header>
+
+                      <div class="character-brief-grid">
+                        <div class="character-form-main">
+                          <section class="character-card">
+                            <header class="character-card-head"><div><span class="settings-eyebrow">CHARACTER // CORE</span><h2>角色核心</h2></div><span class="settings-chip is-quiet">结构化生成</span></header>
+                            <div class="character-form-grid">
+                              <label class="character-field"><span>角色名字草案</span><input id="characterNameHint" value="赤霄 · 零式" maxlength="60" placeholder="名字、代号或暂定名"></label>
+                              <label class="character-field"><span>世界观类型</span><select id="characterWorldview"><option value="near-future">近未来 / 科幻</option><option value="xianxia">修仙</option><option value="fantasy">架空奇幻</option><option value="modern">现代现实</option></select></label>
+                              <label class="character-field is-wide"><span>核心设定</span><textarea id="characterIdea" rows="4" placeholder="角色是谁、身处什么世界、最想做什么，以及最值得记住的矛盾。">守护旧城区边界的前机甲调查员，持有家传能量太刀。导师在雨夜机库事故中失踪，她必须查清真相，又害怕唤醒会吞噬记忆的武器核心。</textarea></label>
+                            </div>
+                          </section>
+
+                          <section class="character-card">
+                            <header class="character-card-head"><div><span class="settings-eyebrow">CHARACTER // VOICE & VISION</span><h2>性格与视觉</h2></div><span class="settings-chip is-quiet">可补充参考约束</span></header>
+                            <div class="character-form-grid">
+                              <label class="character-field"><span>身份定位</span><input value="前机甲调查员 / 旧城区守护者" maxlength="120"></label>
+                              <label class="character-field"><span>核心动机</span><input value="查清导师失踪与零式核心的真相" maxlength="120"></label>
+                              <label class="character-field is-wide"><span>性格与说话风格</span><textarea rows="3">克制、克制中带锋利。说话简短冷静，偶尔引用旧军用手册；承诺之前会先观察对方。</textarea></label>
+                              <label class="character-field is-wide"><span>视觉特征</span><textarea rows="3">白色长发，绯红破损长袍，黑金机械义体，能量太刀；雨夜机库与冷色轮廓光。</textarea></label>
+                              <label class="character-field is-wide"><span>参考约束与补充要求 <em>可选</em></span><textarea rows="2" placeholder="需要保留或避免的设定、参考素材说明、内容边界…"></textarea></label>
+                            </div>
+                          </section>
+
+                          <section class="character-card" id="characterXianxiaFields" hidden>
+                            <header class="character-card-head"><div><span class="settings-eyebrow">WORLDVIEW // XIANXIA</span><h2>修仙设定</h2></div><span class="settings-chip">条件字段</span></header>
+                            <div class="character-form-grid">
+                              <label class="character-field"><span>境界</span><select><option>炼气</option><option>筑基</option><option>金丹</option><option>元婴</option><option>化神</option></select></label>
+                              <label class="character-field"><span>修行体系</span><input value="剑修 / 元神与义体共修" maxlength="120"></label>
+                              <label class="character-field"><span>势力 / 门派</span><input value="旧城区守夜人" maxlength="120"></label>
+                              <label class="character-field"><span>灵根 / 天赋</span><input value="雷灵根 / 忆念剑意" maxlength="120"></label>
+                              <label class="character-field is-wide"><span>特殊能力与代价</span><textarea rows="2">以记忆为代价短暂预见事故；每次动用零式核心都会失去一段私人记忆。</textarea></label>
+                            </div>
+                          </section>
+                        </div>
+
+                        <aside class="character-context-card" aria-label="智能体编排配置">
+                          <header><span class="settings-eyebrow">AI HARNESS // AGENT EXTENSION</span><h2>智能体编排</h2></header>
+                          <div class="agent-extension-card"><span class="settings-chip is-accent">IP 角色创作</span><small>扩展只调用技能，不直接持有密钥或连接服务</small></div>
+                          <ol class="agent-plan" aria-label="本次智能体技能计划">
+                            <li class="is-active"><span class="agent-plan-index">01</span><div><b>通用文本创作</b><small>生成结构化角色档案</small></div><em>当前</em></li>
+                            <li><span class="agent-plan-index">02</span><div><b>文生图</b><small>生成角色主视觉</small></div><em>待调用</em></li>
+                            <li><span class="agent-plan-index">03</span><div><b>参考图编辑</b><small>按参考图局部调整</small></div><em>可选</em></li>
+                            <li><span class="agent-plan-index">04</span><div><b>角色档案</b><small>三视图与解构图</small></div><em>待调用</em></li>
+                          </ol>
+                          <dl class="character-route"><div><dt>档案模型</dt><dd>forge-text-large</dd></div><div><dt>输出模式</dt><dd>结构化 JSON</dd></div><div><dt>保存范围</dt><dd>当前账号 · 本机</dd></div></dl>
+                          <div class="character-mini-profile"><img src="assets/images/hero.jpg" alt="赤霄角色参考预览"><div><b>赤霄 · 零式</b><small>REFERENCE PREVIEW</small></div></div>
+                          <div class="character-privacy-inline" id="characterPrivacyInline" role="alert" hidden>
+                            <b><svg class="icon"><use href="#i-shield"/></svg>在线外发确认</b>
+                            <p>将向 <strong>团队 OpenAI 兼容服务</strong> 的 <code>forge-text-large</code> 发送：名字草案、核心设定、性格、背景与视觉要求。</p>
+                            <span>确认前不发送请求；本地 127.0.0.1 模型不触发此提示。</span>
+                          </div>
+                          <button type="button" class="btn btn-primary btn-block" id="characterGenerate"><svg class="icon"><use href="#i-sparkles"/></svg>生成角色档案</button>
+                          <button type="button" class="btn btn-ghost btn-block" data-view-target="models" data-settings-section="models">更换默认模型</button>
+                          <p class="character-form-hint" id="characterBriefHint">近未来设定：修仙专属字段不会提交给模型。</p>
+                        </aside>
+                      </div>
+                    </div>
+                  </section>
+
+                  <section class="stage-panel" data-panel="characterProfile" hidden>
+                    <div class="character-workspace">
+                      <header class="character-flowbar">
+                        <nav class="character-steps" aria-label="角色创作步骤">
+                          <button type="button" class="character-step" data-character-step="brief" aria-current="false"><span>01</span>设定简报</button>
+                          <button type="button" class="character-step is-active" data-character-step="profile" aria-current="step"><span>02</span>角色档案</button>
+                          <button type="button" class="character-step" aria-current="false" data-toast="后续阶段由 AI Harness 调用 ComfyUI 基础技能"><span>03</span>角色立绘</button>
+                        </nav>
+                        <div class="character-profile-actions"><span class="character-save-state" id="characterSaveState">已保存 · 当前账号</span><button type="button" class="btn btn-ghost btn-sm" id="characterSave"><svg class="icon"><use href="#i-check"/></svg>保存档案</button></div>
+                      </header>
+
+                      <div class="character-partial-banner" id="characterPartialBanner" role="alert" hidden><svg class="icon"><use href="#i-alert"/></svg><div><b>Harness 子任务部分失败</b><span>文本技能、主视觉与解构图均已保留；三视图技能失败，不影响继续编辑。</span></div><button type="button" class="btn btn-ghost btn-sm" id="characterRetryFailed"><svg class="icon"><use href="#i-refresh"/></svg>仅重试三视图</button></div>
+
+                      <div class="character-profile-grid">
+                        <div class="character-profile-main">
+                          <section class="character-card character-identity-card"><div class="character-identity-mark"><svg class="icon"><use href="#i-user"/></svg></div><div><span class="settings-eyebrow">IP CHARACTER // 001</span><h2>赤霄 · 零式</h2><p>前机甲调查员 · 旧城区守护者 · 近未来东方都市</p></div><span class="settings-chip">文本已完成</span><span class="settings-chip is-quiet">Harness 扩展</span></section>
+
+                          <section class="character-card">
+                            <header class="character-card-head"><div><span class="settings-eyebrow">PROFILE // EDITABLE</span><h2>角色档案</h2></div><span class="settings-chip is-quiet">可逐字段重写</span></header>
+                            <div class="character-profile-fields" id="characterProfileFields"></div>
+                          </section>
+
+                          <section class="character-card">
+                            <header class="character-card-head"><div><span class="settings-eyebrow">LLM TEXT SKILL // IMAGE PROMPT</span><h2>视觉提示词</h2></div><button type="button" class="btn btn-ghost btn-sm" data-toast="Harness 已调用通用文本技能 · 仅更新视觉提示词"><svg class="icon"><use href="#i-refresh"/></svg>按档案重写</button></header>
+                            <label class="character-field"><span>正向提示词 · 中文</span><textarea rows="4">赤霄·零式，白色长发，绯红破损长袍，黑金机械义体，手持能量太刀，站姿全身像。近未来东方旧城区，雨夜机库，电影级逆光，概念设定图，角色特征清晰，材质细节丰富。</textarea></label>
+                            <label class="character-field"><span>Positive prompt · English</span><textarea rows="3">Crimson Zero, former mecha investigator, long white hair, torn crimson robe, black-gold prosthetic arm, energy katana, full-body character turnaround, rainy hangar in a near-future Eastern city, cinematic rim light, concept character sheet.</textarea></label>
+                            <label class="character-field"><span>负向提示词</span><textarea rows="2">低清晰度，水印，文字，额外肢体，手指畸形，面部不对称，角色特征漂移，三视图比例不一致。</textarea></label>
+                          </section>
+                        </div>
+
+                        <aside class="character-visual-card" aria-label="角色立绘阶段">
+                          <header class="character-card-head"><div><span class="settings-eyebrow">COMFYUI // ARCHIVE</span><h2>角色立绘</h2></div><span class="settings-chip is-quiet">分阶段</span></header>
+                          <p class="character-visual-intro">Harness 调用 ComfyUI 基础技能。主视觉先行，成功后继续三视图与解构图；参考图编辑作为独立可选技能。</p>
+                          <div class="agent-skill-line" aria-label="Harness 子技能执行状态"><span class="is-success">文本创作</span><i>→</i><span class="is-success">文生图</span><i>→</i><span class="is-current">参考图编辑 · 可选</span><i>→</i><span>角色档案</span></div>
+
+                          <figure class="character-image-stage is-complete" role="button" tabindex="0" data-open-lightbox="0"><div class="character-stage-image"><img src="assets/images/hero.jpg" alt="赤霄·零式主视觉"><span>01</span></div><figcaption><span><b>主视觉</b><small>文生图 · 已完成</small></span><span class="character-stage-state is-success"><svg class="icon"><use href="#i-check"/></svg>已完成</span></figcaption></figure>
+
+                          <figure class="character-image-stage is-complete" id="characterTurnaroundSuccess" role="button" tabindex="0" data-open-lightbox="1"><div class="character-stage-image"><img src="assets/images/turnaround.jpg" alt="赤霄·零式三视图"><span>02</span></div><figcaption><span><b>三视图</b><small>角色档案 · 正面 / 侧面 / 背面</small></span><span class="character-stage-state is-success"><svg class="icon"><use href="#i-check"/></svg>已完成</span></figcaption></figure>
+                          <div class="character-image-failure" id="characterTurnaroundFailure" role="alert" hidden><div><svg class="icon"><use href="#i-alert"/></svg><b>三视图生成失败</b></div><p>ComfyUI 返回 WORKFLOW_FAILED。文本与主视觉保持不变。</p><button type="button" class="btn btn-ghost btn-sm" data-toast="已创建仅针对三视图的重试任务"><svg class="icon"><use href="#i-refresh"/></svg>重试此阶段</button></div>
+
+                          <figure class="character-image-stage is-complete" role="button" tabindex="0" data-open-lightbox="2"><div class="character-stage-image"><img src="assets/images/breakdown.jpg" alt="赤霄·零式解构图"><span>03</span></div><figcaption><span><b>解构图</b><small>角色档案 · 装备与结构</small></span><span class="character-stage-state is-success"><svg class="icon"><use href="#i-check"/></svg>已完成</span></figcaption></figure>
+
+                          <div class="character-visual-actions"><button type="button" class="btn btn-primary btn-block" id="characterContinueArchive"><svg class="icon"><use href="#i-layers"/></svg>继续生成三视图</button><button type="button" class="btn btn-ghost btn-block" data-toast="Harness 已创建参考图编辑技能任务 · 等待原生确认"><svg class="icon"><use href="#i-ws-paperclip"/></svg>参考图编辑</button><button type="button" class="btn btn-ghost btn-block" data-toast="Harness 已创建文生图技能任务 · 等待原生确认"><svg class="icon"><use href="#i-image"/></svg>按当前提示词重绘</button></div>
+                          <p class="character-form-hint">每个技能子任务独立记录；失败重试不会再次调用文本模型，也不会清空已成功图片。</p>
+                        </aside>
+                      </div>
+                    </div>
+                  </section>
+                </div>
                   <div class="composer" id="composer">
                     <div class="attach-row" id="attachRow" hidden>
                       <span class="attach-thumb"><img src="assets/images/hero.jpg" alt="参考图预览"></span>
@@ -578,7 +700,7 @@
                           <span id="resolutionLabel">888 × 1184</span>
                         </button>
                         <span class="ctl ctl-count" id="countControl" title="生成张数">
-                          <button type="button" aria-label="减少生成张数"><svg class="icon" aria-hidden="true"><use href="#i-ws-minus"/></svg></button>
+                          <button type="button" aria-label="减少生成张数"><svg class="icon" aria-hidden="true"><use href="#i-minus"/></svg></button>
                           <b id="countLabel">4</b>
                           <button type="button" aria-label="增加生成张数"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></button>
                         </span>
@@ -697,7 +819,7 @@
           <div class="boot-content">
             <header class="boot-bar">
               <span class="boot-seq"><i aria-hidden="true"></i>COLD START // SYSTEM BOOT</span>
-              <span class="boot-build">SF FORGE v0.1.1 · WIN32 X64</span>
+              <span class="boot-build">SF FORGE v0.1.0 · WIN32 X64</span>
             </header>
 
             <div class="boot-stage">
@@ -819,7 +941,11 @@
 
               <div class="settings-group">
                 <div class="settings-group-label">工作台 · WORKSPACE</div>
-                <button type="button" class="settings-nav-item" data-settings-nav="skills" data-settings-keywords="skills 技能 工作流 提示词 自定义 导入 采样 档案 分镜">
+                <button type="button" class="settings-nav-item" data-settings-nav="models" data-settings-keywords="models ai model 模型 openai ollama llama.cpp api key 密钥 提供方 默认 角色 文本">
+                  <svg class="icon" aria-hidden="true"><use href="#i-cpu"/></svg>
+                  AI 模型
+                </button>
+                <button type="button" class="settings-nav-item" data-settings-nav="skills" data-settings-keywords="skills 技能 comfyui 工作流 文生图 图片编辑 角色档案 大模型 文本创作 llm 智能体 harness 提示词 自定义 导入 采样">
                   <svg class="icon" aria-hidden="true"><use href="#i-sparkles"/></svg>技能
                 </button>
                 <button type="button" class="settings-nav-item" data-settings-nav="connection" data-settings-keywords="connection comfyui 连接 端点 引擎 地址 探活 云端">
@@ -851,7 +977,7 @@
             </nav>
 
             <footer class="settings-rail-foot">
-              <span>FORGE DESKTOP · v0.1.1</span>
+              <span>FORGE DESKTOP · v0.1.0</span>
               <span>LOCAL PREFERENCES</span>
             </footer>
           </aside>
@@ -1029,39 +1155,119 @@
               </section>
 
 
+              <section class="settings-page settings-page-models" data-settings-panel="models" hidden aria-label="AI 模型">
+                <header class="settings-page-head models-head">
+                  <div><span class="settings-eyebrow">WORKSPACE // AI MODELS</span><h1 tabindex="-1">AI 模型</h1><p>配置在线与本机文本模型；文本技能供智能体扩展调用，插画由 ComfyUI 基础技能生成。</p></div>
+                  <button type="button" class="btn btn-ghost btn-sm" data-toast="选择提供方类型以新增配置"><svg class="icon"><use href="#i-plus"/></svg>新增提供方</button>
+                </header>
+
+                <div class="ai-security-note" role="note"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg><div><b>凭据不离开主进程</b><span>API Key 只写不读，界面仅显示安全状态；模型配置随当前账号保存，普通导出不包含密钥。</span></div></div>
+
+                <div class="ai-provider-tabs" role="tablist" aria-label="模型提供方">
+                  <button type="button" class="ai-provider-tab is-active" role="tab" aria-selected="true" tabindex="0" data-ai-provider-tab="online"><span class="ai-provider-mark"><svg class="icon"><use href="#i-cloud"/></svg></span><span><b>OpenAI 兼容</b><small>在线 API</small></span><i class="ai-dot is-online"></i></button>
+                  <button type="button" class="ai-provider-tab" role="tab" aria-selected="false" tabindex="-1" data-ai-provider-tab="ollama"><span class="ai-provider-mark"><svg class="icon"><use href="#i-box"/></svg></span><span><b>Ollama</b><small>本机模型</small></span><i class="ai-dot is-online"></i></button>
+                  <button type="button" class="ai-provider-tab" role="tab" aria-selected="false" tabindex="-1" data-ai-provider-tab="llama"><span class="ai-provider-mark"><svg class="icon"><use href="#i-cpu"/></svg></span><span><b>llama.cpp</b><small>本机服务</small></span><i class="ai-dot is-offline"></i></button>
+                </div>
+
+                <div class="settings-card settings-engine ai-connection">
+                  <span class="settings-engine-icon" aria-hidden="true"><svg class="icon"><use href="#i-wifi"/></svg></span>
+                  <div class="settings-engine-copy"><b><span id="aiProtocol">OPENAI COMPATIBLE</span> <em id="aiConnectionState">ONLINE</em></b><small><span id="aiSecretState">已安全保存</span> · 主进程直连</small></div>
+                  <span class="settings-engine-latency"><b id="aiLatency">42</b><small>MS</small></span>
+                  <button type="button" class="btn btn-ghost btn-sm" id="aiTestConnection"><svg class="icon"><use href="#i-refresh"/></svg>检测连接</button>
+                </div>
+
+                <div data-ai-provider-panel="online">
+                  <div class="settings-section"><div class="settings-section-head"><h2>提供方配置</h2><span>PROVIDER</span></div><div class="settings-card ai-form-grid">
+                    <div class="settings-field"><label class="settings-field-label" for="aiOnlineName">配置名称</label><input id="aiOnlineName" class="ui-control__input" value="团队 OpenAI 兼容服务" maxlength="60"></div>
+                    <div class="settings-field"><label class="settings-field-label" for="aiOnlineEndpoint">Base URL</label><input id="aiOnlineEndpoint" class="ui-control__input" type="url" value="https://api.example.internal/v1" data-ai-endpoint spellcheck="false" autocomplete="off"><p class="settings-field-hint">支持 HTTPS；请求与重定向不得跨来源转发凭据。</p><p class="settings-field-error" data-ai-endpoint-error role="alert" hidden>请输入合法的 HTTP 或 HTTPS 地址。</p></div>
+                    <div class="settings-field"><label class="settings-field-label" for="aiOnlineKey">API Key</label><div class="settings-input-shell ui-control"><span class="ui-control__affix"><svg class="icon"><use href="#i-key"/></svg></span><input id="aiOnlineKey" class="ui-control__input" type="password" placeholder="输入新密钥；留空保留已有配置" autocomplete="new-password" spellcheck="false"><span class="settings-secret-badge">只写</span></div><p class="settings-field-hint">保存后不可回显。安全存储不可用时仅本次运行有效。</p></div>
+                    <div class="settings-field"><label class="settings-field-label" for="aiOnlineModelMode">模型发现</label><select id="aiOnlineModelMode" class="ui-control__input"><option>自动读取 /models</option><option>仅使用手工添加</option></select><p class="settings-field-hint">自动发现失败时可手工补充模型标识。</p></div>
+                  </div><div class="ai-form-actions"><span class="settings-default"><svg class="icon"><use href="#i-lock"/></svg>系统安全存储</span><button type="button" class="btn btn-ghost btn-sm" data-ai-validate>校验地址</button><button type="button" class="btn btn-primary btn-sm" data-ai-save>保存提供方</button></div><p class="ai-online-boundary" id="aiOnlineBoundary"><svg class="icon"><use href="#i-alert"/></svg>首次发送角色材料前，将展示目标服务、模型与外发范围并要求确认。</p></div>
+                </div>
+
+                <div data-ai-provider-panel="ollama" hidden>
+                  <div class="settings-section"><div class="settings-section-head"><h2>Ollama 配置</h2><span>LOCAL / 127.0.0.1</span></div><div class="settings-card ai-form-grid">
+                    <div class="settings-field"><label class="settings-field-label" for="aiOllamaName">配置名称</label><input id="aiOllamaName" class="ui-control__input" value="本机 Ollama" maxlength="60"></div>
+                    <div class="settings-field"><label class="settings-field-label" for="aiOllamaEndpoint">服务地址</label><input id="aiOllamaEndpoint" class="ui-control__input" type="url" value="http://127.0.0.1:11434" data-ai-endpoint spellcheck="false"><p class="settings-field-hint">通过 /api/tags 发现模型，通过 /api/chat 调用。</p><p class="settings-field-error" data-ai-endpoint-error role="alert" hidden>本地服务只接受字面量 127.0.0.1。</p></div>
+                    <div class="settings-field"><label class="settings-field-label" for="aiOllamaContext">上下文长度</label><input id="aiOllamaContext" class="ui-control__input" type="number" value="8192" min="1024" step="1024"><p class="settings-field-hint">按模型能力填写；不修改本机 Ollama 配置。</p></div>
+                    <div class="settings-field"><label class="settings-field-label">认证</label><div class="ai-static-value"><svg class="icon"><use href="#i-shield"/></svg>本机无需 API Key</div><p class="settings-field-hint">应用不安装、启动或托管 Ollama 进程。</p></div>
+                  </div><div class="ai-form-actions"><span class="settings-default"><code>127.0.0.1</code> 严格回环</span><button type="button" class="btn btn-ghost btn-sm" data-ai-validate>校验地址</button><button type="button" class="btn btn-primary btn-sm" data-ai-save>保存提供方</button></div></div>
+                </div>
+
+                <div data-ai-provider-panel="llama" hidden>
+                  <div class="settings-section"><div class="settings-section-head"><h2>llama.cpp 配置</h2><span>LOCAL / OPENAI COMPATIBLE</span></div><div class="settings-card ai-form-grid">
+                    <div class="settings-field"><label class="settings-field-label" for="aiLlamaName">配置名称</label><input id="aiLlamaName" class="ui-control__input" value="本机 llama.cpp" maxlength="60"></div>
+                    <div class="settings-field"><label class="settings-field-label" for="aiLlamaEndpoint">服务地址</label><input id="aiLlamaEndpoint" class="ui-control__input" type="url" value="http://127.0.0.1:8080" data-ai-endpoint spellcheck="false"><p class="settings-field-hint">使用 /v1/models 与 /v1/chat/completions。</p><p class="settings-field-error" data-ai-endpoint-error role="alert" hidden>本地服务只接受字面量 127.0.0.1。</p></div>
+                    <div class="settings-field"><label class="settings-field-label" for="aiLlamaKey">可选 API Key</label><input id="aiLlamaKey" class="ui-control__input" type="password" placeholder="仅在本机服务需要时填写" autocomplete="new-password" spellcheck="false"><p class="settings-field-hint">与在线凭据采用相同的只写保护规则。</p></div>
+                    <div class="settings-field"><label class="settings-field-label" for="aiLlamaChatTemplate">聊天模板</label><select id="aiLlamaChatTemplate" class="ui-control__input"><option>使用服务端默认模板</option><option>ChatML</option><option>Llama 3 Instruct</option></select><p class="settings-field-hint">仅覆盖请求模板名称，不上传模型文件。</p></div>
+                  </div><div class="ai-form-actions"><span class="settings-default"><svg class="icon"><use href="#i-alert"/></svg>当前未连接</span><button type="button" class="btn btn-ghost btn-sm" data-ai-validate>校验地址</button><button type="button" class="btn btn-primary btn-sm" data-ai-save>保存提供方</button></div></div>
+                </div>
+
+                <p class="ai-local-boundary" id="aiLocalBoundary" hidden><svg class="icon"><use href="#i-lock"/></svg>仅允许 <code>http://127.0.0.1:端口</code>；localhost、IPv6、局域网、私网与容器地址均不可用。</p>
+
+                <div class="settings-section"><div class="settings-section-head"><h2>模型列表</h2><span id="aiModelCount">2 MODELS</span></div><div class="settings-card ai-model-list">
+                  <div class="ai-model-row"><span class="ai-model-icon"><svg class="icon"><use href="#i-sparkles"/></svg></span><div class="ai-model-copy"><b data-ai-model-name>forge-text-large</b><small>文本 · 结构化输出 · 32K 上下文</small></div><span class="settings-chip">已发现</span><button type="button" class="ui-switch is-on" role="switch" aria-checked="true" aria-label="启用 forge-text-large"><span class="ui-switch__thumb"></span></button><button type="button" class="icon-btn" aria-label="模型更多操作" data-toast="可手工编辑能力与模型标识"><svg class="icon"><use href="#i-ws-more"/></svg></button></div>
+                  <div class="ai-model-row"><span class="ai-model-icon"><svg class="icon"><use href="#i-file"/></svg></span><div class="ai-model-copy"><b data-ai-model-name>forge-text-fast</b><small>文本 · JSON 模式 · 16K 上下文</small></div><span class="settings-chip is-quiet">兼容模式</span><button type="button" class="ui-switch is-on" role="switch" aria-checked="true" aria-label="启用 forge-text-fast"><span class="ui-switch__thumb"></span></button><button type="button" class="icon-btn" aria-label="模型更多操作" data-toast="可手工编辑能力与模型标识"><svg class="icon"><use href="#i-ws-more"/></svg></button></div>
+                </div><div class="ai-form-actions"><button type="button" class="btn btn-ghost btn-sm" data-toast="已重新读取模型列表"><svg class="icon"><use href="#i-refresh"/></svg>刷新模型</button><button type="button" class="btn btn-ghost btn-sm" data-toast="请输入服务返回的模型标识"><svg class="icon"><use href="#i-plus"/></svg>手工添加</button></div></div>
+
+                <div class="settings-section"><div class="settings-section-head"><h2>创作默认模型</h2><span>ROUTING</span></div><div class="settings-card ai-default-grid">
+                  <label class="settings-field"><span class="settings-field-label">角色文本</span><select class="ui-control__input" data-model-default="text"><option>forge-text-large</option><option>forge-text-fast</option></select><small>用于构思与局部重写</small></label>
+                  <label class="settings-field"><span class="settings-field-label">结构化档案</span><select class="ui-control__input" data-model-default="profile"><option>forge-text-large</option><option>forge-text-fast · 兼容模式</option></select><small>用于生成完整角色字段</small></label>
+                  <label class="settings-field"><span class="settings-field-label">图片提示词</span><select class="ui-control__input" data-model-default="prompt"><option>forge-text-large</option><option>forge-text-fast</option></select><small>用于 ComfyUI 正向与负向提示词</small></label>
+                </div><p class="settings-note" id="aiRoutingNote">三个用途可指向同一模型；未通过检测的模型不能设为默认。</p></div>
+              </section>
+
+
               <section class="settings-page settings-page-skills" data-settings-panel="skills" hidden aria-label="技能">
                 <div class="skills-layout">
                   <aside class="skills-rail">
-                    <header class="skills-rail-head"><span class="settings-eyebrow">WORKSPACE // SKILLS</span><div class="skills-rail-title"><h1 tabindex="-1">技能</h1><button type="button" class="btn btn-primary btn-sm" data-toast="选择 ComfyUI 工作流 JSON 以创建自定义技能"><svg class="icon"><use href="#i-plus"/></svg>导入技能</button></div><p class="skills-rail-desc">管理内置与自定义工作流。内置技能可修改提示词与采样默认值。</p><div class="settings-input-shell ui-control skills-search"><span class="ui-control__affix"><svg class="icon"><use href="#i-search"/></svg></span><input class="ui-control__input" type="search" placeholder="搜索技能" aria-label="搜索技能"></div></header>
+                    <header class="skills-rail-head"><span class="settings-eyebrow">WORKSPACE // SKILL REGISTRY</span><div class="skills-rail-title"><h1 tabindex="-1">技能</h1><button type="button" class="btn btn-primary btn-sm" data-toast="ComfyUI 自定义技能导入工作流 JSON；文本技能来自 AI 模型注册表"><svg class="icon"><use href="#i-plus"/></svg>导入技能</button></div><p class="skills-rail-desc">统一管理 ComfyUI 图片技能与通用大模型文本技能，供 AI Harness 智能体扩展调用。</p><div class="settings-input-shell ui-control skills-search"><span class="ui-control__affix"><svg class="icon"><use href="#i-search"/></svg></span><input class="ui-control__input" type="search" placeholder="搜索技能" aria-label="搜索技能"></div></header>
                     <div class="skills-groups">
-                      <div class="skills-group"><span class="skills-group-label">内置 · BUILT-IN<em>3</em></span>
-                        <div class="skills-item is-active"><button type="button" class="skills-item-main"><span class="skills-item-icon"><svg class="icon"><use href="#i-image"/></svg></span><span class="skills-item-copy"><b>文生图</b><small>从提示词生成概念图</small></span></button><button type="button" class="ui-switch is-on" role="switch" aria-checked="true" aria-label="启用文生图"><span class="ui-switch__thumb"></span></button></div>
-                        <div class="skills-item"><button type="button" class="skills-item-main"><span class="skills-item-icon"><svg class="icon"><use href="#i-ws-paperclip"/></svg></span><span class="skills-item-copy"><b>参考图编辑</b><small>保留结构并修改画面</small></span></button><button type="button" class="ui-switch is-on" role="switch" aria-checked="true" aria-label="启用参考图编辑"><span class="ui-switch__thumb"></span></button></div>
-                        <div class="skills-item"><button type="button" class="skills-item-main"><span class="skills-item-icon"><svg class="icon"><use href="#i-layers"/></svg></span><span class="skills-item-copy"><b>角色档案</b><small>主视觉 / 三视图 / 解构图</small></span></button><button type="button" class="ui-switch is-on" role="switch" aria-checked="true" aria-label="启用角色档案"><span class="ui-switch__thumb"></span></button></div>
+                      <div class="skills-group"><span class="skills-group-label">ComfyUI · 图片技能<em>3</em></span>
+                        <div class="skills-item is-active"><button type="button" class="skills-item-main" data-skill-select="t2i"><span class="skills-item-icon"><svg class="icon"><use href="#i-image"/></svg></span><span class="skills-item-copy"><b>文生图</b><small>从提示词生成概念图</small></span></button><button type="button" class="ui-switch is-on" role="switch" aria-checked="true" aria-label="启用文生图"><span class="ui-switch__thumb"></span></button></div>
+                        <div class="skills-item"><button type="button" class="skills-item-main" data-skill-select="edit"><span class="skills-item-icon"><svg class="icon"><use href="#i-ws-paperclip"/></svg></span><span class="skills-item-copy"><b>参考图编辑</b><small>保留结构并修改画面</small></span></button><button type="button" class="ui-switch is-on" role="switch" aria-checked="true" aria-label="启用参考图编辑"><span class="ui-switch__thumb"></span></button></div>
+                        <div class="skills-item"><button type="button" class="skills-item-main" data-skill-select="archive"><span class="skills-item-icon"><svg class="icon"><use href="#i-layers"/></svg></span><span class="skills-item-copy"><b>角色档案</b><small>主视觉 / 三视图 / 解构图</small></span></button><button type="button" class="ui-switch is-on" role="switch" aria-checked="true" aria-label="启用角色档案"><span class="ui-switch__thumb"></span></button></div>
                       </div>
-                      <div class="skills-group"><span class="skills-group-label">自定义 · CUSTOM<em>1</em></span><div class="skills-item"><button type="button" class="skills-item-main"><span class="skills-item-icon"><svg class="icon"><use href="#i-sparkles"/></svg></span><span class="skills-item-copy"><b>产品氛围图</b><small>product-atmosphere-v2.json</small></span></button><button type="button" class="ui-switch" role="switch" aria-checked="false" aria-label="启用产品氛围图"><span class="ui-switch__thumb"></span></button></div></div>
+                      <div class="skills-group"><span class="skills-group-label">大模型 · 文本技能<em>1</em></span><div class="skills-item"><button type="button" class="skills-item-main" data-skill-select="text"><span class="skills-item-icon"><svg class="icon"><use href="#i-sparkles"/></svg></span><span class="skills-item-copy"><b>通用文本创作</b><small>构思 / 结构化档案 / 提示词</small></span></button><button type="button" class="ui-switch is-on" role="switch" aria-checked="true" aria-label="启用通用文本创作"><span class="ui-switch__thumb"></span></button></div></div>
+                      <div class="skills-group"><span class="skills-group-label">ComfyUI · 自定义<em>1</em></span><div class="skills-item"><button type="button" class="skills-item-main" data-toast="产品氛围图 · 自定义 ComfyUI 工作流"><span class="skills-item-icon"><svg class="icon"><use href="#i-sparkles"/></svg></span><span class="skills-item-copy"><b>产品氛围图</b><small>product-atmosphere-v2.json</small></span></button><button type="button" class="ui-switch" role="switch" aria-checked="false" aria-label="启用产品氛围图"><span class="ui-switch__thumb"></span></button></div></div>
                     </div>
-                    <p class="skills-rail-foot">至少保留一个已启用技能 · 自定义工作流只读分析</p>
+                    <p class="skills-rail-foot">Harness 统一注册与调度 · 扩展不能直接读取模型密钥</p>
                   </aside>
                   <div class="skills-detail">
-                    <header class="skills-detail-head"><span class="skills-detail-icon"><svg class="icon"><use href="#i-image"/></svg></span><div class="skills-detail-copy"><div class="skills-detail-titleline"><h1 tabindex="-1">文生图</h1><span class="settings-chip is-quiet">内置</span><span class="settings-chip">工作流受保护</span></div><p class="skills-detail-desc">描述主体、服饰、材质与光影，生成单阶段概念图。</p></div><button type="button" class="ui-switch is-on" role="switch" aria-checked="true" aria-label="启用文生图"><span class="ui-switch__thumb"></span></button></header>
+                    <header class="skills-detail-head"><span class="skills-detail-icon"><svg class="icon"><use id="skillDetailIcon" href="#i-image"/></svg></span><div class="skills-detail-copy"><div class="skills-detail-titleline"><h1 tabindex="-1" id="skillDetailTitle">文生图</h1><span class="settings-chip is-quiet" id="skillDetailKind">ComfyUI</span><span class="settings-chip" id="skillDetailBoundary">工作流受保护</span></div><p class="skills-detail-desc" id="skillDetailDescription">描述主体、服饰、材质与光影，生成单阶段概念图。</p></div><button type="button" class="ui-switch is-on" role="switch" aria-checked="true" aria-label="启用当前技能" id="skillDetailSwitch"><span class="ui-switch__thumb"></span></button></header>
                     <div class="skills-detail-body">
-                      <div class="settings-section"><div class="settings-section-head"><h2>提示词</h2><span>PROMPTS</span></div><div class="settings-card"><div class="settings-field"><label class="settings-field-label" for="skillDefaultPrompt">默认正向提示词</label><textarea id="skillDefaultPrompt" class="settings-textarea" rows="4">描述角色、服饰、材质与光影，生成概念图。</textarea></div><div class="settings-field"><label class="settings-field-label" for="skillDefaultNegative">默认负向提示词</label><textarea id="skillDefaultNegative" class="settings-textarea" rows="2">低清晰度，手部结构错误，水印，额外肢体。</textarea></div></div><p class="settings-note">只提供新会话默认值，不覆盖当前会话已经填写的内容。</p></div>
-                      <div class="settings-section"><div class="settings-section-head"><h2>生成参数</h2><span>GENERATION</span></div><div class="settings-card skills-stage-board"><div class="skills-stage-controls"><label class="adv-field"><span>STEPS</span><input value="28"></label><label class="adv-field"><span>CFG</span><input value="4.5"></label><label class="adv-field"><span>WIDTH</span><input value="888"></label><label class="adv-field"><span>HEIGHT</span><input value="1184"></label></div><p class="settings-note">像素按 8 取整；留空沿用工作流模板。</p></div></div>
+                      <div data-skill-detail="t2i">
+                        <div class="settings-section"><div class="settings-section-head"><h2>提示词</h2><span>PROMPTS</span></div><div class="settings-card"><div class="settings-field"><label class="settings-field-label" for="skillDefaultPrompt">默认正向提示词</label><textarea id="skillDefaultPrompt" class="settings-textarea" rows="4">描述角色、服饰、材质与光影，生成概念图。</textarea></div><div class="settings-field"><label class="settings-field-label" for="skillDefaultNegative">默认负向提示词</label><textarea id="skillDefaultNegative" class="settings-textarea" rows="2">低清晰度，手部结构错误，水印，额外肢体。</textarea></div></div><p class="settings-note">只提供新会话默认值，不覆盖当前会话已经填写的内容。</p></div>
+                        <div class="settings-section"><div class="settings-section-head"><h2>生成参数</h2><span>GENERATION</span></div><div class="settings-card skills-stage-board"><div class="skills-stage-controls"><label class="adv-field"><span>STEPS</span><input value="28"></label><label class="adv-field"><span>CFG</span><input value="4.5"></label><label class="adv-field"><span>WIDTH</span><input value="888"></label><label class="adv-field"><span>HEIGHT</span><input value="1184"></label></div><p class="settings-note">像素按 8 取整；留空沿用工作流模板。</p></div></div>
+                      </div>
+                      <div data-skill-detail="edit" hidden>
+                        <div class="settings-section"><div class="settings-section-head"><h2>参考图约束</h2><span>REFERENCE</span></div><div class="settings-card"><div class="settings-field"><label class="settings-field-label" for="skillEditPrompt">默认编辑指令</label><textarea id="skillEditPrompt" class="settings-textarea" rows="4">保留角色身份与构图，仅调整服饰材质、光影和指定局部。</textarea></div><p class="settings-note">输入只接受当前账号已保存的角色图片；不向扩展暴露本机路径。</p></div></div>
+                        <div class="settings-section"><div class="settings-section-head"><h2>调用边界</h2><span>HARNESS PORT</span></div><div class="settings-card"><div class="settings-row"><div class="settings-row-copy"><b>图片执行</b><small>沿用 ComfyUI 连接、原生确认、取消与许可校验。</small></div><span class="settings-badge is-accent">受保护</span></div><div class="settings-row"><div class="settings-row-copy"><b>扩展可见数据</b><small>仅图片引用、编辑指令和任务状态，不包含 ComfyUI 凭据。</small></div><span class="settings-badge">结构化</span></div></div></div>
+                      </div>
+                      <div data-skill-detail="archive" hidden>
+                        <div class="settings-section"><div class="settings-section-head"><h2>档案阶段</h2><span>ARCHIVE</span></div><div class="settings-card"><div class="settings-row"><div class="settings-row-copy"><b>主视觉</b><small>使用文生图基础技能建立角色主形象。</small></div><span class="settings-badge is-accent">启用</span></div><div class="settings-row"><div class="settings-row-copy"><b>三视图 / 解构图</b><small>主视觉成功后继续，每阶段独立确认和记录。</small></div><span class="settings-badge is-accent">启用</span></div></div><p class="settings-note">任一阶段失败只重试该阶段，不重跑已成功技能。</p></div>
+                        <div class="settings-section"><div class="settings-section-head"><h2>一致性约束</h2><span>CONSISTENCY</span></div><div class="settings-card"><div class="settings-field"><label class="settings-field-label" for="skillArchiveNegative">共享负向提示词</label><textarea id="skillArchiveNegative" class="settings-textarea" rows="3">角色特征漂移，三视图比例不一致，服饰结构错误，水印，文字。</textarea></div></div></div>
+                      </div>
+                      <div data-skill-detail="text" hidden>
+                        <div class="settings-section"><div class="settings-section-head"><h2>执行模型</h2><span>MODEL ROUTING</span></div><div class="settings-card ai-default-grid"><label class="settings-field"><span class="settings-field-label">角色文本</span><select class="ui-control__input"><option>forge-text-large</option><option>forge-text-fast</option></select><small>构思与局部重写</small></label><label class="settings-field"><span class="settings-field-label">结构化档案</span><select class="ui-control__input"><option>forge-text-large</option><option>forge-text-fast · 兼容模式</option></select><small>JSON Schema 校验</small></label><label class="settings-field"><span class="settings-field-label">图片提示词</span><select class="ui-control__input"><option>forge-text-large</option><option>forge-text-fast</option></select><small>ComfyUI 正向与负向</small></label></div><p class="settings-note">三个用途共用模型注册表；未通过检测或已停用的模型不可用。</p></div>
+                        <div class="settings-section"><div class="settings-section-head"><h2>技能能力</h2><span>TEXT CREATION</span></div><div class="settings-card"><div class="settings-row"><div class="settings-row-copy"><b>角色构思与档案</b><small>接收简报，返回通过 schema 校验的结构化字段。</small></div><span class="settings-badge is-accent">已启用</span></div><div class="settings-row"><div class="settings-row-copy"><b>局部重写与视觉提示词</b><small>只替换目标字段或提示词，不覆盖其他已完成结果。</small></div><span class="settings-badge is-accent">已启用</span></div></div></div>
+                        <div class="ai-security-note" role="note"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg><div><b>文本技能不持有密钥</b><span>Harness 在主进程构造模型请求；扩展只提交材料和用途，在线外发沿用首次确认。</span></div></div>
+                      </div>
                     </div>
-                    <footer class="skills-detail-foot"><button type="button" class="btn btn-ghost btn-sm" data-toast="已恢复模板默认值">恢复默认</button><button type="button" class="btn btn-primary btn-sm" data-toast="技能设置已保存">保存技能</button></footer>
+                    <footer class="skills-detail-foot"><button type="button" class="btn btn-ghost btn-sm" data-toast="已恢复当前技能默认值">恢复默认</button><button type="button" class="btn btn-ghost btn-sm" id="skillDetailTest" data-toast="技能检测仅验证协议，不执行付费生成">测试技能</button><button type="button" class="btn btn-primary btn-sm" id="skillDetailSave" data-toast="技能设置已保存">保存技能</button></footer>
                   </div>
                 </div>
               </section>
 
               <section class="settings-page" data-settings-panel="plugins" hidden aria-label="扩展">
                 <header class="settings-page-head"><span class="settings-eyebrow">EXTENSIONS // CORDIS</span><h1 tabindex="-1">扩展</h1><p>从本机扩展目录加载插件；欢迎页、账号菜单与设置页均可贡献界面。</p></header>
-                <div class="settings-section"><div class="settings-section-head"><h2>扩展管理</h2><span id="pluginCount">2 EXTENSIONS</span></div><div class="settings-card">
+                <div class="settings-section"><div class="settings-section-head"><h2>扩展管理</h2><span id="pluginCount">3 EXTENSIONS</span></div><div class="settings-card">
                   <div class="settings-row"><div class="settings-row-copy"><b>扩展目录</b><small>仅加载用户目录中的本地扩展，不自动下载或执行远程代码。</small></div><button type="button" class="btn btn-ghost btn-sm" data-toast="已打开扩展目录">打开目录</button></div>
                   <div class="settings-row"><div class="settings-row-copy"><b>界面壳</b><small>选择默认界面或已安装扩展提供的界面壳。</small></div><button type="button" class="settings-badge is-muted" data-toast="当前使用默认界面壳">默认界面</button></div>
                   <div class="settings-row"><div class="settings-row-copy"><b>扫描与重载</b><small>重新读取扩展清单并应用启用状态；失败扩展会保留错误信息。</small></div><div class="settings-plugins-actions"><button type="button" class="btn btn-ghost btn-sm" data-toast="已重载扩展">重载</button><button type="button" class="btn btn-primary btn-sm" data-toast="扩展扫描完成">重新扫描</button></div></div>
                 </div></div>
                 <div class="settings-section"><div class="settings-section-head"><h2>已安装</h2><span>STATUS</span></div><div class="settings-card">
+                  <div class="settings-row settings-plugins-row"><div class="settings-row-copy"><b>IP Character Agent</b><small>通过 AI Harness 编排文本创作、文生图、参考图编辑与角色档案技能 · v0.1.0</small></div><div class="settings-plugins-actions"><span class="settings-chip is-active">运行中</span><button type="button" class="ui-switch is-on" role="switch" aria-checked="true" aria-label="IP Character Agent"><span class="ui-switch__thumb"></span></button></div></div>
                   <div class="settings-row settings-plugins-row"><div class="settings-row-copy"><b>Welcome Actions</b><small>在欢迎页贡献快捷工作流入口 · v0.2.0</small></div><div class="settings-plugins-actions"><span class="settings-chip is-active">运行中</span><button type="button" class="ui-switch is-on" role="switch" aria-checked="true" aria-label="Welcome Actions"><span class="ui-switch__thumb"></span></button></div></div>
                   <div class="settings-row settings-plugins-row"><div class="settings-row-copy"><b>Cloud Bridge Preview</b><small>云端通道实验入口 · v0.1.0</small><small class="settings-plugins-error">清单缺少 capabilities 声明，已跳过加载。</small></div><div class="settings-plugins-actions"><span class="settings-chip is-failed">失败</span><button type="button" class="ui-switch" role="switch" aria-checked="false" aria-label="Cloud Bridge Preview" disabled><span class="ui-switch__thumb"></span></button></div></div>
                 </div><p class="settings-note">扩展与主程序同权限运行。仅安装可信来源；安全模式会跳过全部扩展。</p></div>
@@ -1162,7 +1368,7 @@
                   <div class="settings-card">
                     <div class="settings-row">
                       <div class="settings-row-copy"><b>应用版本</b><small>当前安装版本，由应用清单注入。</small></div>
-                      <span class="settings-row-value">v0.1.1</span>
+                      <span class="settings-row-value">v0.1.0</span>
                     </div>
                     <div class="settings-row">
                       <div class="settings-row-copy"><b>运行环境</b><small>Electron 45.4.1 · Chrome — · Node —</small></div>
@@ -1189,7 +1395,7 @@
                   </div>
                 </div>
 
-                <p class="settings-footnote">SPACEFORGE FORGE · v0.1.1 · 2026.11.26</p>
+                <p class="settings-footnote">SPACEFORGE FORGE · v0.1.0 · 2026.11.27</p>
               </section>
             </div>
           </div>
@@ -1225,7 +1431,7 @@
 
               <p class="login-legal">登录即表示同意 <button type="button" class="login-link" data-legal="user">用户协议</button> 与 <button type="button" class="login-link" data-legal="service">服务协议</button>。</p>
               <p class="signin-note">注册、第三方登录与密码找回请在官网完成；凭证由系统安全存储保护。</p>
-              <footer class="signin-foot"><span class="signin-foot-secure"><i></i>SECURE STORAGE</span><span>v0.1.1 · DESKTOP</span></footer>
+              <footer class="signin-foot"><span class="signin-foot-secure"><i></i>SECURE STORAGE</span><span>v0.1.0 · DESKTOP</span></footer>
             </section>
           </main>
         </section>
@@ -1346,7 +1552,7 @@
     <footer class="design-footer">
       <span>SPACEFORGE FORGE · 工作台桌面客户端</span>
       <span>静态高保真原型，仅用于评审；交互状态为演示数据。</span>
-      <span>IMPLEMENTATION SYNC · v0.1.1 · 2026.11.26</span>
+      <span>IMPLEMENTATION SYNC · v0.1.0 · 2026.11.27</span>
     </footer>
   </div>
 
