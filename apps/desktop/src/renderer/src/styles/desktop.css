@@ -538,6 +538,88 @@ body[data-view='signin'] .engine-status i {
   border-top: 1px solid rgba(var(--line-3-rgb), 0.2);
 }
 
+/* 1069：未登录态底部登录入口 */
+.rail-signin-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.rail-signin {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 8px;
+  border: 1px dashed rgba(var(--line-3-rgb), 0.42);
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--fg);
+  font-family: var(--font-body);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.16s, background 0.16s;
+}
+
+.rail-signin:hover,
+.rail-signin:focus-visible {
+  border-color: rgba(var(--cyan-rgb), 0.45);
+  border-style: solid;
+  background: rgba(var(--cyan-rgb), 0.06);
+}
+
+.rail-signin-avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border: 1px solid rgba(var(--cyan-rgb), 0.34);
+  border-radius: 7px;
+  background: linear-gradient(145deg, rgba(var(--cyan-rgb), 0.22), rgba(var(--cyan-rgb), 0.06));
+  color: var(--cyan);
+}
+
+.rail-signin-avatar .icon {
+  width: 15px;
+  height: 15px;
+}
+
+.rail-signin-copy {
+  display: block;
+  flex: 1;
+  min-width: 0;
+}
+
+.rail-signin-copy b {
+  display: block;
+  overflow: hidden;
+  color: var(--fg);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.rail-signin-copy small {
+  display: block;
+  overflow: hidden;
+  margin-top: 1px;
+  color: var(--muted-2);
+  font-size: 10.5px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.rail-signin-chev {
+  flex: none;
+  width: 13px;
+  height: 13px;
+  color: var(--muted-2);
+}
+
 /* 紧凑账号卡：单行名称 + 头像状态点 + 两个快捷入口 */
 .rail-user {
   display: flex;
@@ -2399,6 +2481,46 @@ body[data-view='boot'] .window-meta {
   margin-bottom: 22px;
 }
 
+/* 1069：未登录时资料区的登录引导 */
+.settings-signin-guide {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 22px;
+  padding: 18px 20px;
+  border: 1px dashed rgba(var(--line-3-rgb), 0.4);
+  border-radius: var(--radius-md);
+  background: rgba(var(--cyan-rgb), 0.04);
+}
+
+.settings-signin-guide .settings-avatar {
+  width: 52px;
+  height: 52px;
+  font-size: 20px;
+}
+
+.settings-signin-guide .settings-avatar .icon {
+  width: 20px;
+  height: 20px;
+  color: var(--muted);
+}
+
+.settings-signin-guide h1 {
+  margin: 0;
+  font-size: 15px;
+}
+
+.settings-signin-guide p {
+  margin: 4px 0 0;
+  color: var(--muted-2);
+  font-size: 11.5px;
+  line-height: 1.6;
+}
+
+.settings-signin-guide .btn {
+  flex: none;
+}
+
 .settings-avatar {
   position: relative;
   display: grid;
@@ -3962,6 +4084,39 @@ button.settings-badge:hover {
   inset: 0;
   background: radial-gradient(620px 420px at 20% 48%, rgba(var(--cyan-rgb), 0.07), transparent 70%);
   pointer-events: none;
+}
+
+/* 1069：登录后置——登录页右上角返回工作台入口 */
+.signin-close {
+  position: absolute;
+  top: 18px;
+  right: 20px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+  background: rgba(var(--ink-rgb), 0.34);
+  color: rgba(255, 255, 255, 0.82);
+  font-family: var(--font-body);
+  font-size: 12px;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  transition: border-color 0.16s, color 0.16s, background 0.16s;
+}
+
+.signin-close .icon {
+  width: 13px;
+  height: 13px;
+}
+
+.signin-close:hover,
+.signin-close:focus-visible {
+  border-color: rgba(var(--cyan-rgb), 0.55);
+  background: rgba(var(--cyan-rgb), 0.12);
+  color: #fff;
 }
 
 .signin-main {

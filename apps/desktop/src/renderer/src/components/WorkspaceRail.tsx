@@ -38,6 +38,7 @@ interface WorkspaceRailProps {
   onSessionMenu: (session: WorkspaceSession, anchor: HTMLElement) => void
   onSettings: (section: 'profile' | 'general' | 'appearance' | 'connection') => void
   onLogout: () => void
+  onSignIn: () => void
   onResizeRail: (width: number) => void
   onCommitRail: (width: number) => void
 }
@@ -62,6 +63,7 @@ export const WorkspaceRail = forwardRef<WorkspaceRailHandle, WorkspaceRailProps>
     onSessionMenu,
     onSettings,
     onLogout,
+    onSignIn,
     onResizeRail,
     onCommitRail,
   },
@@ -412,6 +414,7 @@ export const WorkspaceRail = forwardRef<WorkspaceRailHandle, WorkspaceRailProps>
         accountRole={accountRole}
         onSettings={onSettings}
         onLogout={onLogout}
+        onSignIn={onSignIn}
       />
 
       <div

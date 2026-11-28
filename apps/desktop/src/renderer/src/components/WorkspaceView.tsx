@@ -118,7 +118,8 @@ export interface WorkspaceViewHandle {
 }
 
 interface WorkspaceViewProps {
-  store: WorkspaceSessionStore
+  /** 1069：未登录时不打开会话存储，store 为 null，工作台以未登录态展示 */
+  store: WorkspaceSessionStore | null
   userId: string
   memberActive: boolean
   visible?: boolean
@@ -127,6 +128,10 @@ interface WorkspaceViewProps {
   onTitle: (title: string) => void
   onStats: (payload: { sessions: number; archived: number; bytes: number }) => void
   onMembershipRequired: () => void
+  /** 1069：发起生成/同步/建工作区时未登录的提醒回调 */
+  onLoginRequired: () => void
+  /** 1069：左侧底部账号卡「登录」入口，直接打开登录页 */
+  onSignIn: () => void
 }
 
 interface WorkspaceRun {
@@ -192,6 +197,8 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
       onTitle,
       onStats,
       onMembershipRequired,
+      onLoginRequired,
+      onSignIn,
     },
     ref,
   ) {
@@ -359,7 +366,7 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
       const previous = memberActivePrevRef.current
       memberActivePrevRef.current = memberActive
       if (previous === memberActive) return
-      if (!hasDesktopBridge() || !storeRef.current.persistent) return
+      if (!hasDesktopBridge() || !storeRef.current?.persistent) return
       if (memberActive) {
         if (!syncEngineRef.current) openSyncEngine()
         return
@@ -390,6 +397,16 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
       onOnline,
     }
 
+    // 1069：登录/登出/账号切换会改变 store（null ↔ 打开），据此重载或重置工作台数据
+    const storeSignature = store ? userId : ''
+    const storeSignaturePrevRef = useRef<string | null>(null)
+    useEffect(() => {
+      if (storeSignaturePrevRef.current === storeSignature) return
+      storeSignaturePrevRef.current = storeSignature
+      void handlersRef.current?.loadSessions()
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [storeSignature])
+
     const pointerListenerRef = useRef((event: PointerEvent) => {
       handlersRef.current?.onDocumentPointerDown(event)
     })
@@ -413,7 +430,6 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
       window.addEventListener('resize', resizeListenerRef.current)
       window.addEventListener('online', onlineListenerRef.current)
       const frame = requestAnimationFrame(() => handlersRef.current?.bindStageScroller())
-      void handlersRef.current?.loadSessions()
       return () => {
         disposedRef.current = true
         cancelAnimationFrame(frame)
@@ -610,7 +626,8 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
             revision: reconciled.revision,
             sync,
           }
-          void storeRef.current.put(nextDoc).catch(() => warnStorageFailure())
+          const currentStore = storeRef.current
+          if (currentStore) void currentStore.put(nextDoc).catch(() => warnStorageFailure())
         }
       }
       reapDeadRuns()
@@ -645,6 +662,9 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
 
     async function loadSessions() {
       resetWorkspaceState()
+      const targetStore = storeRef.current
+      // 1069：未登录（无存储）时保持未登录空态，不触发任何账号作用域加载
+      if (!targetStore || !userIdRef.current) return
       try {
         const hasBridge = hasDesktopBridge()
         if (hasBridge) {
@@ -655,7 +675,7 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
         }
         const [workspaceRecords, docs] = await Promise.all([
           hasBridge ? listWorkspaces(userIdRef.current, true) : Promise.resolve([] as WorkspaceRecord[]),
-          storeRef.current.list(),
+          targetStore.list(),
           loadSkillSettings(userIdRef.current),
         ])
         if (disposedRef.current) return
@@ -683,8 +703,8 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
         if (last && !liveRunOf(activeSessionIdRef.current)) selectSession(last, true)
         if (viewRef.current === 'welcome') applySkillDefaults(modeRef.current)
         void emitStats()
-        if (hasBridge && storeRef.current.persistent && memberActiveRef.current) openSyncEngine()
-        if (!storeRef.current.persistent) showToast(t('workspace.toasts.storageUnavailable'))
+        if (hasBridge && targetStore.persistent && memberActiveRef.current) openSyncEngine()
+        if (!targetStore.persistent) showToast(t('workspace.toasts.storageUnavailable'))
       } catch {
         warnStorageFailure()
       }
@@ -745,8 +765,8 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
 
     async function refreshAfterSync() {
       await saveQueueRef.current
-      if (disposedRef.current || !storeRef.current.persistent || countLiveRuns() > 0) return
       const target = storeRef.current
+      if (disposedRef.current || !target?.persistent || countLiveRuns() > 0) return
       let docs: WorkspaceSessionDoc[]
       let records: WorkspaceRecord[]
       try {
@@ -803,6 +823,7 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
 
     function openSyncEngine() {
       const targetStore = storeRef.current
+      if (!targetStore) return
       closeSyncEngine()
       syncEngineRef.current = createWorkspaceSync({
         userId: userIdRef.current,
@@ -916,6 +937,10 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
     }
 
     async function syncNow(manual: boolean) {
+      if (!authStore.get().session) {
+        if (manual) onLoginRequired()
+        return
+      }
       if (!memberActiveRef.current) {
         if (manual) onMembershipRequired()
         return
@@ -1078,13 +1103,15 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
     function queueSave(sessionId: string) {
       saveQueueRef.current = saveQueueRef.current
         .then(async () => {
+          const targetStore = storeRef.current
+          if (!targetStore) return
           const session = sessionsRef.current.find((item) => item.id === sessionId)
           const sessionMessageList = sessionMessagesRef.current.get(sessionId)
           if (!session || !sessionMessageList) return
           const revision = (sessionRevisionsRef.current.get(sessionId) ?? 0) + 1
           sessionRevisionsRef.current.set(sessionId, revision)
           refreshSearchIndex(sessionId)
-          await storeRef.current.put(buildSessionDoc(session, sessionMessageList, revision))
+          await targetStore.put(buildSessionDoc(session, sessionMessageList, revision))
           if (!disposedRef.current) syncEngineRef.current?.schedule()
         })
         .catch(() => warnStorageFailure())
@@ -1094,7 +1121,9 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
     function queueDelete(sessionId: string) {
       saveQueueRef.current = saveQueueRef.current
         .then(async () => {
-          await storeRef.current.remove(sessionId)
+          const targetStore = storeRef.current
+          if (!targetStore) return
+          await targetStore.remove(sessionId)
           if (!disposedRef.current) syncEngineRef.current?.schedule()
         })
         .catch(() => warnStorageFailure())
@@ -1511,6 +1540,11 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
         showToast(t('workspace.toasts.storageUnavailable'))
         return
       }
+      // 1069：工作区按账号归属，未登录时引导登录而非触发必然失败的 IPC
+      if (!authStore.get().session) {
+        onLoginRequired()
+        return
+      }
       try {
         const record = await addWorkspace(userIdRef.current)
         if (disposedRef.current || !record) return
@@ -1737,6 +1771,11 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
     }
 
     async function startGeneration(request: GenerationRequest, addUserMessage: boolean) {
+      // 1069：登录后置后未登录可达工作台，发起生成前先于会员检查拦截
+      if (!authStore.get().session) {
+        onLoginRequired()
+        return
+      }
       if (!memberActiveRef.current) {
         onMembershipRequired()
         return
@@ -2278,6 +2317,7 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
             onSessionMenu={openSessionMenu}
             onSettings={(section) => onOpenSettings(section)}
             onLogout={() => void handleLogout()}
+            onSignIn={onSignIn}
           />
         }
         stageHeader={<WorkspaceStageHeader title={stageTitle} crumb={stageCrumb} state={stageState} />}

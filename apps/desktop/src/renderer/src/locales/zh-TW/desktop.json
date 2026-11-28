@@ -151,7 +151,8 @@
       "recoveryTitle": "恢復碼",
       "recoveryNote": "以下恢復碼只顯示一次，請保存在離線位置。",
       "done": "我已儲存，進入工作台"
-    }
+    },
+    "return": "返回工作台"
   },
   "account": {
     "aria": "帳號選單",
@@ -188,7 +189,10 @@
       "ja-JP": "日本語",
       "ko-KR": "한국어",
       "de-DE": "Deutsch"
-    }
+    },
+    "signIn": "登入",
+    "signInAria": "登入帳號",
+    "signInHint": "登入後可同步會話並使用生成"
   },
   "settings": {
     "aria": "設定中心",
@@ -288,7 +292,9 @@
       "operatorFree": "免費 · 營運免門檻",
       "logout": "登出",
       "logoutDesc": "清除本機登入憑證；本機會話與生成紀錄不會被刪除。",
-      "logoutToast": "已登出 · 本機會話仍保留"
+      "logoutToast": "已登出 · 本機會話仍保留",
+      "signedOutTitle": "未登入",
+      "signedOutDesc": "登入後可管理帳號資料、會員與雲端同步。"
     },
     "general": {
       "aria": "一般",
@@ -708,5 +714,13 @@
     "recheck": "重新檢查",
     "retry": "重試",
     "later": "稍後再說"
+  },
+  "loginNotice": {
+    "requiredTitle": "尚未登入",
+    "requiredDesc": "登入後才能開始生成；未登入時輸入的內容不會被保存。",
+    "expiredTitle": "登入已過期",
+    "expiredDesc": "登入憑證已過期，本機內容仍可使用；重新登入後才能繼續生成與同步。",
+    "signIn": "立即登入",
+    "later": "暫不登入"
   }
 }

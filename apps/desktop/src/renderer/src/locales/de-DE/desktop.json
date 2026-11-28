@@ -151,7 +151,8 @@
       "recoveryTitle": "Wiederherstellungscodes",
       "recoveryNote": "Diese Codes werden nur einmal angezeigt; bewahren Sie sie offline auf.",
       "done": "Gespeichert, zum Arbeitsbereich"
-    }
+    },
+    "return": "Zurück zum Arbeitsbereich"
   },
   "account": {
     "aria": "Kontomenü",
@@ -188,7 +189,10 @@
       "ja-JP": "日本語",
       "ko-KR": "한국어",
       "de-DE": "Deutsch"
-    }
+    },
+    "signIn": "Anmelden",
+    "signInAria": "Bei Konto anmelden",
+    "signInHint": "Nach der Anmeldung stehen Synchronisierung und Generierung zur Verfügung"
   },
   "settings": {
     "aria": "Einstellungen",
@@ -288,7 +292,9 @@
       "operatorFree": "KOSTENLOS · OPERATOR BEFREIT",
       "logout": "Abmelden",
       "logoutDesc": "Löscht lokale Anmeldedaten; Sitzungen und Generierungen auf diesem Gerät bleiben erhalten.",
-      "logoutToast": "Abgemeldet · lokale Sitzungen bleiben erhalten"
+      "logoutToast": "Abgemeldet · lokale Sitzungen bleiben erhalten",
+      "signedOutTitle": "Abgemeldet",
+      "signedOutDesc": "Nach der Anmeldung verwalten Sie Profil, Mitgliedschaft und Cloud-Synchronisierung."
     },
     "general": {
       "aria": "Allgemein",
@@ -707,6 +713,14 @@
     "openPricing": "Tarife ansehen / verlängern",
     "recheck": "Erneut prüfen",
     "retry": "Wiederholen",
+    "later": "Später"
+  },
+  "loginNotice": {
+    "requiredTitle": "Nicht angemeldet",
+    "requiredDesc": "Zum Generieren ist eine Anmeldung erforderlich. Eingaben ohne Anmeldung werden nicht gespeichert.",
+    "expiredTitle": "Anmeldung abgelaufen",
+    "expiredDesc": "Die Anmeldung ist abgelaufen. Lokale Inhalte bleiben verfügbar; nach erneuter Anmeldung funktionieren Generierung und Synchronisierung wieder.",
+    "signIn": "Jetzt anmelden",
     "later": "Später"
   }
 }

@@ -15,6 +15,8 @@ export interface RailAccountCardProps {
   accountRole: string
   onSettings: (section: RailSettingsSection) => void
   onLogout: () => void
+  /** 1069：未登录态点击「登录」入口 */
+  onSignIn: () => void
 }
 
 export function RailAccountCard({
@@ -23,6 +25,7 @@ export function RailAccountCard({
   accountRole,
   onSettings,
   onLogout,
+  onSignIn,
 }: RailAccountCardProps) {
   const { t, locale } = useI18n()
 
@@ -48,24 +51,6 @@ export function RailAccountCard({
   const themeLabel = t(`account.themes.${themeStyle}.name`)
   const localeLabel = t(`account.languages.${locale}`)
 
-  function toggleAccount() {
-    setAccountOpen((prev) => !prev)
-  }
-
-  function closeAccount() {
-    setAccountOpen(false)
-  }
-
-  function openSettings(section: RailSettingsSection = 'profile') {
-    closeAccount()
-    onSettings(section)
-  }
-
-  function logout() {
-    closeAccount()
-    onLogout()
-  }
-
   useEffect(() => {
     function onDocumentClick(event: MouseEvent) {
       if (!accountOpen) return
@@ -84,6 +69,84 @@ export function RailAccountCard({
     window.addEventListener('keydown', onKeydown)
     return () => window.removeEventListener('keydown', onKeydown)
   }, [accountOpen])
+
+  // 1069：未登录时底部账号卡替换为「登录」入口，保留连接与设置两个快捷齿轮
+  if (!auth.session) {
+    return (
+      <div className="rail-foot">
+        <div className="rail-signin-row">
+          <button
+            type="button"
+            className="rail-signin"
+            aria-label={t('account.signInAria')}
+            title={t('account.signInHint')}
+            onClick={onSignIn}
+          >
+            <span className="rail-signin-avatar" aria-hidden="true">
+              <svg className="icon">
+                <use href="#i-user" />
+              </svg>
+            </span>
+            <span className="rail-signin-copy">
+              <b>{t('account.signIn')}</b>
+              <small>{t('account.signInHint')}</small>
+            </span>
+            <svg className="icon rail-signin-chev" aria-hidden="true">
+              <use href="#i-chevron-right" />
+            </svg>
+          </button>
+          <div className="rail-user-actions">
+            <button
+              type="button"
+              className="rail-user-action"
+              title={t('settings.nav.connection')}
+              aria-label={t('settings.nav.connection')}
+              onClick={(event) => {
+                event.stopPropagation()
+                openSettings('connection')
+              }}
+            >
+              <svg className="icon" aria-hidden="true">
+                <use href="#i-cpu" />
+              </svg>
+            </button>
+            <button
+              type="button"
+              className="rail-user-action"
+              title={t('account.settings')}
+              aria-label={t('account.settings')}
+              onClick={(event) => {
+                event.stopPropagation()
+                openSettings('profile')
+              }}
+            >
+              <svg className="icon" aria-hidden="true">
+                <use href="#i-ws-gear" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  function toggleAccount() {
+    setAccountOpen((prev) => !prev)
+  }
+
+  function closeAccount() {
+    setAccountOpen(false)
+  }
+
+  function openSettings(section: RailSettingsSection = 'profile') {
+    closeAccount()
+    onSettings(section)
+  }
+
+  function logout() {
+    closeAccount()
+    onLogout()
+  }
 
   return (
     <div className="rail-foot">

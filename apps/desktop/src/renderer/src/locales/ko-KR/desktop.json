@@ -151,7 +151,8 @@
       "recoveryTitle": "복구 코드",
       "recoveryNote": "이 코드는 한 번만 표시됩니다. 오프라인 위치에 보관하세요.",
       "done": "저장했습니다, 워크스페이스로"
-    }
+    },
+    "return": "워크스페이스로 돌아가기"
   },
   "account": {
     "aria": "계정 메뉴",
@@ -188,7 +189,10 @@
       "ja-JP": "日本語",
       "ko-KR": "한국어",
       "de-DE": "Deutsch"
-    }
+    },
+    "signIn": "로그인",
+    "signInAria": "계정에 로그인",
+    "signInHint": "로그인하면 세션 동기화와 생성을 사용할 수 있습니다"
   },
   "settings": {
     "aria": "설정 센터",
@@ -288,7 +292,9 @@
       "operatorFree": "무료 · 운영 면제",
       "logout": "로그아웃",
       "logoutDesc": "로컬 로그인 자격 증명을 지웁니다. 로컬 세션과 생성 기록은 유지됩니다.",
-      "logoutToast": "로그아웃됨 · 로컬 세션 유지"
+      "logoutToast": "로그아웃됨 · 로컬 세션 유지",
+      "signedOutTitle": "로그아웃 상태",
+      "signedOutDesc": "로그인하면 프로필, 멤버십, 클라우드 동기화를 관리할 수 있습니다."
     },
     "general": {
       "aria": "일반",
@@ -707,6 +713,14 @@
     "openPricing": "플랜 보기 / 갱신",
     "recheck": "다시 확인",
     "retry": "재시도",
+    "later": "나중에"
+  },
+  "loginNotice": {
+    "requiredTitle": "로그인되지 않음",
+    "requiredDesc": "생성을 시작하려면 로그인이 필요합니다. 로그인하지 않은 입력 내용은 저장되지 않습니다.",
+    "expiredTitle": "로그인 만료",
+    "expiredDesc": "로그인 자격 증명이 만료되었습니다. 로컬 콘텐츠는 계속 사용할 수 있으며, 다시 로그인하면 생성과 동기화를 계속할 수 있습니다.",
+    "signIn": "지금 로그인",
     "later": "나중에"
   }
 }

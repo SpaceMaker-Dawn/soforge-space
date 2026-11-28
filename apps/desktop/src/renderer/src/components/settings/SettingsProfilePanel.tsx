@@ -14,6 +14,8 @@ export interface SettingsProfilePanelProps {
   archivedCount: number
   storageLabel: string
   onLogout: () => void
+  /** 1069：未登录态「立即登录」入口 */
+  onSignIn?: () => void
   style?: CSSProperties
 }
 
@@ -22,6 +24,7 @@ export function SettingsProfilePanel({
   archivedCount,
   storageLabel,
   onLogout,
+  onSignIn,
   style,
 }: SettingsProfilePanelProps) {
   const { t } = useI18n()
@@ -59,6 +62,30 @@ export function SettingsProfilePanel({
   useEffect(() => {
     nameHeading.current?.focus?.()
   }, [])
+
+  // 1069：未登录时资料区显示登录引导，本地统计不受影响
+  if (!auth.session) {
+    return (
+      <section className="settings-page" aria-label={t('settings.profile.aria')} style={style}>
+        <div className="settings-signin-guide">
+          <span className="settings-avatar" aria-hidden="true">
+            <svg className="icon">
+              <use href="#i-user" />
+            </svg>
+          </span>
+          <div className="settings-identity">
+            <h1>{t('settings.profile.signedOutTitle')}</h1>
+            <p>{t('settings.profile.signedOutDesc')}</p>
+          </div>
+          {onSignIn && (
+            <button type="button" className="btn btn-sm" onClick={onSignIn}>
+              {t('loginNotice.signIn')}
+            </button>
+          )}
+        </div>
+      </section>
+    )
+  }
 
   async function copyEmail() {
     const copied = await copyPlainText(email)

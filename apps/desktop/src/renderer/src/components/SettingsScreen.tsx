@@ -25,6 +25,8 @@ export interface SettingsScreenProps {
   storageLabel: string
   onClose: () => void
   onLogout: () => void
+  /** 1069：未登录态资料区的「立即登录」入口 */
+  onSignIn?: () => void
   onSection: (section: SettingsSection) => void
 }
 
@@ -40,6 +42,7 @@ export function SettingsScreen({
   storageLabel,
   onClose,
   onLogout,
+  onSignIn,
   onSection,
 }: SettingsScreenProps) {
   const { t } = useI18n()
@@ -176,6 +179,7 @@ export function SettingsScreen({
         archivedCount={archivedCount}
         storageLabel={storageLabel}
         onLogout={onLogout}
+        onSignIn={onSignIn}
         style={visibility('profile')}
       />
 

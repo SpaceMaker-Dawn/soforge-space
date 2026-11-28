@@ -5,6 +5,7 @@ import { AppLayout } from '@/layouts'
 import { BootScreen, type BootStep, type BootStepKey } from '@/components/BootScreen'
 import { SignInScreen } from '@/components/SignInScreen'
 import { MembershipNoticeModal } from '@/components/MembershipNoticeModal'
+import { LoginRequiredModal, type LoginNoticeReason } from '@/components/LoginRequiredModal'
 import { SettingsScreen } from '@/components/SettingsScreen'
 import { WorkspaceView, type WorkspaceViewHandle } from '@/components/WorkspaceView'
 import { membershipNoticeReason, type MembershipNoticeReason } from '@/components/membershipNotice'
@@ -120,6 +121,10 @@ export function App() {
   const [membershipNoticeOpen, setMembershipNoticeOpen] = useState(false)
   const [membershipNoticeKind, setMembershipNoticeKind] = useState<MembershipNoticeReason | null>(null)
   const entryNoticeUserId = useRef('')
+
+  // 1069：登录后置——未登录发起生成/同步时的登录提醒
+  const [loginNoticeOpen, setLoginNoticeOpen] = useState(false)
+  const [loginNoticeReason, setLoginNoticeReason] = useState<LoginNoticeReason>('required')
 
   const bootEpoch = useRef(0)
 
@@ -270,10 +275,8 @@ export function App() {
 
   async function refreshMembershipAccess() {
     const userId = authStore.get().session?.user.id
-    if (!userId) {
-      setView('signin')
-      return
-    }
+    // 1069：无会话时静默返回，不再强制跳登录页（调用方均有会话守卫，此为兜底）
+    if (!userId) return
     setMembershipChecking(true)
     try {
       await restoreIdentity()
@@ -447,14 +450,13 @@ export function App() {
 
     setWorkspaceLabel('')
     setMembershipNow(Date.now())
+    // 1069：登录后置——无持久化会话直接进入未登录态工作台，不再有启动登录门
+    setView('workspace')
     if (authStore.get().session) {
-      setView('workspace')
       if (!memberNow()) showMembershipNotice()
-      if (prefsService.state.autoProbe && engineStateStore.get().state === 'idle') {
-        void probeEngine()
-      }
-    } else {
-      setView('signin')
+    }
+    if (prefsService.state.autoProbe && engineStateStore.get().state === 'idle') {
+      void probeEngine()
     }
   }
 
@@ -462,6 +464,7 @@ export function App() {
     const userId = authStore.get().session?.user.id
     if (!userId) return
     resetMembershipNotice()
+    setLoginNoticeOpen(false)
     setMembershipNow(Date.now())
     setWorkspaceLabel('')
     setSigninNotice('')
@@ -474,16 +477,35 @@ export function App() {
     }
   }
 
+  function openSignIn(options?: { expired?: boolean }) {
+    setLoginNoticeOpen(false)
+    setSigninNotice(options?.expired ? t('signin.expired') : '')
+    setView('signin')
+  }
+
+  /** 1069：登录页可关闭——回到工作台（未登录或已登录态由 session 决定） */
+  function closeSignIn() {
+    setSigninNotice('')
+    setView('workspace')
+  }
+
+  function showLoginNotice(reason: LoginNoticeReason) {
+    setLoginNoticeReason(reason)
+    setLoginNoticeOpen(true)
+  }
+
   async function handleLogout() {
     await logoutSession()
     applyLicense(EMPTY_LICENSE)
     closeStore()
     resetMembershipNotice()
+    setLoginNoticeOpen(false)
     setWorkspaceLabel('')
     setSessionCount(0)
     setArchivedCount(0)
     setStorageBytes(0)
-    setView('signin')
+    // 1069：登出后留在工作台未登录态，不再强制回登录页
+    setView('workspace')
     showToast(t('toasts.loggedOut'))
   }
 
@@ -495,21 +517,19 @@ export function App() {
     setWorkspaceLabel('')
     setSessionCount(0)
     setArchivedCount(0)
-    setSigninNotice(t('signin.expired'))
-    setView('signin')
+    // 1069：令牌过期后留在工作台并弹登录提醒（带过期原因）
+    setView('workspace')
+    showLoginNotice('expired')
   }
 
   function openSettings(section: SettingsSection = 'profile') {
-    if (!authStore.get().session) {
-      setView('signin')
-      return
-    }
+    // 1069：设置中心不再拦截未登录，账号资料区自行展示登录引导
     setSettingsSection(LEGACY_SETTINGS_SECTIONS[section] ?? section)
     setView('settings')
   }
 
   function closeSettings() {
-    setView(authStore.get().session ? 'workspace' : 'signin')
+    setView('workspace')
   }
 
   function handleWorkspaceStats(payload: { sessions: number; archived: number; bytes: number }) {
@@ -526,7 +546,8 @@ export function App() {
         .then(() => quitReady())
       return
     }
-    if (!authStore.get().session || viewRef.current === 'boot' || viewRef.current === 'signin') return
+    // 1069：未登录也允许托盘/快捷键命令（新建会话为本地草稿，设置不再拦截）；登录页与启动态除外
+    if (viewRef.current === 'boot' || viewRef.current === 'signin') return
     if (command === 'new-session') {
       setView('workspace')
       requestAnimationFrame(() => workspaceRef.current?.newSession())
@@ -601,7 +622,8 @@ export function App() {
       onMaximize={setMaximized}
       onRelaunchNormal={relaunchNormal}
     >
-      {store && auth.session && view !== 'boot' && view !== 'signin' && (
+      {/* 1069：登录后置——未登录（无 store）也渲染工作台，登录后 store 打开时原实例重载数据 */}
+      {view !== 'boot' && view !== 'signin' && (auth.session ? Boolean(store) : true) && (
         <WorkspaceView
           ref={workspaceRef}
           store={store}
@@ -613,10 +635,12 @@ export function App() {
           onTitle={setWorkspaceLabel}
           onStats={handleWorkspaceStats}
           onMembershipRequired={() => showMembershipNotice(true, 'noPermission')}
+          onLoginRequired={() => showLoginNotice('required')}
+          onSignIn={() => openSignIn()}
         />
       )}
 
-      {view === 'settings' && auth.session && (
+      {view === 'settings' && (
         <SettingsScreen
           initialSection={settingsSection}
           info={info}
@@ -625,6 +649,7 @@ export function App() {
           storageLabel={formatBytes(storageBytes)}
           onClose={closeSettings}
           onLogout={handleLogout}
+          onSignIn={() => openSignIn()}
           onSection={setSettingsSection}
         />
       )}
@@ -637,11 +662,19 @@ export function App() {
         onPrimary={handleMembershipNoticePrimary}
       />
 
+      <LoginRequiredModal
+        open={loginNoticeOpen}
+        reason={loginNoticeReason}
+        onClose={() => setLoginNoticeOpen(false)}
+        onPrimary={() => openSignIn({ expired: loginNoticeReason === 'expired' })}
+      />
+
       {view === 'signin' && (
         <SignInScreen
           notice={signinNotice}
           version={info?.version ?? '0.1.1'}
           onSignedIn={handleSignedIn}
+          onClose={closeSignIn}
         />
       )}
 

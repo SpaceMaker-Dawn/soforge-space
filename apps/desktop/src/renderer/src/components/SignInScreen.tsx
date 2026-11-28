@@ -38,6 +38,8 @@ interface SignInScreenProps {
   notice?: string
   version: string
   onSignedIn: () => void
+  /** 1069：登录后置后登录页可从工作台进入，提供关闭返回 */
+  onClose?: () => void
 }
 
 function qrLoginResult(status: QrcodeStatusResult, fallbackUser: string): LoginResult {
@@ -56,7 +58,7 @@ function qrLoginResult(status: QrcodeStatusResult, fallbackUser: string): LoginR
   }
 }
 
-export function SignInScreen({ notice, version, onSignedIn }: SignInScreenProps) {
+export function SignInScreen({ notice, version, onSignedIn, onClose }: SignInScreenProps) {
   const { t, locale } = useI18n()
 
   const [loginMode, setLoginMode] = useState<LoginMode>('qrcode')
@@ -364,6 +366,21 @@ export function SignInScreen({ notice, version, onSignedIn }: SignInScreenProps)
   return (
     <section className="signin-screen" aria-label={t('signin.aria')}>
       <div className="signin-fx" aria-hidden="true"></div>
+
+      {onClose && (
+        <button
+          type="button"
+          className="signin-close"
+          aria-label={t('signin.return')}
+          title={t('signin.return')}
+          onClick={onClose}
+        >
+          <svg className="icon" aria-hidden="true">
+            <use href="#i-close" />
+          </svg>
+          <span>{t('signin.return')}</span>
+        </button>
+      )}
 
       <main className="signin-main">
         <section className="login-card">

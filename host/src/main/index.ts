@@ -77,8 +77,8 @@ function stateFile() {
 function readWindowState(): StoredWindowState {
   try {
     const raw = JSON.parse(readFileSync(stateFile(), 'utf8')) as Partial<StoredWindowState>
-    const width = Math.max(1024, Math.min(4096, Number(raw.width) || 1320))
-    const height = Math.max(700, Math.min(2600, Number(raw.height) || 860))
+    const width = Math.max(1024, Math.min(4096, Number(raw.width) || 1366))
+    const height = Math.max(700, Math.min(2600, Number(raw.height) || 768))
     return {
       x: Number.isFinite(raw.x) ? raw.x : undefined,
       y: Number.isFinite(raw.y) ? raw.y : undefined,
@@ -87,7 +87,7 @@ function readWindowState(): StoredWindowState {
       maximized: Boolean(raw.maximized),
     }
   } catch {
-    return { width: 1320, height: 860, maximized: false }
+    return { width: 1366, height: 768, maximized: false }
   }
 }
 

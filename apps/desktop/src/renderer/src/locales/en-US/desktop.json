@@ -151,7 +151,8 @@
       "recoveryTitle": "Recovery codes",
       "recoveryNote": "These codes are shown once; store them offline.",
       "done": "Saved, enter workspace"
-    }
+    },
+    "return": "Back to workspace"
   },
   "account": {
     "aria": "Account menu",
@@ -188,7 +189,10 @@
       "ja-JP": "日本語",
       "ko-KR": "한국어",
       "de-DE": "Deutsch"
-    }
+    },
+    "signIn": "Sign in",
+    "signInAria": "Sign in to your account",
+    "signInHint": "Sign in to sync sessions and generate"
   },
   "settings": {
     "aria": "Settings",
@@ -288,7 +292,9 @@
       "operatorFree": "FREE · OPERATOR EXEMPT",
       "logout": "Sign out",
       "logoutDesc": "Clears local credentials; sessions and generations on this device are kept.",
-      "logoutToast": "Signed out · local sessions kept"
+      "logoutToast": "Signed out · local sessions kept",
+      "signedOutTitle": "Signed out",
+      "signedOutDesc": "Sign in to manage your profile, membership and cloud sync."
     },
     "general": {
       "aria": "General",
@@ -708,5 +714,13 @@
     "recheck": "Check again",
     "retry": "Retry",
     "later": "Later"
+  },
+  "loginNotice": {
+    "requiredTitle": "Not signed in",
+    "requiredDesc": "Sign in to start generating. Content entered while signed out is not saved.",
+    "expiredTitle": "Session expired",
+    "expiredDesc": "Your sign-in has expired. Local content stays available; sign in again to generate and sync.",
+    "signIn": "Sign in now",
+    "later": "Not now"
   }
 }
