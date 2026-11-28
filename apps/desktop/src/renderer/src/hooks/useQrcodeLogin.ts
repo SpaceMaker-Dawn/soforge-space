@@ -5,7 +5,7 @@ import {
   fetchQrcodeStatus,
   type QrcodeIssue,
   type QrcodeStatusResult,
-} from '@/api/qrcode'
+} from '@client-core/api/qrcode'
 
 /**
  * 网页端扫码登录的统一状态机（桌面登录页）。

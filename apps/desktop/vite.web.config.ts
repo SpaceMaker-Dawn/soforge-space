@@ -9,15 +9,15 @@ export default defineConfig({
   resolve: {
     alias: [
       {
-        find: /^@\/core$/,
-        replacement: fileURLToPath(new URL('./src/renderer/src/core/index.ts', import.meta.url)),
-      },
-      {
         find: /^@\/runtime$/,
         replacement: fileURLToPath(new URL('./src/renderer/src/runtime/index.ts', import.meta.url)),
       },
-      { find: '@', replacement: fileURLToPath(new URL('./src/renderer/src', import.meta.url)) },
+      {
+        find: '@client-core',
+        replacement: fileURLToPath(new URL('../../client-core', import.meta.url)),
+      },
       { find: '@desktop/shared', replacement: fileURLToPath(new URL('./src/shared', import.meta.url)) },
+      { find: '@', replacement: fileURLToPath(new URL('./src/renderer/src', import.meta.url)) },
     ],
     dedupe: ['react', 'react-dom'],
   },

@@ -1,4 +1,4 @@
-import type { FileGateway } from '@/core'
+import type { FileGateway } from '@client-core'
 import type { PickedFile, SaveImageEntry, SaveImagesResult } from '@desktop/shared/ipc'
 import type { WorkflowFilePick } from '@desktop/shared/workspace'
 import { callBridge } from '../adapters/electron/bridge'

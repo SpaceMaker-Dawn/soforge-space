@@ -1,6 +1,6 @@
 import type { AuthSession } from '@desktop/shared/ipc'
-import type { SecureStore } from '@/core'
-import { DesktopError } from '@/core'
+import type { SecureStore } from '@client-core'
+import { DesktopError } from '@client-core'
 import { BRIDGE_UNAVAILABLE_MESSAGE, desktopBridge, normalizeBridgeError } from './bridge'
 
 /** 令牌持久化只在主进程安全存储中；IPC 失败沿用旧行为（读取当无会话，保存当未持久化） */

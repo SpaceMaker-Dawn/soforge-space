@@ -1,5 +1,5 @@
-import type { DesktopPrefs, KeyValueStore } from '@/core'
-import { lastSessionKey, lastWorkspaceKey, normalizePrefs } from '@/core'
+import type { DesktopPrefs, KeyValueStore } from '@client-core'
+import { lastSessionKey, lastWorkspaceKey, normalizePrefs } from '@client-core'
 import { desktopStorage } from '../adapters/storage/local-storage'
 import { createStore, type Store } from '../store'
 

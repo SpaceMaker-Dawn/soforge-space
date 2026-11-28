@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react'
-import { DesktopError } from '@/core'
+import { DesktopError } from '@client-core'
 import { createStore, type Store } from '../store'
 
 export const SHELL_REGIONS = [

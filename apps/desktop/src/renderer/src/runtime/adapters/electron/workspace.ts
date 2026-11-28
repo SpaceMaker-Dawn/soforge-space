@@ -6,7 +6,7 @@ import type {
   WorkspaceSessionDoc,
 } from '@desktop/shared/workspace'
 import type { ThumbnailPutResult, WorkspaceOutputSaved } from '@desktop/shared/ipc'
-import type { SessionRepository, WorkspaceOutputInput } from '@/core'
+import type { SessionRepository, WorkspaceOutputInput } from '@client-core'
 import { callBridge } from './bridge'
 
 /** 工作区 SQLite 仓储：账号隔离由主进程按 userId 过滤，渲染层不再拼 IPC 信封 */

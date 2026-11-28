@@ -11,10 +11,10 @@ import {
 } from 'react'
 import { useStore } from '@/runtime'
 import { useI18n } from '@/i18n'
-import { getApiConfig } from '@/api/request'
-import { resolveMediaUrl } from '@/api/media'
-import * as workspaceApi from '@/api/workspace'
-import { createWorkspaceSync, type WorkspaceSyncSummary } from '@/workspace/data/workspaceSync'
+import { getApiConfig } from '@client-core/api/request'
+import { resolveMediaUrl } from '@client-core/api/media'
+import * as workspaceApi from '@client-core/api/workspace'
+import { createWorkspaceSync, type WorkspaceSyncSummary } from '@client-core/workspace/data/workspaceSync'
 import { useAccountAvatar } from '@/services/avatar'
 import { authStore, currentRole } from '@/services/auth'
 import {
@@ -27,7 +27,7 @@ import {
   sanitizeFileName,
   sessionGroup,
   sortWorkspaces as sortWorkspaceRecords,
-} from '@/core'
+} from '@client-core'
 import {
   addWorkspace,
   archiveWorkspace,
@@ -79,7 +79,7 @@ import { WorkspaceLayout } from '@/layouts'
 import type { HarnessInvokeArguments, HarnessSkillDescriptor } from '@desktop/shared/ipc'
 import { comfyViewUrl } from '@/workspace/data/comfyClient'
 import { comfyEndpointValue } from '@/workspace/data/config'
-import { runSkillInvocation } from '@/workspace/data/harnessRun'
+import { runSkillInvocation } from '@client-core/workspace/data/harnessRun'
 import { thumbnailUrl, workspaceFileUrl } from '@/workspace/data/media'
 import type { WorkspaceSessionStore } from '@/workspace/data/sessionStore'
 import type {

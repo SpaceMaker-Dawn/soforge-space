@@ -1,6 +1,6 @@
 import type { AppLocale } from '@desktop/shared/ipc'
 import { isAppLocale } from '@desktop/shared/ipc'
-import type { Translator } from '@/core'
+import type { Translator } from '@client-core'
 import { prefsService } from './prefs'
 import { platformService } from './platform'
 import { createStore, useStore } from '../store'

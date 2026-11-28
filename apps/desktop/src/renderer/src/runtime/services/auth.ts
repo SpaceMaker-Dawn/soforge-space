@@ -1,11 +1,11 @@
-import { configureApi, get, post } from '@/api/request'
-import * as authApi from '@/api/auth'
-import * as userApi from '@/api/user'
-import { apiPath } from '@/api/paths'
+import { configureApi, get, post } from '@client-core/api/request'
+import * as authApi from '@client-core/api/auth'
+import * as userApi from '@client-core/api/user'
+import { apiPath } from '@client-core/api/paths'
 import type { User } from '@desktop/shared/types'
 import type { AuthSession } from '@desktop/shared/ipc'
-import type { LoginResult } from '@/api/auth'
-import type { SecureStore } from '@/core'
+import type { LoginResult } from '@client-core/api/auth'
+import type { SecureStore } from '@client-core'
 import {
   applyRefreshedSession,
   mergeProfileIntoSession,
@@ -13,7 +13,7 @@ import {
   sessionIsExpired,
   sessionNeedsRefresh,
   userFromProfile,
-} from '@/core'
+} from '@client-core'
 import { createAuthStore } from '../adapters/electron/auth-store'
 import { createStore, type Store } from '../store'
 

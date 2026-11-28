@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { getApiConfig } from '@/api/request'
-import { resolveMediaUrl } from '@/api/media'
+import { getApiConfig } from '@client-core/api/request'
+import { resolveMediaUrl } from '@client-core/api/media'
 import { useStore } from '@/runtime/store'
 import { authStore } from '@/runtime/services/auth'
 

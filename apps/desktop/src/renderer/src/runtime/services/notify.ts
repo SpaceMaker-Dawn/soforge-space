@@ -1,4 +1,4 @@
-import type { Notifier, NotifyTone } from '@/core'
+import type { Notifier, NotifyTone } from '@client-core'
 import { createStore } from '../store'
 
 export interface ToastState {

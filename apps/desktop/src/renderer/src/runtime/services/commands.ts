@@ -1,4 +1,4 @@
-import { DesktopError } from '@/core'
+import { DesktopError } from '@client-core'
 import { createStore, type Store } from '../store'
 
 export interface CommandContribution {

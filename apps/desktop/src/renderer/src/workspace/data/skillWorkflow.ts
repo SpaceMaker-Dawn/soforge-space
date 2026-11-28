@@ -3,5 +3,5 @@ export {
   WorkflowImportError,
   parseSkillWorkflow,
   skillDefaultsFromAnalysis,
-} from '@/core'
-export type { ParsedSkillWorkflow, WorkflowImportErrorCode } from '@/core'
+} from '@client-core'
+export type { ParsedSkillWorkflow, WorkflowImportErrorCode } from '@client-core'

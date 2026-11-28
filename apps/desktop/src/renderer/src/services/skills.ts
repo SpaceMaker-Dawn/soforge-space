@@ -18,8 +18,8 @@ import {
   modeConfig,
   parseSkillWorkflow,
   upsertCustomSkill,
-} from '@/core'
-import type { SkillEntry, SkillSettings } from '@/core'
+} from '@client-core'
+import type { SkillEntry, SkillSettings } from '@client-core'
 import { createStore, useStore } from '@/runtime/store'
 
 export type { SkillEntry, SkillSettings }

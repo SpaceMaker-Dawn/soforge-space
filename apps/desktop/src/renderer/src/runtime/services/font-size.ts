@@ -1,5 +1,5 @@
-import type { FontSize } from '@/core'
-import { normalizeFontSize } from '@/core'
+import type { FontSize } from '@client-core'
+import { normalizeFontSize } from '@client-core'
 import { prefsService, prefsStore } from './prefs'
 import { createStore, useStore } from '../store'
 

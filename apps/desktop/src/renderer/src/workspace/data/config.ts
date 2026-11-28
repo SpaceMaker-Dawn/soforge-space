@@ -3,7 +3,7 @@ import {
   normalizeComfyEndpoint,
   ratioOptions,
   workspaceModes,
-} from '@/core'
+} from '@client-core'
 import { prefsService } from '@/runtime/services/prefs'
 import { createStore, useStore } from '@/runtime/store'
 

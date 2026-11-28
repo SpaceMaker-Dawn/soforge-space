@@ -1,7 +1,7 @@
 import { useEffect, useState, type ChangeEvent } from 'react'
 import { UiModal, UiSelect } from '@spaceforge/react-ui'
 import type { UiSelectValue } from '@spaceforge/react-ui'
-import { submitWork, type SubmitWorkDto } from '@/api/website'
+import { submitWork, type SubmitWorkDto } from '@client-core/api/website'
 import { showToast } from '@/services/toast'
 import { useI18n } from '@/i18n'
 

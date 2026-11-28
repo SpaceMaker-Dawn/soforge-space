@@ -16,9 +16,10 @@
     "noUnusedParameters": true,
     "baseUrl": ".",
     "paths": {
-      "@/core": ["src/renderer/src/core/index.ts"],
       "@/runtime": ["src/renderer/src/runtime/index.ts"],
       "@/*": ["src/renderer/src/*"],
+      "@client-core": ["../../client-core/index.ts"],
+      "@client-core/*": ["../../client-core/*"],
       "@desktop/shared/*": ["src/shared/*"]
     }
   },
@@ -27,6 +28,7 @@
     "src/renderer/src/**/*.tsx",
     "src/renderer/src/**/*.d.ts",
     "src/preload/**/*.d.ts",
-    "src/shared/**/*.ts"
+    "src/shared/**/*.ts",
+    "../../client-core/**/*.ts"
   ]
 }

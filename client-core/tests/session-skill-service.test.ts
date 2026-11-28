@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import type { CustomSkillRecord, SkillConfig } from '@desktop/shared/workspace'
-import { SessionService, SkillService } from '@/core'
+import { SessionService, SkillService } from '@client-core'
 import { FakeClock, MemorySessionRepository, sessionDoc, workspaceRecord } from './fakes'
 
 function sessionRepo() {
