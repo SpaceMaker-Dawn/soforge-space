@@ -8,13 +8,12 @@
 判据由 `scripts/check-package-boundaries.mjs` 复算（core 自包含、host 不引用客户端层）。
 桌面形态：`apps/desktop`（Electron 45.4.1 + React 19 + electron-vite，
 产品名 `SoForge Harness`，主进程入口 `out/main/index.js`）、`packages/react-ui`（展示组件）、`scripts/`（开发代理）、
-`design/desktop` 与 `design/mobile`（静态设计稿）、`docs/`（`02-需求` 1063–1068、`04-架构全景` ARC-06/07/08）。
+`design/desktop` 与 `design/mobile`（静态设计稿）、`docs/`（README / ARCHITECTURE / CONTRACTS / REQUIREMENTS / DESIGN）。
 根 `package.json` 使用 npm workspaces（`apps/*`、`packages/*`）。`backend/` 与 `apps/mobile/` 是空目录。
 
-【方向】本仓正在按 [1068 Harness 插件化重构](docs/02-需求/1068/1068-Harness插件化重构-需求清单.md)、
-[ARC-07](docs/04-架构全景/ARC-07-Harness技能与智能体架构.md) 与 [ARC-08](docs/04-架构全景/ARC-08-项目级Harness架构.md)
-把能力从「Electron 单体 + 附加 MCP 服务」迁到「Cordis 内核 + 能力包 + 宿主 + 瘦客户端」。
-Harness 已全面运行在 Cordis 之上（1068 B0–B7，2026-11-28）：全部宿主能力（store/auth/audit/confirm/comfy/engine/skills/tools/harness/llm/mcp）以 16 个插件形式由内核装配，内核提供 reloadPlugin/disposePlugin 按插件重载。宿主层源码（主进程 + 绑定 + IPC 投影）位于仓库根目录 `host/`（1068 B9 提级）；客户端形态无关核心（领域/端口/应用服务/BFF API/协议数据层）位于仓库根目录 `core/`（1068 B10 提级），平板/手机等未来客户端直接复用该层；`apps/desktop` 只是桌面产品装配包——electron 构建/打包/资源图标 + 桌面 UI（renderer/preload/shared），其 electron-vite 主进程入口指向 `../../host/src/main/index.ts`。文档与代码冲突时先读代码。
+【方向】能力已从「Electron 单体 + 附加 MCP 服务」迁到「Cordis 内核 + 能力包 + 宿主 + 瘦客户端」
+（1068 插件化重构，B0–B13 全量交付，历史五件套与 ARC 规划见 git 历史）。
+Harness 已全面运行在 Cordis 之上：全部宿主能力（store/auth/audit/confirm/comfy/engine/skills/tools/harness/llm/mcp）以 16 个插件形式由内核装配，内核提供 reloadPlugin/disposePlugin 按插件重载。宿主层源码（主进程 + 绑定 + IPC 投影）位于仓库根目录 `host/`；客户端形态无关核心（领域/端口/应用服务/BFF API/协议数据层）位于仓库根目录 `core/`，平板/手机等未来客户端直接复用该层；`apps/desktop` 只是桌面产品装配包——electron 构建/打包/资源图标 + 桌面 UI（renderer/preload/shared），其 electron-vite 主进程入口指向 `../../host/src/main/index.ts`。文档与代码冲突时先读代码。
 
 ## 1. 你是谁
 
@@ -26,7 +25,7 @@ Harness 已全面运行在 Cordis 之上（1068 B0–B7，2026-11-28）：全部
 1. **层次归属**：这是内核、能力包、宿主绑定还是客户端的事？内核管服务容器、生命周期与装配；能力包按 seam 提供模型、工具、技能、智能体、存储与传输；宿主实现系统能力并暴露协议；客户端只消费协议。包按 seam 拆，不按概念拆。
 2. **不变量**：这条规则由谁保证？运行状态、隔离、授权、取消必须落在内核服务或纯校验里，并能被测试或判据固定，不能只靠界面按钮或调用方自觉。
 3. **边界与依赖**：`packages/*` 不得 import `electron`；系统能力（用户目录、安全存储、原生对话框）由包定义端口、宿主实现；包之间只经内核服务交互，不互相 import；客户端不直连模型、引擎或数据库。
-4. **契约**：改方法、字段或错误分类前，先对齐 [ARC-07 第 12 章](docs/04-架构全景/ARC-07-Harness技能与智能体架构.md) 的协议约定与 [1066 五件套](docs/02-需求/1066/1066-桌面技能MCP调用-需求清单.md) 的 MCP 四工具契约；字段只增不删，枚举只增不改义。
+4. **契约**：改方法、字段或错误分类前，先对齐 [docs/CONTRACTS.md](docs/CONTRACTS.md) 的协议约定与 MCP 四工具契约；字段只增不删，枚举只增不改义。
 5. **证据收尾**：用可复算的证据（命令退出码、契约快照 diff、隔离断言、退出残留检查、浏览器实点）说明完成，而不是「应该没问题」。
 
 ## 2. 思维模型
@@ -49,13 +48,13 @@ Harness 已全面运行在 Cordis 之上（1068 B0–B7，2026-11-28）：全部
 - **服务与隔离**：禁止为了省事把 `llm`、`comfy`、`store`、`secrets` 直接传给智能体或工具；禁止用全局单例绕过 `ctx`。`secrets` 只在模型网关的隔离子上下文创建。
 - **密钥**：API Key、令牌、JWT secret、字段加密密钥永不入库、不进文档、不进提交、不进协议消息、日志、审计或任务快照；本地密钥放 `config/config.local.yaml`（已忽略），测试密钥不写进命令与截图。发现疑似泄漏，报告并轮换，不自行改写历史。
 - **统一配置**：运行时配置收口在 `config/`——`config.yaml` 是基线/生产层（入库，随安装包 resources 携带，永不含密钥），`config.local.yaml` 是本地/开发覆盖层（已忽略，可含本机密钥）；加载优先级为内置默认 → config.yaml → config.local.yaml → 进程环境变量。改配置结构须同步 `apps/desktop/src/shared/config.ts` 的 schema（字段只增不改），新增解析依赖先按「插件与依赖」红线拍板。
-- **MCP 契约**：`skills.list`、`skills.invoke`、`runs.get`、`runs.cancel` 的语义、`skillId` 与逐次确认行为冻结；新增字段只增不改；`text` 默认不可见；不在 MCP 上加智能体级工具。改契约必须同批更新协议、桌面类型与 1066/1068 文档，并跑契约快照。
+- **MCP 契约**：`skills.list`、`skills.invoke`、`runs.get`、`runs.cancel` 的语义、`skillId` 与逐次确认行为冻结；新增字段只增不改；`text` 默认不可见；不在 MCP 上加智能体级工具。改契约必须同批更新协议、桌面类型与 docs/CONTRACTS.md，并跑契约快照。
 - **存储**：桌面工作台结构版本只增（当前计划 v5）；既有 `skill_settings`、`custom_skills` 与工作台快照不改写、不双写；删除、改名、改义类变更须先备份并取得当次授权；迁移脚本不入库。
 - **插件与依赖**：不加载第三方可执行插件；Patch 只改已知插件配置；HMR 只在开发构建启用；引入 `cordis` 或其他新运行时依赖必须先说明理由、锁定版本并评估打包影响，不得静默添加。
 - **提交**：未经明确要求不提交、不推送；提交按职责拆分且各自可编译；`node_modules/`、`dist/`、`out/`、`logs/`、`*.db`、`.env*` 不入库（见 `.gitignore`）。
 - **范围**：只改被要求的部分；不顺手重构、不引入新中间件而不说明理由；需求未覆盖的改动先登记，不静默扩大范围。
 - **文档纪律**：不把计划写成实测；五件套的「实际结果」没有证据就写未执行；不引用本 checkout 不存在的文档（如 `docs/90-支撑/`、`ARC-00`–`ARC-05`、`STD-*`、`docs/01-流程`、`docs/03-功能`），需要时先确认它们是否真的存在。
-- **门禁**：1068 实施中，包结构与运行时以 ARC-07/ARC-08 为准；不得回退到双运行时或重新引入 legacy 分支。1067 的功能实现仍等其评审结论。
+- **门禁**：包结构与运行时以 docs/ARCHITECTURE.md 为准；不得回退到双运行时或重新引入 legacy 分支。1067 后半（智能体与 IP 角色创作）待其需求批次。
 
 ## 4. 验收（最少这一组）
 
@@ -82,14 +81,11 @@ node scripts/contract-snapshot.mjs --check  # MCP 四工具快照比对（不带
 | 想知道 | 去看 |
 | --- | --- |
 | 怎么跑、依赖与脚本 | `package.json`、`apps/desktop/package.json` |
-| 文档入口与阅读顺序 | [DOC-00 文档索引](docs/README.md) |
-| 需求索引与五件套 | [REQ-00 需求文档索引](docs/02-需求/README.md) |
-| 运行时内部结构（Cordis、服务、技能/工具/智能体、隔离） | [ARC-07 Harness 技能与智能体架构](docs/04-架构全景/ARC-07-Harness技能与智能体架构.md) |
-| 仓库分层、包拓扑、宿主与协议 | [ARC-08 项目级 Harness 架构](docs/04-架构全景/ARC-08-项目级Harness架构.md) |
-| 三主题、语义令牌与视觉验收 | [ARC-06 三主题 UI 框架设计规范](docs/04-架构全景/ARC-06-三主题UI框架设计规范.md) |
-| MCP 四工具契约与历史决策 | [1066 需求清单](docs/02-需求/1066/1066-桌面技能MCP调用-需求清单.md) |
-| 模型管理、文本技能与角色创作 | [1067 需求清单](docs/02-需求/1067/1067-AI模型管理与IP角色创作-需求清单.md) |
-| 本次重构的范围、批次与验收 | [1068 需求清单](docs/02-需求/1068/1068-Harness插件化重构-需求清单.md) · [方案验收](docs/02-需求/1068/1068-Harness插件化重构-方案验收.md) |
+| 文档入口与阅读顺序 | [docs/README.md](docs/README.md) |
+| 现行架构（分层、插件清单、宿主投影、客户端核心） | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
+| 契约事实源（MCP 四工具、错误分类、IPC 投影） | [docs/CONTRACTS.md](docs/CONTRACTS.md) |
+| 需求台账与后续候选 | [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) |
+| UI 设计规范要点 | [docs/DESIGN.md](docs/DESIGN.md) |
 | 桌面设计稿与状态 | `design/desktop/DESIGN.md`、`design/desktop/index.html` |
 | 新需求五件套工作流 | [新需求五件套交付](.agents/skills/new-requirement-five-piece/SKILL.md) |
 | 五件套逐文档写作规范 | [五件套文档行文规范](.agents/skills/five-piece-writing-standard/SKILL.md) |

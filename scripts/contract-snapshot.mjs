@@ -17,7 +17,7 @@ import ts from 'typescript'
 
 const ROOT = process.cwd()
 const SOURCE = join(ROOT, 'packages/harness-runtime/src/mcp.ts')
-const SNAPSHOT = join(ROOT, 'docs/02-需求/1068/baseline/mcp-tools.snapshot.json')
+const SNAPSHOT = join(ROOT, 'gates/mcp-tools.snapshot.json')
 
 function fail(message) {
   console.error(message)

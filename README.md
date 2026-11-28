@@ -48,7 +48,7 @@ SoForge Harness 是一套参照 DeepSeek Harness（DSH）架构范式构建的 A
 | 形态 | 宿主 | 客户端复用 | 状态 |
 | --- | --- | --- | --- |
 | 桌面（Electron） | `host/`（desktop profile，16 插件） | core + 协议栈 | ✅ 本期交付 |
-| CLI / Web / 移动 | 同一批 `packages/`，headless/远程宿主按 ARC-08 P-08 立项 | core + 协议栈 + 自带 UI | 架构就绪，立项即接 |
+| CLI / Web / 移动 | 同一批 `packages/`，headless/远程宿主按需求立项 | core + 协议栈 + 自带 UI | 架构就绪，立项即接 |
 
 新增形态时：只新建 `apps/<form>/`（UI 交互层 + 适配装配），或为无系统能力的形态
 启用 headless/远程宿主 profile；内核、协议、宿主装配与 core 一行不改——
@@ -70,7 +70,8 @@ node scripts/contract-snapshot.mjs --check  # MCP 四工具契约快照比对
 
 ## 文档
 
-- 需求与验收：[docs/02-需求/](docs/02-需求/README.md)（1066 MCP 契约、1067 模型管理、1068 插件化重构）
-- 架构全景：[ARC-07 Harness 技能与智能体架构](docs/04-架构全景/ARC-07-Harness技能与智能体架构.md)、
-  [ARC-08 项目级 Harness 架构](docs/04-架构全景/ARC-08-项目级Harness架构.md)
-- 工程协作约定：[AGENTS.md](AGENTS.md)
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — 现行架构（分层、插件、宿主、客户端核心、门禁）
+- [docs/CONTRACTS.md](docs/CONTRACTS.md) — 契约事实源（MCP 四工具、错误分类、IPC 投影）
+- [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) — 需求台账
+- [docs/DESIGN.md](docs/DESIGN.md) — UI 设计规范要点
+- [AGENTS.md](AGENTS.md) — AI 代理协作约定
