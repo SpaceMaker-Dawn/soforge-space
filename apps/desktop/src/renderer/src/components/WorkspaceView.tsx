@@ -10,6 +10,7 @@ import {
   type RefObject,
 } from 'react'
 import { useStore } from '@/runtime'
+import { desktopBridge } from '@/runtime/adapters/electron/bridge'
 import { useI18n } from '@/i18n'
 import { getApiConfig } from '@client-core/api/request'
 import { resolveMediaUrl } from '@client-core/api/media'
@@ -1047,7 +1048,7 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
       }
       if (runsRef.current.get(run.sessionId) === run) runsRef.current.delete(run.sessionId)
       if (activeSessionIdRef.current === run.sessionId) setStageState(null)
-      if (run.harnessRunId) void window.spaceforgeDesktop.harnessRunCancel(run.harnessRunId).catch(() => undefined)
+      if (run.harnessRunId && desktopBridge()) void desktopBridge()!.harnessRunCancel(run.harnessRunId).catch(() => undefined)
       run.controller.abort()
       bump()
     }
@@ -1789,7 +1790,8 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
         }
 
         if (skillsRef.current.length === 0) {
-          const listed = await window.spaceforgeDesktop.harnessSkills()
+          if (!desktopBridge()) throw new Error('桌面桥接不可用')
+          const listed = await desktopBridge()!.harnessSkills()
           if (listed.ok) skillsRef.current = listed.data
         }
         const descriptor = skillsRef.current.find((item) => item.skillId === request.mode)
@@ -1888,7 +1890,8 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
             ...(request.stageSampling ? { stageSampling: request.stageSampling } : {}),
             ...(request.skillConfig ? { skillConfig: request.skillConfig } : {}),
           }
-          const snapshot = await runSkillInvocation(window.spaceforgeDesktop, args, {
+          if (!desktopBridge()) throw new Error('桌面桥接不可用')
+          const snapshot = await runSkillInvocation(desktopBridge()!, args, {
             signal: controller.signal,
             onSnapshot: (current) => {
               run.harnessRunId = current.runId

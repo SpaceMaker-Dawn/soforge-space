@@ -2,7 +2,7 @@ import { mkdirSync } from 'node:fs'
 import { app, shell } from 'electron'
 import { IPC } from '@desktop/shared/ipc'
 import type { PluginDescriptor } from '@desktop/shared/ipc'
-import { pluginsRoot, scanPlugins } from '../../plugins'
+import { pluginsRoot, scanPlugins } from '../../extensions'
 import type { IpcHandle } from './transport'
 
 export function registerPluginsIpc(handle: IpcHandle): void {

@@ -2,7 +2,7 @@ import { afterEach, describe, expect, test } from 'vitest'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { pluginAssetMime, resolvePluginAsset, scanPlugins } from '@host/main/plugins'
+import { pluginAssetMime, resolvePluginAsset, scanPlugins } from '@host/main/extensions'
 
 const roots: string[] = []
 
