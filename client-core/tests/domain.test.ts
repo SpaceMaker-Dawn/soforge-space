@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'vitest'
-import { isActiveMembership } from '@desktop/shared/types'
+import { isActiveMembership } from '../types'
 import type {
   CustomSkillRecord,
   SkillConfig,
   WorkspaceGenerationMessageDoc,
   WorkspaceRecord,
   WorkspaceSessionDoc,
-} from '@desktop/shared/workspace'
+} from '@spaceforge/harness-domain'
 import {
   archiveStageSeeds,
   builtinSkillDefaults,

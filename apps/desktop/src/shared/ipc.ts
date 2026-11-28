@@ -14,9 +14,30 @@ import type {
   WorkspaceSessionDoc,
 } from './workspace'
 
-export type IpcResult<T> =
-  | { ok: true; data: T }
-  | { ok: false; error: { code: string; message: string } }
+// 信封与工作台数据词表的唯一定义源在 client-core/types/ipc（B12 自包含化）；
+// 本文件 re-export 供桌面渲染层/宿主继续按 '@desktop/shared/ipc' 消费。
+import type {
+  AuthLoadResult,
+  AuthSession,
+  IpcResult,
+  PickedFile,
+  SaveImageEntry,
+  SaveImagesResult,
+  ThumbnailPutResult,
+  WorkspaceOutputSaved,
+} from '@client-core/types/ipc'
+
+export type {
+  AuthLoadResult,
+  AuthSession,
+  AuthUser,
+  IpcResult,
+  PickedFile,
+  SaveImageEntry,
+  SaveImagesResult,
+  ThumbnailPutResult,
+  WorkspaceOutputSaved,
+} from '@client-core/types/ipc'
 
 // Harness 线上类型以 harness-protocol 为唯一定义源（B7 单源接线）；
 // IPC channel 常量与桌面专属类型（IpcResult/LlmProbeResult/ComfyQueueSnapshot）留在本文件。
@@ -124,30 +145,6 @@ export interface TrayPrefs {
   closeToTray: boolean
 }
 
-export interface AuthUser {
-  id: string
-  email: string
-  nickname: string
-  avatarUrl: string
-  role: string
-  levelCode: string
-  vipLevel: string
-  /** VIP 到期时间（毫秒）；0 表示永久有效。 */
-  vipExpireAt: number
-}
-
-export interface AuthSession {
-  token: string
-  refreshToken: string
-  expiresAt: number
-  user: AuthUser
-}
-
-export interface AuthLoadResult {
-  session: AuthSession | null
-  persisted: boolean
-}
-
 export interface AuthSaveResult {
   persisted: boolean
 }
@@ -186,40 +183,12 @@ export type {
   ComfyEngineStatus,
 } from './engine'
 
-export interface PickedFile {
-  name: string
-  mimeType: string
-  bytes: ArrayBuffer
-}
-
-export interface SaveImageEntry {
-  name: string
-  bytes: ArrayBuffer
-}
-
-export interface SaveImagesResult {
-  saved: boolean
-  canceled: boolean
-  directory?: string
-}
-
 export interface SaveWorkspaceOutputArgs {
   workspaceId: string
   sessionId: string
   endpoint: string
   image: ComfyImageRef
   name: string
-}
-
-export interface WorkspaceOutputSaved {
-  workspaceId: string
-  relPath: string
-}
-
-export interface ThumbnailPutResult {
-  ref: string
-  bytes: number
-  reused: boolean
 }
 
 export interface DataExportResult {

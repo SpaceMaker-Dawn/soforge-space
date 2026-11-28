@@ -2,7 +2,7 @@ import type {
   CustomSkillRecord,
   SkillConfig,
   WorkspaceModeId,
-} from '@desktop/shared/workspace'
+} from '@spaceforge/harness-domain'
 import { DesktopError } from '../errors'
 import {
   builtinSkillDefaults,

@@ -1,4 +1,4 @@
-import type { AuthSession, AuthUser } from '@desktop/shared/ipc'
+import type { AuthSession, AuthUser } from '../types/ipc'
 
 export const SESSION_REFRESH_SKEW_MS = 30_000
 

@@ -1,11 +1,12 @@
-import type { ComfyImageRef, ThumbnailPutResult, WorkspaceOutputSaved } from '@desktop/shared/ipc'
+import type { ComfyImageRef } from '@spaceforge/harness-protocol'
+import type { ThumbnailPutResult, WorkspaceOutputSaved } from '../types/ipc'
 import type {
   CustomSkillRecord,
   SkillConfig,
   WorkspacePatch,
   WorkspaceRecord,
   WorkspaceSessionDoc,
-} from '@desktop/shared/workspace'
+} from '@spaceforge/harness-domain'
 
 export interface WorkspaceOutputInput {
   workspaceId: string

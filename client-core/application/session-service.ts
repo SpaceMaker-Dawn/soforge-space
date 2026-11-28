@@ -2,11 +2,11 @@ import type {
   WorkspacePatch,
   WorkspaceRecord,
   WorkspaceSessionDoc,
-} from '@desktop/shared/workspace'
+} from '@spaceforge/harness-domain'
 import { DesktopError } from '../errors'
 import { isLiveSessionDoc, sortSessionDocs, sortWorkspaces } from '../domain/session'
 import type { SessionRepository, WorkspaceOutputInput } from '../ports/session-repository'
-import type { WorkspaceOutputSaved } from '@desktop/shared/ipc'
+import type { WorkspaceOutputSaved } from '../types/ipc'
 import { createStateSubject } from './state'
 
 export interface SessionServiceState {

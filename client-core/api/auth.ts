@@ -1,7 +1,7 @@
 import { get, post, setToken, setRefreshToken, setUserInfo, clearToken } from './request'
 import { apiPath } from './paths'
-import type { User } from '@desktop/shared/types'
-import type { components } from '@desktop/shared/types/schema'
+import type { User } from '../types'
+import type { components } from '../types/schema'
 
 type Schemas = components['schemas']
 

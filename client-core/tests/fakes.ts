@@ -3,7 +3,7 @@ import type {
   SkillConfig,
   WorkspaceRecord,
   WorkspaceSessionDoc,
-} from '@desktop/shared/workspace'
+} from '@spaceforge/harness-domain'
 import type {
   Clock,
   IdGenerator,

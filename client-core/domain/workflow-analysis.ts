@@ -5,7 +5,7 @@ import type {
   SkillPromptSlot,
   SkillWorkflowAnalysis,
   SkillWorkflowSection,
-} from '@desktop/shared/workspace'
+} from '@spaceforge/harness-domain'
 import { ratioOptions } from './config'
 
 export type WorkflowImportErrorCode =

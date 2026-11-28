@@ -1,11 +1,14 @@
 #!/usr/bin/env node
 /**
- * 包边界检查（1068 I-02）。
+ * 包边界检查（1068 I-02；B12 扩展客户端分层判据）。
  *
  * 规则：
  * 1. packages/* 不得 import electron；
  * 2. 包之间不得深路径引用（@spaceforge/<pkg>/<sub>，package.json 除外）；
- * 3. 每个包必须有 @spaceforge/ 前缀、private、type=module，且入口文件存在。
+ * 3. 每个包必须有 @spaceforge/ 前缀、private、type=module，且入口文件存在；
+ * 4. client-core（客户端形态无关核心）不得引用 apps/*、host/* 或任何
+ *    @desktop/* 别名——UI 形态层不得影响工程执行（DSH 原则，1068 B12）；
+ * 5. host/src 不得引用 client-core 或渲染层（宿主与客户端只经协议交互）。
  *
  * 退出码：0 通过；1 存在违规；2 运行错误。
  */
@@ -14,20 +17,22 @@ import { join, relative } from 'node:path'
 
 const ROOT = process.cwd()
 const PACKAGES_DIR = join(ROOT, 'packages')
+const CLIENT_CORE_DIR = join(ROOT, 'client-core')
+const HOST_SRC_DIR = join(ROOT, 'host', 'src')
 const SOURCE_EXT = /\.(ts|tsx|js|mjs|cjs)$/
 const SKIP_DIRS = new Set(['node_modules', 'dist', 'out', 'coverage', '.vite'])
 
 const violations = []
 
-function walk(dir) {
+function walk(dir, visitor) {
   for (const name of readdirSync(dir)) {
     if (SKIP_DIRS.has(name)) continue
     const full = join(dir, name)
     const stat = statSync(full)
     if (stat.isDirectory()) {
-      walk(full)
+      walk(full, visitor)
     } else if (SOURCE_EXT.test(name)) {
-      checkSource(full)
+      visitor(full)
     }
   }
 }
@@ -43,6 +48,30 @@ function checkSource(file) {
   while ((match = deep.exec(text)) !== null) {
     if (match[2] === 'package.json') continue
     violations.push(`${rel}: 深路径引用 ${match[1]}/${match[2]}（只允许包入口）`)
+  }
+}
+
+/** 客户端核心自包含：不得引用桌面投影别名、apps/*、host/*。 */
+function checkClientCoreSource(file) {
+  const text = readFileSync(file, 'utf8')
+  const rel = relative(ROOT, file)
+  if (/['"]@desktop\//.test(text)) {
+    violations.push(`${rel}: 引用 @desktop/*（客户端核心不得依赖桌面 UI 投影，B12）`)
+  }
+  if (/['"](apps|host)\//.test(text)) {
+    violations.push(`${rel}: 引用 apps/* 或 host/*（客户端核心只依赖 packages 与自身）`)
+  }
+}
+
+/** 宿主与客户端分离：宿主不得引用客户端核心或渲染层。 */
+function checkHostSource(file) {
+  const text = readFileSync(file, 'utf8')
+  const rel = relative(ROOT, file)
+  if (/['"]@client-core\/|['"]client-core\//.test(text)) {
+    violations.push(`${rel}: 引用 client-core（宿主与客户端只经协议交互，B12）`)
+  }
+  if (/['"][^'"]*renderer\//.test(text)) {
+    violations.push(`${rel}: 引用渲染层（宿主不得依赖任何 UI 形态层）`)
   }
 }
 
@@ -79,7 +108,15 @@ for (const name of readdirSync(PACKAGES_DIR)) {
   const dir = join(PACKAGES_DIR, name)
   if (!statSync(dir).isDirectory()) continue
   checkPackage(dir)
-  walk(dir)
+  walk(dir, checkSource)
+}
+
+if (existsSync(CLIENT_CORE_DIR)) {
+  walk(CLIENT_CORE_DIR, checkClientCoreSource)
+}
+
+if (existsSync(HOST_SRC_DIR)) {
+  walk(HOST_SRC_DIR, checkHostSource)
 }
 
 if (violations.length > 0) {
@@ -88,4 +125,4 @@ if (violations.length > 0) {
   process.exit(1)
 }
 
-console.log('包边界检查通过：packages/* 无 electron 引用、无深路径引用，包元数据完整。')
+console.log('包边界检查通过：packages/* 无 electron 引用、无深路径引用；client-core 自包含；host 不引用客户端层。')

@@ -6,7 +6,7 @@ import type {
   WorkspaceMetaPushResult,
   WorkspacePushRequest,
   WorkspacePushResult,
-} from '@desktop/shared/types/workspace'
+} from '@spaceforge/harness-domain'
 import { apiPath } from './paths'
 import { get, request, put } from './request'
 

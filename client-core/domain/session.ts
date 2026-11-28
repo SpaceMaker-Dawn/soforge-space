@@ -2,7 +2,7 @@ import type {
   WorkspaceRecord,
   WorkspaceSessionDoc,
   WorkspaceSessionGroup,
-} from '@desktop/shared/workspace'
+} from '@spaceforge/harness-domain'
 
 export const DAY_MS = 86_400_000
 

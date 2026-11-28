@@ -9,8 +9,8 @@ import type {
   Achievement,
   PageResult,
   PageParams,
-} from '@desktop/shared/types'
-import type { components } from '@desktop/shared/types/schema'
+} from '../types'
+import type { components } from '../types/schema'
 
 type Schemas = components['schemas']
 

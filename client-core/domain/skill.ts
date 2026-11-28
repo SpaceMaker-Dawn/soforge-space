@@ -2,8 +2,8 @@ import type {
   CustomSkillRecord,
   SkillConfig,
   WorkspaceModeId,
-} from '@desktop/shared/workspace'
-import { isBuiltinSkillId } from '@desktop/shared/workspace'
+} from '@spaceforge/harness-domain'
+import { isBuiltinSkillId } from '@spaceforge/harness-domain'
 import { modeConfig } from './config'
 
 export interface SkillSettings {

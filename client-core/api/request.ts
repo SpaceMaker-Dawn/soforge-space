@@ -1,4 +1,4 @@
-import type { ApiResponse } from '@desktop/shared/types'
+import type { ApiResponse } from '../types'
 
 // 与 pkg/response 的 CodeUnauthorized 对齐：只有它代表「登录态失效」
 const UNAUTHORIZED_CODE = 1001

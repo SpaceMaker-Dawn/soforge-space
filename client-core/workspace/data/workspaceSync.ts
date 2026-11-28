@@ -13,7 +13,7 @@ import {
   type WorkspacePushResult,
   type WorkspaceSessionDoc,
   type WorkspaceSyncErrorReason,
-} from '@desktop/shared/types/workspace'
+} from '@spaceforge/harness-domain'
 
 export interface WorkspaceSyncStore {
   /** 含墓碑；同步引擎需要看到本地删除 */

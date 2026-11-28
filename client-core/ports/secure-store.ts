@@ -1,4 +1,4 @@
-import type { AuthLoadResult, AuthSession } from '@desktop/shared/ipc'
+import type { AuthLoadResult, AuthSession } from '../types/ipc'
 
 /** 登录态密文由主进程安全存储负责，渲染层只经桥接读写 */
 export interface SecureStore {

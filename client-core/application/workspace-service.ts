@@ -2,8 +2,8 @@ import type {
   WorkspacePatch,
   WorkspaceRecord,
   WorkspaceSessionDoc,
-} from '@desktop/shared/workspace'
-import type { WorkspaceOutputSaved } from '@desktop/shared/ipc'
+} from '@spaceforge/harness-domain'
+import type { WorkspaceOutputSaved } from '../types/ipc'
 import { lastSessionKey, lastWorkspaceKey } from '../domain/prefs'
 import { DesktopError } from '../errors'
 import type { KeyValueStore } from '../ports/key-value-store'
