@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react'
 import type { AppInfo } from '@desktop/shared/ipc'
 import { useI18n } from '@/i18n'
 import { openExternal } from '@/services/desktop'
+import { sfSiteUrl } from '@/runtime/services/app-config'
 import { showToast } from '@/services/toast'
 
 export interface SettingsAboutPanelProps {
@@ -15,7 +16,7 @@ export function SettingsAboutPanel({ info, style }: SettingsAboutPanelProps) {
 
   async function openSite(path: string, message: string) {
     try {
-      await openExternal(`https://spaceforge.krado.cn${path}`)
+      await openExternal(`${sfSiteUrl()}${path}`)
       showToast(message)
     } catch {
       showToast(t('toasts.externalFailed'))

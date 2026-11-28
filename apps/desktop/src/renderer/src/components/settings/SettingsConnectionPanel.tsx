@@ -11,6 +11,7 @@ import { useI18n } from '@/i18n'
 import { engineConfigStore, engineStateStore, loadEngineConfig, probeEngine, saveEngine, startEngine, stopEngine, useEngineState } from '@/services/engine'
 import { pickEnginePath, testLlmConnection } from '@/services/desktop'
 import { showToast } from '@/services/toast'
+import { sfEngineDefaults } from '@/runtime/services/app-config'
 import { normalizeComfyEndpoint } from '@/workspace/data/config'
 import type { LlmProbeResult } from '@desktop/shared/ipc'
 
@@ -24,7 +25,7 @@ export function SettingsConnectionPanel({ style }: SettingsConnectionPanelProps)
   const { t } = useI18n()
   const engine = useEngineState()
 
-  const [draft, setDraft] = useState<ComfyEngineConfig>(() => createDefaultComfyEngineConfig())
+  const [draft, setDraft] = useState<ComfyEngineConfig>(() => createDefaultComfyEngineConfig(sfEngineDefaults()))
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [starting, setStarting] = useState(false)

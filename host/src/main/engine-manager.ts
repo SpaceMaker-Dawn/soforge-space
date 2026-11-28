@@ -4,6 +4,7 @@ import {
   effectiveComfyEndpoint,
   normalizeComfyEngineConfig,
   type ComfyEngineConfig,
+  type ComfyEngineDefaults,
   type ComfyEngineSaveResult,
   type ComfyEngineStatus,
 } from '@desktop/shared/engine'
@@ -30,6 +31,8 @@ interface ProbeResult {
 
 export interface EngineManagerDeps {
   userDataDir: string
+  /** 统一配置下发的 Comfy 默认端点/端口；engine.json 未覆盖时生效 */
+  defaults?: ComfyEngineDefaults
   sendStatus: (status: ComfyEngineStatus) => void
   configureEndpoint?: (endpoint: string) => void
   spawnProcess?: typeof spawn
@@ -83,9 +86,11 @@ export class EngineManager {
   private readonly now: () => number
   private readonly sleep: (ms: number) => Promise<void>
   private readonly startTimeoutMs: number
+  private readonly defaults: ComfyEngineDefaults
 
   constructor(private readonly deps: EngineManagerDeps) {
-    this.config = loadEngineConfig(deps.userDataDir)
+    this.defaults = deps.defaults ?? {}
+    this.config = loadEngineConfig(deps.userDataDir, this.defaults)
     this.sendStatus = deps.sendStatus
     this.configureEndpoint = deps.configureEndpoint ?? (() => {})
     this.spawnProcess = deps.spawnProcess ?? spawn
@@ -98,7 +103,7 @@ export class EngineManager {
   }
 
   getConfig(): ComfyEngineConfig {
-    return normalizeComfyEngineConfig(this.config)
+    return normalizeComfyEngineConfig(this.config, this.defaults)
   }
 
   getStatus(): ComfyEngineStatus {
@@ -114,7 +119,7 @@ export class EngineManager {
     return {
       mode: this.config.mode,
       phase,
-      endpoint: effectiveComfyEndpoint(this.config),
+      endpoint: effectiveComfyEndpoint(this.config, this.defaults),
       owner,
       port: this.config.managed.port,
       pid,
@@ -248,7 +253,7 @@ export class EngineManager {
   }
 
   private async startAttach(config: ComfyEngineConfig): Promise<ComfyEngineStatus> {
-    const endpoint = effectiveComfyEndpoint(config)
+    const endpoint = effectiveComfyEndpoint(config, this.defaults)
     this.configureEndpoint(endpoint)
     this.emit({ phase: 'checking', owner: 'none', endpoint, message: '正在检测已启动的 ComfyUI' })
     const probe = await this.fetchOnline(endpoint)
@@ -285,7 +290,7 @@ export class EngineManager {
       this.emit({
         phase: 'error',
         owner: 'none',
-        endpoint: effectiveComfyEndpoint(config),
+        endpoint: effectiveComfyEndpoint(config, this.defaults),
         port: config.managed.port,
         pid: null,
         startedAt: null,
@@ -428,7 +433,7 @@ export class EngineManager {
   }
 
   async probe(): Promise<ComfyEngineStatus> {
-    const endpoint = effectiveComfyEndpoint(this.config)
+    const endpoint = effectiveComfyEndpoint(this.config, this.defaults)
     this.emit({ phase: 'checking', endpoint, message: '正在检测 ComfyUI' })
     const probe = await this.fetchOnline(endpoint)
     if (probe.online) {
@@ -452,16 +457,16 @@ export class EngineManager {
   }
 
   async saveConfig(value: unknown): Promise<ComfyEngineSaveResult> {
-    const next = normalizeComfyEngineConfig(value)
+    const next = normalizeComfyEngineConfig(value, this.defaults)
     const previous = this.config
     const wasManaged = Boolean(this.child)
     const restartRequired = wasManaged && engineConfigSignature(previous) !== engineConfigSignature(next)
-    this.config = saveEngineConfig(this.deps.userDataDir, next)
+    this.config = saveEngineConfig(this.deps.userDataDir, next, this.defaults)
     if (wasManaged && next.mode === 'attach') {
       await this.stop()
     }
     if (!this.child && this.status.phase !== 'starting' && this.status.phase !== 'stopping') {
-      const endpoint = effectiveComfyEndpoint(this.config)
+      const endpoint = effectiveComfyEndpoint(this.config, this.defaults)
       this.configureEndpoint(endpoint)
       this.status = {
         ...this.status,

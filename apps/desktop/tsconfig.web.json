@@ -18,8 +18,8 @@
     "paths": {
       "@/runtime": ["src/renderer/src/runtime/index.ts"],
       "@/*": ["src/renderer/src/*"],
-      "@client-core": ["../../client-core/index.ts"],
-      "@client-core/*": ["../../client-core/*"],
+      "@core": ["../../core/index.ts"],
+      "@core/*": ["../../core/*"],
       "@desktop/shared/*": ["src/shared/*"]
     }
   },
@@ -29,6 +29,6 @@
     "src/renderer/src/**/*.d.ts",
     "src/preload/**/*.d.ts",
     "src/shared/**/*.ts",
-    "../../client-core/**/*.ts"
+    "../../core/**/*.ts"
   ]
 }

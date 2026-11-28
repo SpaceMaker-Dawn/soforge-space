@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import type { CustomSkillRecord, SkillConfig } from '@spaceforge/harness-domain'
-import { SessionService, SkillService } from '@client-core'
+import { SessionService, SkillService } from '@core'
 import { FakeClock, MemorySessionRepository, sessionDoc, workspaceRecord } from './fakes'
 
 function sessionRepo() {

@@ -6,6 +6,7 @@ import {
   normalizeComfyEngineConfig,
   splitComfyArgs,
   type ComfyEngineConfig,
+  type ComfyEngineDefaults,
 } from '@desktop/shared/engine'
 
 export const ENGINE_CONFIG_FILE = 'engine.json'
@@ -80,17 +81,17 @@ export function engineDataRoot(userDataDir: string): string {
   return join(userDataDir, ENGINE_DATA_DIR)
 }
 
-export function loadEngineConfig(userDataDir: string): ComfyEngineConfig {
+export function loadEngineConfig(userDataDir: string, defaults?: ComfyEngineDefaults): ComfyEngineConfig {
   try {
     const raw = JSON.parse(readFileSync(engineConfigPath(userDataDir), 'utf8')) as unknown
-    return normalizeComfyEngineConfig(raw)
+    return normalizeComfyEngineConfig(raw, defaults)
   } catch {
-    return createDefaultComfyEngineConfig()
+    return createDefaultComfyEngineConfig(defaults)
   }
 }
 
-export function saveEngineConfig(userDataDir: string, value: unknown): ComfyEngineConfig {
-  const config = normalizeComfyEngineConfig(value)
+export function saveEngineConfig(userDataDir: string, value: unknown, defaults?: ComfyEngineDefaults): ComfyEngineConfig {
+  const config = normalizeComfyEngineConfig(value, defaults)
   mkdirSync(userDataDir, { recursive: true })
   const target = engineConfigPath(userDataDir)
   const temp = `${target}.tmp`

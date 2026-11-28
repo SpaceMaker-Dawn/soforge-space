@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { BootPlan } from '@client-core'
+import { BootPlan } from '@core'
 import { FakeClock } from './fakes'
 
 const landing = { hasSession: true, hasSessionStore: true, restored: true }

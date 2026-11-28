@@ -6,7 +6,7 @@ import {
   type Clock,
   type KeyValueStore,
   type SessionRepository,
-} from '@client-core'
+} from '@core'
 import { HttpApiClient } from './services/api'
 import { ElectronSessionRepository } from './adapters/electron/workspace'
 import { desktopStorage } from './adapters/storage/local-storage'

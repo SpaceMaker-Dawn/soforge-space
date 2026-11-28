@@ -1,4 +1,4 @@
-import type { Clock, IdGenerator } from '@client-core'
+import type { Clock, IdGenerator } from '@core'
 
 const ULID_ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ'
 

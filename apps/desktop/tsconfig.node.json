@@ -23,8 +23,8 @@
       "@desktop/shared/*": [
         "./src/shared/*"
       ],
-      "@client-core/*": [
-        "../../client-core/*"
+      "@core/*": [
+        "../../core/*"
       ]
     }
   },
@@ -32,7 +32,7 @@
     "electron.vite.config.ts",
     "vite.web.config.ts",
     "../../host/src/main/**/*.ts",
-    "../../client-core/types/**/*.ts",
+    "../../core/types/**/*.ts",
     "src/preload/**/*.ts",
     "src/shared/**/*.ts"
   ]

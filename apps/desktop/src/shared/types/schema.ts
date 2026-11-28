@@ -1,1 +1,1 @@
-export * from '@client-core/types/schema'
+export * from '@core/types/schema'

@@ -1,5 +1,5 @@
-import type { KeyValueStore } from '@client-core'
-import { DesktopError } from '@client-core'
+import type { KeyValueStore } from '@core'
+import { DesktopError } from '@core'
 
 function browserStorage(): Storage | null {
   try {

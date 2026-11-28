@@ -3,15 +3,19 @@ import {
   normalizeComfyEndpoint,
   ratioOptions,
   workspaceModes,
-} from '@client-core'
+} from '@core'
 import { prefsService } from '@/runtime/services/prefs'
 import { createStore, useStore } from '@/runtime/store'
 
 export { archiveImageRatios, normalizeComfyEndpoint, ratioOptions, workspaceModes }
 
-// 桌面由主进程直连 ComfyUI，没有页面同源代理；默认永远指向本机 8188。
+// 桌面由主进程直连 ComfyUI，没有页面同源代理。默认值取统一配置注入，
+// 其次构建期 VITE_COMFYUI_LOCAL_URL，最后回落本机 8188。
+const COMFY_FALLBACK_ENDPOINT = 'http://127.0.0.1:8188'
 export const comfyDefaultEndpoint = (
-  (import.meta.env.VITE_COMFYUI_LOCAL_URL as string | undefined) || 'http://127.0.0.1:8188'
+  window.sfConfig?.comfy.endpoint?.trim() ||
+  (import.meta.env.VITE_COMFYUI_LOCAL_URL as string | undefined)?.trim() ||
+  COMFY_FALLBACK_ENDPOINT
 ).replace(/\/+$/, '')
 
 function readStoredEndpoint(): string {

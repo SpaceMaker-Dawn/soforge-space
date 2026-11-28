@@ -60,15 +60,31 @@ export const DEFAULT_ATTACH_ENDPOINT = 'http://127.0.0.1:8188'
 export const DEFAULT_MANAGED_PORT = 18188
 export const MAX_ENGINE_LOG_BYTES = 64 * 1024
 
-export function createDefaultComfyEngineConfig(): ComfyEngineConfig {
+/** 统一配置（config.yaml）下发的默认值；未提供或非法时回落内置常量 */
+export interface ComfyEngineDefaults {
+  attachEndpoint?: string
+  managedPort?: number
+}
+
+function defaultAttachEndpoint(defaults?: ComfyEngineDefaults): string {
+  return normalizeEngineEndpoint(defaults?.attachEndpoint) ?? DEFAULT_ATTACH_ENDPOINT
+}
+
+function defaultManagedPort(defaults?: ComfyEngineDefaults): number {
+  const port = defaults?.managedPort
+  const parsed = typeof port === 'number' ? port : Number.parseInt(String(port ?? ''), 10)
+  return Number.isInteger(parsed) && parsed >= 1 && parsed <= 65535 ? parsed : DEFAULT_MANAGED_PORT
+}
+
+export function createDefaultComfyEngineConfig(defaults?: ComfyEngineDefaults): ComfyEngineConfig {
   return {
     mode: 'attach',
-    attachEndpoint: DEFAULT_ATTACH_ENDPOINT,
+    attachEndpoint: defaultAttachEndpoint(defaults),
     managed: {
       installPath: '',
       pythonPath: '',
       mainPath: '',
-      port: DEFAULT_MANAGED_PORT,
+      port: defaultManagedPort(defaults),
       modelDirs: [],
       userDir: '',
       inputDir: '',
@@ -89,9 +105,9 @@ function stringValue(value: unknown): string {
   return typeof value === 'string' ? value.trim() : ''
 }
 
-function portValue(value: unknown): number {
+function portValue(value: unknown): number | undefined {
   const parsed = typeof value === 'number' ? value : Number.parseInt(String(value ?? ''), 10)
-  return Number.isInteger(parsed) && parsed >= 1 && parsed <= 65535 ? parsed : DEFAULT_MANAGED_PORT
+  return Number.isInteger(parsed) && parsed >= 1 && parsed <= 65535 ? parsed : undefined
 }
 
 function stringList(value: unknown): string[] {
@@ -130,23 +146,23 @@ export function managedEngineEndpoint(port: number): string {
   return `http://127.0.0.1:${port}`
 }
 
-export function effectiveComfyEndpoint(config: ComfyEngineConfig): string {
+export function effectiveComfyEndpoint(config: ComfyEngineConfig, defaults?: ComfyEngineDefaults): string {
   if (config.mode === 'managed') return managedEngineEndpoint(config.managed.port)
-  return normalizeEngineEndpoint(config.attachEndpoint) ?? DEFAULT_ATTACH_ENDPOINT
+  return normalizeEngineEndpoint(config.attachEndpoint) ?? defaultAttachEndpoint(defaults)
 }
 
-export function normalizeComfyEngineConfig(value: unknown): ComfyEngineConfig {
+export function normalizeComfyEngineConfig(value: unknown, defaults?: ComfyEngineDefaults): ComfyEngineConfig {
   const source = isRecord(value) ? value : {}
   const managedSource = isRecord(source.managed) ? source.managed : {}
   const mode: ComfyEngineMode = source.mode === 'managed' ? 'managed' : 'attach'
   return {
     mode,
-    attachEndpoint: normalizeEngineEndpoint(source.attachEndpoint) ?? DEFAULT_ATTACH_ENDPOINT,
+    attachEndpoint: normalizeEngineEndpoint(source.attachEndpoint) ?? defaultAttachEndpoint(defaults),
     managed: {
       installPath: stringValue(managedSource.installPath),
       pythonPath: stringValue(managedSource.pythonPath),
       mainPath: stringValue(managedSource.mainPath),
-      port: portValue(managedSource.port),
+      port: portValue(managedSource.port) ?? defaultManagedPort(defaults),
       modelDirs: stringList(managedSource.modelDirs),
       userDir: stringValue(managedSource.userDir),
       inputDir: stringValue(managedSource.inputDir),

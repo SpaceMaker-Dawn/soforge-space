@@ -1,1 +1,1 @@
-export * from '@client-core/types/membership'
+export * from '@core/types/membership'

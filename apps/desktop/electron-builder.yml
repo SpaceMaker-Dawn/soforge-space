@@ -7,6 +7,10 @@ files:
   - out/**/*
   - resources/**/*
   - package.json
+# 仓库根基线配置随包携带（resources/config.yaml）；config.local.yaml 与密钥不入安装包
+extraResources:
+  - from: ../../config/config.yaml
+    to: config.yaml
 asar: true
 win:
   icon: resources/icon.ico

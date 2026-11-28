@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react'
 import { UiSelect, type UiSelectOption, type UiSelectValue } from '@spaceforge/react-ui'
-import type { FontSize } from '@client-core'
+import type { FontSize } from '@core'
 import type { DesktopLocale } from '@/runtime'
 import { useI18n } from '@/i18n'
 import { setFontSize, useFontSize } from '@/services/font-size'

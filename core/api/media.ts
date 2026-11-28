@@ -1,10 +1,22 @@
 /**
  * 媒体地址工具：接口里的文件地址恒为 /files/<bucket>/<key>，
  * 生产形态下由 api 子域提供，构建期用 VITE_MEDIA_BASE_URL 拼成绝对地址。
+ *
+ * 形态入口可在启动时注入基址（桌面宿主经统一配置下发）；注入值优先于构建期变量。
  */
 
-/** 读取构建期注入的媒体基址；未配置时返回空串（本地同源）。 */
+let injectedBase = ''
+let injected = false
+
+/** 形态入口在启动时调用一次；注入后 `mediaBase()` 以该值为准（含空串=同源）。 */
+export function setMediaBase(base: string): void {
+  injectedBase = base.replace(/\/+$/, '')
+  injected = true
+}
+
+/** 读取生效的媒体基址；未注入时回落构建期变量，仍无则空串（本地同源）。 */
 export function mediaBase(): string {
+  if (injected) return injectedBase
   return ((import.meta.env?.VITE_MEDIA_BASE_URL as string | undefined) || '').replace(/\/+$/, '')
 }
 

@@ -1,0 +1,27 @@
+# SoForge Harness 统一运行时配置 —— 基线/生产层。
+#
+# 分层与优先级：内置默认 → 本文件（基线，入库）→ config.local.yaml（本地/开发覆盖，已 gitignore）
+#   → 进程环境变量（SOFORGE_LLM_* / SPACEFORGE_DESKTOP_API_BASE 等，保留兼容探针与 CI）。
+# 打包态由 electron-builder extraResources 把本文件携带到安装包 resources 根，
+# 安装包不携带 config.local.yaml，也不携带任何密钥。
+# 纪律：本文件永远不写 API Key、令牌、secret；字段只增不改，改义走 schema 递增。
+
+schema: 1
+
+backend:
+  # 业务后端 API 前缀（宿主许可后端与渲染层共用）
+  apiBase: https://api.krado.cn/api/v1
+  # 站点根地址（外链入口：定价页、关于页等）
+  siteUrl: https://spaceforge.krado.cn
+  # 媒体基址：空串表示同源；/files/... 地址按需拼到该前缀
+  mediaBase: ''
+
+# 模型网关：基线默认不携带（打包态保持 not_configured）。
+# 开发机在 config/config.local.yaml 配置 baseUrl/model/apiKey；
+# 生产部署经环境变量 SOFORGE_LLM_BASE_URL / SOFORGE_LLM_MODEL / SOFORGE_LLM_API_KEY 注入。
+
+comfy:
+  # ComfyUI 默认端点：engine.json（用户目录）未覆盖时生效
+  endpoint: http://127.0.0.1:8188
+  # 托管模式默认端口
+  managedPort: 18188

@@ -31,7 +31,7 @@ export default defineConfig({
     resolve: {
       alias: [
         { find: /^@\/runtime$/, replacement: resolve('./src/renderer/src/runtime/index.ts') },
-        { find: '@client-core', replacement: resolve('../../client-core') },
+        { find: '@core', replacement: resolve('../../core') },
         { find: '@desktop/shared', replacement: resolve('./src/shared') },
         { find: '@', replacement: resolve('./src/renderer/src') },
       ],

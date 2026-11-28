@@ -4,6 +4,7 @@ import { authStore, useStore } from '@/runtime'
 import { useAccountAvatar } from '@/services/avatar'
 import { currentRole } from '@/services/auth'
 import { openExternal } from '@/services/desktop'
+import { sfSiteUrl } from '@/runtime/services/app-config'
 import { useEngineState } from '@/services/engine'
 import { showToast } from '@/services/toast'
 import { copyPlainText } from '@/workspace/utils'
@@ -66,7 +67,7 @@ export function SettingsProfilePanel({
 
   async function openSite(path: string, message: string) {
     try {
-      await openExternal(`https://spaceforge.krado.cn${path}`)
+      await openExternal(`${sfSiteUrl()}${path}`)
       showToast(message)
     } catch {
       showToast(t('toasts.externalFailed'))

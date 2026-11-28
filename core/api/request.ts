@@ -2,7 +2,7 @@ import type { ApiResponse } from '../types'
 
 // 与 pkg/response 的 CodeUnauthorized 对齐：只有它代表「登录态失效」
 const UNAUTHORIZED_CODE = 1001
-import { rewriteMediaUrls } from './media'
+import { mediaBase, rewriteMediaUrls } from './media'
 
 /**
  * 请求层的可注入配置。
@@ -219,8 +219,8 @@ export async function request<T = unknown>(url: string, options: RequestInit = {
   }
 
   // 媒体地址收口：/files/... 是库与接口里的稳定形态，生产构建时统一拼到 api 子域。
-  const mediaBaseUrl = ((import.meta.env?.VITE_MEDIA_BASE_URL as string | undefined) || '').replace(/\/+$/, '')
-  return rewriteMediaUrls(result.data, mediaBaseUrl) as T
+  // 基址优先取形态入口注入值（桌面统一配置下发），未注入回落构建期变量。
+  return rewriteMediaUrls(result.data, mediaBase()) as T
 }
 
 /**

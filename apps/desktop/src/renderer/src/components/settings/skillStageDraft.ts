@@ -1,5 +1,5 @@
 import type { SkillGenerationConfig } from '@desktop/shared/workspace'
-import { normalizeSkillSampling } from '@client-core'
+import { normalizeSkillSampling } from '@core'
 
 /** 设置页里一段（或单段技能）的采样控件草稿：全部用字符串承载，空串表示留空。 */
 export interface SkillStageDraft {

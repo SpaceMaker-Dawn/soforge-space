@@ -1,5 +1,6 @@
 import { createRoot } from 'react-dom/client'
 import { ThemeProvider } from '@spaceforge/react-ui'
+import { setMediaBase } from '@core/api/media'
 import { App } from './App'
 import { applyDesktopLocale, readDesktopLocale } from './i18n'
 import { initFontSize } from './services/font-size'
@@ -17,6 +18,8 @@ initTheme()
 applyDesktopLocale(readDesktopLocale())
 initFontSize()
 initApi()
+// 统一配置媒体基址（preload 注入；空串=同源，dev 走 Vite 代理分流）
+setMediaBase(window.sfConfig?.backend.mediaBase ?? '')
 void pluginService.init()
 
 function DesktopRoot() {

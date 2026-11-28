@@ -31,6 +31,7 @@ import type { WorkspaceKeyProtector } from './workspace-snapshot'
 import { pluginAssetMime, resolvePluginAsset } from './extensions'
 import { setAppLocale, systemLocale, tNative } from './locale'
 import { TrayController, TRAY_PREFS_FILE } from './tray'
+import { describeLoadedConfig, loadAppConfig, type LoadedAppConfig } from './config-loader'
 import { IPC } from '@desktop/shared/ipc'
 import type { WindowState } from '@desktop/shared/ipc'
 
@@ -230,6 +231,10 @@ function createWindow(): BrowserWindow {
       sandbox: true,
       webviewTag: false,
       spellcheck: false,
+      // 公共配置（已剥离密钥与 dev 段）经参数注入，preload 解析后暴露给渲染层
+      additionalArguments: [
+        `--sf-config=${encodeURIComponent(JSON.stringify(ensureAppConfig().publicConfig))}`,
+      ],
       // 隐藏到托盘后生成任务要继续推进，不能被 Chromium 后台节流拖慢
       backgroundThrottling: false,
     },
@@ -302,18 +307,20 @@ function showStartupNotice(win: BrowserWindow, notice: WorkspaceStartupNotice) {
   })
 }
 
-/** 开发期读取 apps/desktop/.env.local / .env；打包后不读，避免把密钥带进安装包。 */
-function loadDevelopmentEnv(): void {
-  if (app.isPackaged) return
-  for (const name of ['.env.local', '.env']) {
-    const file = join(app.getAppPath(), name)
-    if (!existsSync(file)) continue
-    try {
-      process.loadEnvFile(file)
-    } catch {
-      // 格式错误交给使用方暴露，不阻断启动
-    }
+/** 装配期加载统一配置（config/config.yaml → config/config.local.yaml）；打包态不读本地覆盖。 */
+let loadedConfig: LoadedAppConfig | null = null
+function ensureAppConfig(): LoadedAppConfig {
+  if (!loadedConfig) {
+    loadedConfig = loadAppConfig({
+      isPackaged: app.isPackaged,
+      resourcesPath: process.resourcesPath,
+      appPath: app.getAppPath(),
+      env: process.env,
+    })
+    // 只报位置与元数据，不输出密钥
+    console.info(`[config] ${describeLoadedConfig(loadedConfig)}`)
   }
+  return loadedConfig
 }
 
 const singleInstance = app.requestSingleInstanceLock()
@@ -325,7 +332,7 @@ if (!singleInstance) {
   })
 
   app.whenReady().then(() => {
-    loadDevelopmentEnv()
+    const appConfig = ensureAppConfig().config
     app.setAppUserModelId('cn.krado.spaceforge.forge')
     setAppLocale(systemLocale(app.getLocale()))
     Menu.setApplicationMenu(null)
@@ -335,7 +342,7 @@ if (!singleInstance) {
     const auth = new AuthStore(app.getPath('userData'))
     const license = new WorkbenchLicenseManager(
       app.getPath('userData'),
-      desktopApiBase(app.isPackaged),
+      desktopApiBase(app.isPackaged, appConfig.backend.apiBase),
       () => auth.currentAccessToken(),
     )
     const workspaceKeyProtector: WorkspaceKeyProtector = {
@@ -356,6 +363,10 @@ if (!singleInstance) {
     const comfy = new ComfyBridge()
     const engine = new EngineManager({
       userDataDir: app.getPath('userData'),
+      defaults: {
+        attachEndpoint: appConfig.comfy.endpoint,
+        managedPort: appConfig.comfy.managedPort,
+      },
       configureEndpoint: (endpoint) => {
         try {
           comfy.configure(endpoint)
@@ -389,9 +400,9 @@ if (!singleInstance) {
       ...createHarnessPlugins({
         db,
         llm: {
-          baseUrl: process.env.SOFORGE_LLM_BASE_URL,
-          apiKey: process.env.SOFORGE_LLM_API_KEY,
-          model: process.env.SOFORGE_LLM_MODEL,
+          baseUrl: process.env.SOFORGE_LLM_BASE_URL?.trim() || appConfig.llm.baseUrl,
+          apiKey: process.env.SOFORGE_LLM_API_KEY?.trim() || appConfig.llm.apiKey,
+          model: process.env.SOFORGE_LLM_MODEL?.trim() || appConfig.llm.model,
         },
         authStore: auth,
         license,

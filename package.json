@@ -22,5 +22,8 @@
   "engines": {
     "node": ">=24.16.0"
   },
-  "description": "SoForge Harness —— 一套核心执行体、多形态客户端即插即用的 AI 工作台工程"
+  "description": "SoForge Harness —— 一套核心执行体、多形态客户端即插即用的 AI 工作台工程",
+  "devDependencies": {
+    "yaml": "2.9.1"
+  }
 }

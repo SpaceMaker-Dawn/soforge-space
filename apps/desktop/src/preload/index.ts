@@ -1,6 +1,7 @@
 import { contextBridge, ipcRenderer } from 'electron'
 import type { IpcRendererEvent } from 'electron'
 import { IPC } from '../shared/ipc'
+import { normalizePublicAppConfig, type PublicAppConfig } from '../shared/config'
 import type {
   AppCommand,
   AuthSession,
@@ -98,3 +99,19 @@ const bridge: DesktopBridge = {
 }
 
 contextBridge.exposeInMainWorld('spaceforgeDesktop', bridge)
+
+/**
+ * 主进程经 additionalArguments 注入的公共配置（已剥离密钥与 dev 段）。
+ * 缺失或格式非法时回落内置默认；解析失败不阻断 preload 其余桥接。
+ */
+function injectedPublicConfig(): PublicAppConfig {
+  try {
+    const flag = process.argv.find((value) => value.startsWith('--sf-config='))
+    if (!flag) return normalizePublicAppConfig(null)
+    return normalizePublicAppConfig(JSON.parse(decodeURIComponent(flag.slice('--sf-config='.length))))
+  } catch {
+    return normalizePublicAppConfig(null)
+  }
+}
+
+contextBridge.exposeInMainWorld('sfConfig', injectedPublicConfig())

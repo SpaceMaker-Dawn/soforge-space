@@ -42,7 +42,7 @@ import {
   remainingBootTime,
   applyProgressEvent,
   upsertCustomSkill,
-} from '@client-core'
+} from '@core'
 
 const NOW = new Date(2026, 10, 22, 15, 0, 0).getTime()
 const DAY_MS = 86_400_000

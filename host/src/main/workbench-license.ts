@@ -306,12 +306,15 @@ export class WorkbenchLicenseManager {
   }
 }
 
-export function desktopApiBase(isPackaged: boolean): string {
-  const configured = (
+/** 解析许可后端地址：环境变量 > 统一配置（config.yaml）> 打包态内置默认。 */
+export function desktopApiBase(isPackaged: boolean, configuredBase = ''): string {
+  const fromEnv = (
     process.env.SPACEFORGE_DESKTOP_API_BASE ||
     process.env.VITE_API_BASE_URL ||
     ''
   ).trim()
-  if (configured) return configured.replace(/\/+$/, '')
+  if (fromEnv) return fromEnv.replace(/\/+$/, '')
+  const fromConfig = configuredBase.trim()
+  if (fromConfig) return fromConfig.replace(/\/+$/, '')
   return isPackaged ? 'https://api.krado.cn/api/v1' : 'http://127.0.0.1:8080/api/v1'
 }

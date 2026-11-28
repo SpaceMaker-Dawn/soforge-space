@@ -5,7 +5,7 @@ import {
   SessionService,
   SkillService,
   WorkspaceService,
-} from '@client-core'
+} from '@core'
 import {
   FakeClock,
   MemoryKeyValueStore,

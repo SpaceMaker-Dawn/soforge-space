@@ -9,7 +9,7 @@ import {
   type ComponentType,
   type ReactNode,
 } from 'react'
-import { DesktopError, type DesktopErrorCode } from '@client-core'
+import { DesktopError, type DesktopErrorCode } from '@core'
 import type { PluginDescriptor, PluginPermission } from '@desktop/shared/ipc'
 import type { AccountManager } from '../account'
 import type { I18nService } from './i18n'

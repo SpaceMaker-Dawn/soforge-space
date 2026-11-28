@@ -38,6 +38,7 @@ import { showToast, toastStore } from '@/services/toast'
 import { openWorkspaceSessionStore, type WorkspaceSessionStore } from '@/workspace/data/sessionStore'
 import { pluginService, useStore as useRuntimeStore } from '@/runtime'
 import { useI18n } from '@/i18n'
+import { sfSiteUrl } from '@/runtime/services/app-config'
 
 type View = 'boot' | 'signin' | 'workspace' | 'settings'
 type SettingsSection = string
@@ -216,7 +217,7 @@ export function App() {
 
   async function handleMembershipNoticePrimary() {
     if (membershipNoticeKind === 'expired' || membershipNoticeKind === 'noPermission') {
-      await openExternal('https://spaceforge.krado.cn/pricing').catch(() => undefined)
+      await openExternal(`${sfSiteUrl()}/pricing`).catch(() => undefined)
       return
     }
     await refreshMembershipAccess()

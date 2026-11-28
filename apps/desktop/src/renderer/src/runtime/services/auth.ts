@@ -1,11 +1,11 @@
-import { configureApi, get, post } from '@client-core/api/request'
-import * as authApi from '@client-core/api/auth'
-import * as userApi from '@client-core/api/user'
-import { apiPath } from '@client-core/api/paths'
+import { configureApi, get, post } from '@core/api/request'
+import * as authApi from '@core/api/auth'
+import * as userApi from '@core/api/user'
+import { apiPath } from '@core/api/paths'
 import type { User } from '@desktop/shared/types'
 import type { AuthSession } from '@desktop/shared/ipc'
-import type { LoginResult } from '@client-core/api/auth'
-import type { SecureStore } from '@client-core'
+import type { LoginResult } from '@core/api/auth'
+import type { SecureStore } from '@core'
 import {
   applyRefreshedSession,
   mergeProfileIntoSession,
@@ -13,7 +13,7 @@ import {
   sessionIsExpired,
   sessionNeedsRefresh,
   userFromProfile,
-} from '@client-core'
+} from '@core'
 import { createAuthStore } from '../adapters/electron/auth-store'
 import { createStore, type Store } from '../store'
 
@@ -34,10 +34,12 @@ export interface AuthState {
 const PRODUCTION_API_BASE = 'https://api.krado.cn/api/v1'
 
 function apiBase(): string {
-  // 开发态固定同源，由 Vite 代理分流到本机 8080/8081/8082；不受外部环境变量影响
+  // 开发态固定同源，由 Vite 代理分流到本机 8080/8081/8082；不受统一配置影响
   if (import.meta.env.DEV) return '/api/v1'
+  // 统一配置注入值优先，VITE_* 构建期变量与既有常量依次兜底
+  const injected = window.sfConfig?.backend.apiBase?.trim()
   const configured = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.trim()
-  return (configured || PRODUCTION_API_BASE).replace(/\/+$/, '')
+  return (injected || configured || PRODUCTION_API_BASE).replace(/\/+$/, '')
 }
 
 /** 根服务：登录、刷新单飞、登出与令牌持久化 */

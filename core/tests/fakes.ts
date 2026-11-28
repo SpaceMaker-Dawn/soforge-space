@@ -10,7 +10,7 @@ import type {
   KeyValueStore,
   SessionRepository,
   WorkspaceOutputInput,
-} from '@client-core'
+} from '@core'
 
 export class FakeClock implements Clock {
   time = 1_000_000

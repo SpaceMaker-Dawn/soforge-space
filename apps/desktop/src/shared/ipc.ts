@@ -14,7 +14,7 @@ import type {
   WorkspaceSessionDoc,
 } from './workspace'
 
-// 信封与工作台数据词表的唯一定义源在 client-core/types/ipc（B12 自包含化）；
+// 信封与工作台数据词表的唯一定义源在 core/types/ipc（B12 自包含化）；
 // 本文件 re-export 供桌面渲染层/宿主继续按 '@desktop/shared/ipc' 消费。
 import type {
   AuthLoadResult,
@@ -25,7 +25,7 @@ import type {
   SaveImagesResult,
   ThumbnailPutResult,
   WorkspaceOutputSaved,
-} from '@client-core/types/ipc'
+} from '@core/types/ipc'
 
 export type {
   AuthLoadResult,
@@ -37,7 +37,7 @@ export type {
   SaveImagesResult,
   ThumbnailPutResult,
   WorkspaceOutputSaved,
-} from '@client-core/types/ipc'
+} from '@core/types/ipc'
 
 // Harness 线上类型以 harness-protocol 为唯一定义源（B7 单源接线）；
 // IPC channel 常量与桌面专属类型（IpcResult/LlmProbeResult/ComfyQueueSnapshot）留在本文件。

@@ -1,6 +1,6 @@
-import { request } from '@client-core/api/request'
-import type { ApiClient, ApiRequestOptions, ApiUploadFile, CancelToken } from '@client-core'
-import { toDesktopError } from '@client-core'
+import { request } from '@core/api/request'
+import type { ApiClient, ApiRequestOptions, ApiUploadFile, CancelToken } from '@core'
+import { toDesktopError } from '@core'
 
 function abortController(signal?: CancelToken): {
   controller?: AbortController

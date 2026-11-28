@@ -1,6 +1,6 @@
 import type { DesktopBridge, IpcResult } from '@desktop/shared/ipc'
-import type { DesktopErrorCode } from '@client-core'
-import { DesktopError, toDesktopError } from '@client-core'
+import type { DesktopErrorCode } from '@core'
+import { DesktopError, toDesktopError } from '@core'
 
 export const BRIDGE_UNAVAILABLE_MESSAGE = '桌面桥接不可用，请在桌面客户端内使用'
 
