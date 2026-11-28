@@ -12,8 +12,8 @@ import type {
   ComfyQueueResult,
   ComfyStopResult,
 } from './contracts.ts'
-import { prepareWorkflow, type PreparedWorkflow } from '@spaceforge/harness-domain/workflow/workflows'
-import { MAX_CONCURRENT_RUNS, MAX_OUTPUT_COUNT } from '@spaceforge/harness-domain/workflow/generation'
+import { prepareWorkflow, type PreparedWorkflow } from '@spaceforge/harness-domain'
+import { MAX_CONCURRENT_RUNS, MAX_OUTPUT_COUNT } from '@spaceforge/harness-domain'
 import type { HarnessInvocationPlan, HarnessSkillCatalog } from './skills.ts'
 
 const HISTORY_INTERVAL_MS = 900

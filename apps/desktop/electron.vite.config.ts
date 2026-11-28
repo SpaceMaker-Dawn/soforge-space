@@ -8,9 +8,13 @@ const resolve = (path: string) => fileURLToPath(new URL(path, import.meta.url))
 export default defineConfig({
   main: {
     plugins: [externalizeDepsPlugin({ exclude: ['@spaceforge/harness-core', '@spaceforge/harness-domain', '@spaceforge/harness-runtime', '@spaceforge/harness-llm'] })],
+    resolve: {
+      alias: [{ find: '@desktop/shared', replacement: resolve('./src/shared') }],
+    },
     build: {
       rollupOptions: {
-        input: { index: resolve('./src/main/index.ts') },
+        // 宿主层源码位于仓库根目录 host/（B9）；desktop 仍是产品装配包。
+        input: { index: resolve('../../host/src/main/index.ts') },
       },
     },
   },
@@ -26,10 +30,10 @@ export default defineConfig({
     root: resolve('./src/renderer'),
     resolve: {
       alias: [
-        { find: /^@\/core$/, replacement: resolve('./src/renderer/src/core/index.ts') },
         { find: /^@\/runtime$/, replacement: resolve('./src/renderer/src/runtime/index.ts') },
-        { find: '@', replacement: resolve('./src/renderer/src') },
+        { find: '@client-core', replacement: resolve('../../client-core') },
         { find: '@desktop/shared', replacement: resolve('./src/shared') },
+        { find: '@', replacement: resolve('./src/renderer/src') },
       ],
       dedupe: ['react', 'react-dom'],
     },

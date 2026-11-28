@@ -18,6 +18,7 @@
     "@spaceforge/harness-core": "*",
     "@spaceforge/harness-domain": "*",
     "@spaceforge/harness-llm": "*",
+    "@spaceforge/harness-protocol": "*",
     "@spaceforge/harness-runtime": "*",
     "@spaceforge/react-ui": "*",
     "qrcode-generator": "^1.4.4",

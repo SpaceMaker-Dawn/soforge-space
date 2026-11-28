@@ -1,2 +1,2 @@
-export * from './workspace.ts'
-export * from './workflow/index.ts'
+export * from './workspace'
+export * from './workflow/index'

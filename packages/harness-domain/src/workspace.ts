@@ -8,13 +8,17 @@ import type {
   WorkspaceSyncState,
   WorkspaceImageLabel,
   WorkspaceImageSource,
+  WorkspaceModeId,
 } from './types/workspace'
 
 export {
   WORKSPACE_DEFAULT_ID,
   WORKSPACE_DOC_MAX_BYTES,
   WORKSPACE_ID_MAX_CHARS,
+  WORKSPACE_MEDIA_MAX_BYTES,
   WORKSPACE_NAME_MAX_CHARS,
+  WORKSPACE_PULL_PAGE_LIMIT,
+  WORKSPACE_PUSH_BATCH_LIMIT,
 } from './types/workspace'
 
 export type {
@@ -45,6 +49,7 @@ export type {
   WorkspaceRequestDoc,
   WorkspaceSessionDoc,
   WorkspaceSyncErrorData,
+  WorkspaceSyncErrorReason,
   WorkspaceSyncState,
   WorkspaceUserMessageDoc,
 } from './types/workspace'
@@ -59,7 +64,7 @@ export {
 export type BuiltinSkillId = 't2i' | 'edit' | 'archive'
 
 /** 内置技能沿用固定 id，自定义技能使用 `custom-` 前缀的运行时 id */
-export type WorkspaceModeId = string
+export type { WorkspaceModeId }
 
 export function isBuiltinSkillId(id: string): id is BuiltinSkillId {
   return id === 't2i' || id === 'edit' || id === 'archive'

@@ -18,51 +18,29 @@ export type IpcResult<T> =
   | { ok: true; data: T }
   | { ok: false; error: { code: string; message: string } }
 
-export interface HarnessSkillParameter {
-  id: string
-  kind: 'number' | 'text' | 'boolean' | 'image'
-  label: string
-  min?: number
-  max?: number
-  step?: number
-  suggestions?: string[]
-}
+// Harness 线上类型以 harness-protocol 为唯一定义源（B7 单源接线）；
+// IPC channel 常量与桌面专属类型（IpcResult/LlmProbeResult/ComfyQueueSnapshot）留在本文件。
+import type {
+  ComfyImageRef,
+  ComfyProbeResult,
+  HarnessInvokeArguments,
+  HarnessRunSnapshot,
+  HarnessSkillDescriptor,
+} from '@spaceforge/harness-protocol'
 
-export interface HarnessSkillDescriptor {
-  skillId: string
-  kind: 'builtin' | 'custom'
-  name: string
-  description: string
-  acceptsReference: boolean
-  parameters: HarnessSkillParameter[]
-  imageLabels?: Array<'main' | 'turnaround' | 'breakdown'>
-  imageRatios?: string[]
-}
-
-export interface HarnessImageResult {
-  index: number
-  filename: string
-  subfolder: string
-  type: string
-  mimeType: string
-  url: string
-}
-
-export type HarnessRunStatus = 'queued' | 'running' | 'succeeded' | 'failed' | 'cancelled'
-
-export interface HarnessRunSnapshot {
-  runId: string
-  skillId: string
-  status: HarnessRunStatus
-  progress: number
-  step: number
-  steps: number
-  stage?: 'upload' | 'generate' | 'main' | 'turnaround' | 'breakdown'
-  stageIndex?: number
-  promptId?: string
-  images: HarnessImageResult[]
-  error?: { code: string; message: string }
-}
+export type {
+  ComfyEvent,
+  ComfyImageRef,
+  ComfyProbeResult,
+  ComfyQueueResult,
+  ComfyStopResult,
+  HarnessImageResult,
+  HarnessInvokeArguments,
+  HarnessRunSnapshot,
+  HarnessRunStatus,
+  HarnessSkillDescriptor,
+  HarnessSkillParameter,
+} from '@spaceforge/harness-protocol'
 
 export interface LlmProbeResult {
   ok: boolean
@@ -70,40 +48,6 @@ export interface LlmProbeResult {
   model: string | null
   sample?: string
   error?: { code: string; message: string }
-}
-
-export interface HarnessInvokeArguments {
-  skillId: string
-  prompt: string
-  negativePrompt?: string
-  count?: number
-  ratio?: string
-  seed?: string
-  steps?: number
-  cfg?: number
-  reference?: { name: string; mimeType: string; dataBase64: string }
-  params?: Record<string, number | string | boolean>
-  stagePrompts?: Record<string, { positive?: string; negative?: string }>
-  stageSampling?: Record<string, {
-    steps: number
-    cfg: number
-    seed?: number
-    width?: number
-    height?: number
-    sampler?: string
-    scheduler?: string
-    denoise?: number
-  }>
-  skillConfig?: {
-    steps?: number
-    cfg?: number
-    seed?: number | null
-    width?: number
-    height?: number
-    sampler?: string
-    scheduler?: string
-    denoise?: number
-  }
 }
 
 export type AppLocale = 'zh-CN' | 'zh-TW' | 'en-US' | 'ja-JP' | 'ko-KR' | 'de-DE'
@@ -226,37 +170,9 @@ export interface WorkbenchLicenseStatus {
 }
 
 
-export interface ComfyProbeResult {
-  online: boolean
-  latencyMs: number
-  status?: string
-}
-
-export interface ComfyImageRef {
-  filename: string
-  subfolder?: string
-  type?: string
-}
-
-export interface ComfyQueueResult {
-  promptId: string
-  number: number
-}
-
-export interface ComfyStopResult {
-  interrupted: boolean
-  removed: boolean
-}
-
 export interface ComfyQueueSnapshot {
   running: boolean
   pending: boolean
-}
-
-export interface ComfyEvent {
-  clientId: string
-  type: string
-  data: unknown
 }
 
 export type {
@@ -425,14 +341,6 @@ export const IPC = {
   appSetLocale: 'app:set-locale',
   comfyConfigure: 'comfy:configure',
   comfyProbe: 'comfy:probe',
-  comfyUpload: 'comfy:upload',
-  comfyQueue: 'comfy:queue',
-  comfyConnect: 'comfy:connect',
-  comfyDisconnect: 'comfy:disconnect',
-  comfyStop: 'comfy:stop',
-  comfyHistory: 'comfy:history',
-  comfyQueueState: 'comfy:queue-state',
-  comfyEvent: 'comfy:event',
   harnessSkills: 'harness:skills',
   harnessInvoke: 'harness:invoke',
   harnessRunGet: 'harness:run-get',

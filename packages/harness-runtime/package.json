@@ -18,7 +18,8 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@spaceforge/harness-domain": "*"
+    "@spaceforge/harness-domain": "*",
+    "@spaceforge/harness-protocol": "*"
   },
   "engines": {
     "node": ">=22"

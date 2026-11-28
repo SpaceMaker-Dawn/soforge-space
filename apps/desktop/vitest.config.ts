@@ -2,6 +2,9 @@ import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vitest/config'
 
 const root = fileURLToPath(new URL('.', import.meta.url))
+// 注意：import.meta.url 相对的是本配置文件所在目录（apps/desktop），到仓库根目录需要两级上跳。
+// glob 库不认 Windows 反斜杠，先统一为正斜杠再匹配。
+const hostTests = fileURLToPath(new URL('../../host/tests/**/*.test.ts', import.meta.url)).split('\\').join('/')
 
 export default defineConfig({
   resolve: {
@@ -9,12 +12,13 @@ export default defineConfig({
       { find: /^@\/core$/, replacement: `${root}src/renderer/src/core/index.ts` },
       { find: /^@\/runtime$/, replacement: `${root}src/renderer/src/runtime/index.ts` },
       { find: '@desktop/shared', replacement: `${root}src/shared` },
+      { find: '@host', replacement: `${root}../../host/src` },
       { find: '@', replacement: `${root}src/renderer/src` },
-      { find: /^node:sqlite$/, replacement: `${root}tests/helpers/node-sqlite.ts` },
+      { find: /^node:sqlite$/, replacement: `${root}../../host/tests/helpers/node-sqlite.ts` },
     ],
   },
   test: {
-    include: ['tests/**/*.test.ts'],
+    include: ['tests/**/*.test.ts', hostTests],
     environment: 'node',
   },
 })

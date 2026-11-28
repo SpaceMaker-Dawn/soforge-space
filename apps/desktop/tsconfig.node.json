@@ -18,12 +18,17 @@
     "noEmit": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
-    "allowImportingTsExtensions": true
+    "allowImportingTsExtensions": true,
+    "paths": {
+      "@desktop/shared/*": [
+        "./src/shared/*"
+      ]
+    }
   },
   "include": [
     "electron.vite.config.ts",
     "vite.web.config.ts",
-    "src/main/**/*.ts",
+    "../../host/src/main/**/*.ts",
     "src/preload/**/*.ts",
     "src/shared/**/*.ts"
   ]

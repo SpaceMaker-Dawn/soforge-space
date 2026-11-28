@@ -5,6 +5,7 @@ import {
   enabledPlugins,
   resolveAssembly,
   type HarnessBundle,
+  type HarnessKernel,
 } from '../src/index.ts'
 
 const bundles: HarnessBundle[] = [
@@ -116,3 +117,113 @@ test('依赖缺失保持 PENDING，提供后自动激活', async () => {
 
   await kernel.dispose()
 })
+
+test('disposePlugin 卸载提供方后依赖方自动 PENDING，reloadPlugin 后自动恢复', async () => {
+  const kernel = await createHarnessKernel({
+    profile: 'desktop',
+    bundles,
+    plugins: {
+      'runtime-core': {
+        component: {
+          name: 'runtime-core',
+          inject: ['demo-store'],
+          apply() {},
+        },
+      },
+      'store-workspace-db': {
+        component: {
+          name: 'store',
+          apply(ctx: any) {
+            ctx.provide('demo-store', { ok: true })
+          },
+        },
+      },
+      'tool-llm-text': { component: { name: 'llm-tool', apply() {} } },
+    },
+    settleMs: 50,
+  })
+
+  assert.equal(kernel.states()['runtime-core'], 2)
+
+  await kernel.disposePlugin('store-workspace-db')
+  assert.equal(kernel.fibers.has('store-workspace-db'), false, '卸载后 fiber 必须移出索引')
+  await waitForState(kernel, 'runtime-core', 0, '依赖方必须随提供方卸载而回到 PENDING')
+
+  const state = await kernel.reloadPlugin('store-workspace-db')
+  assert.equal(state, 2)
+  await waitForState(kernel, 'runtime-core', 2, '重新提供后依赖方必须自动重载')
+  assert.deepEqual((kernel.context as any).get('demo-store'), { ok: true })
+
+  await kernel.dispose()
+})
+
+test('reloadPlugin 重载后副作用与监听器回基线', async () => {
+  const log: string[] = []
+  const kernel = await createHarnessKernel({
+    profile: 'desktop',
+    bundles,
+    plugins: {
+      'runtime-core': {
+        component: {
+          name: 'runtime-core',
+          apply(ctx: any) {
+            ctx.effect(() => {
+              log.push('enter')
+              return () => log.push('exit')
+            })
+            ctx.on('ping', () => log.push('ping'))
+          },
+        },
+      },
+      'store-workspace-db': { component: { name: 'store', apply() {} } },
+      'tool-llm-text': { component: { name: 'llm-tool', apply() {} } },
+    },
+    settleMs: 50,
+  })
+
+  const context = kernel.context as any
+  context.emit('ping')
+  assert.deepEqual(log, ['enter', 'ping'])
+
+  await kernel.reloadPlugin('runtime-core')
+  assert.equal(kernel.states()['runtime-core'], 2)
+
+  context.emit('ping')
+  assert.equal(log.filter((item) => item === 'enter').length, 2, '旧副作用必须先撤销再重入')
+  assert.equal(log.filter((item) => item === 'exit').length, 1, '重载必须恰好清理一次旧副作用')
+  assert.equal(log.filter((item) => item === 'ping').length, 2, '旧监听器必须被撤销，新监听器恰好触发一次')
+
+  await kernel.dispose()
+})
+
+test('reloadPlugin/disposePlugin 对无实现或未装配的插件抛错', async () => {
+  const kernel = await createHarnessKernel({
+    profile: 'desktop',
+    bundles,
+    plugins: {
+      'runtime-core': { component: { name: 'runtime-core', apply() {} } },
+      'store-workspace-db': { component: { name: 'store', apply() {} } },
+      'tool-llm-text': { component: { name: 'llm-tool', apply() {} } },
+    },
+  })
+
+  await assert.rejects(() => kernel.reloadPlugin('agent-runtime'), /无实现/)
+  await assert.rejects(() => kernel.disposePlugin('agent-runtime'), /未装配/)
+
+  await kernel.dispose()
+})
+
+async function waitForState(
+  kernel: HarnessKernel,
+  id: string,
+  expected: number,
+  message?: string,
+  timeoutMs = 1000,
+): Promise<void> {
+  const deadline = Date.now() + timeoutMs
+  while (Date.now() < deadline) {
+    if (kernel.states()[id] === expected) return
+    await new Promise((resolve) => setTimeout(resolve, 10))
+  }
+  assert.equal(kernel.states()[id], expected, message ?? `插件 ${id} 未在 ${timeoutMs}ms 内进入状态 ${expected}`)
+}

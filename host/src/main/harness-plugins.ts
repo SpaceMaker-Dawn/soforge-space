@@ -1,0 +1,243 @@
+import type { HarnessContext, HarnessPluginId, HarnessPluginTable } from '@spaceforge/harness-core'
+import { ToolRegistry } from '@spaceforge/harness-core'
+import { createOpenAiCompatibleLlm, type LlmService } from '@spaceforge/harness-llm'
+import {
+  HarnessMcpServer,
+  HarnessRuntime,
+  HarnessSkillCatalog,
+  BuiltinSkillSource,
+  CustomSkillSource,
+  type HarnessComfyGateway,
+  type McpTransportStore,
+} from '@spaceforge/harness-runtime'
+import { createInfrastructurePlugins, type InfrastructureBindings } from './harness-bindings'
+import type { WorkspaceDb } from './workspace-db'
+import type { EngineManager } from './engine-manager'
+import { effectiveComfyEndpoint } from '@desktop/shared/engine'
+import type { ComfyEngineConfig, ComfyEngineSaveResult, ComfyEngineStatus } from '@desktop/shared/engine'
+
+export const HARNESS_PLUGIN_IDS: readonly HarnessPluginId[] = [
+  'store-workspace-db',
+  'auth-bridge',
+  'audit-jsonl',
+  'confirm-native',
+  'llm-gateway',
+  'comfy-gateway',
+  'engine-comfyui',
+  'tool-registry',
+  'skill-registry',
+  'skill-provider-builtin',
+  'skill-provider-custom',
+  'runtime-core',
+  'tool-comfy-image',
+  'transport-mcp',
+]
+
+export interface HarnessPluginDeps extends InfrastructureBindings {
+  db: WorkspaceDb
+  llm?: { baseUrl?: string; apiKey?: string; model?: string }
+  comfy: HarnessComfyGateway
+  engine: EngineManager
+  transportStore: McpTransportStore
+  serverVersion: string
+}
+
+/** ctx.engine 的宿主端口：引擎生命周期与当前端点；sendStatus/autoStart/dispose 留在宿主。 */
+export interface HarnessEngineService {
+  getConfig(): ComfyEngineConfig
+  getStatus(): ComfyEngineStatus
+  start(): Promise<ComfyEngineStatus>
+  stop(): Promise<ComfyEngineStatus>
+  probe(): Promise<ComfyEngineStatus>
+  saveConfig(value: unknown): Promise<ComfyEngineSaveResult>
+  isRunning(): boolean
+  endpoint(): string
+}
+
+declare module 'cordis' {
+  interface Context {
+    skills?: HarnessSkillCatalog
+    harness?: HarnessRuntime
+    llm?: LlmService
+    mcp?: HarnessMcpServer
+    comfy?: HarnessComfyGateway
+    engine?: HarnessEngineService
+  }
+}
+
+/**
+ * Harness 运行时插件组（1068 I-04）。
+ *
+ * 技能目录、运行服务与 MCP 传输各自是插件；依赖通过 inject 声明，
+ * 装配顺序由服务依赖决定，卸载时按逆序撤销。
+ */
+export function createHarnessPlugins(deps: HarnessPluginDeps): HarnessPluginTable {
+  return {
+    ...createInfrastructurePlugins(deps),
+    'llm-gateway': {
+      component: {
+        name: 'llm-openai',
+        apply(ctx: HarnessContext) {
+          const llm = createOpenAiCompatibleLlm(deps.llm ?? {})
+          ctx.provide('llm', llm)
+          console.info(
+            `[harness] llm configured=${llm.configured}${llm.model ? ` model=${llm.model}` : ''}`,
+          )
+        },
+      },
+    },
+    'comfy-gateway': {
+      component: {
+        name: 'comfy-gateway',
+        apply(ctx: HarnessContext) {
+          ctx.provide('comfy', deps.comfy)
+        },
+      },
+    },
+    'engine-comfyui': {
+      component: {
+        name: 'engine-comfyui',
+        apply(ctx: HarnessContext) {
+          const service: HarnessEngineService = {
+            getConfig: () => deps.engine.getConfig(),
+            getStatus: () => deps.engine.getStatus(),
+            start: () => deps.engine.start(),
+            stop: () => deps.engine.stop(),
+            probe: () => deps.engine.probe(),
+            saveConfig: (value) => deps.engine.saveConfig(value),
+            isRunning: () => deps.engine.isRunning(),
+            endpoint: () => effectiveComfyEndpoint(deps.engine.getConfig()),
+          }
+          ctx.provide('engine', service)
+        },
+      },
+    },
+    'tool-registry': {
+      component: {
+        name: 'tool-registry',
+        apply(ctx: HarnessContext) {
+          ctx.provide('tools', new ToolRegistry())
+        },
+      },
+    },
+    'skill-registry': {
+      component: {
+        name: 'skill-registry',
+        inject: ['auth'],
+        apply(ctx: HarnessContext) {
+          const catalog = new HarnessSkillCatalog({
+            currentUserId: () => ctx.auth!.currentUserId(),
+            requireAccess: (userId: string) => ctx.auth!.requireAccess(userId),
+          })
+          ctx.provide('skills', catalog)
+        },
+      },
+    },
+    'skill-provider-builtin': {
+      component: {
+        name: 'skill-provider-builtin',
+        inject: ['store', 'skills'],
+        apply(ctx: HarnessContext) {
+          const unregister = ctx.skills!.registerSource(new BuiltinSkillSource(ctx.store!))
+          ctx.effect(() => unregister)
+        },
+      },
+    },
+    'skill-provider-custom': {
+      component: {
+        name: 'skill-provider-custom',
+        inject: ['store', 'skills'],
+        apply(ctx: HarnessContext) {
+          const unregister = ctx.skills!.registerSource(new CustomSkillSource(ctx.store!))
+          ctx.effect(() => unregister)
+        },
+      },
+    },
+    'runtime-core': {
+      component: {
+        name: 'runtime-core',
+        inject: ['skills', 'audit', 'confirm', 'comfy', 'engine'],
+        apply(ctx: HarnessContext) {
+          const runtime = new HarnessRuntime({
+            catalog: ctx.skills!,
+            comfy: ctx.comfy!,
+            store: {
+              audit: (entry) => ctx.audit!.write(entry),
+              auditRequired: (entry) => ctx.audit!.writeRequired(entry),
+            },
+            endpoint: () => ctx.engine!.endpoint(),
+            confirm: (request) => ctx.confirm!.request(request),
+          })
+          ctx.on('auth/account-changed', (previousUserId: string) => {
+            runtime.cancelOwner(previousUserId)
+          })
+          ctx.provide('harness', runtime)
+          ctx.effect(() => () => runtime.dispose())
+        },
+      },
+    },
+    'tool-comfy-image': {
+      component: {
+        name: 'tool-comfy-image',
+        inject: ['tools', 'comfy', 'engine'],
+        apply(ctx: HarnessContext) {
+          const registry = ctx.tools!
+          const comfy = ctx.comfy!
+          const endpoint = () => ctx.engine!.endpoint()
+          const disposers = [
+            registry.register({
+              name: 'comfy.probe',
+              description: '探测 ComfyUI 端点是否在线',
+              invoke: () => comfy.probe(endpoint()),
+            }),
+            registry.register({
+              name: 'comfy.upload',
+              description: '上传参考图并返回 ComfyUI 引用',
+              invoke: (input: { filename: string; mimeType: string; bytes: ArrayBuffer }) =>
+                comfy.upload(endpoint(), input.filename, input.mimeType, input.bytes),
+            }),
+            registry.register({
+              name: 'comfy.queue',
+              description: '提交工作流并返回 promptId',
+              invoke: (input: { workflow: unknown; clientId: string }) =>
+                comfy.queue(endpoint(), input.workflow, input.clientId),
+            }),
+            registry.register({
+              name: 'comfy.history',
+              description: '读取一次 prompt 的历史结果',
+              invoke: (input: { promptId: string }) => comfy.history(endpoint(), input.promptId),
+            }),
+            registry.register({
+              name: 'comfy.stop',
+              description: '停止指定 prompt',
+              invoke: (input: { promptId: string }) => comfy.stop(endpoint(), input.promptId),
+            }),
+          ]
+          ctx.effect(() => () => {
+            for (const dispose of disposers) dispose()
+          })
+        },
+      },
+    },
+    'transport-mcp': {
+      component: {
+        name: 'transport-mcp',
+        inject: ['harness'],
+        apply(ctx: HarnessContext) {
+          const server = new HarnessMcpServer({
+            store: deps.transportStore,
+            api: ctx.harness!,
+            serverVersion: deps.serverVersion,
+          })
+          ctx.provide('mcp', server)
+          ctx.effect(() => {
+            void server.listen().catch((error) => {
+              console.error('Harness MCP startup failed', error)
+            })
+            return () => server.close()
+          })
+        },
+      },
+    },
+  }
+}

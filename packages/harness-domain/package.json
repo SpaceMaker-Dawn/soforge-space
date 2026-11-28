@@ -11,34 +11,6 @@
       "types": "./src/index.ts",
       "import": "./src/index.ts"
     },
-    "./workspace": {
-      "types": "./src/workspace.ts",
-      "import": "./src/workspace.ts"
-    },
-    "./types/workspace": {
-      "types": "./src/types/workspace.ts",
-      "import": "./src/types/workspace.ts"
-    },
-    "./workflow": {
-      "types": "./src/workflow/index.ts",
-      "import": "./src/workflow/index.ts"
-    },
-    "./workflow/archive": {
-      "types": "./src/workflow/archive.ts",
-      "import": "./src/workflow/archive.ts"
-    },
-    "./workflow/config": {
-      "types": "./src/workflow/config.ts",
-      "import": "./src/workflow/config.ts"
-    },
-    "./workflow/generation": {
-      "types": "./src/workflow/generation.ts",
-      "import": "./src/workflow/generation.ts"
-    },
-    "./workflow/workflows": {
-      "types": "./src/workflow/workflows.ts",
-      "import": "./src/workflow/workflows.ts"
-    },
     "./package.json": "./package.json"
   },
   "files": [

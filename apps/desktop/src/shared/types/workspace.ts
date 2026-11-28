@@ -1,1 +1,1 @@
-export * from '@spaceforge/harness-domain/types/workspace'
+export * from '@spaceforge/harness-domain'

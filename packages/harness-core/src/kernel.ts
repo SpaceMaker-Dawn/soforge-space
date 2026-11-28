@@ -43,6 +43,10 @@ export interface HarnessKernel {
   fibers: ReadonlyMap<HarnessPluginId, Fiber>
   issues: readonly AssemblyIssue[]
   states: () => Readonly<Record<string, number>>
+  /** 按插件 id 卸载单个插件；cordis 在 provide 清理时会等待其依赖方先卸载。 */
+  disposePlugin: (id: HarnessPluginId) => Promise<void>
+  /** 按插件 id 卸载并重新装配（沿用装配期 config）；返回新 fiber 的状态值。 */
+  reloadPlugin: (id: HarnessPluginId) => Promise<number>
   dispose: () => Promise<void>
 }
 
@@ -57,6 +61,9 @@ export async function createHarnessKernel(options: HarnessKernelOptions): Promis
   const issues: AssemblyIssue[] = [...assembly.issues]
   const context = new Context()
   const fibers = new Map<HarnessPluginId, Fiber>()
+  const settleMs = options.settleMs ?? 200
+  /** 装配期就拍板的组件与配置；reloadPlugin 按它重入，不重新走 bundle/patch。 */
+  const definitions = new Map<HarnessPluginId, HarnessPluginModule & { config: Record<string, unknown> }>()
 
   for (const entry of enabledPlugins(assembly)) {
     const plugin = options.plugins[entry.id]
@@ -68,8 +75,10 @@ export async function createHarnessKernel(options: HarnessKernelOptions): Promis
       })
       continue
     }
+    const config = entry.config ?? plugin.config ?? {}
+    definitions.set(entry.id, { ...plugin, config })
     try {
-      const fiber = context.use(plugin.component, entry.config ?? plugin.config ?? {})
+      const fiber = context.use(plugin.component, config)
       fibers.set(entry.id, fiber)
     } catch (error) {
       issues.push({
@@ -80,7 +89,7 @@ export async function createHarnessKernel(options: HarnessKernelOptions): Promis
     }
   }
 
-  await settle(fibers, options.settleMs ?? 200)
+  await settle(fibers, settleMs)
 
   for (const [id, fiber] of fibers) {
     if (fiber.state === FIBER_STATE.FAILED) {
@@ -98,6 +107,26 @@ export async function createHarnessKernel(options: HarnessKernelOptions): Promis
     fibers,
     issues,
     states: () => Object.fromEntries([...fibers].map(([id, fiber]) => [id, fiber.state])),
+    disposePlugin: async (id) => {
+      const fiber = fibers.get(id)
+      if (!fiber) throw new Error(`插件未装配，无法卸载：${id}`)
+      // dispose 会等依赖方先卸载（cordis provide 清理语义），返回时依赖方已回 PENDING。
+      await fiber.dispose()
+      fibers.delete(id)
+    },
+    reloadPlugin: async (id) => {
+      const definition = definitions.get(id)
+      if (!definition) throw new Error(`插件无实现，无法重载：${id}`)
+      const existing = fibers.get(id)
+      if (existing) {
+        await existing.dispose()
+        fibers.delete(id)
+      }
+      const fiber = context.use(definition.component, definition.config)
+      fibers.set(id, fiber)
+      await settle(new Map([[id, fiber]]), settleMs)
+      return fiber.state
+    },
     dispose: async () => {
       const ordered = [...fibers.values()].reverse()
       for (const fiber of ordered) {

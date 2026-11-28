@@ -14,9 +14,9 @@ import {
   type SkillGenerationConfig,
   type SkillParamField,
   type WorkspaceFileSource,
-} from '@spaceforge/harness-domain/workspace'
-import { archiveImageRatios, modeConfig, ratioOptionOf, ratioOptions } from '@spaceforge/harness-domain/workflow/config'
-import { archiveSamplingDefaults } from '@spaceforge/harness-domain/workflow/workflows'
+} from '@spaceforge/harness-domain'
+import { archiveImageRatios, modeConfig, ratioOptionOf, ratioOptions } from '@spaceforge/harness-domain'
+import { archiveSamplingDefaults } from '@spaceforge/harness-domain'
 
 const MAX_REFERENCE_BYTES = 50 * 1024 * 1024
 const MAX_TEXT_LENGTH = 100_000
@@ -34,7 +34,6 @@ interface HarnessSkillDatabase {
 }
 
 interface HarnessSkillCatalogOptions {
-  db: HarnessSkillDatabase
   currentUserId(): string | null
   requireAccess(userId: string): { userId: string }
 }
@@ -52,15 +51,29 @@ export interface HarnessInvocationPlan {
   reference?: DecodedReference
 }
 
+/**
+ * 分层技能注册表（ARC-07 §6；B4 提供方拆分）。
+ *
+ * 注册表只做聚合与鉴权：可见技能 = 各来源贡献之和；调用计划由来源解析，
+ * 不归任何来源管理的 skillId 报 invalid_arguments。来源经 registerSource
+ * 注册并返回退订函数——提供方插件卸载时撤销，注册数量回基线。
+ */
 export class HarnessSkillCatalog {
-  private readonly db: HarnessSkillDatabase
+  private readonly sources: HarnessSkillSource[] = []
   private readonly currentUserId: () => string | null
   private readonly requireAccess: (userId: string) => { userId: string }
 
   constructor(options: HarnessSkillCatalogOptions) {
-    this.db = options.db
     this.currentUserId = options.currentUserId
     this.requireAccess = options.requireAccess
+  }
+
+  registerSource(source: HarnessSkillSource): () => void {
+    this.sources.push(source)
+    return () => {
+      const index = this.sources.indexOf(source)
+      if (index >= 0) this.sources.splice(index, 1)
+    }
   }
 
   currentUser(): string {
@@ -77,6 +90,35 @@ export class HarnessSkillCatalog {
 
   listSkills(): HarnessSkillDescriptor[] {
     const ownerId = this.currentUser()
+    return this.sources.flatMap((source) => source.listSkills(ownerId))
+  }
+
+  prepare(args: HarnessInvokeArguments): HarnessInvocationPlan {
+    const ownerId = this.currentUser()
+    for (const source of this.sources) {
+      const plan = source.prepare(ownerId, args)
+      if (plan) return plan
+    }
+    invalid(`技能不存在: ${args.skillId}`)
+  }
+}
+
+/** 技能来源端口（ARC-07 §6）：提供方贡献可见描述符与调用计划，注册表负责聚合。 */
+export interface HarnessSkillSource {
+  listSkills(ownerId: string): HarnessSkillDescriptor[]
+  /** skillId 不归本来源管理时返回 undefined；归属但非法时抛 HarnessToolError。 */
+  prepare(ownerId: string, args: HarnessInvokeArguments): HarnessInvocationPlan | undefined
+}
+
+/** 内置技能提供方：描述符来自代码，启停与默认参数来自宿主存储的 skill_settings。 */
+export class BuiltinSkillSource implements HarnessSkillSource {
+  private readonly db: Pick<HarnessSkillDatabase, 'listSkills'>
+
+  constructor(db: Pick<HarnessSkillDatabase, 'listSkills'>) {
+    this.db = db
+  }
+
+  listSkills(ownerId: string): HarnessSkillDescriptor[] {
     const rows = new Map(this.db.listSkills(ownerId).map((row) => [row.skillId, row]))
     const skills: HarnessSkillDescriptor[] = []
     for (const skillId of ['t2i', 'edit', 'archive'] as const) {
@@ -93,29 +135,22 @@ export class HarnessSkillCatalog {
           : {}),
       })
     }
-    for (const skill of this.db.listCustomSkills(ownerId)) {
-      if (!skill.enabled) continue
-      skills.push({
-        skillId: skill.skillId,
-        kind: 'custom',
-        name: skill.name,
-        description: skill.description,
-        acceptsReference: Boolean(skill.analysis.imageInputId),
-        parameters: skill.analysis.params
-          .filter((field) => field.kind !== 'image')
-          .map(customParameter),
-      })
-    }
     return skills
   }
 
-  prepare(args: HarnessInvokeArguments): HarnessInvocationPlan {
-    const ownerId = this.currentUser()
-    const customSkills = this.db.listCustomSkills(ownerId)
-    if (isBuiltinSkillId(args.skillId)) {
-      return this.prepareBuiltin(ownerId, args)
+  prepare(ownerId: string, args: HarnessInvokeArguments): HarnessInvocationPlan | undefined {
+    if (!isBuiltinSkillId(args.skillId)) return undefined
+    return this.prepareBuiltin(ownerId, args)
+  }
+
+  private builtinDescriptor(skillId: 't2i' | 'edit' | 'archive'): HarnessSkillDescriptor {
+    return {
+      skillId,
+      kind: 'builtin',
+      ...BUILTIN_SKILLS[skillId],
+      acceptsReference: skillId === 'edit',
+      parameters: builtinParameters(skillId),
     }
-    return this.prepareCustom(ownerId, args, customSkills)
   }
 
   private prepareBuiltin(ownerId: string, args: HarnessInvokeArguments): HarnessInvocationPlan {
@@ -224,6 +259,38 @@ export class HarnessSkillCatalog {
       reference: reference ? { source: reference.source, bytes: reference.bytes } : undefined,
     }
   }
+}
+
+/** 自定义技能提供方：描述符与调用计划来自宿主存储的 custom_skills。 */
+export class CustomSkillSource implements HarnessSkillSource {
+  private readonly db: Pick<HarnessSkillDatabase, 'listCustomSkills'>
+
+  constructor(db: Pick<HarnessSkillDatabase, 'listCustomSkills'>) {
+    this.db = db
+  }
+
+  listSkills(ownerId: string): HarnessSkillDescriptor[] {
+    const skills: HarnessSkillDescriptor[] = []
+    for (const skill of this.db.listCustomSkills(ownerId)) {
+      if (!skill.enabled) continue
+      skills.push({
+        skillId: skill.skillId,
+        kind: 'custom',
+        name: skill.name,
+        description: skill.description,
+        acceptsReference: Boolean(skill.analysis.imageInputId),
+        parameters: skill.analysis.params
+          .filter((field) => field.kind !== 'image')
+          .map(customParameter),
+      })
+    }
+    return skills
+  }
+
+  prepare(ownerId: string, args: HarnessInvokeArguments): HarnessInvocationPlan | undefined {
+    if (isBuiltinSkillId(args.skillId)) return undefined
+    return this.prepareCustom(ownerId, args, this.db.listCustomSkills(ownerId))
+  }
 
   private prepareCustom(
     ownerId: string,
@@ -285,16 +352,6 @@ export class HarnessSkillCatalog {
       request,
       customSkills: [skill],
       reference: reference ? { source: reference.source, bytes: reference.bytes } : undefined,
-    }
-  }
-
-  private builtinDescriptor(skillId: 't2i' | 'edit' | 'archive'): HarnessSkillDescriptor {
-    return {
-      skillId,
-      kind: 'builtin',
-      ...BUILTIN_SKILLS[skillId],
-      acceptsReference: skillId === 'edit',
-      parameters: builtinParameters(skillId),
     }
   }
 }

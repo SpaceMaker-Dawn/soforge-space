@@ -13,6 +13,7 @@ export const HARNESS_PLUGIN_IDS = [
   'confirm-native',
   'llm-gateway',
   'comfy-gateway',
+  'engine-comfyui',
   'skill-registry',
   'skill-provider-builtin',
   'skill-provider-custom',
