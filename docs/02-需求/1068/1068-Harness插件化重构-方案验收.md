@@ -125,3 +125,16 @@
 【约定】client-core 的 IPC 类型词表（AuthSession/ComfyImageRef/WorkspaceOutputSaved 等）暂经 desktop 的 `@desktop/shared` 别名解析（与 host 同模式，B9 先例）；未来独立客户端立项时，将该词表下沉为独立共享类型包后再解除。
 
 【约定】`apps/desktop/src/renderer` 现仅剩 UI 交互层（components/ui/layouts/runtime 适配/hooks/locales/styles/i18n/App.tsx）与桌面数据粘合（workspace 残留 5 文件）；`runtime/`（Electron 适配装配）属桌面客户端形态层，各形态客户端自带。
+
+## 9. 项目定名与客户端核心自包含证据（2026-11-28，B12）
+
+用户指令：项目定名 SoForge Harness、补 README、架构正式对齐 DSH 多形态范式（web/cli/桌面 UI 交互层不影响工程执行）。
+
+| 项 | 内容 | 证据 |
+| --- | --- | --- |
+| 客户端核心自包含 | client-core 的 4 类 `@desktop/*` 词表全部解除：workspace 词表 13+1 处直连 `@spaceforge/harness-domain`；IPC 词表（IpcResult/AuthUser/AuthSession/AuthLoadResult/PickedFile/SaveImageEntry/SaveImagesResult/WorkspaceOutputSaved/ThumbnailPutResult）下沉 `client-core/types/ipc.ts`；云端 BFF 词表（schema.ts 1461 行 + membership）下沉 `client-core/types/`；协议类型直连 `harness-protocol` | grep：client-core 零 `@desktop` 引用 |
+| 桌面零损兼容 | `apps/desktop/src/shared/{ipc.ts,types/*}` 变为 client-core 再导出垫片，渲染层/宿主按 `@desktop/shared/*` 的既有导入一行不改 | 176 用例全过 |
+| 分层门禁扩展 | `check-package-boundaries.mjs` 新增两条复算规则：client-core 禁 `@desktop/*`/`apps/*`/`host/*`；host 禁 client-core/渲染层 | 门禁 0 违规通过 |
+| 项目定名 | 根 package.json `name: soforge-harness`（version 0.1.0）+ 项目描述；根 README.md（架构总览/分层契约/多形态接入路径/命令/文档指针） | README.md 入库 |
+
+【约定】「多形态 UI 交互层不影响工程执行」自 B12 起为机械判据（门禁规则 4/5）：新增形态只新建 `apps/<form>/` 与按需的宿主 profile，内核/协议/宿主装配/client-core 一行不改。

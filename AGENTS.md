@@ -1,9 +1,12 @@
 # AGENTS.md
 
 本文件写给在本仓工作的 AI 代理：只规定「以什么角色做事、按什么顺序判断、哪些红线不能碰」。
-具体机制不在这里转抄——以 `docs/` 与各包源码为准，本文件只给判断顺序与指针。
+具体机制不在这里转抄——以 [README.md](README.md)、`docs/` 与各包源码为准，本文件只给判断顺序与指针。
 
-本仓当前是一个**桌面 Harness 应用**的 monorepo：`apps/desktop`（Electron 45.4.1 + React 19 + electron-vite，
+**SoForge Harness** 是参照 DeepSeek Harness（DSH）范式的 monorepo：一套核心执行体（`packages/harness-*`
++ `host/` + `client-core/`），多形态客户端（桌面/Web/CLI/移动）即插即用，UI 交互层不影响工程执行——
+判据由 `scripts/check-package-boundaries.mjs` 复算（client-core 自包含、host 不引用客户端层）。
+桌面形态：`apps/desktop`（Electron 45.4.1 + React 19 + electron-vite，
 产品名 `SoForge Harness`，主进程入口 `out/main/index.js`）、`packages/react-ui`（展示组件）、`scripts/`（开发代理）、
 `design/desktop` 与 `design/mobile`（静态设计稿）、`docs/`（`02-需求` 1063–1068、`04-架构全景` ARC-06/07/08）。
 根 `package.json` 使用 npm workspaces（`apps/*`、`packages/*`）。`backend/` 与 `apps/mobile/` 是空目录。
