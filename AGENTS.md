@@ -11,7 +11,7 @@
 【方向】本仓正在按 [1068 Harness 插件化重构](docs/02-需求/1068/1068-Harness插件化重构-需求清单.md)、
 [ARC-07](docs/04-架构全景/ARC-07-Harness技能与智能体架构.md) 与 [ARC-08](docs/04-架构全景/ARC-08-项目级Harness架构.md)
 把能力从「Electron 单体 + 附加 MCP 服务」迁到「Cordis 内核 + 能力包 + 宿主 + 瘦客户端」。
-Harness 技能、运行与 MCP 已迁入 `packages/harness-*` 并由 Cordis 装配，只有一个运行时；渲染层仍保留自有 ComfyUI 编排（I-05 未做）。文档与代码冲突时先读代码。
+Harness 已全面运行在 Cordis 之上（1068 B0–B7，2026-11-28）：全部宿主能力（store/auth/audit/confirm/comfy/engine/skills/tools/harness/llm/mcp）以 16 个插件形式由内核装配，内核提供 reloadPlugin/disposePlugin 按插件重载。宿主层源码（主进程 + 绑定 + IPC 投影）位于仓库根目录 `host/`（1068 B9 提级）；客户端形态无关核心（领域/端口/应用服务/BFF API/协议数据层）位于仓库根目录 `client-core/`（1068 B10 提级），平板/手机等未来客户端直接复用该层；`apps/desktop` 只是桌面产品装配包——electron 构建/打包/资源图标 + 桌面 UI（renderer/preload/shared），其 electron-vite 主进程入口指向 `../../host/src/main/index.ts`。文档与代码冲突时先读代码。
 
 ## 1. 你是谁
 
@@ -59,9 +59,9 @@ Harness 技能、运行与 MCP 已迁入 `packages/harness-*` 并由 Cordis 装�
 npm run typecheck                 # 各 workspace 的 tsc
 npm run build                     # 各 workspace 构建（桌面含 electron-vite）
 npm test --workspaces --if-present
-# 以下两项为实施后引入，当前脚本不存在；不要假装已运行
+# 以下两项是 1068 引入的门禁脚本，已存在且每批必跑
 node scripts/check-package-boundaries.mjs   # packages/* 的 electron 引用必须为 0
-node scripts/contract-snapshot.mjs          # MCP tools/list 与四工具样本快照
+node scripts/contract-snapshot.mjs --check  # MCP 四工具快照比对（不带 --check 会覆写基线）
 ```
 
 补充口径：
@@ -89,8 +89,8 @@ node scripts/contract-snapshot.mjs          # MCP tools/list 与四工具样本�
 | 桌面设计稿与状态 | `design/desktop/DESIGN.md`、`design/desktop/index.html` |
 | 新需求五件套工作流 | [新需求五件套交付](.agents/skills/new-requirement-five-piece/SKILL.md) |
 | 五件套逐文档写作规范 | [五件套文档行文规范](.agents/skills/five-piece-writing-standard/SKILL.md) |
-| 现有 Harness 实现 | `apps/desktop/src/main/harness-*.ts`、`apps/desktop/src/shared/harness.ts` |
-| 渲染层编排入口（待收敛） | `apps/desktop/src/renderer/src/core/application/generation-coordinator.ts` |
+| 现有 Harness 实现 | `packages/harness-*`（内核/运行时/协议/领域）、`host/src/main/`（宿主：内核装配、系统绑定、`bindings/ipc/*` IPC 投影）、`client-core/`（客户端形态无关核心：领域/端口/应用服务/BFF API/协议数据层） |
+| 渲染层协议调用入口 | `apps/desktop/src/renderer/src/workspace/data/harnessRun.ts` |
 
 ## 6. 何时停下来问
 

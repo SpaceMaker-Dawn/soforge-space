@@ -69,3 +69,59 @@
 【约定】发布条件不变：AC-01–AC-20 全部有证据且状态为通过；存在未通过项时，只能按批次回退到上一开关状态，不得以“整体可用”放行。
 
 【约定】本文件不声称浏览器实点、真实模型联调或运行时 MCP 样本已通过；也不把 ARC-07/ARC-08 的结构描述当作验收证据。
+
+## 6. 全面迁移批次证据（2026-11-28，B0–B7）
+
+用户将「全面迁移至 Cordis 运行时、最大化一切皆插件」定为第一优先级后，按 B0–B8 批次执行并逐批留下可复算证据；本节为该扩展范围的验收记录。
+
+| 批次 | 内容 | 证据（当日实测） | 状态 |
+| --- | --- | --- | --- |
+| B0 | harness-domain 收敛单入口，深路径违规清零 | `check-package-boundaries.mjs` 退出码 0（此前 6 项违规）；typecheck/test/快照全绿 | 通过 |
+| B1 | 内核 reloadPlugin/disposePlugin + 回基线测试 | harness-core 7→10 用例：卸载提供方→依赖方自动 PENDING→重载自动 ACTIVE、副作用/监听器恰好一进一出；宿主守卫用例 | 通过 |
+| B2 | 基础设施收口：store 直供、auth 账号切换事件（ctx.emit/on 首次生产使用）、skill-registry 三重越界修复、confirm 绑定独立并登记豁免 | desktop 测试全绿；冒烟 9 服务可用 | 通过 |
+| B3 | comfy/engine 插件化（ctx.comfy/ctx.engine），ComfyBridge 去 UI，探活去重 | 级联测试：卸 comfy→runtime-core/tool-comfy-image 自动 PENDING→重载恢复且 5 工具回基线；冒烟 12/12 ACTIVE | 通过 |
+| B4 | 技能提供方拆分（SkillRegistry + builtin/custom 来源端口） | harness-skills 7 用例不改断言全绿（行为零变更）；提供方卸载→自定义技能消失→重载恢复；冒烟 14/14 | 通过 |
+| B5 | transport-ipc 插件化 + 60 handler 拆入 `bindings/ipc/*` | 冒烟 15/15 ACTIVE；index.ts 928→465 行；electron 引用全部落 bindings；信封与校验逐字保留 | 通过 |
+| B6 | dev-hmr 插件（仅未打包装配） | 2 用例（dump/重载/卸载委托、未知插件 id 拒绝）；冒烟 16/16 ACTIVE | 通过 |
+| B7 | 协议单源：当前代线上契约落入 harness-protocol，runtime 与 shared/ipc 派生 | 快照逐字节一致（sha256 adffc012…）；`HarnessErrorCode`/`HarnessSkillDescriptor`/`HarnessRunSnapshot` 全仓仅 protocol 一处定义 | 通过 |
+
+【约定】每批统一跑：typecheck（7 workspace，0 错）、`npm test`（desktop 176、core 10、llm 16、react-ui 67）、边界脚本、契约快照 `--check`、`npm run build -w @spaceforge/desktop` + `npm run smoke:desktop`（退出 0、无残留、逐插件 ACTIVE 数见上表）。
+
+【事实】登记偏差三项：① 协议对 `harness-domain` 分阶段词表的 type-only 引用（「领域词表即协议词表」）；② transport-ipc 的 handler 中，db/authStore/license 等「内核失败也必须可用」的宿主能力经构造期宿主绑定直连（对齐 ARC-07 K8「传输仍启动」与 kernel-host 失败容错语义），仅 harness/llm/comfy/engine 服务走调用期 ctx 解析；③ dev-hmr 不做源码级文件监听热替换（主进程单 bundle 编译期打入），价值为重载 API 实证与诊断面。
+
+【事实】AC-15 口径更新：electron 引用仅存在于 `apps/desktop/src/main`（其中协议与 IPC 投影全部位于 `bindings/`），`packages/*` 为 0（边界脚本常绿）。
+
+【约定】AC-08/AC-10/AC-12/AC-13/AC-14/AC-16/AC-18–AC-20 的状态不变（未执行或部分通过），本次扩展范围不改变其判据；浏览器实点见下一节记录。
+
+【事实】浏览器实点（2026-11-28，`npm run dev:web` 设计态核对模式）：渲染层在 1320×860 与 1024×700 两视口下正确挂载——品牌头、冷启动五步清单（桌面外壳/安全存储/登录态/会话索引/本地引擎）、SF 主视觉与桥接缺失降级提示（「桌面桥接不可用，请在桌面客户端内使用」）均按设计渲染，无布局破损。本模式仅核对渲染层（bridge 缺失为预期）；完整工作台实点（登录、技能列表、生图/取消）仍需桌面桥接 + 账号 + ComfyUI 真实环境，对应 AC-10 保持未执行状态不变。
+
+## 7. 宿主层提级证据（2026-11-28，B9）
+
+用户指令「核心架构代码提到根目录下，apps/desktop 中只提供桌面版 UI 交互界面」。经确认落点为**根目录 `host/` 纯源码目录**（非 workspace 包；apps/desktop 保持产品装配包身份，electron/electron-vite/electron-builder/resources/smoke 全部不动）。
+
+| 项 | 内容 | 证据 |
+| --- | --- | --- |
+| 源码移动 | `apps/desktop/src/main/**` → `host/src/main/**`（21 文件 + bindings/ 19 文件，git mv 保历史）；`smoke-main.cjs` → `host/` | git mv 记录 |
+| 测试随源 | `tests/main/*`（15 文件）+ `tray-policy.test.ts` + `helpers/node-sqlite.ts` → `host/tests/`；desktop 留 core/workspace/renderer 7 文件 | desktop vitest 一份配置跑两棵树：**23 文件 / 176 用例全过** |
+| 导入别名 | host 侧 shared 引用统一 `@desktop/shared/*`（41 处）；host 测试用 `@host/main/*`；electron-vite main 段与 tsconfig.node 增加同名 paths | grep 零残留 |
+| 构建接线 | electron.vite main 入口 `../../host/src/main/index.ts` + main 段 alias；tsconfig.node include host 源码；vitest include 绝对 glob（Windows 反斜杠需转正斜杠） | build ✓ 冒烟 **16/16 ACTIVE** PASS |
+| 边界语义 | `host/` 是 electron 层（红线「packages/* 无 electron」不涉及）；`apps/desktop` 仅剩 renderer/preload/shared/UI 测试 | `ls apps/desktop/src` = preload/renderer/shared |
+
+【约定】`host/` 不是 npm workspace，由 `apps/desktop` 的 tsconfig.node（typecheck）与 electron-vite（构建）拥有；未来 headless 宿主如需独立包，再按 ARC-08 P-08 单独立项。
+
+## 8. 客户端核心提级证据（2026-11-28，B10）
+
+用户指令「继续迁移更多代码到根目录；桌面 UI 层只管自己的 UI 交互层；其他形态客户端（平板/手机/iPad）像 DSH 一样最大化复用核心架构层」。落点沿用 B9 确认的根目录纯源码目录模式。
+
+| 项 | 内容 | 证据 |
+| --- | --- | --- |
+| 客户端核心提级 | `renderer/src/core`（领域/端口/应用服务，纯 TS、禁 DOM/Electron）→ `client-core/`；`renderer/src/api`（BFF HTTP 客户端，注释自述「被 admin 和 web 两个应用共用」）→ `client-core/api/`；协议数据层 `harnessRun.ts`（invoke→轮询）与 `workspaceSync.ts`（652 行云端同步引擎，注入式零桌面依赖）→ `client-core/workspace/data/` | git mv 记录；`workspaceSync`/`harnessRun` 全部导入仅 `@desktop/shared` 类型（别名解析） |
+| 桌面交互层留位 | `config.ts`（prefs/store）、`sessionStore.ts`（bridge）、`workflows.ts`/`utils.ts`（i18n）、`skillWorkflow.ts`（过渡 shim）、`comfyClient.ts`/`media.ts`（sf-media 桌面媒体协议）留 `apps/desktop`；`membership-notice` 测试（引 UI 组件）留 desktop tests | 目录清单 |
+| 垫片净化 | client-core/domain 三个纯垫片（archive/generation/config）改直连 `@spaceforge/harness-domain`（B0 后语义等价） | sed 记录 |
+| 引用改写 | renderer 内 24 处 `@/core`、7 处 `@/api`、harnessRun/workspaceSync 消费方改 `@client-core/*`；桌面残留文件同步改写 | grep 零残留 |
+| 测试随源 | `tests/core` 5 文件 + `tests/renderer/harness-run.test.ts` → `client-core/tests/` | desktop vitest 一份配置跑三棵树（desktop/host/client-core）：**23 文件 / 176 用例全过** |
+| 配置 | electron-vite renderer、vite.web、tsconfig.web、vitest 四处统一 `@client-core` 别名（裸导入需精确 paths 条目）；tsbuildinfo 陈旧缓存曾造成幻影类型错误，删除后复现真实错误仅 2 处（测试旧账：`remoteRevision` 缺字段、未用 `vi`），已修 | typecheck 0 错 |
+
+【约定】client-core 的 IPC 类型词表（AuthSession/ComfyImageRef/WorkspaceOutputSaved 等）暂经 desktop 的 `@desktop/shared` 别名解析（与 host 同模式，B9 先例）；未来独立客户端立项时，将该词表下沉为独立共享类型包后再解除。
+
+【约定】`apps/desktop/src/renderer` 现仅剩 UI 交互层（components/ui/layouts/runtime 适配/hooks/locales/styles/i18n/App.tsx）与桌面数据粘合（workspace 残留 5 文件）；`runtime/`（Electron 适配装配）属桌面客户端形态层，各形态客户端自带。
