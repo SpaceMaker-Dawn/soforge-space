@@ -6,7 +6,8 @@ import { AuthStore } from './auth-store'
 import { WorkbenchLicenseManager, desktopApiBase } from './workbench-license'
 import { ComfyBridge } from './comfy'
 import { EngineManager } from './engine-manager'
-import { HarnessStore } from './harness-store'
+import { HarnessAuditStore } from './audit-store'
+import { McpTransportFileStore } from './mcp-transport-store'
 import { createHarnessKernelHost, type HarnessKernelHost } from './harness-kernel-host'
 import { HARNESS_PLUGIN_IDS, createHarnessPlugins } from './harness-plugins'
 import type { HarnessPluginId, HarnessPluginTable } from '@spaceforge/harness-core'
@@ -379,7 +380,8 @@ if (!singleInstance) {
         if (target && !target.isDestroyed()) target.webContents.send(IPC.engineEvent, status)
       },
     })
-    const harnessStore = new HarnessStore(app.getPath('userData'))
+    const mcpStore = new McpTransportFileStore(app.getPath('userData'))
+    const auditStore = new HarnessAuditStore(app.getPath('userData'), () => mcpStore.token)
     // IPC 投影按域拆分在 bindings/ipc/*；transport-ipc 插件装配并在卸载时撤销全部 handler。
     const ipcModules: IpcModule[] = [
       registerAppIpc,
@@ -406,11 +408,11 @@ if (!singleInstance) {
         },
         authStore: auth,
         license,
-        auditStore: harnessStore,
+        auditStore,
         confirm: createNativeConfirmBinding(),
         comfy,
         engine,
-        transportStore: harnessStore,
+        transportStore: mcpStore,
         serverVersion: app.getVersion(),
       }),
       'transport-ipc': createIpcTransportPlugin(

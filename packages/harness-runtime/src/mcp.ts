@@ -42,14 +42,14 @@ export interface McpTransportStore {
   token: string
   endpoint(port: number): string
   updatePort(port: number): void
-  audit(entry: HarnessAuditEntry): void
-  auditRequired(entry: HarnessAuditEntry): void
 }
 
 interface HarnessMcpOptions {
   store: McpTransportStore
   api: HarnessApi
   serverVersion?: string
+  /** 审计经调用方注入（B14：transport-mcp 不再直写存储，统一走 ctx.audit）。 */
+  audit(entry: HarnessAuditEntry): void
 }
 
 class HttpFailure extends Error {
@@ -70,6 +70,7 @@ class HttpFailure extends Error {
 export class HarnessMcpServer {
   private readonly store: McpTransportStore
   private readonly api: HarnessApi
+  private readonly audit: (entry: HarnessAuditEntry) => void
   private readonly serverInfo: { name: string; version: string }
   private server: Server | null = null
   private port = 0
@@ -77,6 +78,7 @@ export class HarnessMcpServer {
   constructor(options: HarnessMcpOptions) {
     this.store = options.store
     this.api = options.api
+    this.audit = options.audit
     this.serverInfo = { name: SERVER_INFO.name, version: options.serverVersion ?? SERVER_INFO.version }
   }
 
@@ -414,7 +416,7 @@ export class HarnessMcpServer {
         const snapshot = await this.api.cancelRun(runId, context)
         structured = this.absoluteSnapshot(snapshot) as unknown as JsonObject
       }
-      this.store.audit({
+      this.audit({
         time: new Date().toISOString(),
         client: context.client,
         tool: name,
@@ -432,7 +434,7 @@ export class HarnessMcpServer {
       const failure = error instanceof HarnessToolError
         ? error
         : new HarnessToolError('execution_failed', 'Skill execution failed')
-      this.store.audit({
+      this.audit({
         time: new Date().toISOString(),
         client: context.client,
         tool: name,

@@ -9,13 +9,13 @@ import type {
 } from '@spaceforge/harness-core'
 import type { HarnessAuditEntry as AppAuditEntry } from '@spaceforge/harness-runtime'
 import type { WorkspaceDb } from './workspace-db'
-import type { HarnessStore } from './harness-store'
+import type { HarnessAuditStore } from './audit-store'
 
 export interface InfrastructureBindings {
   db: Pick<WorkspaceDb, 'listSkills' | 'listCustomSkills'>
   authStore: { currentUserId(): string | null }
   license: { requireAccess(userId: string): { userId: string } }
-  auditStore: Pick<HarnessStore, 'audit' | 'auditRequired'>
+  auditStore: Pick<HarnessAuditStore, 'audit' | 'auditRequired'>
   confirm(request: ConfirmationRequest): Promise<boolean>
 }
 

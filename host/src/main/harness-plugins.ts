@@ -222,12 +222,13 @@ export function createHarnessPlugins(deps: HarnessPluginDeps): HarnessPluginTabl
     'transport-mcp': {
       component: {
         name: 'transport-mcp',
-        inject: ['harness'],
+        inject: ['harness', 'audit'],
         apply(ctx: HarnessContext) {
           const server = new HarnessMcpServer({
             store: deps.transportStore,
             api: ctx.harness!,
             serverVersion: deps.serverVersion,
+            audit: (entry) => ctx.audit!.write(entry),
           })
           ctx.provide('mcp', server)
           ctx.effect(() => {

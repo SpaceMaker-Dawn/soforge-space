@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import { HarnessMcpServer, type HarnessApi } from '@spaceforge/harness-runtime'
-import { HarnessStore } from '@host/main/harness-store'
+import { McpTransportFileStore } from '@host/main/mcp-transport-store'
 import type { HarnessRunSnapshot } from '@spaceforge/harness-runtime'
 
 const directories: string[] = []
@@ -67,9 +67,9 @@ function fakeApi(): HarnessApi {
 
 async function start(preferredPort?: number): Promise<{ endpoint: string; token: string; server: HarnessMcpServer }> {
   const directory = tempDirectory()
-  const store = new HarnessStore(directory)
+  const store = new McpTransportFileStore(directory)
   if (preferredPort !== undefined) store.updatePort(preferredPort)
-  const server = new HarnessMcpServer({ store, api: fakeApi(), serverVersion: '1.2.3' })
+  const server = new HarnessMcpServer({ store, api: fakeApi(), serverVersion: '1.2.3', audit: () => undefined })
   mcpServers.push(server)
   const endpoint = await server.listen()
   return { endpoint, token: store.token, server }
@@ -419,9 +419,9 @@ describe('HarnessMcpServer', () => {
     blockers.push(blocker)
     await new Promise<void>((resolve) => blocker.listen(0, '127.0.0.1', resolve))
     const blockedAddress = blocker.address() as { port: number }
-    const store = new HarnessStore(directory)
+    const store = new McpTransportFileStore(directory)
     store.updatePort(blockedAddress.port)
-    const server = new HarnessMcpServer({ store, api: fakeApi() })
+    const server = new HarnessMcpServer({ store, api: fakeApi(), audit: () => undefined })
     mcpServers.push(server)
 
     const endpoint = await server.listen()

@@ -1,16 +1,7 @@
 import { randomBytes } from 'node:crypto'
-import {
-  appendFileSync,
-  mkdirSync,
-  readFileSync,
-  renameSync,
-  writeFileSync,
-} from 'node:fs'
+import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import {
-  HARNESS_PROTOCOL_VERSIONS,
-  type HarnessAuditEntry,
-} from '@spaceforge/harness-runtime'
+import { HARNESS_PROTOCOL_VERSIONS } from '@spaceforge/harness-runtime'
 
 interface HarnessConfig {
   version: 1
@@ -19,23 +10,21 @@ interface HarnessConfig {
   protocolVersions: readonly string[]
 }
 
-function cleanAuditValue(value: string, token: string): string {
-  return value.split(token).join('[redacted]').replace(/[\u0000-\u001f\u007f]/g, '').slice(0, 160)
-}
-
-export class HarnessStore {
+/**
+ * MCP 传输凭据的文件存储（B14 职责拆分：只管 harness.json 的 token 与端口，
+ * 审计写入拆至 audit-store.ts）。实现 harness-runtime 的 McpTransportStore 接口。
+ */
+export class McpTransportFileStore {
   readonly token: string
   readonly preferredPort: number
 
   private readonly directory: string
   private readonly configPath: string
-  private readonly auditPath: string
   private endpointUrl: string
 
   constructor(userDataPath: string) {
     this.directory = userDataPath
     this.configPath = join(userDataPath, 'harness.json')
-    this.auditPath = join(userDataPath, 'harness-audit.jsonl')
     mkdirSync(userDataPath, { recursive: true })
 
     const stored = this.read()
@@ -55,32 +44,6 @@ export class HarnessStore {
     }
     this.endpointUrl = this.endpoint(port)
     this.write()
-  }
-
-  audit(entry: HarnessAuditEntry): void {
-    try {
-      this.auditRequired(entry)
-    } catch {
-      console.error('Harness audit write failed')
-    }
-  }
-
-  auditRequired(entry: HarnessAuditEntry): void {
-    const clean = (value: string) => cleanAuditValue(value, this.token)
-    const record: HarnessAuditEntry = {
-      time: entry.time,
-      client: clean(entry.client),
-      tool: clean(entry.tool),
-    }
-    if (entry.skillId) record.skillId = clean(entry.skillId)
-    if (entry.runId) record.runId = clean(entry.runId)
-    if (entry.confirmation) record.confirmation = entry.confirmation
-    if (entry.status) record.status = entry.status
-    if (entry.errorCode) record.errorCode = entry.errorCode
-    appendFileSync(this.auditPath, `${JSON.stringify(record)}\n`, {
-      encoding: 'utf8',
-      mode: 0o600,
-    })
   }
 
   private read(): HarnessConfig | null {
