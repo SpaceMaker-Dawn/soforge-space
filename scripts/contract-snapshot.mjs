@@ -63,7 +63,8 @@ const serialized = `${JSON.stringify(snapshot, null, 2)}\n`
 const digest = createHash('sha256').update(serialized).digest('hex')
 const payload = `${JSON.stringify({ ...snapshot, sha256: digest }, null, 2)}\n`
 
-const mode = process.argv.includes('--check') ? 'check' : 'write'
+// 默认比对（B13）：覆写基线必须显式 --write，避免门禁误触发改基线。
+const mode = process.argv.includes('--write') ? 'write' : 'check'
 
 if (mode === 'check') {
   if (!existsSync(SNAPSHOT)) fail(`基线不存在：${SNAPSHOT}`)
