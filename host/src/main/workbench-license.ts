@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { net, safeStorage } from 'electron'
-import type { WorkbenchLicenseFailureReason, WorkbenchLicenseStatus } from '@desktop/shared/ipc'
+import type { WorkbenchLicenseFailureReason, WorkbenchLicenseStatus } from '@spaceforge/harness-protocol'
 import {
   accessTokenSessionId,
   createWorkbenchDeviceKey,

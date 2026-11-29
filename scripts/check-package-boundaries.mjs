@@ -40,10 +40,10 @@ function walk(dir, visitor) {
 function checkSource(file) {
   const text = readFileSync(file, 'utf8')
   const rel = relative(ROOT, file)
-  if (/from\s+['"]electron['"]|require\(\s*['"]electron['"]\s*\)|import\(\s*['"]electron['"]\s*\)/.test(text)) {
+  if (/['"]electron['"]/.test(text)) {
     violations.push(`${rel}: 引用 electron（能力包必须经端口访问系统能力）`)
   }
-  const deep = /from\s+['"](@spaceforge\/[a-z0-9-]+)\/([^'"]+)['"]/g
+  const deep = /['"](@spaceforge\/[a-z0-9-]+)\/([^'"]+)['"]/g
   let match
   while ((match = deep.exec(text)) !== null) {
     if (match[2] === 'package.json') continue
@@ -55,10 +55,10 @@ function checkSource(file) {
 function checkClientCoreSource(file) {
   const text = readFileSync(file, 'utf8')
   const rel = relative(ROOT, file)
-  if (/['"]@desktop\//.test(text)) {
-    violations.push(`${rel}: 引用 @desktop/*（客户端核心不得依赖桌面 UI 投影，B12）`)
+  if (/['"]@desktop\//.test(text) || /['"]@\//.test(text)) {
+    violations.push(`${rel}: 引用桌面/渲染层别名（客户端核心不得依赖 UI 投影，B12）`)
   }
-  if (/['"](apps|host)\//.test(text)) {
+  if (/['"](apps|host)\//.test(text) || /['"]\.\.\/\.\.\/(apps|host)\//.test(text)) {
     violations.push(`${rel}: 引用 apps/* 或 host/*（客户端核心只依赖 packages 与自身）`)
   }
 }
@@ -67,7 +67,10 @@ function checkClientCoreSource(file) {
 function checkHostSource(file) {
   const text = readFileSync(file, 'utf8')
   const rel = relative(ROOT, file)
-  if (/['"]@core[/'"]/.test(text) || /['"]\.\.[^'"]*\/core\//.test(text)) {
+  if (/['"]@desktop\//.test(text) || /['"]@\//.test(text) || /['"](apps|core)\//.test(text)) {
+    violations.push(`${rel}: 引用桌面别名或 apps/core（宿主与客户端只经协议交互，B13）`)
+  }
+  if (/['"]@core[/'"]/.test(text)) {
     violations.push(`${rel}: 引用 core（宿主与客户端只经协议交互，B13）`)
   }
   if (/['"][^'"]*renderer\//.test(text)) {

@@ -1,5 +1,5 @@
-import { IPC } from '@desktop/shared/ipc'
-import type { WorkspaceSessionDoc } from '@desktop/shared/workspace'
+import { IPC } from '@spaceforge/harness-protocol'
+import type { WorkspaceSessionDoc } from '@spaceforge/harness-domain'
 import { createAuthGuards, type IpcHandle, type IpcServices } from './transport'
 
 export function registerSessionIpc(handle: IpcHandle, services: IpcServices): void {

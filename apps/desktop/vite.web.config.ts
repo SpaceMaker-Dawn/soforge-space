@@ -22,6 +22,10 @@ export default defineConfig({
     dedupe: ['react', 'react-dom'],
   },
   plugins: [react()],
+  define: {
+    // 浏览器预览没有 preload 宿主；显式声明 web 形态，启动门按降级处理
+    __SF_WEB_PREVIEW__: JSON.stringify(true),
+  },
   server: {
     port: 5199,
     strictPort: true,

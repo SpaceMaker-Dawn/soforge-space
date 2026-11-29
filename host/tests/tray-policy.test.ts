@@ -1,63 +1,92 @@
 import { describe, expect, it } from 'vitest'
-import { MAX_TRAY_TASK_COUNT, normalizeTaskCount, resolveCloseAction, shouldConfirmQuit } from '../src/main/tray-policy'
+import { DEFAULT_TRAY_PREFS } from '@spaceforge/harness-protocol'
+import {
+  MAX_TRAY_TASK_COUNT,
+  normalizeTaskCount,
+  normalizeTrayPrefs,
+  resolveCloseAction,
+  shouldConfirmQuit,
+} from '../src/main/tray-policy'
+
+const minimize = { closeToTray: true, closeBehavior: 'minimize-to-tray' as const }
+const quit = { closeToTray: false, closeBehavior: 'quit' as const }
+const ask = { closeToTray: false, closeBehavior: 'ask' as const }
 
 describe('resolveCloseAction', () => {
-  it('关闭主界面默认隐藏到系统托盘', () => {
-    expect(resolveCloseAction({ closeToTray: true }, false, true, 0)).toBe('hide')
+  it('minimizes to the tray by default', () => {
+    expect(resolveCloseAction(DEFAULT_TRAY_PREFS, false, true, 0)).toBe('hide')
   })
 
-  it('有任务运行时隐藏不中断任务', () => {
-    expect(resolveCloseAction({ closeToTray: true }, false, true, 2)).toBe('hide')
+  it('keeps running tasks alive when minimizing', () => {
+    expect(resolveCloseAction(minimize, false, true, 2)).toBe('hide')
   })
 
-  it('偏好关闭且无任务时点关闭即退出', () => {
-    expect(resolveCloseAction({ closeToTray: false }, false, true, 0)).toBe('quit')
+  it('quits when the window behavior is quit and no task is running', () => {
+    expect(resolveCloseAction(quit, false, true, 0)).toBe('quit')
   })
 
-  it('偏好关闭但有任务时先二次确认', () => {
-    expect(resolveCloseAction({ closeToTray: false }, false, true, 2)).toBe('confirm')
+  it('asks for an extra confirmation when quitting with running tasks', () => {
+    expect(resolveCloseAction(quit, false, true, 2)).toBe('confirm')
   })
 
-  it('退出流程中不再拦截关闭', () => {
-    expect(resolveCloseAction({ closeToTray: true }, true, true, 2)).toBe('quit')
+  it('asks every time when the close behavior is ask', () => {
+    expect(resolveCloseAction(ask, false, true, 0)).toBe('ask')
+    expect(resolveCloseAction(ask, false, true, 3)).toBe('ask')
   })
 
-  it('托盘不可用且无任务时退回退出，避免窗口无法再唤起', () => {
-    expect(resolveCloseAction({ closeToTray: true }, false, false, 0)).toBe('quit')
+  it('does not intercept close while quitting', () => {
+    expect(resolveCloseAction(minimize, true, true, 2)).toBe('quit')
   })
 
-  it('托盘不可用但有任务时同样先确认', () => {
-    expect(resolveCloseAction({ closeToTray: true }, false, false, 1)).toBe('confirm')
+  it('quits when the tray host is unavailable', () => {
+    expect(resolveCloseAction(minimize, false, false, 0)).toBe('quit')
+    expect(resolveCloseAction(minimize, false, false, 1)).toBe('confirm')
+  })
+})
+
+describe('normalizeTrayPrefs', () => {
+  it('fills closeBehavior from legacy closeToTray', () => {
+    expect(normalizeTrayPrefs({ closeToTray: false })).toEqual({
+      closeToTray: false,
+      closeBehavior: 'quit',
+    })
+    expect(normalizeTrayPrefs({ closeToTray: true })).toEqual({
+      closeToTray: true,
+      closeBehavior: 'minimize-to-tray',
+    })
+  })
+
+  it('normalizes invalid values and keeps both fields consistent', () => {
+    expect(normalizeTrayPrefs({ closeBehavior: 'ask', closeToTray: true })).toEqual({
+      closeToTray: false,
+      closeBehavior: 'ask',
+    })
+    expect(normalizeTrayPrefs({ closeBehavior: 'invalid' })).toEqual(DEFAULT_TRAY_PREFS)
+    expect(normalizeTrayPrefs(null)).toEqual(DEFAULT_TRAY_PREFS)
   })
 })
 
 describe('shouldConfirmQuit', () => {
-  it('没有任务时直接退出', () => {
+  it('only asks when tasks are running', () => {
     expect(shouldConfirmQuit(0)).toBe(false)
-  })
-
-  it('有任务运行时要求二次确认', () => {
     expect(shouldConfirmQuit(1)).toBe(true)
     expect(shouldConfirmQuit(2)).toBe(true)
   })
 })
 
 describe('normalizeTaskCount', () => {
-  it('保留合法计数', () => {
+  it('keeps valid counts and clamps the display limit', () => {
     expect(normalizeTaskCount(2)).toBe(2)
     expect(normalizeTaskCount('1')).toBe(1)
     expect(normalizeTaskCount(1.7)).toBe(1)
+    expect(normalizeTaskCount(MAX_TRAY_TASK_COUNT + 50)).toBe(MAX_TRAY_TASK_COUNT)
   })
 
-  it('把异常与非正数折叠为 0', () => {
+  it('folds invalid values to zero', () => {
     expect(normalizeTaskCount(0)).toBe(0)
     expect(normalizeTaskCount(-3)).toBe(0)
     expect(normalizeTaskCount(Number.NaN)).toBe(0)
     expect(normalizeTaskCount(undefined)).toBe(0)
     expect(normalizeTaskCount('abc')).toBe(0)
-  })
-
-  it('不超过展示上限', () => {
-    expect(normalizeTaskCount(MAX_TRAY_TASK_COUNT + 50)).toBe(MAX_TRAY_TASK_COUNT)
   })
 })

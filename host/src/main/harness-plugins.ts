@@ -1,7 +1,7 @@
-import type { HarnessContext, HarnessPluginId, HarnessPluginTable } from '@spaceforge/harness-core'
+import type { HarnessContext, HarnessPluginTable } from '@spaceforge/harness-core'
 import { ToolRegistry } from '@spaceforge/harness-core'
 import type { AgentExecutor } from '@spaceforge/harness-agent'
-import { createOpenAiCompatibleLlm, type LlmService } from '@spaceforge/harness-llm'
+import type { LlmService } from '@spaceforge/harness-llm'
 import {
   HarnessMcpServer,
   HarnessRuntime,
@@ -15,37 +15,22 @@ import { createAgentHostPlugins } from './harness-agent-host'
 import { createInfrastructurePlugins, type InfrastructureBindings } from './harness-bindings'
 import type { WorkspaceDb } from './workspace-db'
 import type { EngineManager } from './engine-manager'
-import { effectiveComfyEndpoint } from '@desktop/shared/engine'
-import type { ComfyEngineConfig, ComfyEngineSaveResult, ComfyEngineStatus } from '@desktop/shared/engine'
-
-export const HARNESS_PLUGIN_IDS: readonly HarnessPluginId[] = [
-  'store-workspace-db',
-  'auth-bridge',
-  'audit-jsonl',
-  'confirm-native',
-  'llm-gateway',
-  'comfy-gateway',
-  'engine-comfyui',
-  'tool-registry',
-  'skill-registry',
-  'skill-provider-builtin',
-  'skill-provider-custom',
-  'runtime-core',
-  'tool-comfy-image',
-  'agent-runtime',
-  'agent-ip-character',
-  'transport-mcp',
-]
+import { createModelRouter, type ModelConnectionService } from './model-connection-service'
+import { effectiveComfyEndpoint } from '@spaceforge/harness-protocol'
+import type { AgentRunSnapshot, ComfyEngineConfig, ComfyEngineSaveResult, ComfyEngineStatus } from '@spaceforge/harness-protocol'
 
 export interface HarnessPluginDeps extends InfrastructureBindings {
   db: WorkspaceDb
-  llm?: { baseUrl?: string; apiKey?: string; model?: string }
+  /** 1076：模型连接（含激活切换与回落统一配置） */
+  models: ModelConnectionService
   comfy: HarnessComfyGateway
   engine: EngineManager
   transportStore: McpTransportStore
   serverVersion: string
   /** 1070：智能体步骤事件广播（窗口级） */
   broadcastStep?(payload: { agentRunId: string; step: unknown }): void
+  /** 智能体运行进入终态时的宿主通知钩子。 */
+  notifyRunSettled?(snapshot: AgentRunSnapshot): void
 }
 
 /** ctx.engine 的宿主端口：引擎生命周期与当前端点；sendStatus/autoStart/dispose 留在宿主。 */
@@ -65,6 +50,8 @@ declare module 'cordis' {
     skills?: HarnessSkillCatalog
     harness?: HarnessRuntime
     llm?: LlmService
+    /** 1076：模型连接的 CRUD/激活/探测与公共状态 */
+    models?: ModelConnectionService
     mcp?: HarnessMcpServer
     comfy?: HarnessComfyGateway
     engine?: HarnessEngineService
@@ -86,10 +73,14 @@ export function createHarnessPlugins(deps: HarnessPluginDeps): HarnessPluginTabl
       component: {
         name: 'llm-openai',
         apply(ctx: HarnessContext) {
-          const llm = createOpenAiCompatibleLlm(deps.llm ?? {})
+          const llm = createModelRouter(deps.models)
           ctx.provide('llm', llm)
+          ctx.provide('models', deps.models)
+          const state = deps.models.state()
           console.info(
-            `[harness] llm configured=${llm.configured}${llm.model ? ` model=${llm.model}` : ''}`,
+            `[harness] llm source=${state.effective.source} configured=${llm.configured}`
+            + `${state.effective.model ? ` model=${state.effective.model}` : ''}`
+            + ` connections=${state.connections.length} persisted=${state.persisted}`,
           )
         },
       },
@@ -250,7 +241,9 @@ export function createHarnessPlugins(deps: HarnessPluginDeps): HarnessPluginTabl
     },
     ...createAgentHostPlugins({
       db: deps.db,
+      license: deps.license,
       broadcastStep: deps.broadcastStep ?? (() => undefined),
+      ...(deps.notifyRunSettled ? { notifyRunSettled: deps.notifyRunSettled } : {}),
     }),
   }
 }

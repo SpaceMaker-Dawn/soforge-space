@@ -10,27 +10,36 @@ import type {
 } from 'electron'
 import type { AuthService, HarnessContext } from '@spaceforge/harness-core'
 import type { AgentExecutor } from '@spaceforge/harness-agent'
-import type { HarnessComfyGateway, HarnessRuntime } from '@spaceforge/harness-runtime'
+import { AgentError } from '@spaceforge/harness-agent'
+import { HarnessToolError, type HarnessComfyGateway, type HarnessRuntime } from '@spaceforge/harness-runtime'
 import type { LlmService } from '@spaceforge/harness-llm'
 import type { AuthStore } from '../../auth-store'
 import type { HarnessEngineService } from '../../harness-plugins'
+import type { ModelConnectionService } from '../../model-connection-service'
 import type { TrayController } from '../../tray'
+import type { NotificationController } from '../../notifications'
 import type { WorkbenchLicenseManager } from '../../workbench-license'
 import type { WorkspaceDb } from '../../workspace-db'
 import { localWorkspaceUser, requireLocalWorkspaceSession } from '../../workspace-access'
 
+export type IpcInvokeEvent = IpcMainInvokeEvent & { signal: AbortSignal }
+
 export type IpcHandle = <T>(
   channel: string,
-  fn: (event: IpcMainInvokeEvent, ...args: unknown[]) => T | Promise<T>,
+  fn: (event: IpcInvokeEvent, ...args: unknown[]) => T | Promise<T>,
 ) => void
 
 export type IpcModule = (handle: IpcHandle, services: IpcServices) => void
+
+/** 本进程注册的 handler；重复 channel 必须报错，不能静默覆盖其他传输插件。 */
+const registeredHandlers = new Map<string, unknown>()
 
 export interface IpcHostBindings {
   authStore: AuthStore
   license: WorkbenchLicenseManager
   db: WorkspaceDb
   tray(): TrayController | null
+  notifications(): NotificationController | null
   /**
    * 1070：请求期解析内核服务（内核根上下文）。
    *
@@ -56,6 +65,8 @@ export interface IpcServices extends IpcHostBindings {
   engine(): HarnessEngineService
   /** 1070：智能体执行器（内核服务，调用期解析） */
   agents(): AgentExecutor
+  /** 1076：模型连接（内核服务，调用期解析） */
+  models(): ModelConnectionService
 }
 
 /** workspace/session/skill/data 的归属与许可门禁（与原 index.ts 语义逐字一致）。 */
@@ -114,28 +125,52 @@ export function createIpcTransportPlugin(bindings: IpcHostBindings, modules: rea
           comfy: () => requireService<HarnessComfyGateway>('comfy', 'ComfyUI 网关'),
           engine: () => requireService<HarnessEngineService>('engine', '引擎服务'),
           agents: () => requireService<AgentExecutor>('agents', '智能体服务'),
+          models: () => requireService<ModelConnectionService>('models', '模型连接服务'),
         }
         const channels: string[] = []
-        const handle: IpcHandle = (channel, fn) => {
+        const removeRegistered = (channel: string) => {
           ipcMain.removeHandler(channel)
-          ipcMain.handle(channel, async (event, ...args) => {
+          registeredHandlers.delete(channel)
+        }
+        const handle: IpcHandle = (channel, fn) => {
+          if (registeredHandlers.has(channel)) throw new Error(`IPC channel 已注册：${channel}`)
+          const handler = async (event: IpcMainInvokeEvent, ...args: unknown[]) => {
+            const controller = new AbortController()
+            const onDestroyed = () => controller.abort()
+            const invokeEvent = event as IpcInvokeEvent
+            invokeEvent.signal = controller.signal
+            if (event.sender.isDestroyed()) controller.abort()
+            else event.sender.once('destroyed', onDestroyed)
             try {
-              return { ok: true, data: await fn(event, ...args) }
+              return { ok: true, data: await fn(invokeEvent, ...args) }
             } catch (error) {
+              const rawCode = error != null && typeof error === 'object' && 'code' in error
+                ? (error as { code?: unknown }).code
+                : undefined
+              const structured = error instanceof HarnessToolError || error instanceof AgentError
               return {
                 ok: false,
                 error: {
-                  code: 'desktop_error',
+                  code: structured ? rawCode as string : 'desktop_error',
                   message: error instanceof Error ? error.message : '桌面操作失败',
                 },
               }
+            } finally {
+              event.sender.removeListener('destroyed', onDestroyed)
             }
-          })
+          }
+          ipcMain.handle(channel, handler)
+          registeredHandlers.set(channel, handler)
           channels.push(channel)
         }
-        for (const register of modules) register(handle, services)
+        try {
+          for (const register of modules) register(handle, services)
+        } catch (error) {
+          for (const channel of channels) removeRegistered(channel)
+          throw error
+        }
         ctx.effect(() => () => {
-          for (const channel of channels) ipcMain.removeHandler(channel)
+          for (const channel of channels) removeRegistered(channel)
         })
       },
     },

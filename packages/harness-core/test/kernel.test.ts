@@ -196,6 +196,78 @@ test('reloadPlugin 重载后副作用与监听器回基线', async () => {
   await kernel.dispose()
 })
 
+test('并发 reload 串行执行，不产生重复实例', async () => {
+  let active = 0
+  let maxActive = 0
+  let entered = 0
+  const kernel = await createHarnessKernel({
+    profile: 'desktop',
+    bundles,
+    plugins: {
+      'runtime-core': {
+        component: {
+          name: 'runtime-core',
+          apply(ctx: any) {
+            active += 1
+            entered += 1
+            maxActive = Math.max(maxActive, active)
+            ctx.effect(() => () => {
+              active -= 1
+            })
+          },
+        },
+      },
+      'store-workspace-db': { component: { name: 'store', apply() {} } },
+      'tool-llm-text': { component: { name: 'llm-tool', apply() {} } },
+    },
+    settleMs: 50,
+  })
+
+  await Promise.all([
+    kernel.reloadPlugin('runtime-core'),
+    kernel.reloadPlugin('runtime-core'),
+  ])
+
+  assert.equal(maxActive, 1, '旧实例撤销前不能创建新实例')
+  assert.equal(active, 1, '最终只能有一个活跃实例')
+  assert.equal(entered, 3, '初始装配 + 两次重载')
+  assert.equal(kernel.states()['runtime-core'], 2)
+
+  await kernel.dispose()
+  assert.equal(active, 0, '退出后不能残留实例')
+})
+
+test('dispose 与 reload 竞态后不复活插件', async () => {
+  let active = 0
+  const kernel = await createHarnessKernel({
+    profile: 'desktop',
+    bundles,
+    plugins: {
+      'runtime-core': {
+        component: {
+          name: 'runtime-core',
+          apply(ctx: any) {
+            active += 1
+            ctx.effect(() => () => {
+              active -= 1
+            })
+          },
+        },
+      },
+      'store-workspace-db': { component: { name: 'store', apply() {} } },
+      'tool-llm-text': { component: { name: 'llm-tool', apply() {} } },
+    },
+  })
+
+  const reloading = kernel.reloadPlugin('runtime-core')
+  const disposing = kernel.dispose()
+  await Promise.allSettled([reloading, disposing])
+
+  assert.equal(active, 0)
+  assert.equal(kernel.fibers.size, 0)
+  await assert.rejects(() => kernel.reloadPlugin('runtime-core'), /已停止/)
+})
+
 test('reloadPlugin/disposePlugin 对无实现或未装配的插件抛错', async () => {
   const kernel = await createHarnessKernel({
     profile: 'desktop',

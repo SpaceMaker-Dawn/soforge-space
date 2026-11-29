@@ -27,6 +27,7 @@ import {
   normalizeSkillSampling,
   normalizeComfyEndpoint,
   normalizePrefs,
+  normalizeUiFontSize,
   promptSummary,
   ratioOptionOf,
   reconcileInterruptedMessages,
@@ -38,6 +39,7 @@ import {
   sortSessionDocs,
   sortWorkspaces,
   stageProgress,
+  UI_FONT_SCALES,
   buildBootSteps,
   remainingBootTime,
   applyProgressEvent,
@@ -407,11 +409,17 @@ describe('设置与启动计划', () => {
       restoreLastSession: false,
       autoProbe: true,
       fontSize: 'small',
+      uiFontSize: 'medium',
       plugins: { enabled: ['a'], activeShell: 'default', values: {} },
     })
     expect(normalizePrefs({ fontSize: 'medium' }).fontSize).toBe('medium')
     expect(normalizePrefs({ fontSize: 'huge' }).fontSize).toBe('small')
     expect(normalizePrefs({ fontSize: 18 }).fontSize).toBe('small')
+    expect(normalizePrefs({ uiFontSize: 'large' }).uiFontSize).toBe('large')
+    expect(normalizePrefs({ uiFontSize: 'huge' }).uiFontSize).toBe('medium')
+    expect(normalizePrefs({ uiFontSize: 110 }).uiFontSize).toBe('medium')
+    expect(normalizeUiFontSize(undefined)).toBe('medium')
+    expect(UI_FONT_SCALES).toEqual({ small: 0.9, medium: 1, large: 1.1 })
   })
 
   test('启动步骤与落地判定', () => {

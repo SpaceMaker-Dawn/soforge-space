@@ -106,6 +106,11 @@ export interface AgentRunRecord {
   controller: AbortController
 }
 
+export interface AgentPolicy {
+  /** 在创建运行前强制校验账号许可与智能体启停状态；失败必须抛 AgentError。 */
+  assertCanRun(userId: string, preset: AgentPreset): void
+}
+
 /** 宿主网关：执行器对宿主能力的唯一访问面（llm/技能运行/持久化都被收敛在此）。 */
 export interface AgentGateway {
   currentUser(): string
@@ -137,6 +142,8 @@ export interface AgentGateway {
 }
 
 export interface AgentStepImage {
+  /** 来源技能运行 id；后续参考图步骤按 runId + index 读取产物。 */
+  runId: string
   index: number
   filename: string
   subfolder?: string

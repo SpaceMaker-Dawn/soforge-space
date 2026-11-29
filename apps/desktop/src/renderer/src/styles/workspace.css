@@ -3,17 +3,19 @@
 /* ---------- 会话文字档位（REQ-1062） ----------
    根节点 data-font-size 由偏好服务写入（small 为默认，可缺省）。
    只有会话正文与提示词输入框消费该变量：导航、设置界面、窗口与生成参数保持原字号，
-   响应式规则也不得覆盖档位，否则窄窗口会吃掉用户选择。 */
+   响应式规则也不得覆盖档位，否则窄窗口会吃掉用户选择。
+   REQ-1077：界面整体缩放（--ui-zoom，缺省 1）会放大全部界面；这里除以缩放系数，
+   让会话文字保持档位像素，只有会话区域布局随界面缩放。 */
 html {
-  --ws-body-font-size: 13px;
+  --ws-body-font-size: calc(13px / var(--ui-zoom, 1));
 }
 
 html[data-font-size='medium'] {
-  --ws-body-font-size: 15px;
+  --ws-body-font-size: calc(15px / var(--ui-zoom, 1));
 }
 
 html[data-font-size='large'] {
-  --ws-body-font-size: 17px;
+  --ws-body-font-size: calc(17px / var(--ui-zoom, 1));
 }
 
 .sf-site .ws-page {
@@ -1566,6 +1568,52 @@ body.rail-resizing {
   background: linear-gradient(180deg, transparent, rgba(var(--bg-rgb), 0.75));
   pointer-events: none;
 }
+.ws-page .composer-context {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  max-width: 1000px;
+  min-height: 22px;
+  margin: 7px auto 0;
+  padding: 0 2px;
+}
+.ws-page .composer-context__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 22px;
+  max-width: 240px;
+  padding: 0 7px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--muted-2);
+  font-size: 10px;
+  white-space: nowrap;
+  overflow: hidden;
+  transition: color 0.16s, border-color 0.16s, background 0.16s;
+}
+.ws-page .composer-context__item span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ws-page .composer-context__item .icon {
+  width: 12px;
+  height: 12px;
+  flex: none;
+}
+.ws-page .composer-context__item.is-local {
+  color: var(--muted);
+}
+.ws-page button.composer-context__item {
+  cursor: pointer;
+}
+.ws-page button.composer-context__item:hover {
+  color: var(--cyan);
+  border-color: rgba(var(--cyan-rgb), 0.25);
+  background: rgba(var(--cyan-rgb), 0.05);
+}
 .ws-page .composer {
   position: relative;
   width: 100%;
@@ -1828,20 +1876,7 @@ body.rail-resizing {
   height: 10px;
   opacity: 0.7;
 }
-.ws-page .composer-tools .ws-mode-select {
-  max-width: 168px;
-}
-.ws-page .composer-tools .ws-mode-select .ui-select__value {
-  flex: 0 1 auto;
-  min-width: 0;
-}
-.ws-page .composer-tools .ws-mode-select .ui-select__value b {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* 尺寸/技能下拉 teleport 到 body，需在 popper 上自带主题色；
+/* 尺寸下拉 teleport 到 body，需在 popper 上自带主题色；
    默认值回落到 --brand-*，未单独列出的主题不会因变量未定义而失去底色 */
 .ui-select__dropdown.ws-select-popper {
   --ws-pop-bg: var(--brand-popover);
@@ -2007,20 +2042,76 @@ html[data-theme-style='daylight'] .ui-select__dropdown.ws-select-popper {
   gap: 9px;
   flex: none;
 }
+.ws-page .composer-send .ui-select {
+  width: auto;
+  max-width: 220px;
+  flex: none;
+}
+.ws-page .composer-send .ui-select__trigger {
+  height: 33px;
+  gap: 6px;
+  padding: 0 10px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-md);
+  background: rgba(var(--surface-rgb), 0.35);
+  color: var(--muted);
+  font-size: 11px;
+  transition: color 0.16s, border-color 0.16s, background 0.16s;
+}
+.ws-page .composer-send .ui-select__trigger:hover:not(:disabled),
+.ws-page .composer-send .ui-select__trigger.is-open {
+  color: var(--cyan);
+  border-color: rgba(var(--cyan-rgb), 0.35);
+  background: rgba(var(--cyan-rgb), 0.05);
+  box-shadow: none;
+}
+.ws-page .composer-send .ui-select__trigger:focus-visible {
+  outline: none;
+  border-color: rgba(var(--cyan-rgb), 0.5);
+  color: var(--cyan);
+}
+.ws-page .composer-send .ui-select__value {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  overflow: hidden;
+}
+.ws-page .composer-send .ui-select__value .icon {
+  width: 13px;
+  height: 13px;
+  flex: none;
+  color: var(--muted-2);
+  transition: color 0.16s;
+}
+.ws-page .composer-send .ui-select__trigger:hover .icon,
+.ws-page .composer-send .ui-select__trigger.is-open .icon {
+  color: var(--cyan);
+}
+.ws-page .composer-send .ui-select__value b {
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ws-page .composer-send .ui-select__caret {
+  width: 12px;
+  height: 12px;
+  flex: none;
+  opacity: 0.7;
+}
 .ws-page .send-btn {
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  justify-content: center;
+  width: 33px;
   height: 33px;
-  padding: 0 14px;
+  padding: 0;
   overflow: hidden;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   background: linear-gradient(135deg, var(--cyan-light), var(--cyan) 48%, var(--cyan-dark));
   color: var(--accent-ink);
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 0.04em;
   box-shadow: 0 0 0 1px rgba(var(--cyan-rgb), 0.22), 0 8px 20px rgba(var(--cyan-rgb), 0.18);
   transition: transform 0.18s, box-shadow 0.2s;
 }
@@ -2063,16 +2154,8 @@ html[data-theme-style='daylight'] .ui-select__dropdown.ws-select-popper {
   box-shadow: 0 0 0 1px rgba(239, 107, 94, 0.55), 0 12px 26px rgba(239, 107, 94, 0.18);
 }
 .ws-page .send-btn .icon {
-  width: 14px;
-  height: 14px;
-}
-.ws-page .send-btn kbd {
-  padding: 1px 4px;
-  border: 1px solid rgba(var(--accent-ink-rgb), 0.26);
-  border-radius: 2px;
-  font-family: var(--font-mono);
-  font-size: 8px;
-  font-weight: 400;
+  width: 15px;
+  height: 15px;
 }
 .ws-page .composer-hint {
   position: absolute;
@@ -2933,11 +3016,8 @@ html[data-theme-style='daylight'] .ui-select__dropdown.ws-select-popper {
   .ws-page .composer textarea {
     min-height: 44px;
   }
-  .ws-page .send-btn kbd {
-    display: none;
-  }
-  .ws-page .send-btn {
-    padding: 0 12px;
+  .ws-page .composer-send .ui-select {
+    max-width: 150px;
   }
   .ws-advanced-drawer .adv-sampling-grid {
     grid-template-columns: 1fr;
@@ -2964,6 +3044,12 @@ html[data-theme-style='daylight'] .ui-select__dropdown.ws-select-popper {
 @media (max-width: 420px) {
   .ws-page .composer-bar {
     gap: 6px;
+  }
+  .ws-page .composer-send {
+    gap: 6px;
+  }
+  .ws-page .composer-context__item {
+    max-width: 150px;
   }
 }
 

@@ -169,17 +169,28 @@ describe('loadAppConfig', () => {
     }
   })
 
-  test('publicConfig 剥离密钥与 dev 配置', () => {
+  test('publicConfig 剥离密钥与 dev 配置，只保留模型名', () => {
     const root = tempRoot()
     try {
+      writeConfig(root, 'config.yaml', 'schema: 1\n')
       writeConfig(
         root,
         'config.local.yaml',
-        ['llm:', '  apiKey: local-secret', 'dev:', '  proxy:', '    account: http://localhost:9081'].join('\n'),
+        [
+          'llm:',
+          '  baseUrl: http://secret-endpoint.internal',
+          '  model: test-model',
+          '  apiKey: local-secret',
+          'dev:',
+          '  proxy:',
+          '    account: http://localhost:9081',
+        ].join('\n'),
       )
       const loaded = loadFrom(root)
       expect(JSON.stringify(loaded.publicConfig)).not.toContain('local-secret')
       expect(JSON.stringify(loaded.publicConfig)).not.toContain('9081')
+      expect(JSON.stringify(loaded.publicConfig)).not.toContain('secret-endpoint')
+      expect(loaded.publicConfig.llm.model).toBe('test-model')
       expect(loaded.publicConfig.comfy.endpoint).toBe(DEFAULT_APP_CONFIG.comfy.endpoint)
     } finally {
       rmSync(root, { recursive: true, force: true })

@@ -7,10 +7,16 @@ import type {
   MessageBoxOptions,
   NativeImage,
 } from 'electron'
-import { IPC } from '@desktop/shared/ipc'
-import type { AppCommand, TrayPrefs } from '@desktop/shared/ipc'
+import { DEFAULT_TRAY_PREFS, IPC } from '@spaceforge/harness-protocol'
+import type { AppCommand, TrayPrefs } from '@spaceforge/harness-protocol'
 import { tNative } from './locale'
-import { normalizeTaskCount, resolveCloseAction, shouldConfirmQuit } from './tray-policy'
+import {
+  isTrayCloseBehavior,
+  normalizeTaskCount,
+  normalizeTrayPrefs,
+  resolveCloseAction,
+  shouldConfirmQuit,
+} from './tray-policy'
 
 const APP_NAME = 'SoForge Harness'
 const QUIT_HANDOFF_TIMEOUT = 1500
@@ -18,7 +24,7 @@ const QUIT_HANDOFF_TIMEOUT = 1500
 export const TRAY_PREFS_FILE = 'tray-prefs.json'
 
 export function defaultTrayPrefs(): TrayPrefs {
-  return { closeToTray: true }
+  return { ...DEFAULT_TRAY_PREFS }
 }
 
 export interface TrayDeps {
@@ -29,8 +35,7 @@ export interface TrayDeps {
 
 function readPrefs(file: string): TrayPrefs {
   try {
-    const raw = JSON.parse(readFileSync(file, 'utf8')) as Partial<TrayPrefs>
-    return { closeToTray: raw.closeToTray !== false }
+    return normalizeTrayPrefs(JSON.parse(readFileSync(file, 'utf8')))
   } catch {
     return defaultTrayPrefs()
   }
@@ -50,6 +55,7 @@ export class TrayController {
   private runningTasks = 0
   private quitting = false
   private hinted = false
+  private closePromptOpen = false
   private handoffSettled: Array<() => void> = []
 
   constructor(private readonly deps: TrayDeps) {
@@ -84,7 +90,16 @@ export class TrayController {
   }
 
   setPrefs(patch: Partial<TrayPrefs>): TrayPrefs {
-    if (typeof patch.closeToTray === 'boolean') this.prefs.closeToTray = patch.closeToTray
+    if (!patch || typeof patch !== 'object') return this.snapshot()
+    let closeBehavior = this.prefs.closeBehavior
+    if (isTrayCloseBehavior(patch.closeBehavior)) closeBehavior = patch.closeBehavior
+    else if (typeof patch.closeToTray === 'boolean') {
+      closeBehavior = patch.closeToTray ? 'minimize-to-tray' : 'quit'
+    }
+    this.prefs = {
+      closeBehavior,
+      closeToTray: closeBehavior === 'minimize-to-tray',
+    }
     writePrefs(this.deps.prefsFile, this.prefs)
     return this.snapshot()
   }
@@ -120,6 +135,11 @@ export class TrayController {
       this.hide()
       return
     }
+    if (action === 'ask') {
+      event.preventDefault()
+      void this.askCloseAction()
+      return
+    }
     if (action === 'confirm') {
       // 关闭即退出时同样要先过任务检测，不能绕过二次确认
       event.preventDefault()
@@ -134,9 +154,36 @@ export class TrayController {
     this.quitting = true
   }
 
-  async requestQuit() {
+  private async askCloseAction(): Promise<void> {
+    if (this.quitting || this.closePromptOpen) return
+    this.closePromptOpen = true
+    try {
+      const parent = this.deps.getWindow()
+      const options: MessageBoxOptions = {
+        type: 'question',
+        title: tNative('tray.closeTitle'),
+        message: tNative('tray.closeMessage'),
+        detail: this.runningTasks > 0
+          ? `${tNative('tray.closeDetail')}\n\n${tNative('quit.message', { count: this.runningTasks })}`
+          : tNative('tray.closeDetail'),
+        buttons: [tNative('tray.closeMinimize'), tNative('tray.closeQuit'), tNative('quit.cancel')],
+        defaultId: 0,
+        cancelId: 2,
+        noLink: true,
+      }
+      const result = parent && !parent.isDestroyed()
+        ? await dialog.showMessageBox(parent, options)
+        : await dialog.showMessageBox(options)
+      if (result.response === 0) this.hide()
+      else if (result.response === 1) await this.requestQuit(true)
+    } finally {
+      this.closePromptOpen = false
+    }
+  }
+
+  async requestQuit(skipTaskConfirmation = false) {
     if (this.quitting) return
-    if (shouldConfirmQuit(this.runningTasks) && !(await this.confirmQuit())) return
+    if (!skipTaskConfirmation && shouldConfirmQuit(this.runningTasks) && !(await this.confirmQuit())) return
     this.quitting = true
     if (this.runningTasks > 0) {
       this.post('stop-tasks')

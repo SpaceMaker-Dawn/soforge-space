@@ -72,6 +72,7 @@ export class HarnessMcpServer {
   private readonly api: HarnessApi
   private readonly audit: (entry: HarnessAuditEntry) => void
   private readonly serverInfo: { name: string; version: string }
+  private readonly requests = new Map<string, AbortController>()
   private server: Server | null = null
   private port = 0
 
@@ -105,6 +106,8 @@ export class HarnessMcpServer {
   async close(): Promise<void> {
     const server = this.server
     if (!server) return
+    for (const controller of this.requests.values()) controller.abort()
+    this.requests.clear()
     server.closeAllConnections?.()
     await new Promise<void>((resolve, reject) => {
       server.close((error) => error ? reject(error) : resolve())
@@ -210,6 +213,7 @@ export class HarnessMcpServer {
       }, id)
     }
     const controller = new AbortController()
+    const requestKey = id === undefined ? null : this.requestKey(request, id)
     response.on('close', () => {
       if (!response.writableEnded) controller.abort()
     })
@@ -229,10 +233,18 @@ export class HarnessMcpServer {
       if (body.method !== 'notifications/initialized' && body.method !== 'notifications/cancelled') {
         throw new HttpFailure(400, -32601, 'Unknown notification')
       }
+      if (body.method === 'notifications/cancelled') {
+        const params = isRecord(body.params) ? body.params : {}
+        const cancelledId = params.requestId
+        if (typeof cancelledId === 'string' || (typeof cancelledId === 'number' && Number.isSafeInteger(cancelledId))) {
+          this.requests.get(this.requestKey(request, cancelledId))?.abort()
+        }
+      }
       response.writeHead(202).end()
       return
     }
 
+    if (requestKey) this.requests.set(requestKey, controller)
     try {
       const result = modern
         ? await this.dispatchModern(body, context)
@@ -244,7 +256,13 @@ export class HarnessMcpServer {
         throw new HttpFailure(error.status, error.code, error.message, error.data, id)
       }
       throw error
+    } finally {
+      if (requestKey && this.requests.get(requestKey) === controller) this.requests.delete(requestKey)
     }
+  }
+
+  private requestKey(request: IncomingMessage, id: RpcId): string {
+    return `${request.socket.remoteAddress ?? 'local'}:${typeof id}:${id}`
   }
 
   private validatePostHeaders(request: IncomingMessage): void {

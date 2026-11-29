@@ -1,5 +1,5 @@
-import type { CustomSkillRecord, SkillConfig } from '@desktop/shared/workspace'
-import { IPC } from '@desktop/shared/ipc'
+import type { CustomSkillRecord, SkillConfig } from '@spaceforge/harness-domain'
+import { IPC } from '@spaceforge/harness-protocol'
 import { createAuthGuards, type IpcHandle, type IpcServices } from './transport'
 
 export function registerSkillIpc(handle: IpcHandle, services: IpcServices): void {

@@ -25,11 +25,11 @@ export interface WorkspaceSyncStore {
 }
 
 export interface WorkspaceSyncApi {
-  push(id: string, body: { baseRevision: number; doc: WorkspaceSessionDoc }): Promise<WorkspacePushResult>
-  pull(cursor: number, limit: number): Promise<WorkspaceChangePage>
-  uploadMedia(blob: Blob, filename: string): Promise<WorkspaceMediaResult>
-  listWorkspaces(): Promise<WorkspaceListResult>
-  pushWorkspace(id: string, body: WorkspaceMetaPushRequest): Promise<WorkspaceMetaPushResult>
+  push(id: string, body: { baseRevision: number; doc: WorkspaceSessionDoc }, signal?: AbortSignal): Promise<WorkspacePushResult>
+  pull(cursor: number, limit: number, signal?: AbortSignal): Promise<WorkspaceChangePage>
+  uploadMedia(blob: Blob, filename: string, signal?: AbortSignal): Promise<WorkspaceMediaResult>
+  listWorkspaces(signal?: AbortSignal): Promise<WorkspaceListResult>
+  pushWorkspace(id: string, body: WorkspaceMetaPushRequest, signal?: AbortSignal): Promise<WorkspaceMetaPushResult>
 }
 
 export interface WorkspaceSyncCursor {
@@ -55,6 +55,8 @@ export interface WorkspaceSyncPorts {
   copySuffix(title: string): string
   cursor: WorkspaceSyncCursor
   isGenerating(): boolean
+  /** 账号切换或销毁时中止网络请求，并阻止迟到的响应写入本地存储 */
+  signal?: AbortSignal
   /** 为 false 时只同步文档文本，不读取或上传本地图片与缩略图（桌面端本地图片） */
   syncMedia?: boolean
   /** 本地副本使用新 ULID；默认实现固定，测试可注入指定值 */
@@ -130,6 +132,14 @@ function createUlid(now = Date.now()): string {
 
 function cloneDoc(doc: WorkspaceSessionDoc): WorkspaceSessionDoc {
   return JSON.parse(JSON.stringify(doc)) as WorkspaceSessionDoc
+}
+
+function throwIfCancelled(signal?: AbortSignal): void {
+  if (signal?.aborted) throw signal.reason ?? new Error('同步已取消')
+}
+
+async function checkpoint(signal?: AbortSignal): Promise<void> {
+  throwIfCancelled(signal)
 }
 
 function syncError(error: unknown): WorkspaceSyncError {
@@ -227,7 +237,8 @@ async function pushWorkspaceLocal(
     workspace: cloneWorkspace(doc),
   }
   try {
-    const result = await ports.api.pushWorkspace(doc.id, body)
+    const result = await ports.api.pushWorkspace(doc.id, body, ports.signal)
+    await checkpoint(ports.signal)
     await ports.store.putWorkspace(result.workspace)
     context.workspacesPushed += 1
   } catch (error) {
@@ -236,12 +247,14 @@ async function pushWorkspaceLocal(
       const current = conflictCurrent<WorkspaceDoc>(error)
       if (current) {
         // 工作区冲突不生成副本：直接采用云端版本
+        await checkpoint(ports.signal)
         await ports.store.putWorkspace(current)
         context.workspaceConflicts += 1
         return
       }
       try {
-        const retried = await ports.api.pushWorkspace(doc.id, { baseRevision: 0, workspace: body.workspace })
+        const retried = await ports.api.pushWorkspace(doc.id, { baseRevision: 0, workspace: body.workspace }, ports.signal)
+        await checkpoint(ports.signal)
         await ports.store.putWorkspace(retried.workspace)
         context.workspacesPushed += 1
       } catch (retryError) {
@@ -249,7 +262,10 @@ async function pushWorkspaceLocal(
         if (!isRevisionConflict(retryError)) throw retryError
         const retryCurrent = conflictCurrent<WorkspaceDoc>(retryError)
         context.workspaceConflicts += 1
-        if (retryCurrent) await ports.store.putWorkspace(retryCurrent)
+        if (retryCurrent) {
+          await checkpoint(ports.signal)
+          await ports.store.putWorkspace(retryCurrent)
+        }
       }
       return
     }
@@ -273,6 +289,7 @@ async function syncWorkspaces(
     .filter((doc) => doc.sync.state !== 'synced')
     .sort((left, right) => left.updatedAt - right.updatedAt)
   for (const doc of pending) {
+    await checkpoint(ports.signal)
     try {
       await pushWorkspaceLocal(context, ports, doc)
     } catch (error) {
@@ -283,12 +300,14 @@ async function syncWorkspaces(
 
   let remote: WorkspaceListResult
   try {
-    remote = await ports.api.listWorkspaces()
+    remote = await ports.api.listWorkspaces(ports.signal)
   } catch (error) {
     if (isWorkspaceUnavailable(error)) return true
     throw error
   }
+  await checkpoint(ports.signal)
   for (const doc of remote.workspaces) {
+    await checkpoint(ports.signal)
     await ports.store.putWorkspace(doc)
     context.workspacesPulled += 1
   }
@@ -299,7 +318,7 @@ async function uploadBlob(ports: WorkspaceSyncPorts, blob: Blob, filename: strin
   if (blob.size > WORKSPACE_MEDIA_MAX_BYTES) {
     throw new WorkspaceSyncError('mediaTooLarge', '单张图片超过 20 MiB')
   }
-  return ports.api.uploadMedia(blob, mediaFilename(blob, filename))
+  return ports.api.uploadMedia(blob, mediaFilename(blob, filename), ports.signal)
 }
 
 async function ensureImage(
@@ -330,6 +349,7 @@ async function prepareDocForPush(
   ports: WorkspaceSyncPorts,
   doc: WorkspaceSessionDoc,
 ): Promise<WorkspaceSessionDoc> {
+  await checkpoint(ports.signal)
   const next = cloneDoc(doc)
   if (ports.syncMedia === false) {
     for (const message of next.messages) {
@@ -392,7 +412,8 @@ async function pushLocal(
     const result = await ports.api.push(doc.id, {
       baseRevision: doc.sync.remoteRevision ?? 0,
       doc: prepared,
-    })
+    }, ports.signal)
+    await checkpoint(ports.signal)
     await ports.store.put(result.doc)
     context.pushed += 1
     return true
@@ -402,6 +423,7 @@ async function pushLocal(
       if (!current) {
         // 云端没有可见文档：内容文档以 baseRevision=0 重试一次，墓碑直接收敛
         if (doc.deletedAt) {
+          await checkpoint(ports.signal)
           await ports.store.put({
             ...cloneDoc(doc),
             sync: { state: 'synced', lastSyncedAt: doc.sync.lastSyncedAt, remoteRevision: null },
@@ -409,7 +431,8 @@ async function pushLocal(
           return false
         }
         try {
-          const retried = await ports.api.push(doc.id, { baseRevision: 0, doc: prepared })
+          const retried = await ports.api.push(doc.id, { baseRevision: 0, doc: prepared }, ports.signal)
+          await checkpoint(ports.signal)
           await ports.store.put(retried.doc)
           context.pushed += 1
           return true
@@ -447,6 +470,7 @@ async function resolveConflict(
   current: WorkspaceSessionDoc | null,
 ): Promise<void> {
   context.conflicts += 1
+  await checkpoint(ports.signal)
   const now = Date.now()
 
   // 冲突时本地版本另存为副本；删除墓碑没有可保留的内容，直接采用云端版本
@@ -454,6 +478,7 @@ async function resolveConflict(
     let copyId = (ports.createId ?? createUlid)(now)
     while (context.ids.has(copyId) || copyId === local.id) copyId = (ports.createId ?? createUlid)(now)
     context.ids.add(copyId)
+    await checkpoint(ports.signal)
     await ports.store.put({
       ...cloneDoc(local),
       id: copyId,
@@ -466,11 +491,13 @@ async function resolveConflict(
   }
 
   if (current) {
+    await checkpoint(ports.signal)
     await ports.store.put(current)
     return
   }
 
   // 云端没有可见文档（ID 归属其他账号或云端已重置）：保留副本后把原 ID 从待推送队列摘除
+  await checkpoint(ports.signal)
   await ports.store.put({
     ...cloneDoc(local),
     updatedAt: now,
@@ -494,7 +521,9 @@ async function pullRemote(
   for (;;) {
     if (guard > 10_000) throw new WorkspaceSyncError('unknown', '同步游标未推进')
     guard += 1
-    const page = await ports.api.pull(cursor, WORKSPACE_PULL_PAGE_LIMIT)
+    await checkpoint(ports.signal)
+    const page = await ports.api.pull(cursor, WORKSPACE_PULL_PAGE_LIMIT, ports.signal)
+    await checkpoint(ports.signal)
     const count = page.sessions.length
     context.pulled += count
     for (const remote of page.sessions) {
@@ -507,6 +536,7 @@ async function pullRemote(
         ports.onProgress?.({ phase: 'pull', completed: context.pulled, total: context.pulled, sessionId: remote.id })
         continue
       }
+      await checkpoint(ports.signal)
       await ports.store.put(remote)
       local.set(remote.id, remote)
       ports.onProgress?.({ phase: 'pull', completed: context.pulled, total: context.pulled, sessionId: remote.id })
@@ -523,6 +553,10 @@ export function createWorkspaceSync(ports: WorkspaceSyncPorts) {
   let running: Promise<WorkspaceSyncSummary> | null = null
   let timer: ReturnType<typeof setTimeout> | null = null
   let disposed = false
+  const controller = new AbortController()
+  if (ports.signal?.aborted) controller.abort()
+  else ports.signal?.addEventListener('abort', () => controller.abort(), { once: true })
+  const syncPorts: WorkspaceSyncPorts = { ...ports, signal: controller.signal }
 
   async function run(): Promise<WorkspaceSyncSummary> {
     const summary: WorkspaceSyncSummary = {
@@ -535,6 +569,7 @@ export function createWorkspaceSync(ports: WorkspaceSyncPorts) {
       workspaceConflicts: 0,
       compatibility: false,
     }
+    if (controller.signal.aborted) return summary
     if (ports.isGenerating()) {
       summary.error = new WorkspaceSyncError('generating', '生成进行中，完成后再同步')
       return summary
@@ -543,14 +578,22 @@ export function createWorkspaceSync(ports: WorkspaceSyncPorts) {
     let all: WorkspaceSessionDoc[]
     let workspaces: WorkspaceDoc[]
     try {
-      all = await ports.store.listAll()
-      workspaces = await ports.store.listWorkspaces()
+      await checkpoint(controller.signal)
+      const [localDocs, localWorkspaces] = await Promise.all([
+        syncPorts.store.listAll(),
+        syncPorts.store.listWorkspaces(),
+      ])
+      await checkpoint(controller.signal)
+      all = localDocs
+      workspaces = localWorkspaces
       if (!workspaces.some((doc) => doc.id === WORKSPACE_DEFAULT_ID)) {
-        const seed = createLocalDefaultWorkspace(ports.userId, Date.now())
-        await ports.store.putWorkspace(seed)
+        const seed = createLocalDefaultWorkspace(syncPorts.userId, Date.now())
+        await checkpoint(controller.signal)
+        await syncPorts.store.putWorkspace(seed)
         workspaces = [...workspaces, seed]
       }
     } catch (error) {
+      if (controller.signal.aborted) return summary
       summary.error = syncError(error)
       return summary
     }
@@ -569,13 +612,14 @@ export function createWorkspaceSync(ports: WorkspaceSyncPorts) {
     const local = new Map(all.map((doc) => [doc.id, doc]))
 
     try {
-      const compatibility = await syncWorkspaces(context, ports, workspaces)
+      const compatibility = await syncWorkspaces(context, syncPorts, workspaces)
       summary.compatibility = compatibility
 
       // 只有已同步到服务端的工作区才允许推送其会话，避免未知归属被拒
       const workspaceIds = new Set<string>([WORKSPACE_DEFAULT_ID])
       if (!compatibility) {
-        for (const doc of await ports.store.listWorkspaces()) {
+        for (const doc of await syncPorts.store.listWorkspaces()) {
+          await checkpoint(controller.signal)
           if (doc.sync.state === 'synced') workspaceIds.add(doc.id)
         }
       }
@@ -585,14 +629,17 @@ export function createWorkspaceSync(ports: WorkspaceSyncPorts) {
         .sort((left, right) => left.updatedAt - right.updatedAt)
         .slice(0, WORKSPACE_PUSH_BATCH_LIMIT)
       for (let index = 0; index < pending.length; index += 1) {
+        await checkpoint(controller.signal)
         const doc = pending[index]
-        ports.onProgress?.({ phase: 'push', completed: index, total: pending.length, sessionId: doc.id })
-        await pushLocal(context, ports, doc)
+        syncPorts.onProgress?.({ phase: 'push', completed: index, total: pending.length, sessionId: doc.id })
+        await pushLocal(context, syncPorts, doc)
       }
-      await pullRemote(context, ports, local, compatibility)
+      await pullRemote(context, syncPorts, local, compatibility)
     } catch (error) {
+      if (controller.signal.aborted) return summary
       summary.error = error instanceof WorkspaceSyncError ? error : syncError(error)
     }
+    if (controller.signal.aborted) return summary
     if (!summary.error && context.notice) summary.error = context.notice
 
     summary.pushed = context.pushed
@@ -642,6 +689,7 @@ export function createWorkspaceSync(ports: WorkspaceSyncPorts) {
 
   function dispose(): void {
     disposed = true
+    controller.abort()
     if (timer) {
       clearTimeout(timer)
       timer = null

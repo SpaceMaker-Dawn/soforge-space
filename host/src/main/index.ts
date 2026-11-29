@@ -8,9 +8,11 @@ import { ComfyBridge } from './comfy'
 import { EngineManager } from './engine-manager'
 import { HarnessAuditStore } from './audit-store'
 import { McpTransportFileStore } from './mcp-transport-store'
+import { ModelConnectionService } from './model-connection-service'
+import { ModelConnectionStore } from './model-connection-store'
 import { createHarnessKernelHost, type HarnessKernelHost } from './harness-kernel-host'
-import { HARNESS_PLUGIN_IDS, createHarnessPlugins } from './harness-plugins'
-import type { HarnessPluginId, HarnessPluginTable } from '@spaceforge/harness-core'
+import { createHarnessPlugins } from './harness-plugins'
+import type { HarnessPluginTable } from '@spaceforge/harness-core'
 import { broadcastAgentStep } from './harness-agent-host'
 import { createNativeConfirmBinding } from './bindings/confirm-native'
 import { createDevHmrPlugin } from './bindings/dev-hmr'
@@ -19,6 +21,7 @@ import { registerAppIpc } from './bindings/ipc/app-ipc'
 import { registerWindowIpc } from './bindings/ipc/window-ipc'
 import { registerAuthIpc } from './bindings/ipc/auth-ipc'
 import { registerHarnessIpc } from './bindings/ipc/harness-ipc'
+import { registerModelsIpc } from './bindings/ipc/models-ipc'
 import { registerComfyIpc } from './bindings/ipc/comfy-ipc'
 import { registerEngineIpc } from './bindings/ipc/engine-ipc'
 import { registerFilesIpc } from './bindings/ipc/files-ipc'
@@ -34,9 +37,10 @@ import type { WorkspaceKeyProtector } from './workspace-snapshot'
 import { pluginAssetMime, resolvePluginAsset } from './extensions'
 import { setAppLocale, systemLocale, tNative } from './locale'
 import { TrayController, TRAY_PREFS_FILE } from './tray'
+import { NotificationController, NOTIFICATION_PREFS_FILE } from './notifications'
 import { describeLoadedConfig, loadAppConfig, type LoadedAppConfig } from './config-loader'
-import { IPC } from '@desktop/shared/ipc'
-import type { WindowState } from '@desktop/shared/ipc'
+import { IPC } from '@spaceforge/harness-protocol'
+import type { WindowState } from '@spaceforge/harness-protocol'
 
 const APP_SCHEME = 'app'
 const WINDOW_STATE_FILE = 'window-state.json'
@@ -191,6 +195,7 @@ function appIcon() {
 }
 
 let tray: TrayController | null = null
+let notifications: NotificationController | null = null
 
 function showMainWindow() {
   tray?.show()
@@ -353,6 +358,14 @@ if (!singleInstance) {
       seal: (value) => safeStorage.encryptString(value).toString('base64'),
       open: (value) => safeStorage.decryptString(Buffer.from(value, 'base64')),
     }
+    const models = new ModelConnectionService({
+      store: new ModelConnectionStore(app.getPath('userData'), workspaceKeyProtector),
+      fallback: {
+        baseUrl: process.env.SOFORGE_LLM_BASE_URL?.trim() || appConfig.llm.baseUrl,
+        apiKey: process.env.SOFORGE_LLM_API_KEY?.trim() || appConfig.llm.apiKey,
+        model: process.env.SOFORGE_LLM_MODEL?.trim() || appConfig.llm.model,
+      },
+    })
     let db: WorkspaceDb
     try {
       db = new WorkspaceDb(app.getPath('userData'), workspaceKeyProtector)
@@ -363,6 +376,11 @@ if (!singleInstance) {
     }
     createTray()
     const win = createWindow()
+    notifications = new NotificationController({
+      prefsFile: join(app.getPath('userData'), NOTIFICATION_PREFS_FILE),
+      getWindow: () => BrowserWindow.getAllWindows()[0] ?? null,
+      showWindow: () => showMainWindow(),
+    })
     const comfy = new ComfyBridge()
     const engine = new EngineManager({
       userDataDir: app.getPath('userData'),
@@ -390,6 +408,7 @@ if (!singleInstance) {
       registerWindowIpc,
       registerAuthIpc,
       registerHarnessIpc,
+      registerModelsIpc,
       registerComfyIpc,
       registerEngineIpc,
       registerFilesIpc,
@@ -404,20 +423,36 @@ if (!singleInstance) {
     const pluginTable: HarnessPluginTable = {
       ...createHarnessPlugins({
         db,
-        llm: {
-          baseUrl: process.env.SOFORGE_LLM_BASE_URL?.trim() || appConfig.llm.baseUrl,
-          apiKey: process.env.SOFORGE_LLM_API_KEY?.trim() || appConfig.llm.apiKey,
-          model: process.env.SOFORGE_LLM_MODEL?.trim() || appConfig.llm.model,
-        },
+        models,
         authStore: auth,
         license,
         auditStore,
-        confirm: createNativeConfirmBinding(),
+        confirm: createNativeConfirmBinding({
+          onPermissionRequest: (request) => {
+            notifications?.notify(
+              'permission-request',
+              tNative('notifications.permissionTitle'),
+              tNative('notifications.permissionBody', {
+                client: request.client,
+                skill: request.skillName,
+              }),
+            )
+          },
+        }),
         comfy,
         engine,
         transportStore: mcpStore,
         serverVersion: app.getVersion(),
         broadcastStep: broadcastAgentStep,
+        notifyRunSettled: (snapshot) => {
+          if (snapshot.status === 'cancelled') return
+          const failed = snapshot.status === 'failed' || snapshot.status === 'interrupted'
+          notifications?.notify(
+            'turn-complete',
+            tNative(failed ? 'notifications.runFailedTitle' : 'notifications.runCompleteTitle'),
+            tNative(failed ? 'notifications.runFailedBody' : 'notifications.runCompleteBody'),
+          )
+        },
       }),
       'transport-ipc': createIpcTransportPlugin(
         {
@@ -425,18 +460,19 @@ if (!singleInstance) {
           license,
           db,
           tray: () => tray,
+          notifications: () => notifications,
           kernelService: <T,>(name: string) => kernelHostRef?.getService<T>(name),
         },
         ipcModules,
       ),
     }
-    const pluginIds: HarnessPluginId[] = [...HARNESS_PLUGIN_IDS, 'transport-ipc']
     if (!app.isPackaged) {
       // dev 诊断插件（B6）：装配 dump 与按插件重载/卸载入口，生产构建不含。
       pluginTable['dev-hmr'] = createDevHmrPlugin({ kernelHost: () => kernelHostRef })
-      pluginIds.push('dev-hmr')
     }
-    const kernelHost = createHarnessKernelHost(pluginTable, pluginIds)
+    const kernelHost = createHarnessKernelHost(pluginTable, {
+      profile: app.isPackaged ? 'desktop' : 'dev',
+    })
     kernelHostRef = kernelHost
     registerMediaProtocol(comfy, db, auth)
     void kernelHost.start()

@@ -1,9 +1,10 @@
 import type { CSSProperties } from 'react'
 import { UiSelect, type UiSelectOption, type UiSelectValue } from '@spaceforge/react-ui'
-import type { FontSize } from '@core'
+import type { FontSize, UiFontSize } from '@core'
 import type { DesktopLocale } from '@/runtime'
 import { useI18n } from '@/i18n'
 import { setFontSize, useFontSize } from '@/services/font-size'
+import { setUiFontSize, useUiFontSize } from '@/services/ui-scale'
 import { setTheme, useThemeStyle } from '@/services/theme'
 
 const themeIds = ['ironcore', 'nexus', 'daylight'] as const
@@ -16,12 +17,20 @@ export function SettingsAppearancePanel({ style }: SettingsAppearancePanelProps)
   const { t, locale, setLocale, options: localeOptionsSource } = useI18n()
   const currentThemeStyle = useThemeStyle()
   const fontSize = useFontSize()
+  const uiFontSize = useUiFontSize()
 
   // 字体档位：只影响会话正文与提示词输入框，档位与像素映射见 1062 需求清单 Q1
   const fontSizeOptions: UiSelectOption[] = [
     { label: t('settings.appearance.fontSizeSmall'), value: 'small', description: '13px' },
     { label: t('settings.appearance.fontSizeMedium'), value: 'medium', description: '15px' },
     { label: t('settings.appearance.fontSizeLarge'), value: 'large', description: '17px' },
+  ]
+
+  // 界面档位：除会话外全部界面整体等比缩放，默认「中」= 现状（1077）
+  const uiFontSizeOptions: UiSelectOption[] = [
+    { label: t('settings.appearance.fontSizeSmall'), value: 'small', description: '90%' },
+    { label: t('settings.appearance.fontSizeMedium'), value: 'medium', description: '100%' },
+    { label: t('settings.appearance.fontSizeLarge'), value: 'large', description: '110%' },
   ]
 
   const localeOptions: UiSelectOption[] = localeOptionsSource.map((option) => ({
@@ -31,6 +40,10 @@ export function SettingsAppearancePanel({ style }: SettingsAppearancePanelProps)
 
   function chooseFontSize(value: UiSelectValue) {
     if (typeof value === 'string') setFontSize(value as FontSize)
+  }
+
+  function chooseUiFontSize(value: UiSelectValue) {
+    if (typeof value === 'string') setUiFontSize(value as UiFontSize)
   }
 
   function chooseLocale(value: UiSelectValue) {
@@ -96,6 +109,19 @@ export function SettingsAppearancePanel({ style }: SettingsAppearancePanelProps)
               options={fontSizeOptions}
               value={fontSize}
               onChange={chooseFontSize}
+            />
+          </div>
+          <div className="settings-row">
+            <div className="settings-row-copy">
+              <b>{t('settings.appearance.uiFontSizeTitle')}</b>
+              <small>{t('settings.appearance.uiFontSizeDesc')}</small>
+            </div>
+            <UiSelect
+              className="settings-row-select"
+              size="small"
+              options={uiFontSizeOptions}
+              value={uiFontSize}
+              onChange={chooseUiFontSize}
             />
           </div>
         </div>

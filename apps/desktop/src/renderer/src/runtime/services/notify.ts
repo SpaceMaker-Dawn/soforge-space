@@ -19,7 +19,7 @@ export function showToast(message: string, duration = 2400): void {
   }, duration)
 }
 
-/** 根服务：顶部提示；系统通知属于 P1 */
+/** 根服务：应用内顶部提示；桌面系统通知由宿主 NotificationController 投递。 */
 export class NotifyService implements Notifier {
   notify(message: string, _tone: NotifyTone = 'info'): void {
     showToast(message)

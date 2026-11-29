@@ -1,21 +1,20 @@
 import {
   createHarnessKernel,
-  PROFILE_BUNDLES,
   type AssemblyIssue,
   type HarnessBundle,
   type HarnessKernel,
   type HarnessPluginId,
   type HarnessPluginTable,
+  type HarnessProfile,
 } from '@spaceforge/harness-core'
+import { HARNESS_BUNDLES } from './harness-bundles'
 
-const INFRA_PLUGIN_IDS: readonly HarnessPluginId[] = [
-  'store-workspace-db',
-  'auth-bridge',
-  'audit-jsonl',
-  'confirm-native',
-]
+export interface HarnessKernelHostOptions {
+  profile?: HarnessProfile
+  bundles?: readonly HarnessBundle[]
+}
 
-export type KernelHostState = 'idle' | 'starting' | 'running' | 'failed' | 'stopped'
+export type KernelHostState = 'idle' | 'starting' | 'running' | 'degraded' | 'failed' | 'stopped'
 
 export interface KernelHostStatus {
   state: KernelHostState
@@ -83,44 +82,55 @@ const IDLE: KernelHostStatus = {
  */
 export function createHarnessKernelHost(
   plugins: HarnessPluginTable,
-  pluginIds: readonly HarnessPluginId[] = INFRA_PLUGIN_IDS,
+  options: HarnessKernelHostOptions = {},
 ): HarnessKernelHost {
+  const profile = options.profile ?? 'desktop'
+  const bundles = options.bundles ?? HARNESS_BUNDLES
   let kernel: HarnessKernel | null = null
   let status: KernelHostStatus = IDLE
   let starting: Promise<KernelHostStatus> | null = null
 
-  const bundles: HarnessBundle[] = PROFILE_BUNDLES.desktop.map((id) => ({
-    id,
-    plugins: id === 'desktop-core' ? pluginIds.map((pluginId) => ({ id: pluginId })) : [],
-  }))
+  const describe = (current: HarnessKernel, failClosed = false): KernelHostStatus => {
+    const issues: AssemblyIssue[] = current.issues.filter(
+      (issue) => issue.code !== 'plugin_pending' && issue.code !== 'plugin_failed',
+    )
+    for (const [pluginId, fiber] of current.fibers) {
+      if (fiber.state === 0 && !issues.some((issue) => issue.code === 'plugin_pending' && issue.pluginId === pluginId)) {
+        issues.push({ code: 'plugin_pending', pluginId, message: `插件等待依赖：${pluginId}` })
+      }
+      if (fiber.state === 3 && !issues.some((issue) => issue.code === 'plugin_failed' && issue.pluginId === pluginId)) {
+        issues.push({ code: 'plugin_failed', pluginId, message: `插件加载失败：${pluginId}` })
+      }
+    }
+    const failed = issues.some((issue) => issue.code === 'plugin_failed' || issue.code === 'plugin_missing')
+    const pending = issues.some((issue) => issue.code === 'plugin_pending')
+    return {
+      state: failed || (failClosed && pending) ? 'failed' : pending ? 'degraded' : 'running',
+      plugins: current.assembly.plugins.length,
+      active: [...current.fibers.values()].filter((fiber) => fiber.state === 2).length,
+      services: {
+        store: Boolean(current.context.store),
+        auth: Boolean(current.context.auth),
+        audit: Boolean(current.context.audit),
+        confirm: Boolean(current.context.confirm),
+        skills: Boolean(current.context.skills),
+        harness: Boolean(current.context.harness),
+        tools: Boolean(current.context.tools),
+        llm: Boolean(current.context.llm),
+        comfy: Boolean(current.context.comfy),
+        engine: Boolean(current.context.engine),
+        mcp: Boolean(current.context.mcp),
+        agents: Boolean(current.context.agents),
+      },
+      issues,
+    }
+  }
 
   const startOnce = async (): Promise<KernelHostStatus> => {
     status = { ...status, state: 'starting' }
-    const next = await createHarnessKernel({ profile: 'desktop', bundles, plugins, settleMs: 200 })
-    const failed = next.issues.some(
-      (issue) => issue.code === 'plugin_failed' || issue.code === 'plugin_missing',
-    )
-    const snapshot: KernelHostStatus = {
-      state: failed ? 'failed' : 'running',
-      plugins: next.assembly.plugins.length,
-      active: [...next.fibers.values()].filter((fiber) => fiber.state === 2).length,
-      services: {
-        store: Boolean(next.context.store),
-        auth: Boolean(next.context.auth),
-        audit: Boolean(next.context.audit),
-        confirm: Boolean(next.context.confirm),
-        skills: Boolean(next.context.skills),
-        harness: Boolean(next.context.harness),
-        tools: Boolean(next.context.tools),
-        llm: Boolean(next.context.llm),
-        comfy: Boolean(next.context.comfy),
-        engine: Boolean(next.context.engine),
-        mcp: Boolean(next.context.mcp),
-        agents: Boolean(next.context.agents),
-      },
-      issues: next.issues,
-    }
-    if (failed) {
+    const next = await createHarnessKernel({ profile, bundles, plugins, settleMs: 200 })
+    const snapshot = describe(next, true)
+    if (snapshot.state === 'failed') {
       await next.dispose()
       status = { ...snapshot, active: 0 }
       return status
@@ -131,7 +141,7 @@ export function createHarnessKernelHost(
   }
 
   return {
-    status: () => status,
+    status: () => (kernel ? describe(kernel) : status),
     pluginStates: () => (kernel ? kernel.states() : null),
     async reloadPlugin(id) {
       if (!kernel) throw new Error('内核未运行，无法重载插件')
@@ -145,7 +155,7 @@ export function createHarnessKernelHost(
     },
     getService: <T,>(name: string) => (kernel ? (kernel.context.get(name) as T | undefined) : undefined),
     start() {
-      if (status.state === 'running') return Promise.resolve(status)
+      if (kernel) return Promise.resolve(describe(kernel))
       if (starting) return starting
       starting = startOnce().finally(() => {
         starting = null

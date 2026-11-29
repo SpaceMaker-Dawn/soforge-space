@@ -3,7 +3,7 @@ import type { HarnessContext, HarnessPluginTable } from '@spaceforge/harness-cor
 import { AgentExecutor, AgentRegistry, type AgentGateway, type AgentPreset } from '@spaceforge/harness-agent'
 import { ipCharacterPreset } from '@spaceforge/harness-agent-ip-character'
 import { AgentError } from '@spaceforge/harness-agent'
-import { IPC } from '@desktop/shared/ipc'
+import { IPC } from '@spaceforge/harness-protocol'
 import type { HarnessAuditEntry, HarnessRuntime } from '@spaceforge/harness-runtime'
 import type { LlmError, LlmService } from '@spaceforge/harness-llm'
 import type { AuthService } from '@spaceforge/harness-core'
@@ -18,7 +18,10 @@ import type { WorkspaceDb } from './workspace-db'
 
 export interface AgentHostDeps {
   db: WorkspaceDb
+  license: { requireAccess(userId: string): { userId: string } }
   broadcastStep(payload: { agentRunId: string; step: unknown }): void
+  /** 运行进入终态时由宿主决定是否发系统通知。 */
+  notifyRunSettled?(snapshot: import('@spaceforge/harness-protocol').AgentRunSnapshot): void
 }
 
 type ExecutorGateway = AgentGateway
@@ -54,8 +57,11 @@ function createAgentGateway(
     },
 
     async invokeSkill(args, signal) {
-      // 取消传播由 wait() 轮询负责：外层 signal 中止即取消底层技能运行
-      const context = { client: 'agent', signal: new AbortController().signal }
+      const controller = new AbortController()
+      const onAbort = () => controller.abort()
+      signal.addEventListener('abort', onAbort, { once: true })
+      if (signal.aborted) controller.abort()
+      const context = { client: 'agent', signal: controller.signal }
       try {
         const snapshot = await runtime.invoke(
           {
@@ -69,33 +75,39 @@ function createAgentGateway(
           context,
         )
         const wait = async () => {
-          const deadline = Date.now() + 30 * 60 * 1000
-          while (Date.now() < deadline) {
-            if (signal.aborted) {
-              await runtime.cancelRun(snapshot.runId, context).catch(() => undefined)
-              return { status: 'cancelled', images: [], error: '运行已取消' }
-            }
-            const current = await runtime.getRun(snapshot.runId, context).catch(() => null)
-            if (current && current.status !== 'queued' && current.status !== 'running') {
-              return {
-                status: current.status,
-                images: current.images.map((image) => ({
-                  index: image.index,
-                  filename: image.filename,
-                  subfolder: image.subfolder,
-                  type: image.type,
-                  url: image.url,
-                  mimeType: image.mimeType,
-                })),
-                ...(current.error ? { error: current.error.message } : {}),
+          try {
+            const deadline = Date.now() + 30 * 60 * 1000
+            while (Date.now() < deadline) {
+              if (signal.aborted) {
+                await runtime.cancelRun(snapshot.runId, context).catch(() => undefined)
+                return { status: 'cancelled', images: [], error: '运行已取消' }
               }
+              const current = await runtime.getRun(snapshot.runId, context).catch(() => null)
+              if (current && current.status !== 'queued' && current.status !== 'running') {
+                return {
+                  status: current.status,
+                  images: current.images.map((image) => ({
+                    runId: snapshot.runId,
+                    index: image.index,
+                    filename: image.filename,
+                    subfolder: image.subfolder,
+                    type: image.type,
+                    url: image.url,
+                    mimeType: image.mimeType,
+                  })),
+                  ...(current.error ? { error: current.error.message } : {}),
+                }
+              }
+              await new Promise((resolve) => setTimeout(resolve, 600))
             }
-            await new Promise((resolve) => setTimeout(resolve, 600))
+            return { status: 'failed', images: [], error: '技能执行超时' }
+          } finally {
+            signal.removeEventListener('abort', onAbort)
           }
-          return { status: 'failed', images: [], error: '技能执行超时' }
         }
         return { runId: snapshot.runId, wait }
       } catch (error) {
+        signal.removeEventListener('abort', onAbort)
         throw error
       }
     },
@@ -122,6 +134,7 @@ function createAgentGateway(
       if (!isActiveStatus(snapshot.status)) {
         createdAtByRun.delete(snapshot.agentRunId)
         stepsByRun.delete(snapshot.agentRunId)
+        deps.notifyRunSettled?.(snapshot)
       }
     },
 
@@ -175,7 +188,21 @@ export function createAgentHostPlugins(deps: AgentHostDeps): HarnessPluginTable 
             { write: (entry) => ctx.audit!.write(entry) },
             deps,
           )
-          const executor = new AgentExecutor({ gateway, registry })
+          const executor = new AgentExecutor({
+            gateway,
+            registry,
+            policy: {
+              assertCanRun(userId, preset) {
+                try {
+                  deps.license.requireAccess(userId)
+                } catch (error) {
+                  throw new AgentError('access_denied', error instanceof Error ? error.message : '工作台许可校验失败')
+                }
+                const setting = deps.db.listAgentSettings(userId).find((entry) => entry.agentId === preset.descriptor.presetId)
+                if (setting?.enabled === false) throw new AgentError('forbidden', '智能体已停用')
+              },
+            },
+          })
           ctx.on('auth/account-changed', (previousUserId: string) => {
             executor.cancelOwner(previousUserId)
           })

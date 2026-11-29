@@ -42,6 +42,10 @@ app.on('browser-window-created', (_event, window) => {
   window.webContents.on('did-finish-load', () => {
     log('[smoke] window did-finish-load')
     window.webContents
+      .executeJavaScript('Boolean(window.spaceforgeDesktop)')
+      .then((present) => log(`[smoke] bridge ${present ? 'present' : 'missing'}`))
+      .catch(() => log('[smoke] bridge missing'))
+    window.webContents
       .executeJavaScript('window.spaceforgeDesktop.llmTest()')
       .then((result) => log(`[smoke] llmTest ${JSON.stringify(result)}`))
       .catch((error) => log(`[smoke] llmTest failed ${String(error)}`))

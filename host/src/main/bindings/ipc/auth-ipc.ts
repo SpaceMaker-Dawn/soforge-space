@@ -1,4 +1,4 @@
-import { IPC } from '@desktop/shared/ipc'
+import { IPC } from '@spaceforge/harness-protocol'
 import type { IpcHandle, IpcServices } from './transport'
 
 export function registerAuthIpc(handle: IpcHandle, services: IpcServices): void {

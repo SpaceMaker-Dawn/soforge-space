@@ -64,6 +64,18 @@ export async function createHarnessKernel(options: HarnessKernelOptions): Promis
   const settleMs = options.settleMs ?? 200
   /** 装配期就拍板的组件与配置；reloadPlugin 按它重入，不重新走 bundle/patch。 */
   const definitions = new Map<HarnessPluginId, HarnessPluginModule & { config: Record<string, unknown> }>()
+  let lifecycle: Promise<unknown> = Promise.resolve()
+  let disposed = false
+  let disposePromise: Promise<void> | null = null
+
+  const serialize = <T>(work: () => Promise<T>): Promise<T> => {
+    const run = lifecycle.then(work, work)
+    lifecycle = run.then(
+      () => undefined,
+      () => undefined,
+    )
+    return run
+  }
 
   for (const entry of enabledPlugins(assembly)) {
     const plugin = options.plugins[entry.id]
@@ -107,14 +119,16 @@ export async function createHarnessKernel(options: HarnessKernelOptions): Promis
     fibers,
     issues,
     states: () => Object.fromEntries([...fibers].map(([id, fiber]) => [id, fiber.state])),
-    disposePlugin: async (id) => {
+    disposePlugin: (id) => serialize(async () => {
+      if (disposed) throw new Error(`内核已停止，无法卸载：${id}`)
       const fiber = fibers.get(id)
       if (!fiber) throw new Error(`插件未装配，无法卸载：${id}`)
       // dispose 会等依赖方先卸载（cordis provide 清理语义），返回时依赖方已回 PENDING。
       await fiber.dispose()
       fibers.delete(id)
-    },
-    reloadPlugin: async (id) => {
+    }),
+    reloadPlugin: (id) => serialize(async () => {
+      if (disposed) throw new Error(`内核已停止，无法重载：${id}`)
       const definition = definitions.get(id)
       if (!definition) throw new Error(`插件无实现，无法重载：${id}`)
       const existing = fibers.get(id)
@@ -126,16 +140,22 @@ export async function createHarnessKernel(options: HarnessKernelOptions): Promis
       fibers.set(id, fiber)
       await settle(new Map([[id, fiber]]), settleMs)
       return fiber.state
-    },
-    dispose: async () => {
-      const ordered = [...fibers.values()].reverse()
-      for (const fiber of ordered) {
-        try {
-          await fiber.dispose()
-        } catch {
-          // 单个插件清理失败不阻断其余插件；退出路径以尽量收敛为准。
+    }),
+    dispose: () => {
+      if (disposePromise) return disposePromise
+      disposed = true
+      disposePromise = serialize(async () => {
+        const ordered = [...fibers.values()].reverse()
+        for (const fiber of ordered) {
+          try {
+            await fiber.dispose()
+          } catch {
+            // 单个插件清理失败不阻断其余插件；退出路径以尽量收敛为准。
+          }
         }
-      }
+        fibers.clear()
+      })
+      return disposePromise
     },
   }
 }

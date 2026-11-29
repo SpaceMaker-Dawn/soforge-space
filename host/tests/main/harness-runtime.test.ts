@@ -163,6 +163,27 @@ describe('HarnessRuntime', () => {
     }))
   })
 
+  it('aborts a pending native confirmation and releases the reserved slot', async () => {
+    const confirm = vi.fn()
+      .mockImplementationOnce(() => new Promise<boolean>(() => {}))
+      .mockResolvedValue(true)
+    const { runtime, comfy } = setup({ confirm })
+    const controller = new AbortController()
+    const pending = runtime.invoke({ skillId: 't2i', prompt: 'first' }, {
+      client: 'test-harness',
+      signal: controller.signal,
+    })
+    await vi.waitFor(() => expect(confirm).toHaveBeenCalledTimes(1))
+
+    controller.abort()
+    await expectCode(pending, 'execution_failed')
+
+    const second = await runtime.invoke({ skillId: 't2i', prompt: 'second' }, context())
+    await waitForStatus(runtime, second.runId, 'succeeded')
+    expect(confirm).toHaveBeenCalledTimes(2)
+    expect(comfy.queueCalls).toHaveLength(1)
+  })
+
   it('does not probe, upload or queue when native confirmation is denied', async () => {
     const { runtime, comfy } = setup({ confirm: async () => false })
     await expectCode(runtime.invoke({ skillId: 't2i', prompt: 'a hero' }, context()), 'permission_denied')
@@ -259,7 +280,10 @@ describe('HarnessRuntime', () => {
       'prompt-1': { outputs: { '461': { images: [{ filename: 'late.png' }] } } },
     })
     await new Promise((resolve) => setTimeout(resolve, 20))
-    expect((await runtime.getRun(first.runId, context())).status).toBe('cancelled')
+    const cancelledSnapshot = await runtime.getRun(first.runId, context())
+    expect(cancelledSnapshot.status).toBe('cancelled')
+    expect(cancelledSnapshot.images).toEqual([])
+    await expectCode(runtime.getArtifact(first.runId, 0), 'run_not_found')
   })
 
   it('stops a prompt that arrives after cancellation was requested', async () => {
@@ -338,6 +362,23 @@ describe('HarnessRuntime', () => {
       runId: run.runId,
       status: 'cancelled',
     }))
+  })
+
+  it('cancels the created run when its invocation signal aborts', async () => {
+    const comfy = new FakeComfy()
+    comfy.historyHandler = () => new Promise(() => {})
+    const { runtime } = setup({ comfy })
+    const controller = new AbortController()
+    const run = await runtime.invoke({ skillId: 't2i', prompt: 'sender gone' }, {
+      client: 'test-harness',
+      signal: controller.signal,
+    })
+    await waitForStatus(runtime, run.runId, 'running')
+
+    controller.abort()
+    await vi.waitFor(() => expect(comfy.stopCalls).toEqual(['prompt-1']))
+
+    expect((await runtime.getRun(run.runId, context())).status).toBe('cancelled')
   })
 
   it('stops known prompts and audits cancellation on shutdown', async () => {

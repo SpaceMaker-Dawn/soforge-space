@@ -65,6 +65,7 @@ export class PrefsService {
       restoreLastSession: state.restoreLastSession,
       autoProbe: state.autoProbe,
       fontSize: state.fontSize,
+      uiFontSize: state.uiFontSize,
       plugins: {
         enabled: [...state.plugins.enabled],
         activeShell: state.plugins.activeShell,

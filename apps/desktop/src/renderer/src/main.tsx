@@ -4,6 +4,7 @@ import { setMediaBase } from '@core/api/media'
 import { App } from './App'
 import { applyDesktopLocale, readDesktopLocale } from './i18n'
 import { initFontSize } from './services/font-size'
+import { initUiFontSize } from './services/ui-scale'
 import { initApi } from './services/auth'
 import { initTheme, themeModeOf, useThemeStyle } from './services/theme'
 import { pluginService } from './runtime'
@@ -16,6 +17,7 @@ import '@spaceforge/react-ui/styles.css'
 
 initTheme()
 applyDesktopLocale(readDesktopLocale())
+initUiFontSize()
 initFontSize()
 initApi()
 // 统一配置媒体基址（preload 注入；空串=同源，dev 走 Vite 代理分流）

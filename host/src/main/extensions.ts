@@ -6,8 +6,8 @@ import {
   statSync,
 } from 'node:fs'
 import { extname, join, normalize, resolve, sep } from 'node:path'
-import { isPluginPermission } from '@desktop/shared/ipc'
-import type { PluginDescriptor, PluginPermission } from '@desktop/shared/ipc'
+import { isPluginPermission } from '@spaceforge/harness-protocol'
+import type { PluginDescriptor, PluginPermission } from '@spaceforge/harness-protocol'
 
 const MANIFEST_FILE = 'plugin.json'
 const MANIFEST_LIMIT = 64 * 1024

@@ -7,6 +7,7 @@ export {
   type AgentLlmStep,
   type AgentPersistStep,
   type AgentPlanStep,
+  type AgentPolicy,
   type AgentPreset,
   type AgentRunRecord,
   type AgentSkillStep,

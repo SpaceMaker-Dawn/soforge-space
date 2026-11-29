@@ -1,8 +1,15 @@
 import { app, clipboard, shell } from 'electron'
 import { setAppLocale } from '../../locale'
 import { defaultTrayPrefs } from '../../tray'
-import { IPC, isAppLocale } from '@desktop/shared/ipc'
-import type { PluginRelaunchOptions, TrayPrefs } from '@desktop/shared/ipc'
+import { IPC, isAppLocale } from '@spaceforge/harness-protocol'
+import type {
+  NotificationCapabilities,
+  NotificationPrefs,
+  PluginRelaunchOptions,
+  SystemNotificationPayload,
+  TrayPrefs,
+} from '@spaceforge/harness-protocol'
+import { defaultNotificationPrefs, isSystemNotificationCategory } from '../../notifications'
 import type { IpcHandle, IpcServices } from './transport'
 
 const SAFE_MODE = process.argv.includes('--safe-mode')
@@ -31,6 +38,33 @@ export function registerAppIpc(handle: IpcHandle, services: IpcServices): void {
     if (!candidate || typeof candidate !== 'object') throw new Error('托盘偏好不合法')
     return services.tray()?.setPrefs(candidate) ?? defaultTrayPrefs()
   })
+  handle<NotificationPrefs>(IPC.notificationPrefs, () =>
+    services.notifications()?.snapshot() ?? defaultNotificationPrefs(),
+  )
+  handle<NotificationPrefs>(IPC.notificationSetPrefs, (_event, patch) => {
+    const candidate = patch as Partial<NotificationPrefs> | null
+    if (!candidate || typeof candidate !== 'object') throw new Error('通知偏好不合法')
+    return services.notifications()?.setPrefs(candidate) ?? defaultNotificationPrefs()
+  })
+  handle<NotificationCapabilities>(IPC.notificationCapabilities, () =>
+    services.notifications()?.capabilities() ?? { supported: false, systemSettings: false },
+  )
+  handle<{ shown: boolean }>(IPC.notificationShow, (_event, payload) => {
+    const candidate = payload as SystemNotificationPayload | null
+    if (!candidate || typeof candidate !== 'object' || !isSystemNotificationCategory(candidate.category)) {
+      throw new Error('系统通知参数不合法')
+    }
+    if (candidate.title !== undefined && typeof candidate.title !== 'string') {
+      throw new Error('系统通知标题不合法')
+    }
+    if (candidate.body !== undefined && typeof candidate.body !== 'string') {
+      throw new Error('系统通知正文不合法')
+    }
+    return { shown: services.notifications()?.notify(candidate.category, candidate.title, candidate.body) ?? false }
+  })
+  handle<{ opened: boolean }>(IPC.notificationOpenSettings, async () => ({
+    opened: (await services.notifications()?.openSystemSettings()) ?? false,
+  }))
   handle(IPC.appTaskCount, (_event, count) => {
     services.tray()?.setRunningTasks(count)
     return null

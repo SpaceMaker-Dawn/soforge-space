@@ -36,12 +36,20 @@ import type {
 } from '@/workspace/types'
 import { SlotHost } from '@/ui'
 import { useI18n } from '@/i18n'
+import { ensureModelsLoaded, useModels } from '@/services/models'
 
 export interface WorkspaceComposerHandle {
   focusInput: () => void
   clearAfterSend: () => void
   negativeValue: () => string
   setNegativeText: (text: string) => void
+}
+
+/** 输入区下方环境标识：由 WorkspaceView 加载，组件只做展示与事件上抛 */
+export interface ComposerEnvironment {
+  name: string | null
+  path: string | null
+  branch: string | null
 }
 
 interface WorkspaceComposerProps {
@@ -55,11 +63,18 @@ interface WorkspaceComposerProps {
   runStage: number
   runArchive: boolean
   invocation: ComfyInvocationMode
+  environment: ComposerEnvironment | null
   onChange: (value: string) => void
   onModeChange: (mode: WorkspaceModeId) => void
   onSubmit: (request: GenerationRequest) => void
   onCancel: () => void
+  onOpenFolder: () => void
+  onRefreshBranch: () => void
+  onOpenModelSettings: () => void
 }
+
+const MODEL_UNSET_VALUE = '__sf_model_unset__'
+const MODEL_SETTINGS_VALUE = '__sf_model_settings__'
 
 export const WorkspaceComposer = forwardRef<WorkspaceComposerHandle, WorkspaceComposerProps>(
   function WorkspaceComposer(
@@ -74,10 +89,14 @@ export const WorkspaceComposer = forwardRef<WorkspaceComposerHandle, WorkspaceCo
       runStage,
       runArchive,
       invocation,
+      environment,
       onChange,
       onModeChange,
       onSubmit,
       onCancel,
+      onOpenFolder,
+      onRefreshBranch,
+      onOpenModelSettings,
     },
     ref,
   ) {
@@ -114,6 +133,65 @@ export const WorkspaceComposer = forwardRef<WorkspaceComposerHandle, WorkspaceCo
     const [attachUrl, setAttachUrl] = useState('')
     const [shake, setShake] = useState(false)
     const [composing, setComposing] = useState(false)
+    // 1071：'/' 技能面板（value 行首斜杠推导开启；芯片点击可强制开启）
+    const [paletteForceOpen, setPaletteForceOpen] = useState(false)
+    const [paletteIndex, setPaletteIndex] = useState(0)
+
+    const paletteOpen = (value.startsWith('/') || paletteForceOpen) && !composing
+    const paletteQuery = value.startsWith('/') ? value.slice(1) : ''
+
+    const paletteEntries = useMemo(
+      () =>
+        enabledSkillEntries().map((entry) => ({
+          id: entry.id,
+          name: entry.record?.name ?? t(`modes.${entry.id}.title`),
+          description:
+            entry.record?.description ??
+            (entry.record ? t('composer.skillChip.customFallback') : t(`modes.${entry.id}.desc`)),
+          icon: entry.record?.icon ?? workspaceModes.find((item) => item.id === entry.id)?.icon ?? 'i-image',
+        })),
+      [customSkills, skillSettings, t],
+    )
+
+    const paletteFiltered = useMemo(() => {
+      const query = paletteQuery.trim().toLowerCase()
+      if (!query) return paletteEntries
+      return paletteEntries.filter((item) =>
+        `${item.id} ${item.name} ${item.description}`.toLowerCase().includes(query),
+      )
+    }, [paletteEntries, paletteQuery])
+
+    useEffect(() => {
+      setPaletteIndex(0)
+    }, [paletteQuery])
+
+    useEffect(() => {
+      if (paletteOpen) setPaletteIndex(0)
+    }, [paletteOpen])
+
+    useEffect(() => {
+      setPaletteIndex((current) =>
+        paletteFiltered.length ? Math.min(current, paletteFiltered.length - 1) : 0,
+      )
+    }, [paletteFiltered.length])
+
+    function stripSlashToken() {
+      onChange(value.replace(/^\/[^\s]*\s?/, ''))
+    }
+
+    function selectPaletteSkill(skillId: WorkspaceModeId) {
+      setPaletteForceOpen(false)
+      // 移除行首 '/' 令牌（含筛选词），保留其余输入
+      if (value.startsWith('/')) stripSlashToken()
+      if (skillId !== mode) onModeChange(skillId)
+      requestAnimationFrame(() => textarea.current?.focus())
+    }
+
+    function closePalette() {
+      setPaletteForceOpen(false)
+      // 派生开启态要求清掉行首令牌，否则面板会立即重开
+      if (value.startsWith('/')) stripSlashToken()
+    }
 
     const advancedRef = useRef<ComposerAdvancedDrawerHandle | null>(null)
     const textarea = useRef<HTMLTextAreaElement | null>(null)
@@ -129,6 +207,43 @@ export const WorkspaceComposer = forwardRef<WorkspaceComposerHandle, WorkspaceCo
         })),
       [],
     )
+
+    // 只读展示当前生效模型；换模型走设置页，不在本控件切换
+    const models = useModels()
+    const configuredModel = models.state.effective.model ?? ''
+    useEffect(() => {
+      void ensureModelsLoaded()
+    }, [])
+    const modelSelectOptions: UiSelectOption[] = useMemo(() => {
+      const options: UiSelectOption[] = configuredModel
+        ? [
+            {
+              value: configuredModel,
+              label: configuredModel,
+              description:
+                models.state.effective.source === 'user'
+                  ? models.state.effective.connectionName ?? t('composer.model.active')
+                  : t('composer.model.active'),
+            },
+          ]
+        : [
+            {
+              value: MODEL_UNSET_VALUE,
+              label: t('composer.model.unset'),
+              description: t('composer.model.unsetHint'),
+            },
+          ]
+      options.push({
+        value: MODEL_SETTINGS_VALUE,
+        label: t('composer.model.settings'),
+        description: t('composer.model.settingsHint'),
+      })
+      return options
+    }, [configuredModel, models.state.effective, t])
+
+    function onModelSelect(next: UiSelectValue) {
+      if (next === MODEL_SETTINGS_VALUE) onOpenModelSettings()
+    }
 
     /**
      * 单段内置技能（文生图、参考图编辑）在设置页维护分辨率、采样器、调度器与降噪；
@@ -156,14 +271,6 @@ export const WorkspaceComposer = forwardRef<WorkspaceComposerHandle, WorkspaceCo
     const modeIcon =
       customSkill?.icon ?? workspaceModes.find((item) => item.id === mode)?.icon ?? 'i-image'
     const modeLabel = customSkill ? customSkill.name : t(`modes.${mode}.title`)
-    const modeSelectOptions: UiSelectOption[] = useMemo(
-      () =>
-        enabledSkillEntries().map((entry) => ({
-          value: entry.id,
-          label: entry.record?.name ?? t(`modes.${entry.id}.title`),
-        })),
-      [customSkills, skillSettings, t],
-    )
     const progressStyle: CSSProperties = {
       width: `${Math.min(100, Math.max(0, runProgress))}%`,
     }
@@ -235,11 +342,6 @@ export const WorkspaceComposer = forwardRef<WorkspaceComposerHandle, WorkspaceCo
         const caret = start + insert.length
         target.setSelectionRange(caret, caret)
       })
-    }
-
-    function onModeSelect(next: UiSelectValue) {
-      const entry = enabledSkillEntries().find((item) => item.id === next)
-      if (entry && entry.id !== mode) onModeChange(entry.id)
     }
 
     function onRatioSelect(next: UiSelectValue) {
@@ -344,7 +446,31 @@ export const WorkspaceComposer = forwardRef<WorkspaceComposerHandle, WorkspaceCo
       })
     }
 
-    function onKeydown(event: KeyboardEvent<HTMLTextAreaElement>) {
+    /** 1071：面板开启时拦截 Enter/方向键/Esc，语义让位给技能选择 */
+    function onTextareaKeydown(event: KeyboardEvent<HTMLTextAreaElement>) {
+      if (paletteOpen && event.key === 'Escape') {
+        event.preventDefault()
+        event.stopPropagation()
+        closePalette()
+        return
+      }
+      if (paletteOpen && paletteFiltered.length) {
+        if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+          event.preventDefault()
+          const delta = event.key === 'ArrowDown' ? 1 : -1
+          setPaletteIndex((current) => {
+            const count = paletteFiltered.length
+            return (current + delta + count) % count
+          })
+          return
+        }
+        if (event.key === 'Enter' && !event.shiftKey && !composing) {
+          event.preventDefault()
+          const target = paletteFiltered[paletteIndex]
+          if (target) selectPaletteSkill(target.id)
+          return
+        }
+      }
       if (event.key === 'Enter' && !event.shiftKey && !composing) {
         event.preventDefault()
         submit()
@@ -401,6 +527,79 @@ export const WorkspaceComposer = forwardRef<WorkspaceComposerHandle, WorkspaceCo
             </div>
           )}
 
+          {/* 1071：技能芯片（当前技能常驻入口；点击重开面板，× 恢复默认） */}
+          <div className="composer-skill-row">
+            <button
+              type="button"
+              className={`composer-skill-chip${paletteOpen ? ' is-open' : ''}`}
+              onClick={() => {
+                if (paletteOpen) {
+                  closePalette()
+                } else {
+                  setPaletteForceOpen(true)
+                  requestAnimationFrame(() => textarea.current?.focus())
+                }
+              }}
+              title={t('composer.skillChip.openTitle')}
+            >
+              <svg className="icon" aria-hidden="true">
+                <use href={`#${modeIcon}`} />
+              </svg>
+              <b>{modeLabel}</b>
+            </button>
+            {mode !== 't2i' && (
+              <button
+                type="button"
+                className="composer-skill-clear"
+                aria-label={t('composer.skillChip.clearAria')}
+                title={t('composer.skillChip.clearAria')}
+                onClick={() => {
+                  setPaletteForceOpen(false)
+                  onModeChange('t2i')
+                }}
+              >
+                <svg className="icon" aria-hidden="true">
+                  <use href="#i-close" />
+                </svg>
+              </button>
+            )}
+          </div>
+
+          {paletteOpen && (
+            <div className="composer-skill-menu" role="listbox" aria-label={t('composer.palette.title')}>
+              <div className="composer-skill-menu-title">{t('composer.palette.title')}</div>
+              <ul>
+                {paletteFiltered.map((item, index) => (
+                  <li key={item.id}>
+                    <button
+                      type="button"
+                      role="option"
+                      aria-selected={index === paletteIndex}
+                      className={`composer-skill-item${index === paletteIndex ? ' is-active' : ''}`}
+                      onMouseEnter={() => setPaletteIndex(index)}
+                      onClick={() => selectPaletteSkill(item.id)}
+                    >
+                      <svg className="icon" aria-hidden="true">
+                        <use href={`#${item.icon}`} />
+                      </svg>
+                      <b>/{item.id}</b>
+                      <small>{item.description}</small>
+                    </button>
+                  </li>
+                ))}
+                {paletteFiltered.length === 0 && (
+                  <li className="composer-skill-empty">{t('composer.palette.empty')}</li>
+                )}
+              </ul>
+              <div className="composer-skill-menu-hint">
+                <svg className="icon" aria-hidden="true">
+                  <use href="#i-info" />
+                </svg>
+                <span>{t('composer.palette.hint')}</span>
+              </div>
+            </div>
+          )}
+
           <textarea
             ref={textarea}
             value={value}
@@ -408,7 +607,7 @@ export const WorkspaceComposer = forwardRef<WorkspaceComposerHandle, WorkspaceCo
             placeholder={placeholder}
             aria-label={t('composer.promptAria')}
             onChange={(event) => onChange(event.target.value)}
-            onKeyDown={onKeydown}
+            onKeyDown={onTextareaKeydown}
             onCompositionStart={() => setComposing(true)}
             onCompositionEnd={() => setComposing(false)}
           ></textarea>
@@ -453,22 +652,6 @@ export const WorkspaceComposer = forwardRef<WorkspaceComposerHandle, WorkspaceCo
                   </svg>
                 </button>
               )}
-
-              <UiSelect
-                value={mode}
-                className="ws-mode-select"
-                size="small"
-                options={modeSelectOptions}
-                onValueChange={onModeSelect}
-                renderValue={() => (
-                  <>
-                    <svg className="icon" aria-hidden="true">
-                      <use href={`#${modeIcon}`} />
-                    </svg>
-                    <b>{modeLabel}</b>
-                  </>
-                )}
-              />
 
               {isArchive && (
                 <span className="ctl ctl-fixed">
@@ -568,20 +751,45 @@ export const WorkspaceComposer = forwardRef<WorkspaceComposerHandle, WorkspaceCo
                   stop: () => onCancel(),
                 }}
               />
+              <UiSelect
+                className="composer-model-select"
+                size="small"
+                value={configuredModel || MODEL_UNSET_VALUE}
+                options={modelSelectOptions}
+                onValueChange={onModelSelect}
+                aria-label={t('composer.model.label')}
+                renderValue={() => (
+                  <>
+                    <svg className="icon" aria-hidden="true">
+                      <use href="#i-cpu" />
+                    </svg>
+                    <b>{configuredModel || t('composer.model.unsetShort')}</b>
+                  </>
+                )}
+              />
               {running ? (
-                <button className="send-btn is-stop" type="button" onClick={onCancel}>
+                <button
+                  className="send-btn is-stop"
+                  type="button"
+                  onClick={onCancel}
+                  aria-label={t('composer.stop')}
+                  title={t('composer.stop')}
+                >
                   <svg className="icon" aria-hidden="true">
                     <use href="#i-stop" />
                   </svg>
-                  {t('composer.stop')}
                 </button>
               ) : (
-                <button className="send-btn" type="button" onClick={submit}>
+                <button
+                  className="send-btn"
+                  type="button"
+                  onClick={submit}
+                  aria-label={t('composer.generate')}
+                  title={t('composer.generate')}
+                >
                   <svg className="icon" aria-hidden="true">
-                    <use href="#i-sparkles" />
+                    <use href="#i-arrow-up" />
                   </svg>
-                  {t('composer.generate')}
-                  <kbd>↵</kbd>
                 </button>
               )}
             </div>
@@ -593,6 +801,45 @@ export const WorkspaceComposer = forwardRef<WorkspaceComposerHandle, WorkspaceCo
             mode={mode}
             onOpenChange={setAdvancedOpen}
           />
+        </div>
+
+        <div className="composer-context">
+          <span className="composer-context__item is-local">
+            <svg className="icon" aria-hidden="true">
+              <use href="#i-ws-pc" />
+            </svg>
+            {t('composer.context.local')}
+          </span>
+          {environment?.name ? (
+            <button
+              className="composer-context__item"
+              type="button"
+              onClick={onOpenFolder}
+              title={
+                environment.path
+                  ? t('composer.context.openFolderTitle', { path: environment.path })
+                  : t('composer.context.openFolder')
+              }
+            >
+              <svg className="icon" aria-hidden="true">
+                <use href="#i-folder" />
+              </svg>
+              <span>{environment.name}</span>
+            </button>
+          ) : null}
+          {environment?.branch ? (
+            <button
+              className="composer-context__item"
+              type="button"
+              onClick={onRefreshBranch}
+              title={t('composer.context.refreshBranchTitle')}
+            >
+              <svg className="icon" aria-hidden="true">
+                <use href="#i-git-branch" />
+              </svg>
+              <span>{environment.branch}</span>
+            </button>
+          ) : null}
         </div>
       </div>
     )

@@ -149,6 +149,31 @@
       "emptyPrompt": "Write a prompt first, then start forging",
       "needReference": "Reference edit needs a reference attached first",
       "megapixel": "1 MP scales with the aspect ratio, pixels rounded to multiples of 8"
+    },
+    "palette": {
+      "title": "Skills",
+      "hint": "Type to filter skills, ↑↓ to select, Enter to confirm, Esc to close",
+      "empty": "No matching skills"
+    },
+    "skillChip": {
+      "clearAria": "Restore default skill",
+      "openTitle": "Click to pick a skill (type / to open)",
+      "customFallback": "Custom skill"
+    },
+    "context": {
+      "local": "Local",
+      "openFolder": "Open workspace folder",
+      "openFolderTitle": "Open folder: {path}",
+      "refreshBranchTitle": "Refresh branch"
+    },
+    "model": {
+      "label": "Model",
+      "active": "Current model",
+      "unset": "No model configured",
+      "unsetShort": "Not configured",
+      "unsetHint": "Configure a model in Settings → Model Settings",
+      "settings": "Model settings…",
+      "settingsHint": "Open Settings → Model Settings"
     }
   },
   "generation": {
@@ -262,6 +287,8 @@
     "needWorkspace": "Add a workspace first; sessions and outputs are saved there",
     "workspaceAdded": "Workspace “{name}” added",
     "workspaceSwitched": "Switched to workspace “{name}”",
+    "branchRefreshFailed": "Failed to refresh branch",
+    "openFolderFailed": "Could not open the workspace folder",
     "outputSaveFailed": "Some outputs could not be written to the workspace and still point to ComfyUI",
     "downloadStarted": "Download of the originals started",
     "archived": "Added to the archive",

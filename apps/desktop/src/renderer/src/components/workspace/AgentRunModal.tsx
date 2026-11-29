@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { UiButton, UiModal } from '@spaceforge/react-ui'
 import { useI18n } from '@/i18n'
+import { showSystemNotification } from '@/services/desktop'
 import { comfyViewUrl } from '@/workspace/data/comfyClient'
 import type { AgentPresetDescriptor, AgentRunRecordSummary, AgentRunSnapshot } from '@desktop/shared/ipc'
 
@@ -72,6 +73,7 @@ export function AgentRunModal({ open, onClose }: AgentRunModalProps) {
   const [submitting, setSubmitting] = useState(false)
   const [viewingHistory, setViewingHistory] = useState<AgentRunRecordSummary | null>(null)
   const pollRef = useRef<number | null>(null)
+  const noticedAttentionRunRef = useRef('')
 
   const active = runState.active
 
@@ -79,6 +81,21 @@ export function AgentRunModal({ open, onClose }: AgentRunModalProps) {
     const off = bindAgentStepEvents((agentRunId, step) => applyAgentStep(agentRunId, step))
     return off
   }, [])
+
+  // awaiting-confirmation 是 Agent 等待用户授权的显式状态；只提示一次，避免轮询重复。
+  useEffect(() => {
+    if (!active || active.status !== 'awaiting-confirmation') {
+      noticedAttentionRunRef.current = ''
+      return
+    }
+    if (noticedAttentionRunRef.current === active.agentRunId) return
+    noticedAttentionRunRef.current = active.agentRunId
+    void showSystemNotification({
+      category: 'permission-request',
+      title: t('settings.general.permissionRequest'),
+      body: t('settings.general.permissionRequestDesc'),
+    }).catch(() => undefined)
+  }, [active?.agentRunId, active?.status])
 
   useEffect(() => {
     if (!open) return

@@ -19,13 +19,13 @@ export interface ApiConfig {
   baseURL?: string
   /** 取 token 的实现；不传则用内置的 localStorage 默认实现 */
   getToken?: () => string | null
-  /** 收到 401 时的处理策略，由应用决定 */
-  onUnauthorized?: () => void
+  /** 收到 401 时的处理策略，参数为发起请求时使用的令牌 */
+  onUnauthorized?: (token?: string | null) => void
   /**
    * 可选的续期策略：返回 true 表示令牌已更新，原请求会重放一次。
    * 未配置时完全沿用旧行为（直接走 onUnauthorized），admin/web 不受影响。
    */
-  refreshToken?: () => Promise<boolean>
+  refreshToken?: (token: string | null) => Promise<boolean>
   /**
    * 可选的 CSRF 令牌来源（1024 门户 BFF）：非 GET 请求会带上 X-CSRF-Token。
    * 未配置时不加该头，三站与移动端行为不变。
@@ -130,18 +130,22 @@ function resolveToken(): string | null {
   return config.getToken ? config.getToken() : getToken()
 }
 
-// 单飞续期：并发 401 共用同一次刷新，避免把同一枚刷新令牌消费两次。
-let refreshPromise: Promise<boolean> | null = null
+// 单飞续期：同一令牌的并发 401 共用刷新，账号切换后的不同令牌不可互相复用结果。
+let refreshPromise: { token: string | null; promise: Promise<boolean> } | null = null
 
-async function tryRefreshToken(): Promise<boolean> {
+async function tryRefreshToken(token: string | null): Promise<boolean> {
   if (!config.refreshToken) return false
-  if (!refreshPromise) {
-    refreshPromise = config.refreshToken().catch(() => false)
+  if (!refreshPromise || refreshPromise.token !== token) {
+    const promise = Promise.resolve()
+      .then(() => config.refreshToken!(token))
+      .catch(() => false)
+    refreshPromise = { token, promise }
   }
+  const current = refreshPromise
   try {
-    return await refreshPromise
+    return await current.promise
   } finally {
-    refreshPromise = null
+    if (refreshPromise === current) refreshPromise = null
   }
 }
 
@@ -198,12 +202,12 @@ export async function request<T = unknown>(url: string, options: RequestInit = {
     // 再次进入会等待自己造成死锁，页面会停在空白壳而不跳登录页。
     const isRefreshCall = url.includes('/auth/refresh-token')
     if (!retried && config.refreshToken && !isRefreshCall) {
-      const refreshed = await tryRefreshToken()
+      const refreshed = await tryRefreshToken(token)
       if (refreshed) {
         return request<T>(url, options, true)
       }
     }
-    config.onUnauthorized?.()
+    config.onUnauthorized?.(token)
     const error = new Error(result.message || '登录已过期，请重新登录') as RequestError
     error.status = response.status
     throw error
@@ -250,12 +254,12 @@ export async function requestBlob(url: string, options: RequestInit = {}, retrie
     if (result?.code === UNAUTHORIZED_CODE) {
       const isRefreshCall = url.includes('/auth/refresh-token')
       if (!retried && config.refreshToken && !isRefreshCall) {
-        const refreshed = await tryRefreshToken()
+        const refreshed = await tryRefreshToken(token)
         if (refreshed) {
           return requestBlob(url, options, true)
         }
       }
-      config.onUnauthorized?.()
+      config.onUnauthorized?.(token)
       throw new Error(result.message || '登录已过期，请重新登录')
     }
   }
@@ -275,7 +279,7 @@ export async function requestBlob(url: string, options: RequestInit = {}, retrie
 
 // 查询参数用宽松类型：各领域接口的 Query 是 interface（无 index signature），
 // 写成 Record<string, unknown> 会让调用方全部报错。
-export function get<T = unknown>(url: string, params?: Record<string, any>): Promise<T> {
+export function get<T = unknown>(url: string, params?: Record<string, any>, signal?: AbortSignal): Promise<T> {
   let fullUrl = url
   if (params) {
     const searchParams = new URLSearchParams()
@@ -289,7 +293,7 @@ export function get<T = unknown>(url: string, params?: Record<string, any>): Pro
       fullUrl += `?${query}`
     }
   }
-  return request<T>(fullUrl, { method: 'GET' })
+  return request<T>(fullUrl, { method: 'GET', signal })
 }
 
 export function post<T = unknown>(url: string, data?: unknown): Promise<T> {
@@ -299,10 +303,11 @@ export function post<T = unknown>(url: string, data?: unknown): Promise<T> {
   })
 }
 
-export function put<T = unknown>(url: string, data?: unknown): Promise<T> {
+export function put<T = unknown>(url: string, data?: unknown, signal?: AbortSignal): Promise<T> {
   return request<T>(url, {
     method: 'PUT',
     body: data ? JSON.stringify(data) : undefined,
+    signal,
   })
 }
 

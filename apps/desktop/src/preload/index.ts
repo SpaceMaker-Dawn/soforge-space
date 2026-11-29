@@ -1,4 +1,4 @@
-import { contextBridge, ipcRenderer } from 'electron'
+import { contextBridge, ipcRenderer, webFrame } from 'electron'
 import type { IpcRendererEvent } from 'electron'
 import { IPC } from '../shared/ipc'
 import { normalizePublicAppConfig, type PublicAppConfig } from '../shared/config'
@@ -26,6 +26,11 @@ const bridge: DesktopBridge = {
     ipcRenderer.on(IPC.appCommand, handler)
     return () => ipcRenderer.removeListener(IPC.appCommand, handler)
   },
+  setUiScale: (factor) => {
+    if (typeof factor === 'number' && Number.isFinite(factor) && factor > 0) {
+      webFrame.setZoomFactor(factor)
+    }
+  },
 
   authLoad: () => ipcRenderer.invoke(IPC.authLoad),
   authSave: (session: AuthSession, persist?: boolean) =>
@@ -39,6 +44,11 @@ const bridge: DesktopBridge = {
   appQuit: () => ipcRenderer.invoke(IPC.appQuit),
   trayPrefs: () => ipcRenderer.invoke(IPC.trayPrefs),
   setTrayPrefs: (patch) => ipcRenderer.invoke(IPC.traySetPrefs, patch),
+  notificationPrefs: () => ipcRenderer.invoke(IPC.notificationPrefs),
+  setNotificationPrefs: (patch) => ipcRenderer.invoke(IPC.notificationSetPrefs, patch),
+  notificationCapabilities: () => ipcRenderer.invoke(IPC.notificationCapabilities),
+  showSystemNotification: (payload) => ipcRenderer.invoke(IPC.notificationShow, payload),
+  openNotificationSettings: () => ipcRenderer.invoke(IPC.notificationOpenSettings),
   reportRunningTasks: (count) => ipcRenderer.invoke(IPC.appTaskCount, count),
   quitReady: () => ipcRenderer.invoke(IPC.appQuitReady),
 
@@ -49,6 +59,11 @@ const bridge: DesktopBridge = {
   harnessRunGet: (runId) => ipcRenderer.invoke(IPC.harnessRunGet, runId),
   harnessRunCancel: (runId) => ipcRenderer.invoke(IPC.harnessRunCancel, runId),
   llmTest: () => ipcRenderer.invoke(IPC.llmTest),
+  modelsList: () => ipcRenderer.invoke(IPC.modelsList),
+  modelsSave: (input) => ipcRenderer.invoke(IPC.modelsSave, input),
+  modelsDelete: (id) => ipcRenderer.invoke(IPC.modelsDelete, id),
+  modelsActivate: (id) => ipcRenderer.invoke(IPC.modelsActivate, id),
+  modelsProbe: (request) => ipcRenderer.invoke(IPC.modelsProbe, request),
 
   agentsList: () => ipcRenderer.invoke(IPC.agentsList),
   agentsRun: (params) => ipcRenderer.invoke(IPC.agentsRun, params),
@@ -86,6 +101,8 @@ const bridge: DesktopBridge = {
   workspaceArchive: (userId, id) => ipcRenderer.invoke(IPC.workspaceArchive, userId, id),
   workspaceRestore: (userId, id) => ipcRenderer.invoke(IPC.workspaceRestore, userId, id),
   workspaceEnsureDefault: (userId, name) => ipcRenderer.invoke(IPC.workspaceEnsureDefault, userId, name),
+  workspaceEnv: (userId, id) => ipcRenderer.invoke(IPC.workspaceEnv, userId, id),
+  workspaceOpenFolder: (userId, id) => ipcRenderer.invoke(IPC.workspaceOpenFolder, userId, id),
   workspaceListDocs: (userId) => ipcRenderer.invoke(IPC.workspaceListDocs, userId),
   workspacePutDoc: (userId, doc) => ipcRenderer.invoke(IPC.workspacePutDoc, userId, doc),
   sessionList: (userId) => ipcRenderer.invoke(IPC.sessionList, userId),

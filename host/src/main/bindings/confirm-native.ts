@@ -11,9 +11,20 @@ import { tNative } from '../locale'
  */
 const CONFIRM_EXEMPT_CLIENTS: readonly string[] = ['desktop']
 
-export function createNativeConfirmBinding(): (request: ConfirmationRequest) => Promise<boolean> {
+export interface NativeConfirmOptions {
+  onPermissionRequest?(request: ConfirmationRequest): void
+}
+
+export function createNativeConfirmBinding(
+  options: NativeConfirmOptions = {},
+): (request: ConfirmationRequest) => Promise<boolean> {
   return (request) => {
     if (CONFIRM_EXEMPT_CLIENTS.includes(request.client)) return Promise.resolve(true)
+    try {
+      options.onPermissionRequest?.(request)
+    } catch {
+      // 系统通知失败不能阻断原生授权确认。
+    }
     return confirmHarnessInvocation(request)
   }
 }

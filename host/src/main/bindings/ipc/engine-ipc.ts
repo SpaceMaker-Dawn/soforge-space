@@ -1,5 +1,5 @@
 import { tNative } from '../../locale'
-import { IPC, type ComfyEngineConfig, type ComfyEnginePickKind } from '@desktop/shared/ipc'
+import { IPC, type ComfyEngineConfig, type ComfyEnginePickKind } from '@spaceforge/harness-protocol'
 import { showOpenDialog, type IpcHandle, type IpcServices } from './transport'
 
 export function registerEngineIpc(handle: IpcHandle, services: IpcServices): void {

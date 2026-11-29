@@ -8,7 +8,7 @@ import type {
   AgentSettingEntry,
   AgentStepSnapshot,
 } from '@desktop/shared/ipc'
-import { authStore } from '@/services/auth'
+import { authService, authStore } from '@/services/auth'
 import { hasDesktopBridge } from '@/services/desktop'
 import { desktopBridge } from '@/runtime/adapters/electron/bridge'
 
@@ -23,6 +23,47 @@ export const agentRunStore = createStore<{
   history: AgentRunRecordSummary[]
 }>({ active: null, history: [] })
 
+/** 每次账号归属变化递增；异步响应必须同时匹配代次与账号。 */
+let agentGeneration = 0
+
+function accountScope() {
+  return {
+    generation: agentGeneration,
+    userId: authStore.get().session?.user.id ?? '',
+  }
+}
+
+function assertCurrent(scope: ReturnType<typeof accountScope>): void {
+  const current = accountScope()
+  if (current.generation !== scope.generation || current.userId !== scope.userId) {
+    throw new AgentScopeError('账号已切换，已丢弃上一账号的响应')
+  }
+}
+
+// 同步清理旧账号的运行、历史与启停状态；令牌轮换不会触发。
+authService.onSessionChange(() => {
+  agentGeneration += 1
+  agentSettingsStore.set({})
+  agentRunStore.set({ active: null, history: [] })
+})
+
+export class AgentRequestError extends Error {
+  constructor(
+    readonly code: string,
+    message: string,
+  ) {
+    super(message)
+    this.name = 'AgentRequestError'
+  }
+}
+
+class AgentScopeError extends Error {
+  constructor(message: string) {
+    super(message)
+    this.name = 'AgentScopeError'
+  }
+}
+
 export function useAgentSettings(): Record<string, boolean> {
   return useStore(agentSettingsStore)
 }
@@ -35,22 +76,30 @@ function bridge() {
   return hasDesktopBridge() ? desktopBridge() : null
 }
 
-export function unwrap<T>(result: { ok: boolean; data?: T; error?: { message: string } }): T {
-  if (!result.ok) throw new Error(result.error?.message ?? '操作失败')
+export function unwrap<T>(result: {
+  ok: boolean
+  data?: T
+  error?: { code?: string; message: string }
+}): T {
+  if (!result.ok) throw new AgentRequestError(result.error?.code ?? 'execution_failed', result.error?.message ?? '操作失败')
   return result.data as T
 }
 
 export async function loadAgentCatalog(): Promise<AgentPresetDescriptor[]> {
   const b = bridge()
   if (!b) return []
+  const scope = accountScope()
   const result = unwrap<AgentListResult>(await b.agentsList())
+  assertCurrent(scope)
   return [...result.agents]
 }
 
 export async function loadAgentSettings(userId: string): Promise<void> {
   const b = bridge()
   if (!b || !userId) return
+  const scope = accountScope()
   const entries = unwrap<AgentSettingEntry[]>(await b.agentSettingsList(userId))
+  assertCurrent(scope)
   const next: Record<string, boolean> = {}
   for (const entry of entries) next[entry.agentId] = entry.enabled
   agentSettingsStore.set(next)
@@ -59,13 +108,17 @@ export async function loadAgentSettings(userId: string): Promise<void> {
 export async function setAgentEnabled(userId: string, agentId: string, enabled: boolean): Promise<void> {
   const b = bridge()
   if (!b) return
+  const scope = accountScope()
   unwrap(await b.agentSettingsPut(userId, agentId, enabled))
+  assertCurrent(scope)
   agentSettingsStore.set({ ...agentSettingsStore.get(), [agentId]: enabled })
 }
 
 export async function startAgentRun(agentId: string, input: AgentRunInput): Promise<AgentRunSnapshot> {
   const b = bridge()
   if (!b) throw new Error('桌面桥接不可用')
+  const scope = accountScope()
+  if (!scope.userId) throw new AgentRequestError('forbidden', '未登录，无法运行智能体')
   const snapshot = unwrap<AgentRunSnapshot>(
     await b.agentsRun({
       presetId: agentId,
@@ -73,6 +126,7 @@ export async function startAgentRun(agentId: string, input: AgentRunInput): Prom
       requestId: `req-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
     }),
   )
+  assertCurrent(scope)
   agentRunStore.set({ ...agentRunStore.get(), active: snapshot })
   return snapshot
 }
@@ -80,7 +134,9 @@ export async function startAgentRun(agentId: string, input: AgentRunInput): Prom
 export async function refreshAgentRun(agentRunId: string): Promise<AgentRunSnapshot> {
   const b = bridge()
   if (!b) throw new Error('桌面桥接不可用')
+  const scope = accountScope()
   const snapshot = unwrap<AgentRunSnapshot>(await b.agentsRunGet(agentRunId))
+  assertCurrent(scope)
   agentRunStore.set({ ...agentRunStore.get(), active: snapshot })
   return snapshot
 }
@@ -88,14 +144,18 @@ export async function refreshAgentRun(agentRunId: string): Promise<AgentRunSnaps
 export async function cancelAgentRun(agentRunId: string): Promise<void> {
   const b = bridge()
   if (!b) return
+  const scope = accountScope()
   const snapshot = unwrap<AgentRunSnapshot>(await b.agentsRunCancel(agentRunId))
+  assertCurrent(scope)
   agentRunStore.set({ ...agentRunStore.get(), active: snapshot })
 }
 
 export async function loadAgentHistory(userId: string, agentId?: string): Promise<void> {
   const b = bridge()
   if (!b || !userId) return
+  const scope = accountScope()
   const runs = unwrap<AgentRunRecordSummary[]>(await b.agentRunsList(userId, agentId))
+  assertCurrent(scope)
   agentRunStore.set({ ...agentRunStore.get(), history: runs })
 }
 

@@ -11,6 +11,7 @@ import { SettingsAgentsPanel } from './settings/SettingsAgentsPanel'
 import { SettingsAppearancePanel } from './settings/SettingsAppearancePanel'
 import { SettingsConnectionPanel } from './settings/SettingsConnectionPanel'
 import { SettingsGeneralPanel } from './settings/SettingsGeneralPanel'
+import { SettingsModelPanel } from './settings/SettingsModelPanel'
 import { SettingsProfilePanel } from './settings/SettingsProfilePanel'
 import { SettingsRail, type SettingsRailGroup, type SettingsRailNavItem } from './settings/SettingsRail'
 import { SettingsShortcutsPanel } from './settings/SettingsShortcutsPanel'
@@ -71,7 +72,7 @@ export function SettingsScreen({
           id: 'general',
           icon: 'i-ws-sliders',
           label: t('settings.nav.general'),
-          keywords: 'general 通用 启动 恢复 会话 检测 本地数据',
+          keywords: 'general 通用 启动 恢复 会话 检测 本地数据 通知 托盘 关闭窗口 notification tray',
         },
         {
           id: 'appearance',
@@ -101,7 +102,13 @@ export function SettingsScreen({
           id: 'connection',
           icon: 'i-cpu',
           label: t('settings.nav.connection'),
-          keywords: 'connection comfyui 连接 端点 引擎 地址 探活 云端',
+          keywords: 'comfyui connection 连接 ComfyUI 设置 端点 引擎 地址 探活 托管 云端',
+        },
+        {
+          id: 'model',
+          icon: 'i-link',
+          label: t('settings.nav.model'),
+          keywords: 'model llm 模型 模型设置 连接 语言模型 api 测试 探测',
         },
         {
           id: 'shortcuts',
@@ -199,6 +206,8 @@ export function SettingsScreen({
       <SettingsAgentsPanel style={visibility('agents')} />
 
       <SettingsConnectionPanel style={visibility('connection')} />
+
+      <SettingsModelPanel style={visibility('model')} />
 
       <section style={visibility('plugins')} className="settings-page" aria-label={t('settings.plugins.aria')}>
         <header className="settings-page-head">

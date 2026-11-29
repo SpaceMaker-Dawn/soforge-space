@@ -5,6 +5,7 @@ import { AgentRegistry } from '../src/registry.ts'
 import { AgentError, type AgentGateway, type AgentPreset } from '../src/preset.ts'
 
 const USER = 'user-1'
+const allowPolicy = { assertCanRun() {} }
 
 function makePreset(overrides: Partial<AgentPreset> = {}): AgentPreset {
   return {
@@ -53,7 +54,7 @@ function makeGateway(options: {
           if (signal.aborted) return { status: 'cancelled', images: [], error: '已取消' }
           await new Promise((r) => setTimeout(r, 10))
         }
-        return { status: options.skillStatus ?? 'succeeded', images: (options.skillStatus ?? 'succeeded') === 'succeeded' ? [{ index: 0, filename: 'a.png', url: `/artifacts/${runId}/0`, mimeType: 'image/png' }] : [], error: options.skillError }
+        return { status: options.skillStatus ?? 'succeeded', images: (options.skillStatus ?? 'succeeded') === 'succeeded' ? [{ runId, index: 0, filename: 'a.png', url: `/artifacts/${runId}/0`, mimeType: 'image/png' }] : [], error: options.skillError }
       }
       return { runId, wait }
     },
@@ -79,7 +80,7 @@ test('计划顺序执行：llm 解析→技能→归档，终态 succeeded，输
   const registry = new AgentRegistry()
   registry.registerSource({ list: () => [makePreset()] })
   const { gateway, calls } = makeGateway()
-  const executor = new AgentExecutor({ gateway, registry })
+  const executor = new AgentExecutor({ gateway, registry, policy: allowPolicy })
 
   const queued = executor.run({ presetId: 'agent-test', input: { mode: 'extract', chapterText: '少年握刀' } }, 'desktop')
   assert.equal(queued.status, 'queued')
@@ -109,7 +110,7 @@ test('when 条件跳过 + 可选步骤失败 → partial；必选技能失败 �
     ],
   })
   const { gateway } = makeGateway({ rejectSkill: true })
-  const executor = new AgentExecutor({ gateway, registry })
+  const executor = new AgentExecutor({ gateway, registry, policy: allowPolicy })
   const run = executor.run({ presetId: 'agent-test', input: { mode: 'create', instruction: '从零创作' } }, 'desktop')
   await flush()
   const final = executor.getRun(run.agentRunId)
@@ -133,7 +134,7 @@ test('可选技能失败时运行 partial 且继续后续步骤', async () => {
     ],
   })
   const { gateway } = makeGateway({ rejectSkill: true })
-  const executor = new AgentExecutor({ gateway, registry })
+  const executor = new AgentExecutor({ gateway, registry, policy: allowPolicy })
   const run = executor.run({ presetId: 'agent-test', input: { mode: 'create', instruction: 'x' } }, 'desktop')
   await flush()
   const final = executor.getRun(run.agentRunId)
@@ -145,7 +146,7 @@ test('取消：运行与全部活动步骤收敛为 cancelled', async () => {
   const registry = new AgentRegistry()
   registry.registerSource({ list: () => [makePreset()] })
   const { gateway } = makeGateway()
-  const executor = new AgentExecutor({ gateway, registry })
+  const executor = new AgentExecutor({ gateway, registry, policy: allowPolicy })
   const run = executor.run({ presetId: 'agent-test', input: { mode: 'create', instruction: 'x' } }, 'desktop')
   await new Promise((r) => setTimeout(r, 30))
   const cancelled = await executor.cancelRun(run.agentRunId)
@@ -154,13 +155,79 @@ test('取消：运行与全部活动步骤收敛为 cancelled', async () => {
   assert.equal(executor.getRun(run.agentRunId).status, 'cancelled')
 })
 
+test('最后一步取消不会被运行终态覆盖为 succeeded', async () => {
+  const registry = new AgentRegistry()
+  registry.registerSource({
+    list: () => [makePreset({
+      steps: [{ kind: 'llm', key: 'only', title: '唯一步骤', expect: 'json', instruction: 'x' }],
+    })],
+  })
+  const { gateway } = makeGateway()
+  gateway.completeText = async (_messages, signal) => await new Promise<string>((_resolve, reject) => {
+    signal.addEventListener('abort', () => reject(new Error('Aborted')), { once: true })
+  })
+  const executor = new AgentExecutor({ gateway, registry, policy: allowPolicy })
+  const run = executor.run({ presetId: 'agent-test', input: { mode: 'create', instruction: 'x' } }, 'desktop')
+  await new Promise((resolve) => setTimeout(resolve, 20))
+
+  await executor.cancelRun(run.agentRunId)
+  await flush()
+
+  const final = executor.getRun(run.agentRunId)
+  assert.equal(final.status, 'cancelled')
+  assert.deepEqual(final.steps.map((step) => step.status), ['cancelled'])
+})
+
+test('技能产物携带 runId，后续参考图步骤可读取', async () => {
+  const registry = new AgentRegistry()
+  registry.registerSource({
+    list: () => [makePreset({
+      steps: [
+        { kind: 'skill', key: 'portrait', title: '立绘', skillId: 't2i', promptFallback: 'portrait' },
+        { kind: 'skill', key: 'weapon', title: '武器', skillId: 'edit', promptFallback: 'weapon', referenceFrom: 'steps.portrait.images[0]' },
+      ],
+    })],
+  })
+  const { gateway, calls } = makeGateway()
+  const executor = new AgentExecutor({ gateway, registry, policy: allowPolicy })
+  const run = executor.run({ presetId: 'agent-test', input: { mode: 'create', instruction: 'x' } }, 'desktop')
+  await flush(80)
+
+  const final = executor.getRun(run.agentRunId)
+  assert.equal(final.status, 'succeeded')
+  assert.deepEqual(calls.skills, ['t2i', 'edit'])
+  assert.equal((final.steps[0]!.output as { images: Array<{ runId: string }> }).images[0]!.runId, 'skill-1')
+})
+
+test('策略拒绝发生在创建运行前，不调用 LLM 或技能', () => {
+  const registry = new AgentRegistry()
+  registry.registerSource({ list: () => [makePreset()] })
+  const { gateway, calls } = makeGateway()
+  const executor = new AgentExecutor({
+    gateway,
+    registry,
+    policy: {
+      assertCanRun() {
+        throw new AgentError('forbidden', '智能体已停用')
+      },
+    },
+  })
+
+  assert.throws(
+    () => executor.run({ presetId: 'agent-test', input: { mode: 'create', instruction: 'x' } }, 'desktop'),
+    (error: AgentError) => error.code === 'forbidden',
+  )
+  assert.deepEqual(calls.llm, [])
+  assert.deepEqual(calls.skills, [])
+})
+
 test('归属：他人运行 getRun/cancelRun 报 forbidden；每用户并发 1', async () => {
   const registry = new AgentRegistry()
   registry.registerSource({ list: () => [makePreset()] })
   const { gateway, calls } = makeGateway()
   let switching = USER
   const gated: AgentGateway = { ...gateway, currentUser: () => switching }
-  const executor = new AgentExecutor({ gateway: gated, registry })
+  const executor = new AgentExecutor({ gateway: gated, registry, policy: allowPolicy })
   const run = executor.run({ presetId: 'agent-test', input: { mode: 'create', instruction: 'x' } }, 'desktop')
   await new Promise((r) => setTimeout(r, 20))
   switching = 'user-2'
@@ -179,7 +246,7 @@ test('非法输入：不支持的模式与空章节文本被拒绝', () => {
   const registry = new AgentRegistry()
   registry.registerSource({ list: () => [makePreset({ descriptor: { ...makePreset().descriptor, inputModes: ['create'] } })] })
   const { gateway } = makeGateway()
-  const executor = new AgentExecutor({ gateway, registry })
+  const executor = new AgentExecutor({ gateway, registry, policy: allowPolicy })
   assert.throws(
     () => executor.run({ presetId: 'agent-test', input: { mode: 'extract', chapterText: 'x' } }, 'desktop'),
     (e: AgentError) => e.code === 'invalid_arguments',
@@ -190,7 +257,7 @@ test('LLM 非 JSON 输出 → 必选 llm 步骤失败 → 运行 failed', async 
   const registry = new AgentRegistry()
   registry.registerSource({ list: () => [makePreset()] })
   const { gateway } = makeGateway({ llm: () => '抱歉，我无法输出 JSON' })
-  const executor = new AgentExecutor({ gateway, registry })
+  const executor = new AgentExecutor({ gateway, registry, policy: allowPolicy })
   const run = executor.run({ presetId: 'agent-test', input: { mode: 'create', instruction: 'x' } }, 'desktop')
   await flush()
   const final = executor.getRun(run.agentRunId)
@@ -202,7 +269,7 @@ test('隔离断言：执行器公开面不暴露宿主服务句柄；步骤上�
   const registry = new AgentRegistry()
   registry.registerSource({ list: () => [makePreset()] })
   const { gateway } = makeGateway()
-  const executor = new AgentExecutor({ gateway, registry })
+  const executor = new AgentExecutor({ gateway, registry, policy: allowPolicy })
   // 公开面只允许这些成员（其余宿主能力必须留在 #gateway 私有字段内）
   const allowed = new Set(['constructor', 'list', 'run', 'getRun', 'cancelRun', 'cancelOwner', 'dispose'])
   for (const key of Object.getOwnPropertyNames(Object.getPrototypeOf(executor))) {

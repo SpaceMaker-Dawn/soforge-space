@@ -1,7 +1,7 @@
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname } from 'node:path'
 import { safeStorage } from 'electron'
-import type { AuthLoadResult, AuthSession, AuthUser } from '@desktop/shared/ipc'
+import type { AuthLoadResult, AuthSession, AuthUser } from '@spaceforge/harness-protocol'
 
 function text(value: unknown, limit: number): string {
   return typeof value === 'string' ? value.slice(0, limit) : ''
@@ -49,6 +49,7 @@ export function normalizeSession(value: unknown): AuthSession | null {
  */
 export class AuthStore {
   private session: AuthSession | null = null
+  private persisted = false
   private readonly file: string
 
   constructor(userDataDir: string) {
@@ -56,7 +57,7 @@ export class AuthStore {
   }
 
   load(): AuthLoadResult {
-    if (this.session) return { session: this.session, persisted: safeStorage.isEncryptionAvailable() }
+    if (this.session) return { session: this.session, persisted: this.persisted }
     if (!existsSync(this.file) || !safeStorage.isEncryptionAvailable()) {
       return { session: null, persisted: false }
     }
@@ -64,8 +65,9 @@ export class AuthStore {
       const encrypted = readFileSync(this.file)
       const session = normalizeSession(JSON.parse(safeStorage.decryptString(encrypted)))
       this.session = session
+      this.persisted = Boolean(session)
       if (!session) this.clear()
-      return { session, persisted: Boolean(session) }
+      return { session, persisted: this.persisted }
     } catch {
       this.clear()
       return { session: null, persisted: false }
@@ -79,18 +81,36 @@ export class AuthStore {
   save(value: unknown, persist = true): boolean {
     const session = normalizeSession(value)
     if (!session) throw new Error('登录会话格式不合法')
-    this.session = session
     if (!persist) {
       try {
         rmSync(this.file, { force: true })
-      } catch {
-        // 不保持登录时磁盘清理失败也不能回退为持久化。
+      } catch (error) {
+        throw new Error('清理旧登录凭证失败', { cause: error })
       }
+      this.session = session
+      this.persisted = false
       return false
     }
-    if (!safeStorage.isEncryptionAvailable()) return false
+    if (!safeStorage.isEncryptionAvailable()) {
+      this.session = session
+      this.persisted = false
+      return false
+    }
     mkdirSync(dirname(this.file), { recursive: true })
-    writeFileSync(this.file, safeStorage.encryptString(JSON.stringify(session)), { mode: 0o600 })
+    const temp = `${this.file}.tmp`
+    try {
+      writeFileSync(temp, safeStorage.encryptString(JSON.stringify(session)), { mode: 0o600 })
+      renameSync(temp, this.file)
+    } catch (error) {
+      try {
+        rmSync(temp, { force: true })
+      } catch {
+        // 清理失败不掩盖原始写入错误。
+      }
+      throw error
+    }
+    this.session = session
+    this.persisted = true
     return true
   }
 
@@ -104,6 +124,7 @@ export class AuthStore {
 
   clear() {
     this.session = null
+    this.persisted = false
     try {
       rmSync(this.file, { force: true })
     } catch {

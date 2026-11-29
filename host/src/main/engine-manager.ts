@@ -7,7 +7,7 @@ import {
   type ComfyEngineDefaults,
   type ComfyEngineSaveResult,
   type ComfyEngineStatus,
-} from '@desktop/shared/engine'
+} from '@spaceforge/harness-protocol'
 import {
   engineConfigSignature,
   loadEngineConfig,

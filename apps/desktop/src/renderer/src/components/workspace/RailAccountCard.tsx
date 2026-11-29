@@ -7,7 +7,7 @@ import { useThemeStyle } from '@/services/theme'
 import { useAccountAvatar } from '@/services/avatar'
 import { useI18n } from '@/i18n'
 
-export type RailSettingsSection = 'profile' | 'general' | 'appearance' | 'connection'
+export type RailSettingsSection = 'profile' | 'general' | 'appearance' | 'connection' | 'model'
 
 export interface RailAccountCardProps {
   accountName: string

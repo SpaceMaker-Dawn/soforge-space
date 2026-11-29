@@ -1,19 +1,19 @@
 import type { HarnessInvokeArguments } from '@spaceforge/harness-runtime'
-import { IPC } from '@desktop/shared/ipc'
-import type { IpcHandle, IpcServices } from './transport'
+import { IPC } from '@spaceforge/harness-protocol'
+import type { IpcHandle, IpcInvokeEvent, IpcServices } from './transport'
 
 export function registerHarnessIpc(handle: IpcHandle, services: IpcServices): void {
-  const harnessContext = () => ({ client: 'desktop', signal: new AbortController().signal })
+  const harnessContext = (event: IpcInvokeEvent) => ({ client: 'desktop', signal: event.signal })
 
-  handle(IPC.harnessSkills, () => services.harness().listSkills(harnessContext()))
-  handle(IPC.harnessInvoke, (_event, args) =>
-    services.harness().invoke(args as HarnessInvokeArguments, harnessContext()),
+  handle(IPC.harnessSkills, (event) => services.harness().listSkills(harnessContext(event)))
+  handle(IPC.harnessInvoke, (event, args) =>
+    services.harness().invoke(args as HarnessInvokeArguments, harnessContext(event)),
   )
-  handle(IPC.harnessRunGet, (_event, runId) =>
-    services.harness().getRun(String(runId), harnessContext()),
+  handle(IPC.harnessRunGet, (event, runId) =>
+    services.harness().getRun(String(runId), harnessContext(event)),
   )
-  handle(IPC.harnessRunCancel, (_event, runId) =>
-    services.harness().cancelRun(String(runId), harnessContext()),
+  handle(IPC.harnessRunCancel, (event, runId) =>
+    services.harness().cancelRun(String(runId), harnessContext(event)),
   )
   handle(IPC.llmTest, () => services.llm().testConnection())
 }

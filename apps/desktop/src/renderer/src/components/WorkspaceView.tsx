@@ -17,7 +17,7 @@ import { resolveMediaUrl } from '@core/api/media'
 import * as workspaceApi from '@core/api/workspace'
 import { createWorkspaceSync, type WorkspaceSyncSummary } from '@core/workspace/data/workspaceSync'
 import { useAccountAvatar } from '@/services/avatar'
-import { authStore, currentRole } from '@/services/auth'
+import { authService, authStore, currentRole } from '@/services/auth'
 import {
   checkRunStart,
   formatDuration,
@@ -35,7 +35,9 @@ import {
   ensureDefaultWorkspace,
   hasDesktopBridge,
   listWorkspaces,
+  openWorkspaceFolder,
   putThumbnail,
+  readWorkspaceEnv,
   reportRunningTasks,
   restoreWorkspace,
   saveImageUrls,
@@ -75,10 +77,18 @@ import {
   type SessionMenuState,
   type WorkspaceMenuState,
 } from '@/components/workspace/WorkspaceContextMenus'
-import { WorkspaceComposer, type WorkspaceComposerHandle } from '@/components/WorkspaceComposer'
+import {
+  WorkspaceComposer,
+  type ComposerEnvironment,
+  type WorkspaceComposerHandle,
+} from '@/components/WorkspaceComposer'
 import { WorkspaceRail, type WorkspaceRailHandle } from '@/components/WorkspaceRail'
 import { WorkspaceLayout } from '@/layouts'
-import type { HarnessInvokeArguments, HarnessSkillDescriptor } from '@desktop/shared/ipc'
+import type {
+  HarnessInvokeArguments,
+  HarnessSkillDescriptor,
+  WorkspaceEnvInfo,
+} from '@desktop/shared/ipc'
 import { comfyViewUrl } from '@/workspace/data/comfyClient'
 import { comfyEndpointValue } from '@/workspace/data/config'
 import { runSkillInvocation } from '@core/workspace/data/harnessRun'
@@ -124,7 +134,9 @@ interface WorkspaceViewProps {
   userId: string
   memberActive: boolean
   visible?: boolean
-  onOpenSettings: (section?: 'profile' | 'general' | 'appearance' | 'skills' | 'connection') => void
+  onOpenSettings: (
+    section?: 'profile' | 'general' | 'appearance' | 'skills' | 'connection' | 'model',
+  ) => void
   onLogout: () => void
   onTitle: (title: string) => void
   onStats: (payload: { sessions: number; archived: number; bytes: number }) => void
@@ -220,6 +232,8 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
     const [threadDate, setThreadDate] = useLive(formatDate())
     const [workspaces, setWorkspaces, workspacesRef] = useLive<WorkspaceRecord[]>([])
     const [activeWorkspaceId, setActiveWorkspaceId, activeWorkspaceIdRef] = useLive<string | null>(null)
+    // 1074：活跃工作区环境（git 分支/目录名）；仅经宿主只读 IPC 获取
+    const [workspaceEnv, setWorkspaceEnv] = useState<WorkspaceEnvInfo | null>(null)
     const [sessions, setSessions, sessionsRef] = useLive<WorkspaceSession[]>([])
     const [activeSessionId, setActiveSessionId, activeSessionIdRef] = useLive<string | null>(null)
     const [view, setView, viewRef] = useLive<'thread' | 'welcome'>('welcome')
@@ -273,6 +287,28 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
     const stageBodyRef = useRef<HTMLDivElement | null>(null)
     const railRef = useRef<WorkspaceRailHandle | null>(null)
     const composerRef = useRef<WorkspaceComposerHandle | null>(null)
+    const envRequestRef = useRef(0)
+
+    useEffect(() => {
+      const owner = userId
+      const workspaceId = activeWorkspaceId
+      const requestId = ++envRequestRef.current
+      setWorkspaceEnv(null)
+      if (!owner || !workspaceId || !hasDesktopBridge()) return
+      let cancelled = false
+      readWorkspaceEnv(owner, workspaceId)
+        .then((info) => {
+          if (cancelled || requestId !== envRequestRef.current) return
+          if (owner !== userIdRef.current || workspaceId !== activeWorkspaceIdRef.current) return
+          setWorkspaceEnv(info)
+        })
+        .catch(() => {
+          if (!cancelled && requestId === envRequestRef.current) setWorkspaceEnv(null)
+        })
+      return () => {
+        cancelled = true
+      }
+    }, [userId, activeWorkspaceId])
 
     function commitMessages() {
       setMessages([...messagesRef.current])
@@ -432,6 +468,7 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
       window.addEventListener('keydown', keyListenerRef.current)
       window.addEventListener('resize', resizeListenerRef.current)
       window.addEventListener('online', onlineListenerRef.current)
+      const unsubscribeSession = authService.onSessionChange(() => closeSyncEngine())
       const frame = requestAnimationFrame(() => handlersRef.current?.bindStageScroller())
       return () => {
         disposedRef.current = true
@@ -442,6 +479,7 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
         window.removeEventListener('keydown', keyListenerRef.current)
         window.removeEventListener('resize', resizeListenerRef.current)
         window.removeEventListener('online', onlineListenerRef.current)
+        unsubscribeSession()
         closeSyncEngine()
         abortAllRuns()
         void reportRunningTasks(0)
@@ -640,6 +678,7 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
     function resetWorkspaceState() {
       setWorkspaces([])
       setActiveWorkspaceId(null)
+      setWorkspaceEnv(null)
       setSessions([])
       sessionMessagesRef.current.clear()
       requestsRef.current.clear()
@@ -666,37 +705,38 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
     async function loadSessions() {
       resetWorkspaceState()
       const targetStore = storeRef.current
+      const targetUserId = userIdRef.current
       // 1069：未登录（无存储）时保持未登录空态，不触发任何账号作用域加载
-      if (!targetStore || !userIdRef.current) return
+      if (!targetStore || !targetUserId) return
       try {
         const hasBridge = hasDesktopBridge()
         if (hasBridge) {
           await ensureDefaultWorkspace(
-            userIdRef.current,
+            targetUserId,
             t('workspace.defaultWorkspace.name'),
           ).catch(() => null)
         }
         const [workspaceRecords, docs] = await Promise.all([
-          hasBridge ? listWorkspaces(userIdRef.current, true) : Promise.resolve([] as WorkspaceRecord[]),
+          hasBridge ? listWorkspaces(targetUserId, true) : Promise.resolve([] as WorkspaceRecord[]),
           targetStore.list(),
-          loadSkillSettings(userIdRef.current),
+          loadSkillSettings(targetUserId),
         ])
-        if (disposedRef.current) return
+        if (disposedRef.current || targetStore !== storeRef.current || targetUserId !== userIdRef.current) return
         const sorted = sortWorkspaceRecords(workspaceRecords)
         setWorkspaces(sorted)
         const known = new Set(workspaceRecords.map((item) => item.remoteId))
         const visibleRecords = sorted.filter((item) => !item.archived)
-        const stored = readLastWorkspace(userIdRef.current)
+        const stored = readLastWorkspace(targetUserId)
         const activeId =
           visibleRecords.find((item) => item.id === stored)?.id ??
           visibleRecords[0]?.id ??
           sorted.find((item) => item.isDefault)?.id ??
           null
         setActiveWorkspaceId(activeId)
-        if (activeId) writeLastWorkspace(userIdRef.current, activeId)
+        if (activeId) writeLastWorkspace(targetUserId, activeId)
         applySessionDocs(docs.filter((doc) => known.has(doc.workspaceId)))
         const lastId = prefsService.state.restoreLastSession
-          ? readLastSession(userIdRef.current)
+          ? readLastSession(targetUserId)
           : null
         const last = lastId
           ? sessionsRef.current.find(
@@ -769,15 +809,21 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
     async function refreshAfterSync() {
       await saveQueueRef.current
       const target = storeRef.current
-      if (disposedRef.current || !target?.persistent || countLiveRuns() > 0) return
+      const targetUserId = userIdRef.current
+      if (disposedRef.current || !target?.persistent || !targetUserId || countLiveRuns() > 0) return
       let docs: WorkspaceSessionDoc[]
       let records: WorkspaceRecord[]
       try {
-        ;[records, docs] = await Promise.all([listWorkspaces(userIdRef.current, true), target.list()])
+        ;[records, docs] = await Promise.all([listWorkspaces(targetUserId, true), target.list()])
       } catch {
         return
       }
-      if (disposedRef.current || target !== storeRef.current || countLiveRuns() > 0) return
+      if (
+        disposedRef.current ||
+        target !== storeRef.current ||
+        targetUserId !== userIdRef.current ||
+        countLiveRuns() > 0
+      ) return
 
       const known = new Set(records.map((item) => item.remoteId))
       const sorted = sortWorkspaceRecords(records)
@@ -791,7 +837,7 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
           sorted.find((item) => !item.archived) ??
           null
         setActiveWorkspaceId(next?.id ?? null)
-        writeLastWorkspace(userIdRef.current, next?.id ?? null)
+        writeLastWorkspace(targetUserId, next?.id ?? null)
       }
 
       const currentId = activeSessionIdRef.current
@@ -805,7 +851,7 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
         setView('welcome')
         setStageTitleText(null)
         setStageState(null)
-        writeLastSession(userIdRef.current, null)
+        writeLastSession(targetUserId, null)
         return
       }
       setActiveSessionId(current.id)
@@ -826,10 +872,13 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
 
     function openSyncEngine() {
       const targetStore = storeRef.current
-      if (!targetStore) return
+      const syncUserId = userIdRef.current
+      if (!targetStore || !syncUserId) return
       closeSyncEngine()
+      const syncController = new AbortController()
       syncEngineRef.current = createWorkspaceSync({
-        userId: userIdRef.current,
+        userId: syncUserId,
+        signal: syncController.signal,
         store: {
           listAll: () => targetStore.listAll(),
           put: (doc) => targetStore.put(doc),
@@ -837,20 +886,20 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
           putWorkspace: (doc) => targetStore.putWorkspace(doc),
         },
         api: {
-          push: workspaceApi.pushSession,
-          pull: workspaceApi.pullSessionChanges,
-          uploadMedia: workspaceApi.uploadWorkspaceMedia,
-          listWorkspaces: workspaceApi.listWorkspaces,
-          pushWorkspace: workspaceApi.pushWorkspace,
+          push: (id, body) => workspaceApi.pushSession(id, body, syncController.signal),
+          pull: (cursor, limit) => workspaceApi.pullSessionChanges(cursor, limit, syncController.signal),
+          uploadMedia: (blob, filename) => workspaceApi.uploadWorkspaceMedia(blob, filename, syncController.signal),
+          listWorkspaces: () => workspaceApi.listWorkspaces(syncController.signal),
+          pushWorkspace: (id, body) => workspaceApi.pushWorkspace(id, body, syncController.signal),
         },
         fetchImage: fetchImageBlob,
         fetchThumbnail: fetchThumbnailBlob,
         resolveRemoteUrl: remoteMediaUrl,
         copySuffix: () => t('workspace.sync.copySuffix'),
         cursor: {
-          read: () => readSyncCursor(userIdRef.current),
-          write: (value) => writeSyncCursor(userIdRef.current, value),
-          reset: () => writeSyncCursor(userIdRef.current, 0),
+          read: () => readSyncCursor(syncUserId),
+          write: (value) => writeSyncCursor(syncUserId, value),
+          reset: () => writeSyncCursor(syncUserId, 0),
         },
         isGenerating: () => countLiveRuns() > 0,
         syncMedia: false,
@@ -1521,6 +1570,44 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
         workspacesRef.current.find((item) => item.id === activeWorkspaceIdRef.current) ?? null
       )
     }
+
+    async function refreshWorkspaceBranch() {
+      const owner = userIdRef.current
+      const workspaceId = activeWorkspaceIdRef.current
+      if (!owner || !workspaceId || !hasDesktopBridge()) return
+      const requestId = ++envRequestRef.current
+      try {
+        const info = await readWorkspaceEnv(owner, workspaceId)
+        if (disposedRef.current || requestId !== envRequestRef.current) return
+        if (owner !== userIdRef.current || workspaceId !== activeWorkspaceIdRef.current) return
+        setWorkspaceEnv(info)
+      } catch {
+        showToast(t('workspace.toasts.branchRefreshFailed'))
+      }
+    }
+
+    async function openActiveWorkspaceFolder() {
+      const owner = userIdRef.current
+      const workspaceId = activeWorkspaceIdRef.current
+      if (!owner || !workspaceId || !hasDesktopBridge()) return
+      try {
+        await openWorkspaceFolder(owner, workspaceId)
+      } catch {
+        showToast(t('workspace.toasts.openFolderFailed'))
+      }
+    }
+
+    const composerEnvironment = useMemo<ComposerEnvironment | null>(() => {
+      const record = workspaces.find((item) => item.id === activeWorkspaceId) ?? null
+      if (!record) return null
+      // 默认工作区目录名是账号 id，无展示意义，回退工作区记录名
+      const directoryName = record.isDefault ? '' : workspaceEnv?.name ?? ''
+      return {
+        name: directoryName || record.name,
+        path: workspaceEnv?.path ?? record.path ?? null,
+        branch: workspaceEnv?.branch ?? null,
+      }
+    }, [activeWorkspaceId, workspaceEnv, workspaces])
 
     function selectWorkspace(workspace: WorkspaceRecord) {
       if (workspace.archived) {
@@ -2381,10 +2468,14 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
             runStage={runStage}
             runArchive={runArchive}
             invocation={invocation}
+            environment={composerEnvironment}
             onChange={setPrompt}
             onModeChange={selectMode}
             onSubmit={handleSubmit}
             onCancel={cancelGeneration}
+            onOpenFolder={() => void openActiveWorkspaceFolder()}
+            onRefreshBranch={() => void refreshWorkspaceBranch()}
+            onOpenModelSettings={() => onOpenSettings('model')}
           />
         }
         overlay={

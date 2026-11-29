@@ -7,7 +7,7 @@ import type {
   ComfyQueueResult,
   ComfyQueueSnapshot,
   ComfyStopResult,
-} from '@desktop/shared/ipc'
+} from '@spaceforge/harness-protocol'
 import { tNative } from './locale'
 import { probeComfyui } from './bindings/comfy-probe'
 

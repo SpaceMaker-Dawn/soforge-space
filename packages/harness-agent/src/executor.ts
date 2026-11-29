@@ -8,8 +8,9 @@ import { AgentRegistry } from './registry.ts'
 import {
   AgentError,
   type AgentGateway,
-  type AgentPreset,
   type AgentPlanStep,
+  type AgentPolicy,
+  type AgentPreset,
   type AgentRunRecord,
 } from './preset.ts'
 
@@ -21,6 +22,7 @@ type StepRuntimeContext = {
 export interface AgentExecutorDeps {
   gateway: AgentGateway
   registry: AgentRegistry
+  policy: AgentPolicy
 }
 
 /**
@@ -30,12 +32,14 @@ export interface AgentExecutorDeps {
 export class AgentExecutor {
   readonly #gateway: AgentGateway
   readonly #registry: AgentRegistry
+  readonly #policy: AgentPolicy
   readonly #runs = new Map<string, AgentRunRecord>()
   #disposing = false
 
   constructor(deps: AgentExecutorDeps) {
     this.#gateway = deps.gateway
     this.#registry = deps.registry
+    this.#policy = deps.policy
   }
 
   list() {
@@ -47,12 +51,13 @@ export class AgentExecutor {
     const preset = this.#registry.get(params.presetId)
     const userId = this.#gateway.currentUser()
     if (!userId) throw new AgentError('forbidden', '未登录，无法运行智能体')
+    validateInput(preset, params.input)
+    this.#policy.assertCanRun(userId, preset)
     for (const record of this.#runs.values()) {
       if (record.userId === userId && isActive(record.snapshot.status)) {
         throw new AgentError('run_limit', '已有智能体任务正在执行')
       }
     }
-    validateInput(preset, params.input)
 
     const record: AgentRunRecord = {
       snapshot: {
@@ -171,6 +176,9 @@ export class AgentExecutor {
         this.#emitStep(record, snapshotStep)
         try {
           const output = await this.#runStep(record, step, context)
+          if (record.controller.signal.aborted) {
+            throw new AgentError('execution_failed', '运行已取消')
+          }
           snapshotStep.status = 'succeeded'
           snapshotStep.output = output
           outputs[step.key] = output
@@ -193,8 +201,12 @@ export class AgentExecutor {
         await this.#persistStep(record, snapshotStep)
       }
 
-      record.snapshot.status = optionalFailed ? 'partial' : 'succeeded'
-      record.snapshot.outputs = buildOutputs(record)
+      if (record.controller.signal.aborted) {
+        record.snapshot.status = 'cancelled'
+      } else {
+        record.snapshot.status = optionalFailed ? 'partial' : 'succeeded'
+        record.snapshot.outputs = buildOutputs(record)
+      }
     } catch (error) {
       if (record.controller.signal.aborted) {
         record.snapshot.status = 'cancelled'

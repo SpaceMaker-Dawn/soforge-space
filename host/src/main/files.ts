@@ -1,8 +1,8 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { basename, extname, join } from 'node:path'
 import { app, BrowserWindow, dialog } from 'electron'
-import type { PickedFile, SaveImageEntry, SaveImagesResult } from '@desktop/shared/ipc'
-import type { WorkflowFilePick } from '@desktop/shared/workspace'
+import type { PickedFile, SaveImageEntry, SaveImagesResult } from '@spaceforge/harness-protocol'
+import type { WorkflowFilePick } from '@spaceforge/harness-domain'
 import { tNative } from './locale'
 
 const MAX_IMAGE_BYTES = 50 * 1024 * 1024

@@ -6,6 +6,13 @@
  */
 
 export const HARNESS_PROTOCOL_VERSION = 1 as const
+
+// 宿主与桌面共享的纯 IPC/配置契约；不依赖 Electron、Node 或客户端核心。
+export * from './desktop-config'
+export * from './desktop-engine'
+export * from './desktop-models'
+export * from './desktop-types'
+export * from './desktop-ipc'
 export type HarnessProtocolVersion = typeof HARNESS_PROTOCOL_VERSION
 
 export const HARNESS_METHODS = [
@@ -54,6 +61,17 @@ export type HarnessErrorCode =
   | 'forbidden'
 
 export type HostKind = 'desktop' | 'headless' | 'remote'
+
+const HARNESS_ERROR_CODES: readonly HarnessErrorCode[] = [
+  'invalid_arguments', 'not_authenticated', 'access_denied', 'skill_disabled',
+  'permission_denied', 'capability_denied', 'extension_disabled', 'confirmation_denied',
+  'run_limit', 'quota_exceeded', 'engine_offline', 'provider_offline', 'run_not_found',
+  'parent_cancelled', 'execution_failed', 'service_unavailable', 'plugin_unavailable', 'forbidden',
+]
+
+export function isHarnessErrorCode(value: unknown): value is HarnessErrorCode {
+  return typeof value === 'string' && (HARNESS_ERROR_CODES as readonly string[]).includes(value)
+}
 export type SkillCategory = 'comfyui' | 'llm-text'
 export type SkillSource = 'builtin' | 'custom' | 'extension'
 export type SkillScope = 'host' | `agent:${string}`

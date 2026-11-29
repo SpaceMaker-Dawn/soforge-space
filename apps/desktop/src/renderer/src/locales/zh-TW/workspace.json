@@ -149,6 +149,31 @@
       "emptyPrompt": "先寫一句提示詞，再開始鑄造",
       "needReference": "參考圖編輯需要先掛載參考圖",
       "megapixel": "1 MP 按比例換算，像素以 8 取整"
+    },
+    "palette": {
+      "title": "技能",
+      "hint": "輸入以篩選技能，↑↓ 選擇，Enter 確認，Esc 關閉",
+      "empty": "未找到符合的技能"
+    },
+    "skillChip": {
+      "clearAria": "恢復預設技能",
+      "openTitle": "點擊選擇技能（輸入 / 也可喚出）",
+      "customFallback": "自訂技能"
+    },
+    "context": {
+      "local": "本機",
+      "openFolder": "開啟工作區目錄",
+      "openFolderTitle": "開啟目錄：{path}",
+      "refreshBranchTitle": "重新整理分支"
+    },
+    "model": {
+      "label": "模型",
+      "active": "目前模型",
+      "unset": "未設定模型",
+      "unsetShort": "未設定",
+      "unsetHint": "在「設定 → 模型設定」中設定模型",
+      "settings": "模型設定…",
+      "settingsHint": "開啟設定 → 模型設定"
     }
   },
   "generation": {
@@ -262,6 +287,8 @@
     "needWorkspace": "請先在左側新增工作區；會話與產出都會儲存到該目錄",
     "workspaceAdded": "工作區「{name}」已新增",
     "workspaceSwitched": "已切換到工作區「{name}」",
+    "branchRefreshFailed": "重新整理分支失敗",
+    "openFolderFailed": "無法開啟工作區目錄",
     "outputSaveFailed": "部分產出未能寫入工作區，已回退到 ComfyUI 臨時位址",
     "downloadStarted": "已開始下載原圖",
     "archived": "已加入檔案庫",

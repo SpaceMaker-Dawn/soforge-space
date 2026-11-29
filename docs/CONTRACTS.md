@@ -47,12 +47,34 @@ Origin/Host 校验）暴露且仅暴露四个工具；`skillId` 与逐次确认�
 
 ## IPC 投影（桌面）
 
-- channel 常量与桌面专属类型：`apps/desktop/src/shared/ipc.ts`；
-- 信封与工作台数据词表唯一定义源：`core/types/ipc.ts`（桌面侧 re-export）；
+- channel 常量与桌面 DTO：`packages/harness-protocol/src/desktop-ipc.ts`（IPC channel、engine 配置与桌面类型同属协议包）；`apps/desktop/src/shared/{ipc,engine,config}.ts` 仅保留兼容 re-export；
+- `core/types/ipc.ts` 从协议包 re-export 客户端所需类型，不再是第二份定义源；
 - 云端 BFF 词表：`core/types/schema.ts`（与后端路由表同批维护）+ `core/types/index.ts`
   （ApiResponse/PageResult 信封与语义别名）；
-- handler 分域：`host/src/main/bindings/ipc/{app,window,auth,harness,comfy,engine,files,
+- handler 分域：`host/src/main/bindings/ipc/{app,window,auth,harness,models,comfy,engine,files,
   workspace,session,data,skill,agents,plugins}-ipc.ts`。
+- 1074 工作区环境只读投影：`workspaceEnv`（`workspace:env`）返回
+  `WorkspaceEnvInfo {path,name,branch}`（分支只读解析 `.git/HEAD`，失败为 `null`）；
+  `workspaceOpenFolder`（`workspace:open-folder`）由宿主 `shell.openPath` 打开库内路径。
+  两者沿用 `workspaceUser` 归属校验，路径按 workspaceId 由宿主解析，渲染层不回传路径。
+  公共配置投影 `PublicAppConfig` 只增 `llm.model`，`baseUrl`/`apiKey` 永不进入渲染层。
+- 1076 模型连接投影：`models:list`、`models:save`、`models:delete`、`models:activate`、`models:probe`
+  （DTO 定义于 `packages/harness-protocol/src/desktop-models.ts`）。密钥单向：`apiKey` 只允许出现在
+  `models:save` / `models:probe` 请求体，任何响应、事件与公共投影只含 `hasKey`；密钥经系统安全存储
+  加密落盘 `userData/models.bin`，明文不落盘、不入日志/审计/任务快照。连接上限 20；
+  `models:activate` 传 `null` 表示取消激活（回落统一配置）。
+- 1077 桌面桥同步方法：`DesktopBridge.setUiScale(factor)` 由沙箱 preload 经
+  `webFrame.setZoomFactor` 直接应用界面缩放（0.9 / 1 / 1.1），不新增 IPC channel；非法值保持当前缩放。
+  渲染层偏好 `sf.desktop.prefs.uiFontSize` 只增枚举字段（默认 `medium` = 100%），根节点 `--ui-zoom`
+  仅在缩放实际生效时写入，供会话文字按档位像素做反向补偿；浏览器预览无桥时不缩放。
+- 通用设置新增桌面宿主偏好投影：`TrayPrefs` 增加 `closeBehavior`
+  （`ask` / `minimize-to-tray` / `quit`，保留 `closeToTray` 兼容字段）；新增
+  `notifications:prefs`、`notifications:set-prefs`、`notifications:capabilities`、`notifications:show`、
+  `notifications:open-settings`，通知偏好独立落盘 `userData/notification-prefs.json`。
+- `IpcResult` 信封与 channel 名不变；错误响应为 `{ok:false,error:{code,message}}`，`HarnessToolError`、
+  `AgentError` 的协议错误码透传，其他宿主异常归为 `desktop_error`。
+- 每次 invoke 有独立 AbortSignal，sender 销毁即触发；harness 调用将 signal 传入运行时，请求中止会
+  取消对应 run。MCP `notifications/cancelled` 按 requestId 中止在途请求，四工具与逐次确认语义不变。
 
 ## 隔离与安全
 
@@ -63,5 +85,6 @@ Origin/Host 校验）暴露且仅暴露四个工具；`skillId` 与逐次确认�
 - 传输层内核服务解析（1070 修复）：IPC 请求期一律经内核宿主 `getService`（内核根上下文）解析，
   不在插件作用域 ctx 上惰性读取其他插件的服务（cordis 以 without inject 拒绝）。
 - MCP 传输安全：Bearer token `timingSafeEqual`、Host/Origin 校验、72MB body 上限。
-- 密钥：API Key/令牌/加密密钥不进协议消息、日志、审计与任务快照；本地密钥走
-  `config/config.local.yaml`（已忽略）。
+- 密钥：API Key/令牌/加密密钥不进协议消息（唯一例外：1076 `models:save`/`models:probe` 请求体，
+  只写不读）、日志、审计与任务快照；本地密钥走 `config/config.local.yaml`（已忽略）；
+  用户添加的模型连接密钥只存于 safeStorage 加密的 `userData/models.bin`，界面仅显示 `hasKey`。

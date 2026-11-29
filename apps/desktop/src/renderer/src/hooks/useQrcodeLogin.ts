@@ -1,11 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { qrSvgPath } from './qrcode'
 import {
-  issueLoginQrcode,
-  fetchQrcodeStatus,
+  identityApi,
   type QrcodeIssue,
   type QrcodeStatusResult,
-} from '@core/api/qrcode'
+} from '@core/api/identity'
 
 /**
  * 网页端扫码登录的统一状态机（桌面登录页）。
@@ -119,7 +118,7 @@ export function useQrcodeLogin(options: QrcodeLoginOptions): QrcodeLoginState {
 
     pollTimer.current = window.setTimeout(async () => {
       try {
-        const status = await fetchQrcodeStatus(code)
+        const status = await identityApi.fetchQrcodeStatus(code)
         if (disposed.current) return
 
         if (status.status === 'scanned') {
@@ -170,7 +169,7 @@ export function useQrcodeLogin(options: QrcodeLoginOptions): QrcodeLoginState {
     setPhaseSafe('loading')
 
     try {
-      const issued = await issueLoginQrcode()
+      const issued = await identityApi.issueLoginQrcode()
       if (disposed.current) return
       ticketRef.current = issued
       renderQr(issued.scanUrl)

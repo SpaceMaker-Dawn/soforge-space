@@ -1,6 +1,11 @@
+import { mkdtempSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
 import { createHarnessKernel, PROFILE_BUNDLES, type HarnessBundle } from '@spaceforge/harness-core'
 import { createHarnessPlugins } from '@host/main/harness-plugins'
+import { ModelConnectionStore } from '@host/main/model-connection-store'
+import { ModelConnectionService } from '@host/main/model-connection-service'
 
 // 不含 transport-mcp：避免测试内核真的监听 MCP 端口；级联语义由 comfy/skills 两条缝证明。
 const CASCADE_IDS = [
@@ -53,6 +58,14 @@ function deps(db: { listSkills: () => unknown[]; listCustomSkills: () => unknown
   }
   return {
     db: db as never,
+    models: new ModelConnectionService({
+      store: new ModelConnectionStore(mkdtempSync(join(tmpdir(), 'sf-models-')), {
+        available: () => false,
+        seal: () => '',
+        open: () => '',
+      }),
+      fallback: { baseUrl: 'http://127.0.0.1:11434/v1', model: 'llama3.1' },
+    }),
     authStore: { currentUserId: () => 'user-1' },
     license: { requireAccess: (userId: string) => ({ userId }) },
     auditStore: { audit: vi.fn(), auditRequired: vi.fn() } as never,

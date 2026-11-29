@@ -78,6 +78,7 @@ interface RunRecord {
   snapshot: HarnessRunSnapshot
   artifacts: ComfyImageRef[]
   stopPromise?: Promise<void>
+  detachRequest?: () => void
 }
 
 export class HarnessRuntime {
@@ -113,7 +114,7 @@ export class HarnessRuntime {
     this.pendingInvocations += 1
 
     try {
-      const allowed = await this.confirm({
+      const allowed = await withAbort(this.confirm({
         client: context.client,
         skillId: plan.skill.skillId,
         skillName: plan.skill.name,
@@ -125,7 +126,7 @@ export class HarnessRuntime {
         cfg: plan.request.cfg,
         referenceName: plan.reference?.source.name,
         referenceBytes: plan.reference?.bytes,
-      })
+      }), context.signal)
       const confirmation: HarnessAuditEntry = {
         time: new Date().toISOString(),
         client: context.client,
@@ -184,6 +185,16 @@ export class HarnessRuntime {
         artifacts: [],
       }
       this.runs.set(runId, record)
+      const onRequestAbort = () => {
+        if (isTerminal(record.snapshot.status)) return
+        this.markCancelled(record, `${context.client}-request-cancel`, 'request.cancel')
+        void this.stopRecord(record)
+      }
+      if (context.signal.aborted) onRequestAbort()
+      else {
+        context.signal.addEventListener('abort', onRequestAbort, { once: true })
+        record.detachRequest = () => context.signal.removeEventListener('abort', onRequestAbort)
+      }
       setImmediate(() => {
         void this.execute(record, plan)
       })
@@ -278,7 +289,10 @@ export class HarnessRuntime {
   }
 
   private async execute(record: RunRecord, plan: HarnessInvocationPlan): Promise<void> {
-    if (record.snapshot.status !== 'queued') return
+    if (record.snapshot.status !== 'queued') {
+      record.detachRequest?.()
+      return
+    }
     record.snapshot.status = 'running'
     record.snapshot.stage = plan.reference ? 'upload' : 'generate'
     let unsubscribe = () => {}
@@ -345,8 +359,10 @@ export class HarnessRuntime {
         return
       }
       const entry = await this.waitForHistory(record, () => socketError)
+      throwIfAborted(record.controller.signal)
       const images = collectImages(entry, prepared.meta.outputNodes)
       if (!images.length) throw new Error('ComfyUI 未返回生成图片')
+      throwIfAborted(record.controller.signal)
       record.artifacts = images
       record.snapshot.images = images.map((image, index) => ({
         index,
@@ -370,6 +386,7 @@ export class HarnessRuntime {
       }
       this.auditTerminal(record)
     } finally {
+      record.detachRequest?.()
       unsubscribe()
       this.comfy.disconnect(record.clientId)
     }
@@ -494,6 +511,27 @@ function isTerminal(status: HarnessRunSnapshot['status']): boolean {
 
 function throwIfAborted(signal: AbortSignal): void {
   if (signal.aborted) throw new HarnessToolError('execution_failed', '请求已取消')
+}
+
+function withAbort<T>(promise: Promise<T>, signal: AbortSignal): Promise<T> {
+  if (signal.aborted) return Promise.reject(new HarnessToolError('execution_failed', '请求已取消'))
+  return new Promise<T>((resolve, reject) => {
+    const onAbort = () => {
+      signal.removeEventListener('abort', onAbort)
+      reject(new HarnessToolError('execution_failed', '请求已取消'))
+    }
+    signal.addEventListener('abort', onAbort, { once: true })
+    promise.then(
+      (value) => {
+        signal.removeEventListener('abort', onAbort)
+        resolve(value)
+      },
+      (error) => {
+        signal.removeEventListener('abort', onAbort)
+        reject(error)
+      },
+    )
+  })
 }
 
 function sleep(ms: number, signal: AbortSignal): Promise<void> {

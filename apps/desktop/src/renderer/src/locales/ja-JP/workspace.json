@@ -149,6 +149,31 @@
       "emptyPrompt": "先にプロンプトを入力してから生成を開始してください",
       "needReference": "参照画像編集には参照画像の添付が必要です",
       "megapixel": "1 MP はアスペクト比に応じて換算し、ピクセルは 8 の倍数に丸めます"
+    },
+    "palette": {
+      "title": "スキル",
+      "hint": "入力してスキルを絞り込み、↑↓ で選択、Enter で確定、Esc で閉じる",
+      "empty": "一致するスキルがありません"
+    },
+    "skillChip": {
+      "clearAria": "デフォルトのスキルに戻す",
+      "openTitle": "クリックでスキルを選択（/ 入力でも開けます）",
+      "customFallback": "カスタムスキル"
+    },
+    "context": {
+      "local": "ローカル",
+      "openFolder": "ワークスペースフォルダーを開く",
+      "openFolderTitle": "フォルダーを開く：{path}",
+      "refreshBranchTitle": "ブランチを更新"
+    },
+    "model": {
+      "label": "モデル",
+      "active": "現在のモデル",
+      "unset": "モデル未設定",
+      "unsetShort": "未設定",
+      "unsetHint": "「設定 → モデル設定」でモデルを設定",
+      "settings": "モデル設定…",
+      "settingsHint": "設定 → モデル設定を開く"
     }
   },
   "generation": {
@@ -262,6 +287,8 @@
     "needWorkspace": "先にワークスペースを追加してください。セッションと成果物はそこに保存されます",
     "workspaceAdded": "ワークスペース「{name}」を追加しました",
     "workspaceSwitched": "ワークスペース「{name}」に切り替えました",
+    "branchRefreshFailed": "ブランチの更新に失敗しました",
+    "openFolderFailed": "ワークスペースフォルダーを開けませんでした",
     "outputSaveFailed": "一部の成果物をワークスペースに書き込めず、ComfyUI の一時アドレスのままです",
     "downloadStarted": "オリジナルのダウンロードを開始しました",
     "archived": "アーカイブに追加しました",

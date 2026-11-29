@@ -11,11 +11,18 @@ import type {
   DataImportResult,
   DataTidyResult,
   LlmProbeResult,
+  ModelConnectionInput,
+  ModelProbeRequest,
+  NotificationCapabilities,
+  NotificationPrefs,
+  ModelState,
   SaveImageEntry,
   SaveImagesResult,
+  SystemNotificationPayload,
   ThumbnailPutResult,
   TrayPrefs,
   WindowState,
+  WorkspaceEnvInfo,
   WorkspaceOutputSaved,
   WorkbenchLicenseStatus,
 } from '@desktop/shared/ipc'
@@ -73,6 +80,26 @@ export function trayPrefs(): Promise<TrayPrefs> {
 
 export function setTrayPrefs(patch: Partial<TrayPrefs>): Promise<TrayPrefs> {
   return platformService.setTrayPrefs(patch)
+}
+
+export function notificationPrefs(): Promise<NotificationPrefs> {
+  return platformService.notificationPrefs()
+}
+
+export function setNotificationPrefs(patch: Partial<NotificationPrefs>): Promise<NotificationPrefs> {
+  return platformService.setNotificationPrefs(patch)
+}
+
+export function notificationCapabilities(): Promise<NotificationCapabilities> {
+  return platformService.notificationCapabilities()
+}
+
+export function showSystemNotification(payload: SystemNotificationPayload): Promise<boolean> {
+  return platformService.showSystemNotification(payload)
+}
+
+export function openNotificationSettings(): Promise<boolean> {
+  return platformService.openNotificationSettings()
 }
 
 export function reportRunningTasks(count: number): Promise<void> {
@@ -136,6 +163,14 @@ export function updateWorkspace(
 
 export function ensureDefaultWorkspace(userId: string, name: string): Promise<WorkspaceRecord> {
   return callBridge((bridge) => bridge.workspaceEnsureDefault(userId, name))
+}
+
+export function readWorkspaceEnv(userId: string, id: string): Promise<WorkspaceEnvInfo> {
+  return callBridge((bridge) => bridge.workspaceEnv(userId, id))
+}
+
+export async function openWorkspaceFolder(userId: string, id: string): Promise<void> {
+  await callBridge((bridge) => bridge.workspaceOpenFolder(userId, id))
 }
 
 export function listWorkspaceDocs(userId: string): Promise<WorkspaceDoc[]> {
@@ -214,6 +249,26 @@ export function probeComfyEndpoint(endpoint: string, timeoutMs?: number): Promis
 
 export function testLlmConnection(): Promise<LlmProbeResult> {
   return callBridge((bridge) => bridge.llmTest())
+}
+
+export function listModelConnections(): Promise<ModelState> {
+  return callBridge((bridge) => bridge.modelsList())
+}
+
+export function saveModelConnection(input: ModelConnectionInput): Promise<ModelState> {
+  return callBridge((bridge) => bridge.modelsSave(input))
+}
+
+export function deleteModelConnection(id: string): Promise<ModelState> {
+  return callBridge((bridge) => bridge.modelsDelete(id))
+}
+
+export function activateModelConnection(id: string | null): Promise<ModelState> {
+  return callBridge((bridge) => bridge.modelsActivate(id))
+}
+
+export function probeModelConnection(request: ModelProbeRequest): Promise<LlmProbeResult> {
+  return callBridge((bridge) => bridge.modelsProbe(request))
 }
 
 export function getEngineConfig(): Promise<ComfyEngineConfig> {

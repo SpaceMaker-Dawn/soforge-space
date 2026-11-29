@@ -105,7 +105,7 @@ describe('基础设施插件（store/auth/audit/confirm）', () => {
     expect(confirm).toHaveBeenCalledWith(request)
 
     await kernel.dispose()
-    expect(kernel.states()['store-workspace-db']).toBe(4)
+    expect(kernel.states()).toEqual({})
     // 服务随插件卸载撤销；底层数据库仍归宿主所有
     expect(ctx.store).toBeUndefined()
   })

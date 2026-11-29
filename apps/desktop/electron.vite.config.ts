@@ -7,7 +7,7 @@ const resolve = (path: string) => fileURLToPath(new URL(path, import.meta.url))
 
 export default defineConfig({
   main: {
-    plugins: [externalizeDepsPlugin({ exclude: ['@spaceforge/harness-core', '@spaceforge/harness-domain', '@spaceforge/harness-runtime', '@spaceforge/harness-llm'] })],
+    plugins: [externalizeDepsPlugin({ exclude: ['@spaceforge/harness-core', '@spaceforge/harness-domain', '@spaceforge/harness-runtime', '@spaceforge/harness-llm', '@spaceforge/harness-protocol'] })],
     resolve: {
       alias: [{ find: '@desktop/shared', replacement: resolve('./src/shared') }],
     },
@@ -19,7 +19,8 @@ export default defineConfig({
     },
   },
   preload: {
-    plugins: [externalizeDepsPlugin()],
+    // 沙箱 preload 只能 require electron 等白名单模块；协议包是 ESM/TS 源码，必须打包进来
+    plugins: [externalizeDepsPlugin({ exclude: ['@spaceforge/harness-protocol'] })],
     build: {
       rollupOptions: {
         input: { index: resolve('./src/preload/index.ts') },

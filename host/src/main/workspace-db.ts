@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, s
 import { basename, dirname, join, resolve } from 'node:path'
 import { randomUUID } from 'node:crypto'
 import { DatabaseSync } from 'node:sqlite'
-import type { DataExportResult, DataImportResult, DataTidyResult } from '@desktop/shared/ipc'
+import type { DataExportResult, DataImportResult, DataTidyResult } from '@spaceforge/harness-protocol'
 import {
   WORKSPACE_COLORS,
   WORKSPACE_DEFAULT_ID,
@@ -19,7 +19,7 @@ import {
   type WorkspacePatch,
   type WorkspaceRecord,
   type WorkspaceSessionDoc,
-} from '@desktop/shared/workspace'
+} from '@spaceforge/harness-domain'
 import { tNative } from './locale'
 import { isThumbnailName, WorkspaceAssets, type StoredThumbnail } from './workspace-assets'
 import { EncryptedWorkspaceSnapshot, type WorkspaceKeyProtector } from './workspace-snapshot'
@@ -786,6 +786,11 @@ export class WorkspaceDb {
       )
       .all(userId) as unknown as WorkspaceRow[]
     return rows.map(toRecord)
+  }
+
+  getWorkspace(userId: string, id: string): WorkspaceRecord | null {
+    const row = this.workspaceRow(userId, id)
+    return row ? toRecord(row) : null
   }
 
   listWorkspaceDocs(userId: string): WorkspaceDoc[] {

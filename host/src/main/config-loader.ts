@@ -8,7 +8,7 @@ import {
   type AppConfig,
   type AppConfigPatch,
   type PublicAppConfig,
-} from '@desktop/shared/config'
+} from '@spaceforge/harness-protocol'
 
 export const CONFIG_BASE_FILE = 'config.yaml'
 export const CONFIG_LOCAL_FILE = 'config.local.yaml'

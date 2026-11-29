@@ -39,7 +39,7 @@ export function SettingsRail({
     <aside className="settings-rail" aria-label={t('settings.railAria')}>
       <button type="button" className="settings-back" onClick={onClose}>
         <svg className="icon" aria-hidden="true">
-          <use href="#i-arrow-left" />
+          <use href="#i-chevron-left" />
         </svg>
         {t('settings.back')}
       </button>

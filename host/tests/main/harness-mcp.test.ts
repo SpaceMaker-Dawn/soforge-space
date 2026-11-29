@@ -4,7 +4,7 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
-import { HarnessMcpServer, type HarnessApi } from '@spaceforge/harness-runtime'
+import { HarnessMcpServer, HarnessToolError, type HarnessApi } from '@spaceforge/harness-runtime'
 import { McpTransportFileStore } from '@host/main/mcp-transport-store'
 import type { HarnessRunSnapshot } from '@spaceforge/harness-runtime'
 
@@ -65,11 +65,11 @@ function fakeApi(): HarnessApi {
   }
 }
 
-async function start(preferredPort?: number): Promise<{ endpoint: string; token: string; server: HarnessMcpServer }> {
+async function start(preferredPort?: number, api: HarnessApi = fakeApi()): Promise<{ endpoint: string; token: string; server: HarnessMcpServer }> {
   const directory = tempDirectory()
   const store = new McpTransportFileStore(directory)
   if (preferredPort !== undefined) store.updatePort(preferredPort)
-  const server = new HarnessMcpServer({ store, api: fakeApi(), serverVersion: '1.2.3', audit: () => undefined })
+  const server = new HarnessMcpServer({ store, api, serverVersion: '1.2.3', audit: () => undefined })
   mcpServers.push(server)
   const endpoint = await server.listen()
   return { endpoint, token: store.token, server }
@@ -133,6 +133,49 @@ describe('HarnessMcpServer', () => {
 
     const origin = await post(endpoint, token, body, { origin: 'https://example.test' })
     expect(origin.status).toBe(403)
+  })
+
+  it('aborts the in-flight request identified by notifications/cancelled', async () => {
+    const api = fakeApi()
+    let signal: AbortSignal | undefined
+    let markStarted: (() => void) | undefined
+    const started = new Promise<void>((resolve) => {
+      markStarted = resolve
+    })
+    api.invoke = async (_args, context) => {
+      signal = context.signal
+      markStarted?.()
+      return await new Promise<HarnessRunSnapshot>((_resolve, reject) => {
+        context.signal.addEventListener('abort', () => {
+          reject(new HarnessToolError('execution_failed', '请求已取消'))
+        }, { once: true })
+      })
+    }
+    const { endpoint, token } = await start(undefined, api)
+    const pending = post(endpoint, token, modernBody('tools/call', {
+      name: 'skills.invoke',
+      arguments: { skillId: 't2i', prompt: 'cancel me' },
+    }, 42), {
+      'mcp-protocol-version': '2026-07-28',
+      'mcp-method': 'tools/call',
+      'mcp-name': `=?base64?${Buffer.from('skills.invoke').toString('base64')}?=`,
+    })
+    await started
+
+    const cancelled = await post(endpoint, token, {
+      jsonrpc: '2.0',
+      method: 'notifications/cancelled',
+      params: { requestId: 42 },
+    })
+    expect(cancelled.status).toBe(202)
+    expect(signal?.aborted).toBe(true)
+
+    const response = await pending
+    expect(response.status).toBe(200)
+    expect(await response.json()).toMatchObject({
+      id: 42,
+      result: { isError: true },
+    })
   })
 
   it.each(['2025-03-26', '2025-06-18', '2025-11-25'])(

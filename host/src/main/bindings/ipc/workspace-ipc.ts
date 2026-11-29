@@ -1,13 +1,22 @@
+import { shell } from 'electron'
 import { tNative } from '../../locale'
-import { IPC } from '@desktop/shared/ipc'
-import type { WorkspaceDoc, WorkspacePatch } from '@desktop/shared/workspace'
+import { IPC } from '@spaceforge/harness-protocol'
+import type { WorkspaceDoc, WorkspacePatch, WorkspaceRecord } from '@spaceforge/harness-domain'
 import { saveComfyOutput } from '../../workspace-output'
-import type { SaveWorkspaceOutputArgs } from '@desktop/shared/ipc'
+import { workspaceEnvOf } from '../../workspace-env'
+import type { SaveWorkspaceOutputArgs } from '@spaceforge/harness-protocol'
 import { showOpenDialog, createAuthGuards, type IpcHandle, type IpcServices } from './transport'
 
 export function registerWorkspaceIpc(handle: IpcHandle, services: IpcServices): void {
   const { workspaceUser, currentWorkspaceUser } = createAuthGuards(services)
   const db = services.db
+  const ownedWorkspace = (userId: unknown, id: unknown): WorkspaceRecord => {
+    const owner = workspaceUser(userId)
+    if (typeof id !== 'string' || !id) throw new Error('缺少工作区标识')
+    const record = db.getWorkspace(owner, id)
+    if (!record) throw new Error('工作区不存在')
+    return record
+  }
 
   handle(IPC.workspaceList, (_event, userId, includeArchived) => {
     return db.listWorkspaces(workspaceUser(userId), Boolean(includeArchived))
@@ -46,6 +55,15 @@ export function registerWorkspaceIpc(handle: IpcHandle, services: IpcServices): 
     const owner = workspaceUser(userId)
     const title = typeof name === 'string' && name.trim() ? name.trim().slice(0, 40) : '工作区'
     return db.ensureDefaultWorkspace(owner, title)
+  })
+  handle(IPC.workspaceEnv, (_event, userId, id) => {
+    return workspaceEnvOf(ownedWorkspace(userId, id))
+  })
+  handle(IPC.workspaceOpenFolder, async (_event, userId, id) => {
+    const record = ownedWorkspace(userId, id)
+    const failure = await shell.openPath(record.path)
+    if (failure) throw new Error(failure)
+    return null
   })
   handle(IPC.workspaceListDocs, (_event, userId) => {
     return db.listWorkspaceDocs(workspaceUser(userId))

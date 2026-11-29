@@ -149,6 +149,31 @@
       "emptyPrompt": "Zuerst einen Prompt schreiben, dann die Generierung starten",
       "needReference": "Referenzbearbeitung benötigt zuerst eine angehängte Referenz",
       "megapixel": "1 MP wird im Seitenverhältnis umgerechnet, Pixel auf Vielfache von 8 gerundet"
+    },
+    "palette": {
+      "title": "Skills",
+      "hint": "Eingeben zum Filtern, ↑↓ auswählen, Enter bestätigen, Esc schließen",
+      "empty": "Keine passenden Skills"
+    },
+    "skillChip": {
+      "clearAria": "Standard-Skill wiederherstellen",
+      "openTitle": "Klicken, um einen Skill zu wählen ( / öffnet ebenfalls)",
+      "customFallback": "Eigener Skill"
+    },
+    "context": {
+      "local": "Lokal",
+      "openFolder": "Arbeitsbereichsordner öffnen",
+      "openFolderTitle": "Ordner öffnen: {path}",
+      "refreshBranchTitle": "Branch aktualisieren"
+    },
+    "model": {
+      "label": "Modell",
+      "active": "Aktuelles Modell",
+      "unset": "Kein Modell konfiguriert",
+      "unsetShort": "Nicht konfiguriert",
+      "unsetHint": "Modell unter Einstellungen → Modelleinstellungen konfigurieren",
+      "settings": "Modelleinstellungen…",
+      "settingsHint": "Einstellungen → Modelleinstellungen öffnen"
     }
   },
   "generation": {
@@ -262,6 +287,8 @@
     "needWorkspace": "Zuerst einen Arbeitsbereich hinzufügen; Sitzungen und Ergebnisse werden dort gespeichert",
     "workspaceAdded": "Arbeitsbereich „{name}“ hinzugefügt",
     "workspaceSwitched": "Zu Arbeitsbereich „{name}“ gewechselt",
+    "branchRefreshFailed": "Branch konnte nicht aktualisiert werden",
+    "openFolderFailed": "Arbeitsbereichsordner konnte nicht geöffnet werden",
     "outputSaveFailed": "Einige Ergebnisse konnten nicht in den Arbeitsbereich geschrieben werden und zeigen weiter auf ComfyUI",
     "downloadStarted": "Download der Originale gestartet",
     "archived": "Zum Archiv hinzugefügt",

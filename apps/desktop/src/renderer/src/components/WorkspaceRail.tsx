@@ -36,7 +36,7 @@ interface WorkspaceRailProps {
   onWorkspaceMenu: (workspace: WorkspaceRecord, anchor: HTMLElement) => void
   onSelect: (session: WorkspaceSession) => void
   onSessionMenu: (session: WorkspaceSession, anchor: HTMLElement) => void
-  onSettings: (section: 'profile' | 'general' | 'appearance' | 'connection') => void
+  onSettings: (section: 'profile' | 'general' | 'appearance' | 'connection' | 'model') => void
   onLogout: () => void
   onSignIn: () => void
   onResizeRail: (width: number) => void
