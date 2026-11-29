@@ -526,9 +526,9 @@
       "cloudToast": "Der Cloud-ComfyUI-Kanal ist noch nicht verfügbar",
       "mode": "Modus",
       "modeMono": "MODE",
-      "modeAttach": "Verbindungsmodus",
+      "modeAttach": "Verbindungsmodus (lokal)",
       "modeAttachDesc": "Verbinde dich mit einem selbst gestarteten ComfyUI. SoForge Harness prüft und ruft es auf, startet oder stoppt es aber nie.",
-      "modeManaged": "Verwalteter Modus",
+      "modeManaged": "Verwalteter Modus (lokal)",
       "modeManagedDesc": "SoForge Harness startet dein installiertes ComfyUI mit getrennten Laufzeitordnern und kann es später stoppen.",
       "managedTitle": "Verwaltete Konfiguration",
       "managedMono": "MANAGED ENGINE",
@@ -588,7 +588,8 @@
         "offline": "Offline",
         "stopping": "Stoppt",
         "error": "Fehler"
-      }
+      },
+      "modeApi": "API-Modus (Cloud)"
     },
     "model": {
       "aria": "Modelleinstellungen",

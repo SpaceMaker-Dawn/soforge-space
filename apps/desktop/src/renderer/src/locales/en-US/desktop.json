@@ -526,9 +526,9 @@
       "cloudToast": "Cloud ComfyUI is not available yet",
       "mode": "Mode",
       "modeMono": "MODE",
-      "modeAttach": "Attach mode",
+      "modeAttach": "Attach mode (local)",
       "modeAttachDesc": "Connect to a ComfyUI you start yourself. SoForge Harness only probes and calls it; it never starts or stops it.",
-      "modeManaged": "Managed mode",
+      "modeManaged": "Managed mode (local)",
       "modeManagedDesc": "SoForge Harness starts your installed ComfyUI with isolated runtime folders and can stop it later.",
       "managedTitle": "Managed configuration",
       "managedMono": "MANAGED ENGINE",
@@ -588,7 +588,8 @@
         "offline": "Offline",
         "stopping": "Stopping",
         "error": "Error"
-      }
+      },
+      "modeApi": "API mode (cloud)"
     },
     "model": {
       "aria": "Model Settings",

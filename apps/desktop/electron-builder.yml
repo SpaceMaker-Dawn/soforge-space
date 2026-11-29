@@ -13,7 +13,7 @@ extraResources:
     to: config.yaml
 asar: true
 win:
-  icon: resources/icon.ico
+  icon: resources/tray.ico
   target:
     - target: nsis
       arch:

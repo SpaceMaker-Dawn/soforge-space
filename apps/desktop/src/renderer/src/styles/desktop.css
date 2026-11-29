@@ -2423,19 +2423,20 @@ body[data-view='boot'] .window-meta {
   min-width: 0;
   min-height: 0;
   overflow-y: auto;
+  scrollbar-gutter: stable;
   background-image: radial-gradient(rgba(var(--line-3-rgb), 0.38) 0.7px, transparent 0.7px);
   background-size: 22px 22px;
   background-position: 0 0;
 }
 
+/* 所有设置分区共用同一内容宽度；智能体/技能页仅保留更紧凑的纵向间距。 */
 .settings-inner {
-  width: min(760px, 100%);
+  width: min(1080px, 100%);
   margin: 0 auto;
-  padding: 40px 44px 56px;
+  padding: 40px 40px 56px;
 }
 
 .settings-inner.is-skills {
-  width: min(1080px, 100%);
   padding: 28px 40px 48px;
 }
 
@@ -4298,6 +4299,11 @@ body[data-view='settings'] .ws-page {
     padding: 32px 28px 44px;
   }
 
+  .settings-inner.is-skills {
+    /* 与普通设置页保持相同横向留白，避免窄窗口下内容宽度不一致。 */
+    padding: 28px 28px 44px;
+  }
+
   .settings-stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -4692,7 +4698,8 @@ body::before {
 
 @media (max-width: 900px) {
   .settings-inner.is-skills {
-    padding: 22px 20px 40px;
+    /* 只压缩纵向留白，横向保持与普通设置页相同的 28px，确保各分区等宽。 */
+    padding: 22px 28px 40px;
   }
 
   .skills-layout {
@@ -4784,47 +4791,46 @@ html[data-theme-style='daylight'] .sf-site .login-qr-mask {
 }
 
 /* 1060 桌面端 ComfyUI 引擎托管 */
-.engine-mode-cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 10px;
-  padding: 12px;
+.settings-engine-mode-tabs.ui-tabs {
+  width: 100%;
+  margin-bottom: 18px;
+  border-bottom: 0;
+  overflow: visible;
 }
 
-.engine-mode-option {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 14px;
-  border: 1px solid var(--line-soft);
-  border-radius: var(--radius-sm);
-  background: rgba(255, 255, 255, 0.01);
+.settings-engine-mode-tabs .ui-tabs__list {
+  width: 100%;
+  overflow: visible;
+  scrollbar-width: none;
+}
+
+.settings-engine-mode-tabs .ui-tabs__list::-webkit-scrollbar {
+  display: none;
+}
+
+.settings-engine-mode-tabs .ui-tab {
+  font-family: var(--font-body);
+  font-size: 12px;
+  letter-spacing: 0.01em;
+}
+
+.settings-engine-mode-tabs .ui-tab[aria-selected='true'] {
+  color: var(--cyan);
+}
+
+.settings-engine-mode-tabs .ui-tab[aria-selected='true']::after {
+  background: var(--cyan);
+}
+
+.settings-engine-mode-tabs .ui-tabs__panel {
+  padding-top: 12px;
+}
+
+.settings-engine-mode-desc {
+  margin: 0;
   color: var(--muted);
-  font-family: inherit;
-  text-align: left;
-  cursor: pointer;
-  transition: border-color 0.15s ease, background 0.15s ease;
-}
-
-.engine-mode-option b {
-  color: var(--fg);
   font-size: 11.5px;
-  font-weight: 600;
-}
-
-.engine-mode-option small {
-  color: var(--muted-2);
-  font-size: 9.5px;
-  line-height: 1.55;
-}
-
-.engine-mode-option:hover {
-  border-color: rgba(var(--cyan-rgb), 0.3);
-}
-
-.engine-mode-option.is-active {
-  border-color: rgba(var(--cyan-rgb), 0.5);
-  background: rgba(var(--cyan-rgb), 0.06);
+  line-height: 1.65;
 }
 
 .settings-engine-copy em.is-online {
@@ -4976,15 +4982,15 @@ html[data-theme-style='daylight'] .sf-site .login-qr-mask {
 .settings-agents-toggle {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   flex: none;
   color: var(--muted);
   font-size: 11.5px;
-  cursor: pointer;
+  cursor: default;
 }
 
-.settings-agents-toggle input {
-  accent-color: var(--cyan);
+.settings-agents-toggle .ui-switch {
+  flex: none;
 }
 
 .settings-agents-note,

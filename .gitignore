@@ -76,8 +76,5 @@ package-lock.json
 # ZCode 本地工作区状态
 .zcode/
 
-# 临时文件
-*.tmp
-
 # WorkBuddy 本地工作区状态
-.workbuddy/
+.workbuddy

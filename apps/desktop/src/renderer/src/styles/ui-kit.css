@@ -498,6 +498,22 @@
   border-color: var(--color-status-error);
 }
 
+/*
+ * .sf-site button 会重置按钮的边框与背景；提高主题层选择器优先级，
+ * 确保 NEXUS 与 DAYLIGHT 下 UiSelect 等 button.ui-control 仍显示控件外观。
+ */
+[data-theme-style='nexus'] .ui-control {
+  border: 1px solid color-mix(in srgb, var(--brand-primary) 18%, var(--brand-border));
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--brand-input) 88%, var(--brand-background));
+}
+
+[data-theme-style='daylight'] .ui-control {
+  border: 1px solid color-mix(in srgb, var(--brand-border) 72%, var(--brand-muted-foreground));
+  border-radius: var(--brand-radius-md);
+  background: var(--brand-input);
+}
+
 [data-theme-style='ironcore'] .ui-control--md.ui-control--textarea {
   padding: 10px 12px;
 }

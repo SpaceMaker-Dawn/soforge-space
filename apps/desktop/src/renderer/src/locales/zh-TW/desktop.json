@@ -526,9 +526,9 @@
       "cloudToast": "雲端 ComfyUI 通道暫未開放",
       "mode": "模式",
       "modeMono": "MODE",
-      "modeAttach": "附著模式",
+      "modeAttach": "附著模式（本機）",
       "modeAttachDesc": "連接你自己啟動的 ComfyUI；SoForge Harness 只探活與呼叫，不啟動也不停止它。",
-      "modeManaged": "託管模式",
+      "modeManaged": "託管模式（本機）",
       "modeManagedDesc": "由 SoForge Harness 啟動本機已安裝的 ComfyUI，並使用獨立執行目錄；可隨時停止。",
       "managedTitle": "託管設定",
       "managedMono": "MANAGED ENGINE",
@@ -588,7 +588,8 @@
         "offline": "離線",
         "stopping": "停止中",
         "error": "錯誤"
-      }
+      },
+      "modeApi": "API模式（雲端）"
     },
     "model": {
       "aria": "模型設定",

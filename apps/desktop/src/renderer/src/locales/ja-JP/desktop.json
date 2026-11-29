@@ -526,9 +526,9 @@
       "cloudToast": "クラウド ComfyUI チャネルはまだ開放されていません",
       "mode": "モード",
       "modeMono": "MODE",
-      "modeAttach": "接続モード",
+      "modeAttach": "接続モード（ローカル）",
       "modeAttachDesc": "自分で起動した ComfyUI に接続します。SoForge Harness は検出と API 呼び出しのみで、起動・停止は行いません。",
-      "modeManaged": "管理モード",
+      "modeManaged": "管理モード（ローカル）",
       "modeManagedDesc": "SoForge Harness がインストール済み ComfyUI を独立した実行フォルダで起動し、必要に応じて停止します。",
       "managedTitle": "管理設定",
       "managedMono": "MANAGED ENGINE",
@@ -588,7 +588,8 @@
         "offline": "オフライン",
         "stopping": "停止中",
         "error": "エラー"
-      }
+      },
+      "modeApi": "APIモード（クラウド）"
     },
     "model": {
       "aria": "モデル設定",

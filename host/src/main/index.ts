@@ -202,6 +202,7 @@ function showMainWindow() {
 }
 
 function trayIcon() {
+  // 任务栏窗口图标与系统托盘使用同一个托盘资源，避免出现两套品牌标识。
   const icon = nativeImage.createFromPath(resourcePath(process.platform === 'win32' ? 'tray.ico' : 'tray.png'))
   return icon.isEmpty() ? (appIcon() ?? resourcePath('tray.png')) : icon
 }
@@ -229,7 +230,7 @@ function createWindow(): BrowserWindow {
     show: false,
     frame: false,
     titleBarStyle: 'hidden',
-    icon: appIcon(),
+    icon: trayIcon(),
     backgroundColor: '#08090c',
     autoHideMenuBar: true,
     webPreferences: {

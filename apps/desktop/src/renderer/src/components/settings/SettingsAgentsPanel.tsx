@@ -1,4 +1,5 @@
 import { useEffect, useState, type CSSProperties } from 'react'
+import { UiSwitch } from '@spaceforge/react-ui'
 import { useI18n } from '@/i18n'
 import type { AgentPresetDescriptor } from '@desktop/shared/ipc'
 import {
@@ -78,15 +79,15 @@ export function SettingsAgentsPanel({ style }: SettingsAgentsPanelProps) {
                   </small>
                 )}
               </div>
-              <label className="settings-agents-toggle">
-                <input
-                  type="checkbox"
+              <div className="settings-agents-toggle">
+                <span>{enabled ? t('settings.agents.enabled') : t('settings.agents.disabled')}</span>
+                <UiSwitch
                   checked={enabled}
                   disabled={!agent.available}
-                  onChange={(event) => toggle(agent.presetId, event.target.checked)}
+                  onCheckedChange={(next) => toggle(agent.presetId, next)}
+                  label={`${agent.name} ${enabled ? t('settings.agents.enabled') : t('settings.agents.disabled')}`}
                 />
-                <span>{enabled ? t('settings.agents.enabled') : t('settings.agents.disabled')}</span>
-              </label>
+              </div>
             </div>
           )
         })}

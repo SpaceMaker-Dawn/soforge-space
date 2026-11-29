@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
-import { getApiConfig } from '@core/api/request'
-import { resolveMediaUrl } from '@core/api/media'
+import { mediaBase } from '@core/api/media'
+import { IDENTITY_API_BASE } from '@core/api/identity'
 import { useStore } from '@/runtime/store'
 import { authStore } from '@/runtime/services/auth'
+import { resolveAccountAvatarUrl } from './avatar-url'
 
 export interface AccountAvatar {
   avatarUrl: string
@@ -10,16 +11,15 @@ export interface AccountAvatar {
   onAvatarError: () => void
 }
 
-/** 账号头像：/files/... 由 api 子域提供；开发态基址是同源 /api/v1，交给 Vite 代理原样保留。 */
+/** 账号头像：把接口返回的相对媒体路径解析到账号 API 的媒体源。 */
 export function useAccountAvatar(): AccountAvatar {
   const auth = useStore(authStore)
   const [failed, setFailed] = useState(false)
 
-  const base = getApiConfig().baseURL ?? ''
-  const mediaBase = /^https?:\/\//i.test(base) ? new URL(base).origin : ''
-  const avatarUrl = resolveMediaUrl(
+  const avatarUrl = resolveAccountAvatarUrl(
     auth.profile?.avatarUrl || auth.session?.user.avatarUrl || '',
-    mediaBase,
+    mediaBase(),
+    IDENTITY_API_BASE,
   )
 
   useEffect(() => {

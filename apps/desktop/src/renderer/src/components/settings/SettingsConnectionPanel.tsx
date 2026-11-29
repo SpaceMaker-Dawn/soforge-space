@@ -1,5 +1,5 @@
 import { useEffect, useState, type CSSProperties } from 'react'
-import { UiSwitch } from '@spaceforge/react-ui'
+import { UiSwitch, UiTabs } from '@spaceforge/react-ui'
 import {
   createDefaultComfyEngineConfig,
   normalizeComfyEngineConfig,
@@ -79,6 +79,10 @@ export function SettingsConnectionPanel({ style }: SettingsConnectionPanelProps)
   function chooseMode(mode: ComfyEngineConfig['mode']) {
     updateDraft({ mode })
     setEndpointError('')
+  }
+
+  function chooseModeTab(value: string) {
+    if (value === 'attach' || value === 'managed') chooseMode(value)
   }
 
   function validate(config: ComfyEngineConfig): ComfyEngineConfig | null {
@@ -263,6 +267,29 @@ export function SettingsConnectionPanel({ style }: SettingsConnectionPanelProps)
         <p>{t('settings.connection.desc')}</p>
       </header>
 
+      <UiTabs
+        className="settings-engine-mode-tabs"
+        items={[
+          { key: 'attach', title: t('settings.connection.modeAttach') },
+          { key: 'managed', title: t('settings.connection.modeManaged') },
+          {
+            key: 'api',
+            title: t('settings.connection.modeApi'),
+            disabled: true,
+            badge: t('settings.connection.cloudMuted'),
+          },
+        ]}
+        value={draft.mode}
+        stretch
+        onValueChange={chooseModeTab}
+      >
+        <p className="settings-engine-mode-desc">
+          {isManaged
+            ? t('settings.connection.modeManagedDesc')
+            : t('settings.connection.modeAttachDesc')}
+        </p>
+      </UiTabs>
+
       <div className="settings-card settings-engine">
         <span className="settings-engine-icon" aria-hidden="true">
           <svg className="icon">
@@ -293,33 +320,6 @@ export function SettingsConnectionPanel({ style }: SettingsConnectionPanelProps)
           </svg>
           {t('settings.connection.probe')}
         </button>
-      </div>
-
-      <div className="settings-section">
-        <div className="settings-section-head">
-          <h2>{t('settings.connection.mode')}</h2>
-          <span>{t('settings.connection.modeMono')}</span>
-        </div>
-        <div className="settings-card engine-mode-cards">
-          <button
-            type="button"
-            className={`engine-mode-option${draft.mode === 'attach' ? ' is-active' : ''}`}
-            aria-pressed={draft.mode === 'attach'}
-            onClick={() => chooseMode('attach')}
-          >
-            <b>{t('settings.connection.modeAttach')}</b>
-            <small>{t('settings.connection.modeAttachDesc')}</small>
-          </button>
-          <button
-            type="button"
-            className={`engine-mode-option${draft.mode === 'managed' ? ' is-active' : ''}`}
-            aria-pressed={draft.mode === 'managed'}
-            onClick={() => chooseMode('managed')}
-          >
-            <b>{t('settings.connection.modeManaged')}</b>
-            <small>{t('settings.connection.modeManagedDesc')}</small>
-          </button>
-        </div>
       </div>
 
       {!isManaged && (
