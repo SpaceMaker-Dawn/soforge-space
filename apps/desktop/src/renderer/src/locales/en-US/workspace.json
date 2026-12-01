@@ -85,7 +85,7 @@
     "desc": "A generation console built for ComfyUI. Pick a workflow, write a prompt, then confirm the invocation mode and local link state below.",
     "tipLead": "All three workflows connect directly to ComfyUI (",
     "tipTail": "); the cloud channel is a placeholder for now.",
-    "agentRun": "IP character studio",
+    "agentRun": "Agent workspace",
     "newSession": "New session"
   },
   "composer": {
@@ -144,6 +144,7 @@
     },
     "toasts": {
       "unsupportedType": "Only PNG / JPG / WebP references are supported",
+      "maxReferences": "Up to {max} reference images",
       "attached": "Reference attached",
       "running": "A forge task is still running",
       "emptyPrompt": "Write a prompt first, then start forging",
@@ -233,6 +234,7 @@
   "errors": {
     "missingNode": "The workflow is missing node {id}",
     "missingReference": "Reference edit is missing an uploaded reference",
+    "tooManyReferences": "Up to {max} reference images",
     "uploadFailedHttp": "Reference upload failed (HTTP {status})",
     "uploadNoName": "Reference upload failed: ComfyUI returned no filename",
     "rejectedHttp": "ComfyUI rejected the workflow (HTTP {status})",

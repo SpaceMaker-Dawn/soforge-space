@@ -166,22 +166,27 @@ export interface WorkspaceRequestDoc {
   customParams?: Record<string, number | string | boolean>
 }
 
+export interface WorkspaceReferenceDoc {
+  alt: string
+  label: string
+  note: string
+  /** 图库引用名；存在时优先于内嵌副本 */
+  thumbRef?: string
+  /** 内嵌缩略图（data URL）；未上传时使用 */
+  thumbDataUrl?: string
+  /** 云端缩略图（/files/...）；上传后存在 */
+  thumbUrl?: string
+}
+
 export interface WorkspaceUserMessageDoc {
   kind: 'user'
   id: string
   text: string
   time: string
-  reference?: {
-    alt: string
-    label: string
-    note: string
-    /** 图库引用名；存在时优先于内嵌副本 */
-    thumbRef?: string
-    /** 内嵌缩略图（data URL）；未上传时使用 */
-    thumbDataUrl?: string
-    /** 云端缩略图（/files/...）；上传后存在 */
-    thumbUrl?: string
-  }
+  /** 兼容单参考图旧文档；新文档应优先写入 references。 */
+  reference?: WorkspaceReferenceDoc
+  /** 多参考图文档；字段只增不删。 */
+  references?: WorkspaceReferenceDoc[]
 }
 
 export interface WorkspaceGenerationMessageDoc {

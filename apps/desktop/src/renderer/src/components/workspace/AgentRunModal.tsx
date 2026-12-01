@@ -1,8 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { UiButton, UiModal } from '@spaceforge/react-ui'
+import { UiButton, UiModal, UiSelect } from '@spaceforge/react-ui'
+import type { UiSelectOption, UiSelectValue } from '@spaceforge/react-ui'
 import { useI18n } from '@/i18n'
 import { showSystemNotification } from '@/services/desktop'
 import { comfyViewUrl } from '@/workspace/data/comfyClient'
+import { resolvePromptPresets } from '@desktop/shared/workspace'
+import { loadPromptPresets, usePromptPresets } from '@/services/prompt-presets'
 import type { AgentPresetDescriptor, AgentRunRecordSummary, AgentRunSnapshot } from '@desktop/shared/ipc'
 
 interface AgentStepImage {
@@ -36,17 +39,6 @@ interface AgentRunModalProps {
 
 type Mode = 'extract' | 'create'
 
-const STRUCTURE_LABEL_KEYS: Record<string, string> = {
-  name: 'name',
-  appearance: 'appearance',
-  clothing: 'clothing',
-  race: 'race',
-  basicInfo: 'basicInfo',
-  weapons: 'weapons',
-  backstory: 'backstory',
-  worldview: 'worldview',
-}
-
 function isTerminal(status: string): boolean {
   return status === 'succeeded' || status === 'partial' || status === 'failed' || status === 'cancelled'
 }
@@ -60,10 +52,11 @@ function stepImages(snapshot: AgentRunSnapshot): AgentStepImage[] {
   return images
 }
 
-/** 1070：会话内智能体运行弹窗（IP 角色创作）。运行态与历史经 agent_runs 持久化恢复。 */
+/** 1070/1078：会话内智能体运行弹窗（多智能体：选择器按 agents.list 目录，历史按所选智能体重载）。 */
 export function AgentRunModal({ open, onClose }: AgentRunModalProps) {
   const { t } = useI18n()
   const runState = useAgentRunState()
+  const promptPresets = usePromptPresets()
   const [agents, setAgents] = useState<AgentPresetDescriptor[]>([])
   const [agentId, setAgentId] = useState('')
   const [mode, setMode] = useState<Mode>('extract')
@@ -74,6 +67,8 @@ export function AgentRunModal({ open, onClose }: AgentRunModalProps) {
   const [viewingHistory, setViewingHistory] = useState<AgentRunRecordSummary | null>(null)
   const pollRef = useRef<number | null>(null)
   const noticedAttentionRunRef = useRef('')
+  const agentIdRef = useRef('')
+  const historyRequestRef = useRef(0)
 
   const active = runState.active
 
@@ -97,18 +92,27 @@ export function AgentRunModal({ open, onClose }: AgentRunModalProps) {
     }).catch(() => undefined)
   }, [active?.agentRunId, active?.status])
 
+  // 打开弹窗：先加载智能体目录与启停设置，再按首个智能体载入历史（选择器默认首个）。
   useEffect(() => {
     if (!open) return
     let cancelled = false
+    setError('')
+    setViewingHistory(null)
+    loadPromptPresets(currentUserId())
     void (async () => {
       try {
         const list = await loadAgentCatalog()
         if (cancelled) return
         setAgents(list)
-        setAgentId((current) => current || list[0]?.presetId || '')
+        const firstAgentId = list[0]?.presetId ?? ''
+        agentIdRef.current = firstAgentId
+        setAgentId(firstAgentId)
         const userId = currentUserId()
         await loadAgentSettings(userId)
-        await loadAgentHistory(userId, list[0]?.presetId)
+        if (cancelled) return
+        await reloadAgentHistory(firstAgentId, (cause) => {
+          if (!cancelled) setError(cause instanceof Error ? cause.message : '智能体历史加载失败')
+        })
       } catch (cause) {
         if (!cancelled) setError(cause instanceof Error ? cause.message : '智能体目录加载失败')
       }
@@ -118,6 +122,35 @@ export function AgentRunModal({ open, onClose }: AgentRunModalProps) {
     }
   }, [open])
 
+  // 历史按所选智能体重载；快速切换时晚到的旧响应以最后一次选择为准再收敛一次，避免串历史。
+  async function reloadAgentHistory(nextAgentId: string, onError: (cause: unknown) => void): Promise<void> {
+    const request = ++historyRequestRef.current
+    try {
+      await loadAgentHistory(currentUserId(), nextAgentId || undefined)
+    } catch (cause) {
+      if (request === historyRequestRef.current) onError(cause)
+      return
+    }
+    if (request === historyRequestRef.current || agentIdRef.current === nextAgentId) return
+    historyRequestRef.current += 1
+    try {
+      await loadAgentHistory(currentUserId(), agentIdRef.current || undefined)
+    } catch {
+      /* 收敛失败保留现有历史，下一次选择会重新加载 */
+    }
+  }
+
+  async function selectAgent(next: UiSelectValue): Promise<void> {
+    if (typeof next !== 'string' || !next || next === agentId) return
+    agentIdRef.current = next
+    setAgentId(next)
+    setError('')
+    setViewingHistory(null)
+    await reloadAgentHistory(next, (cause) => {
+      setError(cause instanceof Error ? cause.message : '智能体历史加载失败')
+    })
+  }
+
   // 运行中轮询快照兜底（步骤事件丢失时仍能收敛终态）
   useEffect(() => {
     if (!active || isTerminal(active.status)) return
@@ -125,7 +158,8 @@ export function AgentRunModal({ open, onClose }: AgentRunModalProps) {
       void refreshAgentRun(active.agentRunId).then((snapshot) => {
         if (isTerminal(snapshot.status)) {
           if (pollRef.current) window.clearInterval(pollRef.current)
-          void loadAgentHistory(currentUserId(), snapshot.presetId)
+          // 按当前所选智能体重载历史；运行期选择器禁用，正常情况与 snapshot.presetId 一致。
+          void loadAgentHistory(currentUserId(), agentIdRef.current || snapshot.presetId)
         }
       }).catch(() => undefined)
     }, 1200)
@@ -135,7 +169,21 @@ export function AgentRunModal({ open, onClose }: AgentRunModalProps) {
   }, [active])
 
   const agent = useMemo(() => agents.find((item) => item.presetId === agentId) ?? null, [agents, agentId])
+  const agentOptions = useMemo<UiSelectOption[]>(
+    () =>
+      agents.map((item) => ({
+        label: item.name,
+        description: item.description,
+        value: item.presetId,
+        disabled: !item.available,
+      })),
+    [agents],
+  )
   const running = active != null && !isTerminal(active.status)
+  const resolvedPromptPresets = useMemo(
+    () => resolvePromptPresets(`${instruction}\n${chapterText}`, promptPresets),
+    [chapterText, instruction, promptPresets],
+  )
   const structured = (viewingHistory?.outputs ?? active?.outputs ?? null) as
     | { structured?: Record<string, unknown>; images?: unknown[] }
     | null
@@ -166,9 +214,19 @@ export function AgentRunModal({ open, onClose }: AgentRunModalProps) {
     setSubmitting(true)
     setViewingHistory(null)
     try {
+      const presetInput = resolvedPromptPresets.prompt
+        ? {
+            promptPresetText: resolvedPromptPresets.prompt,
+            ...(resolvedPromptPresets.negativePrompt
+              ? { promptPresetNegative: resolvedPromptPresets.negativePrompt }
+              : {}),
+            promptPresetIds: resolvedPromptPresets.presetIds,
+          }
+        : {}
       await startAgentRun(agent.presetId, {
         mode,
         ...(mode === 'extract' ? { chapterText } : { instruction: instruction || chapterText, ...(chapterText ? { chapterText } : {}) }),
+        ...presetInput,
       })
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : '运行发起失败')
@@ -214,6 +272,15 @@ export function AgentRunModal({ open, onClose }: AgentRunModalProps) {
     >
       <div className="agent-run">
         <div className="agent-run-form">
+          <div className="agent-run-agent-select">
+            <span>{t('agents.modal.agentLabel')}</span>
+            <UiSelect
+              options={agentOptions}
+              value={agentId || null}
+              disabled={agentOptions.length === 0 || running}
+              onValueChange={(value) => void selectAgent(value)}
+            />
+          </div>
           <div className="agent-run-modes" role="tablist">
             <button
               type="button"
@@ -248,6 +315,16 @@ export function AgentRunModal({ open, onClose }: AgentRunModalProps) {
               placeholder={t('agents.input.instructionPlaceholder')}
               onChange={(event) => setInstruction(event.target.value)}
             />
+          )}
+          {resolvedPromptPresets.matched.length > 0 && (
+            <div className="agent-run-presets" aria-live="polite">
+              <span>{t('agents.input.presetHint')}</span>
+              <div>
+                {resolvedPromptPresets.matched.map((preset) => (
+                  <em key={preset.id}>{preset.name}</em>
+                ))}
+              </div>
+            </div>
           )}
           {error && (
             <p className="agent-run-error" role="alert">
@@ -289,14 +366,18 @@ export function AgentRunModal({ open, onClose }: AgentRunModalProps) {
 
         {structured?.structured && (
           <div className="agent-run-character">
-            <h3>{t('agents.result.characterTitle')}</h3>
+            <h3>{t('agents.result.structuredTitle')}</h3>
             <dl>
-              {Object.entries(structured.structured).map(([key, value]) => (
-                <div key={key} className="agent-run-character-row">
-                  <dt>{t(`agents.fields.${STRUCTURE_LABEL_KEYS[key] ?? key}`)}</dt>
-                  <dd>{typeof value === 'string' ? value : JSON.stringify(value)}</dd>
-                </div>
-              ))}
+              {Object.entries(structured.structured).map(([key, value]) => {
+                const fieldKey = `agents.fields.${key}`
+                const label = t(fieldKey)
+                return (
+                  <div key={key} className="agent-run-character-row">
+                    <dt>{label === fieldKey ? key : label}</dt>
+                    <dd>{typeof value === 'string' ? value : JSON.stringify(value)}</dd>
+                  </div>
+                )
+              })}
             </dl>
           </div>
         )}

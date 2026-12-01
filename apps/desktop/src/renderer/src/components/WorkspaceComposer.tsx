@@ -24,7 +24,7 @@ import {
   useComfyEndpoint,
   workspaceModes,
 } from '@/workspace/data/config'
-import { isBuiltinSkillId } from '@/workspace/types'
+import { isBuiltinSkillId, MAX_EDIT_REFERENCE_IMAGES } from '@/workspace/types'
 import type {
   ComfyInvocationMode,
   CustomSkillRecord,
@@ -76,6 +76,11 @@ interface WorkspaceComposerProps {
 const MODEL_UNSET_VALUE = '__sf_model_unset__'
 const MODEL_SETTINGS_VALUE = '__sf_model_settings__'
 
+interface AttachedReferenceImage {
+  file: File
+  url: string
+}
+
 export const WorkspaceComposer = forwardRef<WorkspaceComposerHandle, WorkspaceComposerProps>(
   function WorkspaceComposer(
     {
@@ -120,6 +125,7 @@ export const WorkspaceComposer = forwardRef<WorkspaceComposerHandle, WorkspaceCo
     const isEdit = mode === 'edit'
     const isArchive = mode === 'archive'
     const supportsReference = isEdit || Boolean(customSkill?.analysis.imageInputId)
+    const maxReferenceCount = isEdit ? MAX_EDIT_REFERENCE_IMAGES : supportsReference ? 1 : 0
 
     const [count, setCount] = useState(modeConfig.defaultCount)
     const [ratioIndex, setRatioIndex] = useState(
@@ -128,9 +134,7 @@ export const WorkspaceComposer = forwardRef<WorkspaceComposerHandle, WorkspaceCo
     const [advancedOpen, setAdvancedOpen] = useState(false)
     const [negativeOpen, setNegativeOpen] = useState(false)
     const [negative, setNegative] = useState('')
-    const [attachFile, setAttachFile] = useState<File | null>(null)
-    const [attachName, setAttachName] = useState('')
-    const [attachUrl, setAttachUrl] = useState('')
+    const [attachFiles, setAttachFiles] = useState<AttachedReferenceImage[]>([])
     const [shake, setShake] = useState(false)
     const [composing, setComposing] = useState(false)
     // 1071：'/' 技能面板（value 行首斜杠推导开启；芯片点击可强制开启）
@@ -196,7 +200,7 @@ export const WorkspaceComposer = forwardRef<WorkspaceComposerHandle, WorkspaceCo
     const advancedRef = useRef<ComposerAdvancedDrawerHandle | null>(null)
     const textarea = useRef<HTMLTextAreaElement | null>(null)
     const shakeTimer = useRef(0)
-    const attachUrlRef = useRef('')
+    const attachFilesRef = useRef<AttachedReferenceImage[]>([])
 
     const ratioSelectOptions: UiSelectOption[] = useMemo(
       () =>
@@ -285,12 +289,21 @@ export const WorkspaceComposer = forwardRef<WorkspaceComposerHandle, WorkspaceCo
       area.style.height = `${Math.min(area.scrollHeight, 164)}px`
     }
 
+    function commitAttachments(next: AttachedReferenceImage[]) {
+      attachFilesRef.current = next
+      setAttachFiles(next)
+    }
+
     function clearAttach() {
-      if (attachUrlRef.current) URL.revokeObjectURL(attachUrlRef.current)
-      attachUrlRef.current = ''
-      setAttachFile(null)
-      setAttachUrl('')
-      setAttachName('')
+      for (const item of attachFilesRef.current) URL.revokeObjectURL(item.url)
+      commitAttachments([])
+    }
+
+    function removeAttach(index: number) {
+      const current = attachFilesRef.current
+      const removed = current[index]
+      if (removed) URL.revokeObjectURL(removed.url)
+      commitAttachments(current.filter((_, itemIndex) => itemIndex !== index))
     }
 
     useEffect(() => {
@@ -300,6 +313,7 @@ export const WorkspaceComposer = forwardRef<WorkspaceComposerHandle, WorkspaceCo
       setAdvancedOpen(false)
       setNegativeOpen(false)
       if (!(mode === 'edit' || Boolean(customSkill?.analysis.imageInputId))) clearAttach()
+      else if (mode !== 'edit' && attachFilesRef.current.length > 1) clearAttach()
       requestAnimationFrame(autoGrow)
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [mode])
@@ -311,7 +325,7 @@ export const WorkspaceComposer = forwardRef<WorkspaceComposerHandle, WorkspaceCo
     useEffect(() => {
       return () => {
         window.clearTimeout(shakeTimer.current)
-        if (attachUrlRef.current) URL.revokeObjectURL(attachUrlRef.current)
+        for (const item of attachFilesRef.current) URL.revokeObjectURL(item.url)
       }
     }, [])
 
@@ -372,32 +386,44 @@ export const WorkspaceComposer = forwardRef<WorkspaceComposerHandle, WorkspaceCo
       setNegativeOpen(false)
     }
 
+    function applyFiles(files: File[]) {
+      if (!supportsReference || maxReferenceCount === 0 || !files.length) return
+      const current = attachFilesRef.current
+      if (current.length >= maxReferenceCount) {
+        showToast(t('composer.toasts.maxReferences', { max: maxReferenceCount }))
+        return
+      }
+      const accepted = files.filter((file) => ['image/png', 'image/jpeg', 'image/webp'].includes(file.type))
+      if (accepted.length !== files.length) {
+        showToast(t('composer.toasts.unsupportedType'))
+      }
+      const remaining = maxReferenceCount - current.length
+      const selected = accepted.slice(0, remaining)
+      if (accepted.length > remaining) {
+        showToast(t('composer.toasts.maxReferences', { max: maxReferenceCount }))
+      }
+      if (!selected.length) return
+      const next = selected.map((file) => ({ file, url: URL.createObjectURL(file) }))
+      commitAttachments([...current, ...next])
+      showToast(t('composer.toasts.attached'))
+    }
+
     async function openFilePicker() {
+      if (!supportsReference || maxReferenceCount === 0) return
+      if (attachFilesRef.current.length >= maxReferenceCount) {
+        showToast(t('composer.toasts.maxReferences', { max: maxReferenceCount }))
+        return
+      }
       try {
-        const files = await pickImageFiles()
-        applyFile(files[0])
+        const files = await pickImageFiles(maxReferenceCount > 1)
+        applyFiles(files)
       } catch (error) {
         showToast(error instanceof Error ? error.message : t('toasts.filePickFailed'))
       }
     }
 
-    function applyFile(file: File | undefined) {
-      if (!file || !(isEdit || Boolean(customSkill?.analysis.imageInputId))) return
-      if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
-        showToast(t('composer.toasts.unsupportedType'))
-        return
-      }
-      if (attachUrlRef.current) URL.revokeObjectURL(attachUrlRef.current)
-      const url = URL.createObjectURL(file)
-      attachUrlRef.current = url
-      setAttachFile(file)
-      setAttachUrl(url)
-      setAttachName(file.name)
-      showToast(t('composer.toasts.attached'))
-    }
-
     function onDrop(event: DragEvent<HTMLDivElement>) {
-      applyFile(event.dataTransfer?.files?.[0])
+      applyFiles(Array.from(event.dataTransfer?.files ?? []))
     }
 
     function shakeComposer() {
@@ -418,7 +444,7 @@ export const WorkspaceComposer = forwardRef<WorkspaceComposerHandle, WorkspaceCo
         textarea.current?.focus()
         return
       }
-      if (isEdit && !attachFile) {
+      if (isEdit && attachFiles.length === 0) {
         shakeComposer()
         showToast(t('composer.toasts.needReference'))
         void openFilePicker()
@@ -436,7 +462,8 @@ export const WorkspaceComposer = forwardRef<WorkspaceComposerHandle, WorkspaceCo
         seed: advanced?.seed ?? '',
         steps: advanced?.steps ?? '',
         cfg: advanced?.cfg ?? '',
-        reference: isEdit || Boolean(customSkill?.analysis.imageInputId) ? attachFile ?? undefined : undefined,
+        reference: !isEdit && supportsReference ? attachFiles[0]?.file : undefined,
+        references: isEdit ? attachFiles.map((item) => item.file) : undefined,
         invocation,
         endpoint: comfyEndpointValue(),
         stagePrompts: advanced?.stagePrompts,
@@ -487,25 +514,29 @@ export const WorkspaceComposer = forwardRef<WorkspaceComposerHandle, WorkspaceCo
             onDrop(event)
           }}
         >
-          {attachUrl && (
-            <div className="attach-row">
-              <span className="attach-thumb">
-                <img src={attachUrl} alt={t('composer.referencePreviewAlt')} />
-              </span>
-              <span className="attach-copy">
-                <b>REFERENCE</b>
-                <small>{attachName}</small>
-              </span>
-              <button
-                className="attach-remove"
-                type="button"
-                aria-label={t('composer.removeReference')}
-                onClick={clearAttach}
-              >
-                <svg className="icon" aria-hidden="true">
-                  <use href="#i-close" />
-                </svg>
-              </button>
+          {attachFiles.length > 0 && (
+            <div className="attach-list">
+              {attachFiles.map((item, index) => (
+                <div className="attach-row" key={item.url}>
+                  <span className="attach-thumb">
+                    <img src={item.url} alt={t('composer.referencePreviewAlt')} />
+                  </span>
+                  <span className="attach-copy">
+                    <b>{isEdit ? `REFERENCE ${index + 1}` : 'REFERENCE'}</b>
+                    <small>{item.file.name}</small>
+                  </span>
+                  <button
+                    className="attach-remove"
+                    type="button"
+                    aria-label={t('composer.removeReference')}
+                    onClick={() => removeAttach(index)}
+                  >
+                    <svg className="icon" aria-hidden="true">
+                      <use href="#i-close" />
+                    </svg>
+                  </button>
+                </div>
+              ))}
             </div>
           )}
 

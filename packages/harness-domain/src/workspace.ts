@@ -46,6 +46,7 @@ export type {
   WorkspaceMetaPushResult,
   WorkspacePushRequest,
   WorkspacePushResult,
+  WorkspaceReferenceDoc,
   WorkspaceRequestDoc,
   WorkspaceSessionDoc,
   WorkspaceSyncErrorData,
@@ -80,6 +81,9 @@ export type ArchiveStageConfigMap = Partial<Record<ArchiveStage, ArchiveStageCon
 
 export type WorkflowStage = ArchiveStage | 'generate' | 'upload'
 
+/** 内置参考图编辑工作流当前配置的图片输入槽位数量。 */
+export const MAX_EDIT_REFERENCE_IMAGES = 4
+
 export interface WorkspaceReference {
   src: string
   alt: string
@@ -106,7 +110,10 @@ export interface WorkspaceUserMessage {
   id: string
   text: string
   time: string
+  /** 兼容旧消息的单参考图字段。 */
   reference?: WorkspaceReference
+  /** 多参考图消息；新写入优先使用该字段。 */
+  references?: WorkspaceReference[]
 }
 
 export interface WorkspaceGenerationMessage {
@@ -338,7 +345,10 @@ export interface GenerationRequest {
   seed: string
   steps: string
   cfg: string
+  /** 兼容自定义技能等单参考图调用。 */
   reference?: WorkspaceFileSource
+  /** 内置参考图编辑的多参考图输入。 */
+  references?: WorkspaceFileSource[]
   invocation: ComfyInvocationMode
   endpoint: string
   /** 仅角色档案使用：覆盖三视图 / 解构图的正负向提示词 */

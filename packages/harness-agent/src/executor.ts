@@ -175,7 +175,7 @@ export class AgentExecutor {
         snapshotStep.attempt += 1
         this.#emitStep(record, snapshotStep)
         try {
-          const output = await this.#runStep(record, step, context)
+          const output = await this.#runStep(record, step, context, preset)
           if (record.controller.signal.aborted) {
             throw new AgentError('execution_failed', '运行已取消')
           }
@@ -237,6 +237,7 @@ export class AgentExecutor {
     record: AgentRunRecord,
     step: AgentPlanStep,
     context: StepRuntimeContext,
+    preset: AgentPreset,
   ): Promise<Record<string, unknown>> {
     if (step.kind === 'persist') {
       return { archivedAt: new Date().toISOString() }
@@ -254,13 +255,24 @@ export class AgentExecutor {
       return { text }
     }
     // skill 步骤：经既有技能运行链（逐次确认 + 审计 + 账号归属）
-    const prompt = (step.promptFrom ? stringValue(resolvePath(context, step.promptFrom)) : '') || step.promptFallback || ''
+    // 1078：执行器在步骤边界强制校验技能 ∈ 预设 skillScope（1079 移除角色档案技能后，
+    // 智能体技能作用域收敛为文生图/参考图编辑）；步骤顺序与数量仍由计划固定。
+    const skillId = step.skillId
+    if (preset.descriptor.skillScope && !preset.descriptor.skillScope.includes(skillId)) {
+      throw new AgentError('invalid_arguments', `技能不在智能体作用域内：${skillId}`)
+    }
+    const generatedPrompt = (step.promptFrom ? stringValue(resolvePath(context, step.promptFrom)) : '') || step.promptFallback || ''
+    const presetPrompt = stringValue(resolvePath(context, 'input.promptPresetText'))
+    const prompt = appendPromptFragment(generatedPrompt, presetPrompt, '\n\n')
     if (!prompt) throw new AgentError('invalid_arguments', `步骤 ${step.key} 缺少提示词来源`)
-    const negative = step.negativeFrom ? stringValue(resolvePath(context, step.negativeFrom)) : undefined
+    const generatedNegative = step.negativeFrom ? stringValue(resolvePath(context, step.negativeFrom)) : ''
+    const presetNegative = stringValue(resolvePath(context, 'input.promptPresetNegative'))
+    const negative = appendPromptFragment(generatedNegative, presetNegative, '，')
+    const presetIds = stringList(resolvePath(context, 'input.promptPresetIds'))
     const reference = step.referenceFrom ? await this.#resolveReference(context, step.referenceFrom, record) : undefined
     const invocation = await this.#gateway.invokeSkill(
       {
-        skillId: step.skillId,
+        skillId,
         prompt,
         ...(negative ? { negativePrompt: negative } : {}),
         count: step.count ?? 1,
@@ -271,9 +283,14 @@ export class AgentExecutor {
     )
     const outcome = await invocation.wait()
     if (outcome.status !== 'succeeded') {
-      throw new AgentError('execution_failed', outcome.error || `技能 ${step.skillId} 执行失败`)
+      throw new AgentError('execution_failed', outcome.error || `技能 ${skillId} 执行失败`)
     }
-    return { skillRunId: invocation.runId, images: outcome.images }
+    return {
+      skillId,
+      skillRunId: invocation.runId,
+      images: outcome.images,
+      ...(presetIds.length ? { promptPresetIds: presetIds } : {}),
+    }
   }
 
   async #resolveReference(
@@ -357,6 +374,21 @@ function stringValue(value: unknown): string {
   return typeof value === 'string' ? value : ''
 }
 
+function stringList(value: unknown): string[] {
+  if (!Array.isArray(value)) return []
+  return value.filter((item): item is string => typeof item === 'string' && Boolean(item.trim()))
+}
+
+/** 预设片段是用户显式选择的内容：未生成主提示词时直接使用，已包含时不重复追加。 */
+function appendPromptFragment(base: string, fragment: string, separator: string): string {
+  const head = base.trim()
+  const tail = fragment.trim()
+  if (!tail) return head
+  if (!head) return tail
+  if (head.includes(tail)) return head
+  return `${head}${separator}${tail}`
+}
+
 /** 路径解析：input.x.y / steps.key.path / steps.key.images[0] */
 export function resolvePath(
   context: { input: Readonly<Record<string, unknown>>; stepOutputs: Readonly<Record<string, unknown>> },
@@ -416,12 +448,20 @@ function buildOutputs(record: AgentRunRecord): Record<string, unknown> {
     if (Array.isArray(stepImages)) images.push(...stepImages)
   }
   let structured: unknown = null
+  let fallback: unknown = null
   for (const step of record.snapshot.steps) {
     const parsed = (step.output as { parsed?: unknown } | undefined)?.parsed
-    if (parsed && typeof parsed === 'object') {
-      structured = parsed
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) continue
+    // 1078：创作步骤约定 `info` 子对象为结构化主体；extract 步骤的平铺 JSON 不是最终结构化结果，
+    // 因此先扫描全部步骤找首个 info（不因先出现的 extract 而中断），找不到再回退首个 parsed。
+    // 其余预设（如 IP 角色创作）没有 info，沿用 parsed 顶层，行为不变。
+    const info = (parsed as { info?: unknown }).info
+    if (info && typeof info === 'object' && !Array.isArray(info)) {
+      structured = info
       break
     }
+    if (fallback === null) fallback = parsed
   }
+  if (structured === null) structured = fallback
   return { images, structured, input: record.input }
 }

@@ -13,7 +13,7 @@
 
 【方向】能力已从「Electron 单体 + 附加 MCP 服务」迁到「Cordis 内核 + 能力包 + 宿主 + 瘦客户端」
 （1068 插件化重构，B0–B13 全量交付，历史五件套与 ARC 规划见 git 历史）。
-Harness 已全面运行在 Cordis 之上：全部宿主能力（store/auth/audit/confirm/comfy/engine/skills/tools/harness/llm/mcp）以 16 个插件形式由内核装配，内核提供 reloadPlugin/disposePlugin 按插件重载。宿主层源码（主进程 + 绑定 + IPC 投影）位于仓库根目录 `host/`；客户端形态无关核心（领域/端口/应用服务/BFF API/协议数据层）位于仓库根目录 `core/`，平板/手机等未来客户端直接复用该层；`apps/desktop` 只是桌面产品装配包——electron 构建/打包/资源图标 + 桌面 UI（renderer/preload/shared），其 electron-vite 主进程入口指向 `../../host/src/main/index.ts`。文档与代码冲突时先读代码。
+Harness 已全面运行在 Cordis 之上：全部宿主能力（store/auth/audit/confirm/comfy/engine/skills/tools/harness/llm/models/mcp/agents）以 22 个插件形式由内核装配（生产 desktop profile 21 个 + dev-hmr），内核提供 reloadPlugin/disposePlugin 按插件重载。宿主层源码（主进程 + 绑定 + IPC 投影）位于仓库根目录 `host/`；客户端形态无关核心（领域/端口/应用服务/BFF API/协议数据层）位于仓库根目录 `core/`，平板/手机等未来客户端直接复用该层；`apps/desktop` 只是桌面产品装配包——electron 构建/打包/资源图标 + 桌面 UI（renderer/preload/shared），其 electron-vite 主进程入口指向 `../../host/src/main/index.ts`。文档与代码冲突时先读代码。
 
 ## 1. 你是谁
 
@@ -33,8 +33,8 @@ Harness 已全面运行在 Cordis 之上：全部宿主能力（store/auth/audit
 - **Harness 是内核，不是应用**：内核只负责插件加载与卸载、依赖管理、服务与事件；产品能力全部以插件形式挂在旁边。没有需要打补丁的特权内核，也没有第二个装配根。
 - **一切能力皆插件**：模型适配、ComfyUI 工具、技能、智能体、存储、传输都是插件；注册是副作用，必须走 `ctx.effect` 或 `ctx.on`，插件卸载时自动撤销。
 - **服务定位，不 import 实现**：消费方按 `ctx.<service>` 取能力，插件用 `inject` 声明依赖；依赖未就绪保持 `PENDING`，提供方消失时依赖方自动卸载、恢复后重载。
-- **隔离即权限**：智能体运行在 `ctx.isolate('llm').isolate('comfy')` 派生的子上下文里，只拿到作用域 `skills`、白名单 `tools`、只写 `persist`；`secrets` 只在模型网关的隔离子上下文提供。能力字符串用于展示与审计，不用于强制。
-- **技能、工具、智能体三分**：技能是面向用户与智能体的可执行能力；工具是不可再分的原语（`comfy.*`、`llm.*`、`artifact.register`）；智能体是声明式预设（输入、计划、技能作用域、工具白名单、策略、输出）。本期控制流由计划固定，LLM 只产出内容，不决定下一步调用什么。
+- **隔离即权限**：智能体运行在封闭 `AgentGateway` 执行面（文本补全 / 技能调用 / 只写持久化 / 审计四类受控方法）里，拿不到 `llm`、`comfy`、`store`、`secrets` 句柄；预设声明技能作用域与工具白名单，执行器在步骤边界强制（技能选择越界即失败）。能力字符串用于展示与审计，不用于强制。封闭网关是 `ctx.isolate('llm').isolate('comfy')` 的等价落地，偏差记录见 1070 方案评估 D-03。
+- **技能、工具、智能体三分**：技能是面向用户与智能体的可执行能力；工具是不可再分的原语（`comfy.*`、`llm.*`、`artifact.register`）；智能体是声明式预设（输入、计划、技能作用域、工具白名单、策略、输出）。步骤顺序、数量与技能选择由计划固定（执行器强制技能 ∈ 预设 `skillScope`），LLM 产出提示词与内容（预设提示词按 1079 规则注入），不决定步骤本身。
 - **单一协议**：`harness-protocol` 是客户端与宿主之间的事实源；Electron IPC 与 MCP 都只是投影。MCP 四工具与既有 `skillId` 冻结，`llm-text` 默认不对 MCP 暴露，`agents.*` 默认不注册。
 - **装配分层**：Profile 决定装哪些 bundle，Bundle 是代码内常量，Patch 只能按插件 `id` 覆盖已知插件的配置。插件表是编译期常量，不做文件系统扫描，不加载第三方代码。
 - **本机能力只在本机宿主**：`127.0.0.1` 的 Ollama、llama.cpp 与 ComfyUI 不会因客户端换成 Web 就可用；宿主必须显式声明能力，客户端据此降级，不提供「点了才失败」的入口。
@@ -54,7 +54,7 @@ Harness 已全面运行在 Cordis 之上：全部宿主能力（store/auth/audit
 - **提交**：未经明确要求不提交、不推送；提交按职责拆分且各自可编译；`node_modules/`、`dist/`、`out/`、`logs/`、`*.db`、`.env*` 不入库（见 `.gitignore`）。
 - **范围**：只改被要求的部分；不顺手重构、不引入新中间件而不说明理由；需求未覆盖的改动先登记，不静默扩大范围。
 - **文档纪律**：不把计划写成实测；五件套的「实际结果」没有证据就写未执行；不引用本 checkout 不存在的文档（如 `docs/90-支撑/`、`ARC-00`–`ARC-05`、`STD-*`、`docs/01-流程`、`docs/03-功能`），需要时先确认它们是否真的存在。
-- **门禁**：包结构与运行时以 docs/ARCHITECTURE.md 为准；不得回退到双运行时或重新引入 legacy 分支。1067 后半（智能体与 IP 角色创作）待其需求批次。
+- **门禁**：包结构与运行时以 docs/ARCHITECTURE.md 为准；不得回退到双运行时或重新引入 legacy 分支。
 
 ## 4. 验收（最少这一组）
 
@@ -74,7 +74,7 @@ node scripts/contract-snapshot.mjs --check  # MCP 四工具快照比对（不带
 - 本 checkout 没有 `go.work`、`go.mod`、`bun.lock`，不要执行 `go build`、`go test`、`bun run check:arch` 等命令；也不要引用其对应的部署与迁移文档。
 - UI 改动必须在浏览器里真实走一遍（建议 `1320×860` 与 `1024×700` 两个视口），类型检查通过不等于功能正确。
 - 契约变更要附 `tools/list` 与一次调用的前后快照 diff；只说「参数没变」不算证据。
-- 插件化改造每批都要验证：退出后无残留任务、卸载插件后注册数量回基线、智能体上下文读不到 `llm`/`comfy`/`secrets`。
+- 插件化改造每批都要验证：退出后无残留任务、卸载插件后注册数量回基线（含新增/卸载智能体预设插件后 `agents` 列表与注册数回基线）、智能体上下文读不到 `llm`/`comfy`/`secrets`。
 
 ## 5. 指针（细节在这些地方，别在本文件维护第二份）
 

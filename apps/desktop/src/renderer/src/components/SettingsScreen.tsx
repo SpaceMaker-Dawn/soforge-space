@@ -13,6 +13,7 @@ import { SettingsConnectionPanel } from './settings/SettingsConnectionPanel'
 import { SettingsGeneralPanel } from './settings/SettingsGeneralPanel'
 import { SettingsModelPanel } from './settings/SettingsModelPanel'
 import { SettingsProfilePanel } from './settings/SettingsProfilePanel'
+import { SettingsPromptPresetsPanel } from './settings/SettingsPromptPresetsPanel'
 import { SettingsRail, type SettingsRailGroup, type SettingsRailNavItem } from './settings/SettingsRail'
 import { SettingsShortcutsPanel } from './settings/SettingsShortcutsPanel'
 import { SettingsSkillsPanel } from './settings/SettingsSkillsPanel'
@@ -86,6 +87,12 @@ export function SettingsScreen({
     {
       label: t('settings.groups.workspace'),
       items: [
+        {
+          id: 'prompts',
+          icon: 'i-bookmark',
+          label: t('settings.nav.prompts'),
+          keywords: 'prompt presets 预设提示词 提示词 触发词 角色 服饰 风格 prompt preset',
+        },
         {
           id: 'skills',
           icon: 'i-sparkles',
@@ -174,7 +181,7 @@ export function SettingsScreen({
 
   return (
     <SettingsLayout
-      skills={active === 'skills' || active === 'agents'}
+      skills={active === 'skills' || active === 'agents' || active === 'prompts'}
       rail={
         <SettingsRail
           version={version}
@@ -200,6 +207,8 @@ export function SettingsScreen({
       <SettingsGeneralPanel style={visibility('general')} />
 
       <SettingsAppearancePanel style={visibility('appearance')} />
+
+      <SettingsPromptPresetsPanel style={visibility('prompts')} />
 
       <SettingsSkillsPanel style={visibility('skills')} />
 

@@ -337,7 +337,7 @@ describe('角色档案三段规则', () => {
 describe('技能默认值与条目', () => {
   test('内置技能默认全部启用，持久化行按 id 合并', () => {
     const defaults = builtinSkillDefaults()
-    expect(Object.keys(defaults).sort()).toEqual(['archive', 'edit', 't2i'])
+    expect(Object.keys(defaults).sort()).toEqual(['edit', 't2i'])
     expect(Object.values(defaults).every((item) => item.enabled)).toBe(true)
 
     const rows: SkillConfig[] = [
@@ -367,7 +367,7 @@ describe('技能默认值与条目', () => {
       { ...builtinSkillDefaults(), edit: { enabled: false, prompt: '', negativePrompt: '' } },
       [custom],
     )
-    expect(entries.map((entry) => entry.id)).toEqual(['t2i', 'edit', 'archive', 'custom-1'])
+    expect(entries.map((entry) => entry.id)).toEqual(['t2i', 'edit', 'custom-1'])
     expect(entries.find((entry) => entry.id === 'edit')?.enabled).toBe(false)
     expect(entries.at(-1)?.kind).toBe('custom')
 

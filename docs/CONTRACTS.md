@@ -16,6 +16,7 @@ Origin/Host 校验）暴露且仅暴露四个工具；`skillId` 与逐次确认�
 | `runs.get` | 按 `runId` 取运行快照（幂等，终态不可逆） |
 | `runs.cancel` | 取消在途运行并回传 ComfyUI stop 结果（失败进快照与审计） |
 
+- `skills.invoke` 保留单数 `reference` 兼容；内置 `edit` 可改用 `references` 传入 1–4 张图片，二者互斥，其他内置/自定义技能仍只接受单图。
 - 协议版本串：`2025-03-26` / `2025-06-18` / `2025-11-25` / `2026-07-28`（legacy 与 modern 双分发）。
 - `llm-text` 类技能默认不对 MCP 暴露；`agents.*` 默认不注册。
 - 快照基线：`gates/mcp-tools.snapshot.json`（`contract-snapshot.mjs` 默认比对，
@@ -41,9 +42,14 @@ Origin/Host 校验）暴露且仅暴露四个工具；`skillId` 与逐次确认�
 `agents.list/run/run.get/run.cancel` 与 `agent/step` 已由宿主实现（1070；桌面 IPC 投影
 `agents:list/run/run-get/run-cancel/step-event`，另有账号级 `agents:settings-list/put`、
 `agents:runs-list`）；`agents.*` 仍不对 MCP 暴露；`sessions.list` 保持类型级声明（对应会话批次）。
-运行输入 `AgentRunInput = { mode: 'extract' | 'create', chapterText?, instruction? }`；
+运行输入 `AgentRunInput = { mode: 'extract' | 'create', chapterText?, instruction?, promptPresetText?, promptPresetNegative?, promptPresetIds? }`；1079 仅新增可选字段，旧调用方无需变更；
 枚举 1070 只增：`RunStatus` 增 `'skipped'`（计划条件步骤跳过）、`AgentStepKind` 增 `'llm'`
 （计划内文本步骤，提示词模板内置于步骤定义）。
+1078 智能体预设扩展：新增 `agent-scene`/`agent-monster`/`agent-weapon`/`agent-vehicle` 4 个预设插件，
+`agents.list` 多返回 4 个描述符（`presetId`/`name`/`description`/`skillScope`/`inputModes`/`plan` 概要），
+**不新增或修改方法、事件与 DTO 字段，线上形状不变**。技能由计划固定（`generate` 固定 `t2i`、`detail` 固定 `edit`，
+受 `skillScope` 约束），执行器在步骤边界强制校验，不引入动态技能选择字段；宿主网关按技能类型归一参数
+（`archive` 不携带 `count`/`ratio` 等，1079 后为历史/内部调用防御）属宿主适配层实现，不改变技能参数契约。
 
 ## IPC 投影（桌面）
 
@@ -82,6 +88,13 @@ Origin/Host 校验）暴露且仅暴露四个工具；`skillId` 与逐次确认�
   访问宿主能力，不把 `llm`、`comfy`、`store`、`secrets` 传给智能体执行面；单测断言执行器公开面
   与上下文键集合。技能步骤沿用 `HarnessRuntime` 逐次确认与审计链；`ctx.isolate` 的等价语义
   即此封闭网关（偏差记录见 1070 方案评估 D-03）。
+- 1079 预设提示词注入：桌面设置页按账号保存预设片段，运行弹窗按触发词解析后写入
+  `promptPresetText/promptPresetNegative/promptPresetIds`；执行器在 skill 调用前原样追加正负片段，
+  不改变 MCP 四工具、`agents.*` 暴露面或宿主数据库结构。
+- 智能体技能选择作用域（1078）：执行器强制技能步骤的 `skillId ∈ preset.descriptor.skillScope`
+  （视觉四预设 `skillScope` 为 `t2i`/`edit`，主体生成固定 `t2i`，`edit` 供静态细节步骤）；
+  越界即步骤失败（`invalid_arguments`），不静默降级执行其他技能；
+  选择结果只留在包内步骤输出，不改线上契约。
 - 传输层内核服务解析（1070 修复）：IPC 请求期一律经内核宿主 `getService`（内核根上下文）解析，
   不在插件作用域 ctx 上惰性读取其他插件的服务（cordis 以 without inject 拒绝）。
 - MCP 传输安全：Bearer token `timingSafeEqual`、Host/Origin 校验、72MB body 上限。

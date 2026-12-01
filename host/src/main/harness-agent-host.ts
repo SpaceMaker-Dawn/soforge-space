@@ -2,6 +2,12 @@ import { BrowserWindow } from 'electron'
 import type { HarnessContext, HarnessPluginTable } from '@spaceforge/harness-core'
 import { AgentExecutor, AgentRegistry, type AgentGateway, type AgentPreset } from '@spaceforge/harness-agent'
 import { ipCharacterPreset } from '@spaceforge/harness-agent-ip-character'
+import {
+  monsterPreset,
+  scenePreset,
+  vehiclePreset,
+  weaponPreset,
+} from '@spaceforge/harness-agent-visual'
 import { AgentError } from '@spaceforge/harness-agent'
 import { IPC } from '@spaceforge/harness-protocol'
 import type { HarnessAuditEntry, HarnessRuntime } from '@spaceforge/harness-runtime'
@@ -25,6 +31,46 @@ export interface AgentHostDeps {
 }
 
 type ExecutorGateway = AgentGateway
+
+/** 智能体技能步骤会携带的最小调用参数（与 AgentSkillStep 的执行面一致）。 */
+export interface AgentSkillInvocationArguments {
+  skillId: string
+  prompt: string
+  negativePrompt?: string
+  count?: number
+  ratio?: string
+  reference?: { name: string; mimeType: string; dataBase64: string }
+}
+
+/** 接受生成参数（count/ratio）的内置技能；archive 固定三阶段、custom 走 params。 */
+const GENERATION_ARG_SKILL_IDS: ReadonlySet<string> = new Set(['t2i', 'edit'])
+
+/**
+ * 1078 / D-03：按技能类型归一调用参数。
+ *
+ * 智能体技能步骤只声明最小参数；archive 拒绝 count/ratio 与参考图、custom 拒绝生成参数，
+ * 由宿主适配层在提交运行时前剥离，避免预设需要感知每个技能的参数契约。
+ */
+export function normalizeAgentSkillArguments(
+  args: AgentSkillInvocationArguments,
+): AgentSkillInvocationArguments {
+  if (GENERATION_ARG_SKILL_IDS.has(args.skillId)) return args
+  if (args.skillId === 'archive') {
+    // archive 固定三阶段、不接受参考图与生成参数（harness-runtime/skills.ts 的 prepare 契约）。
+    return {
+      skillId: args.skillId,
+      prompt: args.prompt,
+      ...(args.negativePrompt ? { negativePrompt: args.negativePrompt } : {}),
+    }
+  }
+  // custom 技能：生成参数走 params，但可接受参考图（imageInputId）。
+  return {
+    skillId: args.skillId,
+    prompt: args.prompt,
+    ...(args.negativePrompt ? { negativePrompt: args.negativePrompt } : {}),
+    ...(args.reference ? { reference: args.reference } : {}),
+  }
+}
 
 function createAgentGateway(
   runtime: HarnessRuntime,
@@ -62,15 +108,16 @@ function createAgentGateway(
       signal.addEventListener('abort', onAbort, { once: true })
       if (signal.aborted) controller.abort()
       const context = { client: 'agent', signal: controller.signal }
+      const normalized = normalizeAgentSkillArguments(args)
       try {
         const snapshot = await runtime.invoke(
           {
-            skillId: args.skillId,
-            prompt: args.prompt,
-            ...(args.negativePrompt ? { negativePrompt: args.negativePrompt } : {}),
-            count: args.count ?? 1,
-            ...(args.ratio ? { ratio: args.ratio } : {}),
-            ...(args.reference ? { reference: args.reference } : {}),
+            skillId: normalized.skillId,
+            prompt: normalized.prompt,
+            ...(normalized.negativePrompt ? { negativePrompt: normalized.negativePrompt } : {}),
+            ...(normalized.count !== undefined ? { count: normalized.count } : {}),
+            ...(normalized.ratio ? { ratio: normalized.ratio } : {}),
+            ...(normalized.reference ? { reference: normalized.reference } : {}),
           },
           context,
         )
@@ -173,9 +220,18 @@ function presetSource(presets: readonly AgentPreset[]): { list(): AgentPreset[] 
   return { list: () => [...presets] }
 }
 
+/** 1078：内置智能体预设与插件 id 的编译期映射（一个智能体一个预设贡献插件）。 */
+const AGENT_PRESET_PLUGINS = [
+  ['agent-ip-character', ipCharacterPreset],
+  ['agent-scene', scenePreset],
+  ['agent-monster', monsterPreset],
+  ['agent-weapon', weaponPreset],
+  ['agent-vehicle', vehiclePreset],
+] as const
+
 export function createAgentHostPlugins(deps: AgentHostDeps): HarnessPluginTable {
   const registry = new AgentRegistry()
-  return {
+  const table: HarnessPluginTable = {
     'agent-runtime': {
       component: {
         name: 'agent-runtime',
@@ -211,18 +267,21 @@ export function createAgentHostPlugins(deps: AgentHostDeps): HarnessPluginTable 
         },
       },
     },
-    'agent-ip-character': {
+  }
+  for (const [id, preset] of AGENT_PRESET_PLUGINS) {
+    table[id] = {
       component: {
-        name: 'agent-ip-character',
+        name: id,
         inject: ['agents'],
         apply(ctx: HarnessContext) {
           // 卸载本插件即撤销预设来源；注册表在本文件插件表闭包内共享
-          const unregister = registry.registerSource(presetSource([ipCharacterPreset]))
+          const unregister = registry.registerSource(presetSource([preset]))
           ctx.effect(() => unregister)
         },
       },
-    },
+    }
   }
+  return table
 }
 
 export function broadcastAgentStep(payload: { agentRunId: string; step: unknown }): void {

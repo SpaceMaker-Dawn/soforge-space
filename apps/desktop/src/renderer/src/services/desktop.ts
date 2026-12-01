@@ -126,8 +126,8 @@ export function openExternal(url: string): Promise<void> {
   return platformService.openExternal(url)
 }
 
-export function pickImageFiles(): Promise<File[]> {
-  return filesService.pickImageFiles(false)
+export function pickImageFiles(multiple = false): Promise<File[]> {
+  return filesService.pickImageFiles(multiple)
 }
 
 export async function saveImageUrls(

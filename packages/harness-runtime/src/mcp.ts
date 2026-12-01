@@ -677,7 +677,7 @@ function requireRunId(args: JsonObject): string {
 }
 
 function parseInvokeArguments(args: JsonObject): HarnessInvokeArguments {
-  const allowed = new Set(['skillId', 'prompt', 'negativePrompt', 'count', 'ratio', 'seed', 'steps', 'cfg', 'reference', 'params'])
+  const allowed = new Set(['skillId', 'prompt', 'negativePrompt', 'count', 'ratio', 'seed', 'steps', 'cfg', 'reference', 'references', 'params'])
   if (Object.keys(args).some((key) => !allowed.has(key))) {
     throw new HarnessToolError('invalid_arguments', 'skills.invoke received an unknown argument')
   }
@@ -706,6 +706,7 @@ function parseInvokeArguments(args: JsonObject): HarnessInvokeArguments {
     result.seed = args.seed
   }
   if (args.reference !== undefined) result.reference = parseReference(args.reference)
+  if (args.references !== undefined) result.references = parseReferences(args.references)
   if (args.params !== undefined) {
     if (!isRecord(args.params)) throw new HarnessToolError('invalid_arguments', 'params must be an object')
     const params = Object.create(null) as Record<string, number | string | boolean>
@@ -741,6 +742,13 @@ function parseReference(value: unknown): HarnessInvokeArguments['reference'] {
   return { name: value.name, mimeType: value.mimeType, dataBase64: value.dataBase64 }
 }
 
+function parseReferences(value: unknown): NonNullable<HarnessInvokeArguments['references']> {
+  if (!Array.isArray(value) || value.length < 1 || value.length > 4) {
+    throw new HarnessToolError('invalid_arguments', 'references must contain 1 to 4 images')
+  }
+  return value.map((item) => parseReference(item)!)
+}
+
 function toolDefinitions(): Array<{ name: string; description: string; inputSchema: JsonObject }> {
   return [
     {
@@ -771,6 +779,21 @@ function toolDefinitions(): Array<{ name: string; description: string; inputSche
             },
             required: ['name', 'mimeType', 'dataBase64'],
             additionalProperties: false,
+          },
+          references: {
+            type: 'array',
+            minItems: 1,
+            maxItems: 4,
+            items: {
+              type: 'object',
+              properties: {
+                name: { type: 'string', minLength: 1 },
+                mimeType: { type: 'string', enum: ['image/png', 'image/jpeg', 'image/webp'] },
+                dataBase64: { type: 'string' },
+              },
+              required: ['name', 'mimeType', 'dataBase64'],
+              additionalProperties: false,
+            },
           },
           params: { type: 'object', additionalProperties: { type: ['number', 'string', 'boolean'] } },
         },

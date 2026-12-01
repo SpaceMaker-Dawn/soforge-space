@@ -28,6 +28,7 @@ import {
   sanitizeFileName,
   sessionGroup,
   sortWorkspaces as sortWorkspaceRecords,
+  visibleWorkspaceRecords,
 } from '@core'
 import {
   addWorkspace,
@@ -174,6 +175,17 @@ interface UploadSource {
   name?: string
 }
 
+function referencesOfMessage(message: WorkspaceMessage): WorkspaceReference[] {
+  if (message.kind !== 'user') return []
+  if (message.references?.length) return message.references
+  return message.reference ? [message.reference] : []
+}
+
+function referenceDocsOfMessage(doc: WorkspaceUserMessageDoc): NonNullable<WorkspaceUserMessageDoc['references']> {
+  if (doc.references?.length) return doc.references
+  return doc.reference ? [doc.reference] : []
+}
+
 interface ViewHandlers {
   loadSessions: () => Promise<void>
   bindStageScroller: () => void
@@ -236,6 +248,18 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
     const [workspaceEnv, setWorkspaceEnv] = useState<WorkspaceEnvInfo | null>(null)
     const [sessions, setSessions, sessionsRef] = useLive<WorkspaceSession[]>([])
     const [activeSessionId, setActiveSessionId, activeSessionIdRef] = useLive<string | null>(null)
+
+    // 默认工作区（系统自动创建）在用户已有目录工作区且自身无会话时从侧栏隐藏；
+    // 数据仍保留在库中，云端/历史会话恢复后会自动重新出现。
+    const railWorkspaces = useMemo(() => {
+      const visibleIds = new Set(
+        visibleWorkspaceRecords(
+          workspaces,
+          sessions.map((session) => session.workspaceId),
+        ).map((item) => item.id),
+      )
+      return workspaces.filter((item) => item.archived || visibleIds.has(item.id))
+    }, [sessions, workspaces])
     const [view, setView, viewRef] = useLive<'thread' | 'welcome'>('welcome')
     const [stageTitleText, setStageTitleText] = useLive<string | null>(null)
     const [stageState, setStageState] = useLive<StageState | null>(null)
@@ -288,6 +312,30 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
     const railRef = useRef<WorkspaceRailHandle | null>(null)
     const composerRef = useRef<WorkspaceComposerHandle | null>(null)
     const envRequestRef = useRef(0)
+
+    // 若当前活动工作区因默认空工作区隐藏规则而不可见（例如刚删掉默认工作区最后一个会话），
+    // 自动切到第一个可见工作区并收敛线程状态，避免停在被隐藏工作区的空壳里。
+    useEffect(() => {
+      if (!activeWorkspaceId) return
+      const visible = visibleWorkspaceRecords(
+        workspaces,
+        sessions.map((session) => session.workspaceId),
+      )
+      if (visible.some((workspace) => workspace.id === activeWorkspaceId)) return
+      const next = visible[0]?.id ?? null
+      setActiveWorkspaceId(next)
+      writeLastWorkspace(userIdRef.current, next)
+      const session = activeSessionIdRef.current
+        ? sessionsRef.current.find((item) => item.id === activeSessionIdRef.current)
+        : undefined
+      if (!session || session.workspaceId !== next) {
+        setActiveSessionId(null)
+        setMessages([])
+        setView('welcome')
+        setStageTitleText(null)
+        setStageState(null)
+      }
+    }, [activeWorkspaceId, sessions, workspaces, setActiveSessionId, setActiveWorkspaceId, setMessages, setStageState, setStageTitleText, setView])
 
     useEffect(() => {
       const owner = userId
@@ -559,28 +607,29 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
     function hydrateMessages(docs: WorkspaceMessageDoc[]): WorkspaceMessage[] {
       return docs.map((doc) => {
         if (doc.kind === 'user') {
-          const reference = doc.reference
-          const thumbUrl = reference?.thumbUrl ? remoteMediaUrl(reference.thumbUrl) : ''
-          const src =
-            thumbUrl ||
-            (reference?.thumbRef ? thumbnailUrl(reference.thumbRef) : reference?.thumbDataUrl)
+          const references: WorkspaceReference[] = []
+          for (const reference of referenceDocsOfMessage(doc)) {
+            const thumbUrl = reference.thumbUrl ? remoteMediaUrl(reference.thumbUrl) : ''
+            const src =
+              thumbUrl ||
+              (reference.thumbRef ? thumbnailUrl(reference.thumbRef) : reference.thumbDataUrl)
+            if (!src) continue
+            references.push({
+              src,
+              alt: reference.alt,
+              label: reference.label,
+              note: reference.note,
+              ...(reference.thumbRef ? { thumbRef: reference.thumbRef } : {}),
+              ...(reference.thumbDataUrl ? { thumbDataUrl: reference.thumbDataUrl } : {}),
+              ...(reference.thumbUrl ? { thumbUrl: reference.thumbUrl } : {}),
+            })
+          }
           return {
             kind: 'user',
             id: doc.id,
             text: doc.text,
             time: doc.time,
-            reference:
-              reference && src
-                ? {
-                    src,
-                    alt: reference.alt,
-                    label: reference.label,
-                    note: reference.note,
-                    thumbRef: reference.thumbRef,
-                    thumbDataUrl: reference.thumbDataUrl,
-                    thumbUrl: reference.thumbUrl,
-                  }
-                : undefined,
+            references: references.length ? references : undefined,
           }
         }
 
@@ -725,7 +774,11 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
         const sorted = sortWorkspaceRecords(workspaceRecords)
         setWorkspaces(sorted)
         const known = new Set(workspaceRecords.map((item) => item.remoteId))
-        const visibleRecords = sorted.filter((item) => !item.archived)
+        const localIdByRemote = new Map(workspaceRecords.map((item) => [item.remoteId, item.id]))
+        const visibleRecords = visibleWorkspaceRecords(
+          sorted,
+          docs.map((doc) => localIdByRemote.get(doc.workspaceId) ?? doc.workspaceId),
+        )
         const stored = readLastWorkspace(targetUserId)
         const activeId =
           visibleRecords.find((item) => item.id === stored)?.id ??
@@ -828,13 +881,16 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
       const known = new Set(records.map((item) => item.remoteId))
       const sorted = sortWorkspaceRecords(records)
       setWorkspaces(sorted)
-      const currentWorkspace = sorted.find(
-        (item) => item.id === activeWorkspaceIdRef.current && !item.archived,
+      const localIdByRemote = new Map(records.map((item) => [item.remoteId, item.id]))
+      const visibleRecords = visibleWorkspaceRecords(
+        sorted,
+        docs.map((doc) => localIdByRemote.get(doc.workspaceId) ?? doc.workspaceId),
       )
+      const currentWorkspace = visibleRecords.find((item) => item.id === activeWorkspaceIdRef.current)
       if (!currentWorkspace) {
         const next =
+          visibleRecords[0] ??
           sorted.find((item) => item.isDefault && !item.archived) ??
-          sorted.find((item) => !item.archived) ??
           null
         setActiveWorkspaceId(next?.id ?? null)
         writeLastWorkspace(targetUserId, next?.id ?? null)
@@ -1218,16 +1274,27 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
           text: message.text,
           time: message.time,
         }
-        if (message.reference) {
+        const references = referencesOfMessage(message)
+        if (references.length === 1) {
+          const source = references[0]!
           const reference: NonNullable<WorkspaceUserMessageDoc['reference']> = {
-            alt: message.reference.alt,
-            label: message.reference.label,
-            note: message.reference.note,
+            alt: source.alt,
+            label: source.label,
+            note: source.note,
           }
-          if (message.reference.thumbRef) reference.thumbRef = message.reference.thumbRef
-          if (message.reference.thumbDataUrl) reference.thumbDataUrl = message.reference.thumbDataUrl
-          if (message.reference.thumbUrl) reference.thumbUrl = message.reference.thumbUrl
+          if (source.thumbRef) reference.thumbRef = source.thumbRef
+          if (source.thumbDataUrl) reference.thumbDataUrl = source.thumbDataUrl
+          if (source.thumbUrl) reference.thumbUrl = source.thumbUrl
           doc.reference = reference
+        } else if (references.length > 1) {
+          doc.references = references.map((source) => ({
+            alt: source.alt,
+            label: source.label,
+            note: source.note,
+            ...(source.thumbRef ? { thumbRef: source.thumbRef } : {}),
+            ...(source.thumbDataUrl ? { thumbDataUrl: source.thumbDataUrl } : {}),
+            ...(source.thumbUrl ? { thumbUrl: source.thumbUrl } : {}),
+          }))
         }
         return doc
       }
@@ -1326,7 +1393,10 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
       return error instanceof Error && error.message ? error.message : t('workspace.errors.generic')
     }
 
-    async function createReference(file: WorkspaceFileSource): Promise<WorkspaceReference> {
+    async function createReference(
+      file: WorkspaceFileSource,
+      label = 'REFERENCE',
+    ): Promise<WorkspaceReference> {
       const src = file instanceof Blob ? URL.createObjectURL(file) : ''
       if (src) objectUrlsRef.current.add(src)
       const thumbDataUrl = file instanceof Blob ? await createImageThumbnail(file) : ''
@@ -1343,11 +1413,19 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
       return {
         src,
         alt: t('workspace.reference.alt'),
-        label: 'REFERENCE',
+        label,
         note: file.name,
         thumbRef,
         thumbDataUrl: inline,
       }
+    }
+
+    async function createReferences(files: WorkspaceFileSource[]): Promise<WorkspaceReference[]> {
+      return Promise.all(
+        files.map((file, index) =>
+          createReference(file, files.length > 1 ? `REFERENCE ${index + 1}` : 'REFERENCE'),
+        ),
+      )
     }
 
     function stageScroller(): HTMLElement | null {
@@ -1473,9 +1551,12 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
       for (const message of sessionMessagesRef.current.get(session.id) ?? []) {
         if (message.kind === 'generation') {
           requestsRef.current.delete(message.id)
-        } else if (message.reference?.src && objectUrlsRef.current.has(message.reference.src)) {
-          URL.revokeObjectURL(message.reference.src)
-          objectUrlsRef.current.delete(message.reference.src)
+        } else {
+          for (const reference of referencesOfMessage(message)) {
+            if (!reference.src || !objectUrlsRef.current.has(reference.src)) continue
+            URL.revokeObjectURL(reference.src)
+            objectUrlsRef.current.delete(reference.src)
+          }
         }
       }
       sessionMessagesRef.current.delete(session.id)
@@ -1729,16 +1810,20 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
       const records = sortWorkspaceRecords(await listWorkspaces(userIdRef.current, true))
       if (disposedRef.current) return
       setWorkspaces(records)
+      const visibleRecords = visibleWorkspaceRecords(
+        records,
+        sessionsRef.current.map((session) => session.workspaceId),
+      )
       const preferred = preferredId
-        ? records.find((item) => item.id === preferredId && !item.archived)
+        ? visibleRecords.find((item) => item.id === preferredId)
         : undefined
-      const current = records.find((item) => item.id === activeWorkspaceIdRef.current)
+      const current = visibleRecords.find((item) => item.id === activeWorkspaceIdRef.current)
       if (preferred) {
         setActiveWorkspaceId(preferred.id)
-      } else if (!current || current.archived) {
+      } else if (!current) {
         const next =
-          records.find((item) => item.isDefault && !item.archived) ??
-          records.find((item) => !item.archived)
+          visibleRecords[0] ??
+          records.find((item) => item.isDefault && !item.archived)
         setActiveWorkspaceId(next?.id ?? null)
       }
       writeLastWorkspace(userIdRef.current, activeWorkspaceIdRef.current)
@@ -1871,7 +1956,12 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
         return
       }
       if (!request.prompt.trim()) return
-      if (request.mode === 'edit' && !request.reference) {
+      const referenceFiles = request.references?.length
+        ? request.references
+        : request.reference
+          ? [request.reference]
+          : []
+      if (request.mode === 'edit' && referenceFiles.length === 0) {
         showToast(t('workspace.toasts.editNeedsReference'))
         return
       }
@@ -1947,7 +2037,7 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
           imageRatios,
         }
         const now = timeLabel()
-        const reference = request.reference ? await createReference(request.reference) : undefined
+        const references = referenceFiles.length ? await createReferences(referenceFiles) : undefined
         if (disposedRef.current || controller.signal.aborted) return
         const thread = sessionMessagesRef.current.get(session.id) ?? messagesRef.current
 
@@ -1957,7 +2047,7 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
             id: createId(),
             text: request.prompt,
             time: now,
-            reference,
+            references: references?.length ? references : undefined,
           })
           if (isCurrent()) {
             setPrompt('')
@@ -2013,7 +2103,11 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
             ...(request.seed ? { seed: request.seed } : {}),
             ...(Number(request.steps) > 0 ? { steps: Number(request.steps) } : {}),
             ...(Number(request.cfg) > 0 ? { cfg: Number(request.cfg) } : {}),
-            ...(request.reference ? { reference: await toHarnessReference(request.reference) } : {}),
+            ...(request.references?.length
+              ? { references: await Promise.all(request.references.map(toHarnessReference)) }
+              : request.reference
+                ? { reference: await toHarnessReference(request.reference) }
+                : {}),
             ...(request.customParams ? { params: request.customParams } : {}),
             ...(request.stagePrompts ? { stagePrompts: request.stagePrompts } : {}),
             ...(request.stageSampling ? { stageSampling: request.stageSampling } : {}),
@@ -2187,7 +2281,7 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
         showToast(t('workspace.toasts.paramsReleased'))
         return
       }
-      if (request.mode === 'edit' && !request.reference) {
+      if (request.mode === 'edit' && !request.references?.length && !request.reference) {
         showToast(t('workspace.toasts.regenerateNeedsReference'))
         return
       }
@@ -2387,7 +2481,7 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
         sidebar={
           <WorkspaceRail
             ref={railRef}
-            workspaces={workspaces}
+            workspaces={railWorkspaces}
             activeWorkspaceId={activeWorkspaceId}
             sessions={sessions}
             activeId={activeSessionId}

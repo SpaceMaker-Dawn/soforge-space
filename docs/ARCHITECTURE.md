@@ -1,6 +1,6 @@
 # SoForge Harness 现行架构
 
-> 本文描述 checkout 的**当前真实状态**（2026-11-29，1072 架构加固后）。
+> 本文描述 checkout 的**当前真实状态**（2026-12-01，1070/1078 智能体域扩展后）。
 > 历史需求五件套（1063–1068）与架构规划（ARC-06/07/08）已从工作区清理，按提交 `ceb3edb` 及其后各提交在 git 历史中可回溯。
 
 ## 分层总览
@@ -17,7 +17,7 @@
 ```
 形态层    apps/desktop（Electron UI + 产品装配）；未来 apps/web|cli|mobile 只自带 UI 交互层与适配装配
 客户端核心 core/        领域(domain) 端口(ports) 应用服务(application) 云端 BFF(api) 协议数据层(workspace) 词表(types)
-宿主层    host/src/main  内核装配(harness-kernel-host/plugins/bindings) 系统绑定 bindings/ipc/*(60 handler)
+宿主层    host/src/main  内核装配(harness-kernel-host/plugins/bindings) 系统绑定 bindings/ipc/*(63 handler)
 协议栈    packages/harness-{core,protocol,runtime,domain,llm}  packages/react-ui
 ```
 
@@ -27,16 +27,18 @@
 全部产品能力以插件形式装配，注册走 `ctx.effect`/`ctx.on`，卸载自动撤销；依赖用 `inject` 声明，
 未就绪保持 `PENDING`，提供方消失时依赖方自动卸载、恢复后重载。
 
-- **插件清单（18 个实现 / 23 个编译期 id，1070 起）**：`store-workspace-db`、`auth-bridge`、`audit-jsonl`、
+- **插件清单（22 个实现 / 27 个编译期 id，1078 起）**：`store-workspace-db`、`auth-bridge`、`audit-jsonl`、
   `confirm-native`、`llm-gateway`、`comfy-gateway`、`engine-comfyui`、`tool-registry`、`skill-registry`、
   `skill-provider-builtin`、`skill-provider-custom`、`runtime-core`、`tool-comfy-image`、`agent-runtime`、
-  `agent-ip-character`、`transport-mcp`、`transport-ipc`、`dev-hmr`（仅未打包装配）。
+  `agent-ip-character`、`agent-scene`、`agent-monster`、`agent-weapon`、`agent-vehicle`、`transport-mcp`、
+  `transport-ipc`、`dev-hmr`（仅未打包装配）。桌面 profile 21 个、dev profile 22 个。
   已声明未实现：`tool-llm-text`、`skill-provider-extension`、`policy-approval/quota/egress`
   （归属策略批次）。
-- **根服务（12）**：`store`、`auth`、`audit`、`confirm`、`skills`、`tools`、`harness`、`llm`、`comfy`、`engine`、
-  `mcp`、`agents`（1070：智能体注册表 + 计划执行器，落位 `packages/harness-agent`；预设插件样例
-  `packages/harness-agent-ip-character`；隔离不变量——执行面经封闭 `AgentGateway` 访问宿主能力，
-  单测断言无 llm/comfy/store/secrets 句柄）。
+- **根服务（13）**：`store`、`auth`、`audit`、`confirm`、`skills`、`tools`、`harness`、`llm`、`models`、`comfy`、`engine`、
+  `mcp`、`agents`（1070：智能体注册表 + 计划执行器，落位 `packages/harness-agent`；预设插件
+  `packages/harness-agent-ip-character`（IP 角色创作）与 1078 新增的 `agent-scene`/`agent-monster`/`agent-weapon`/
+  `agent-vehicle`（内容资产 `packages/harness-agent-visual`，四预设统一五步计划、技能步骤受 `skillScope`（`t2i`/`edit`）约束并由执行器强制校验、提示词由 LLM 优化并与 1079 预设提示词注入协同；执行面经封闭 `AgentGateway` 访问宿主能力，单测断言无 llm/comfy/store/secrets 句柄）。
+  `KernelHostStatus.services` 布尔投影仍为 12 项——`models` 未进状态位，经内核根上下文 `ctx.models` 提供）。
 - **重载**：`reloadPlugin(id)` / `disposePlugin(id)`——内核 Promise 队列串行化 dispose/reload/stop，卸载触发
   cordis 原生依赖级联（依赖方自动 PENDING→重提供自动 ACTIVE）；停止后不得重载复活；
   宿主 `status()` 每次按 Fiber 与服务事实重算，运行中关键依赖 PENDING 报 degraded，启动时 fail closed。
@@ -51,7 +53,7 @@
   （冒烟断言：插件全 ACTIVE、退出无残留）。
 - **共享契约独立**：宿主只从 `harness-protocol` 消费 IPC/DTO/配置/引擎类型，工作区词表从
   `harness-domain` 消费；不反向依赖 `apps/desktop` 或 `core/`。
-- **IPC 投影**：60 个 handler 按域拆在 `bindings/ipc/*`，由 `transport-ipc` 插件在 effect 内注册、
+- **IPC 投影**：63 个 handler 按域拆在 `bindings/ipc/*`，由 `transport-ipc` 插件在 effect 内注册、
   卸载即逐个 `removeHandler`；重复 channel 拒绝覆盖，部分注册失败整体回滚。信封统一
   `{ok,data}/{ok:false,error:{code,message}}`，`HarnessToolError`/`AgentError` 的协议错误码原样保留。
   每次 invoke 建立请求级 AbortSignal，
@@ -87,10 +89,10 @@
 ## 门禁
 
 ```bash
-npm run typecheck            # 9 workspace
+npm run typecheck            # 10 workspace
 npm test                     # desktop/host/core/react-ui 四棵测试树
 npm run build                # 各 workspace 构建
-npm run smoke:desktop        # 桌面冒烟：dev profile 18 插件 ACTIVE（生产 desktop 17）、窗口加载、退出无残留
+npm run smoke:desktop        # 桌面冒烟：dev profile 22 插件 ACTIVE（生产 desktop 21）、窗口加载、退出无残留
 node scripts/check-package-boundaries.mjs   # 分层门禁（判据 1–5）
 node scripts/contract-snapshot.mjs          # MCP 契约快照比对（默认；--write 显式覆写基线）
 ```

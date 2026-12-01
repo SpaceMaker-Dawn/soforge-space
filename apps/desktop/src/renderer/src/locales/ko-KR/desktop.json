@@ -221,7 +221,8 @@
       "shortcuts": "단축키",
       "about": "정보",
       "plugins": "확장 기능",
-      "agents": "에이전트 관리"
+      "agents": "에이전트 관리",
+      "prompts": "프리셋 프롬프트"
     },
     "plugins": {
       "aria": "확장 기능",
@@ -726,6 +727,60 @@
       "enabled": "활성화됨",
       "disabled": "비활성화됨",
       "note": "비활성화된 에이전트는 새 실행을 시작할 수 없으며 변경 즉시 적용됩니다."
+    },
+    "promptPresets": {
+      "aria": "프리셋 프롬프트 관리",
+      "eyebrow": "PROMPT PRESETS",
+      "title": "프리셋 프롬프트",
+      "desc": "캐릭터, 의상, 스타일 프롬프트 조각을 관리합니다. 에이전트가 트리거를 찾아 워크플로에 자동으로 채웁니다.",
+      "add": "프리셋 추가",
+      "searchAria": "프리셋 프롬프트 검색",
+      "searchPlaceholder": "이름, 트리거 또는 내용 검색",
+      "listGroup": "프롬프트 조각",
+      "empty": "일치하는 프리셋이 없습니다",
+      "loginRequired": "프리셋을 관리하려면 로그인하세요",
+      "listNote": "내장 조각은 이전 캐릭터 시트 워크플로에서 추출되었습니다. 편집하거나 비활성화할 수 있지만 삭제할 수 없습니다.",
+      "editorDesc": "트리거가 일치하면 조각이 에이전트 워크플로 프롬프트에 그대로 추가됩니다.",
+      "enabled": "프리셋 활성화",
+      "category": "분류",
+      "triggers": "트리거",
+      "triggersPlaceholder": "예: 성인 여성 캐릭터, 국만 체형",
+      "triggersHint": "쉼표 또는 줄바꿈으로 구분합니다. 일치 시 공백과 대소문자를 무시합니다.",
+      "rulesTitle": "일치 규칙",
+      "rulesMono": "MATCH RULES",
+      "promptTitle": "프롬프트 조각",
+      "promptMono": "PROMPT FRAGMENTS",
+      "positive": "긍정 프리셋 프롬프트",
+      "positivePlaceholder": "워크플로에 직접 채울 프롬프트",
+      "negative": "부정 프리셋 프롬프트(선택)",
+      "negativePlaceholder": "선택: 일치 시 워크플로 부정 프롬프트에 추가",
+      "promptHint": "여러 개가 일치하면 목록 순서대로 빈 줄로 연결하고, 부정 조각은 쉼표로 연결합니다.",
+      "name": "프리셋 이름",
+      "namePlaceholder": "예: 고풍 한푸",
+      "builtin": "내장",
+      "custom": "사용자 지정",
+      "delete": "프리셋 삭제",
+      "deleteConfirm": "프리셋 \"{{name}}\"을(를) 삭제할까요?",
+      "deleted": "프리셋이 삭제되었습니다",
+      "deleteFailed": "프리셋 삭제에 실패했습니다",
+      "reset": "기본값 복원",
+      "resetConfirm": "모든 기본 프리셋을 복원할까요? 현재 편집 내용이 사라집니다.",
+      "resetDone": "기본 프리셋이 복원되었습니다",
+      "save": "저장",
+      "saved": "프리셋이 저장되었습니다",
+      "saveFailed": "프리셋 저장에 실패했습니다",
+      "discard": "변경 버리기",
+      "unsaved": "저장되지 않은 변경 사항",
+      "savedHint": "저장됨",
+      "nameRequired": "프리셋 이름을 입력하세요",
+      "triggersRequired": "트리거를 하나 이상 입력하세요",
+      "promptRequired": "긍정 프리셋 프롬프트를 입력하세요",
+      "categories": {
+        "character": "캐릭터 / 체형",
+        "clothing": "의상",
+        "style": "스타일",
+        "other": "기타"
+      }
     }
   },
   "upload": {
@@ -834,7 +889,8 @@
   "agents": {
     "modal": {
       "title": "에이전트 실행",
-      "descFallback": "입력 방식을 선택하고 실행하세요"
+      "descFallback": "입력 방식을 선택하고 실행하세요",
+      "agentLabel": "에이전트 선택"
     },
     "action": {
       "run": "실행",
@@ -847,7 +903,8 @@
     },
     "input": {
       "chapterPlaceholder": "소설 챕터 본문을 붙여넣거나 업로드…",
-      "instructionPlaceholder": "창작 지시 (예: 사이버펑크 세계의 의체 소녀 검사)"
+      "instructionPlaceholder": "창작 지시 (예: 사이버펑크 세계의 의체 소녀 검사)",
+      "presetHint": "일치한 프리셋 프롬프트"
     },
     "error": {
       "noAgent": "사용 가능한 에이전트가 없습니다",
@@ -876,7 +933,7 @@
       "awaiting-confirmation": "확인 대기"
     },
     "result": {
-      "characterTitle": "캐릭터 프로필",
+      "structuredTitle": "구조화 정보",
       "imageAlt": "생성 이미지"
     },
     "history": {
@@ -890,7 +947,13 @@
       "basicInfo": "기본 정보",
       "weapons": "무기",
       "backstory": "배경 이야기",
-      "worldview": "세계관"
+      "worldview": "세계관",
+      "type": "유형",
+      "features": "핵심 특징",
+      "environment": "환경",
+      "abilities": "능력",
+      "background": "배경",
+      "designNotes": "설정 메모"
     }
   }
 }

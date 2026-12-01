@@ -59,6 +59,7 @@ class FakeComfy implements HarnessComfyGateway {
 }
 
 const runtimes: HarnessRuntime[] = []
+const PNG_BASE64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Y9Z1xkAAAAASUVORK5CYII='
 
 function setup(options: { confirm?: () => Promise<boolean>; comfy?: FakeComfy; auditFailure?: boolean } = {}) {
   let userId: string | null = 'user-1'
@@ -161,6 +162,42 @@ describe('HarnessRuntime', () => {
       skillId: 't2i',
       confirmation: 'allowed',
     }))
+  })
+
+  it('uploads every reference and queues the multi-reference edit workflow', async () => {
+    const { runtime, comfy } = setup()
+    const reference = {
+      name: 'reference.png',
+      mimeType: 'image/png',
+      dataBase64: PNG_BASE64,
+    }
+    const queued = await runtime.invoke({
+      skillId: 'edit',
+      prompt: 'compose four references',
+      references: [
+        reference,
+        { ...reference, name: 'reference-2.png' },
+        { ...reference, name: 'reference-3.png' },
+        { ...reference, name: 'reference-4.png' },
+      ],
+    }, context())
+    await waitForStatus(runtime, queued.runId, 'succeeded')
+
+    expect(comfy.uploadCalls).toHaveLength(4)
+    const workflow = comfy.queueCalls[0]!.workflow as Record<
+      string,
+      { inputs: Record<string, unknown> }
+    >
+    expect(workflow['470']!.inputs.image).toBe('uploaded.png')
+    expect(workflow['572']!.inputs.image).toBe('uploaded.png')
+    expect(workflow['573']!.inputs.image).toBe('uploaded.png')
+    expect(workflow['574']!.inputs.image).toBe('uploaded.png')
+    expect(workflow['459:474']!.inputs).toMatchObject({
+      'images.image_1': ['470', 0],
+      'images.image_9': ['572', 0],
+      'images.image_12': ['573', 0],
+      'images.image_10': ['574', 0],
+    })
   })
 
   it('aborts a pending native confirmation and releases the reserved slot', async () => {

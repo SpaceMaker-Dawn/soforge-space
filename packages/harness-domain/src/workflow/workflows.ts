@@ -72,7 +72,7 @@ export interface WorkflowMeta {
 
 export interface PreparedWorkflow {
   meta: WorkflowMeta
-  build: (referenceName?: string, runId?: string) => ComfyWorkflow
+  build: (referenceNames?: string[], runId?: string) => ComfyWorkflow
 }
 
 const templates: Record<WorkspaceModeId, ComfyWorkflow> = {
@@ -184,7 +184,54 @@ export function archiveSamplingDefaults(): Record<ArchiveStage, SkillSamplingDef
 // 单段内置技能的采样器与空 Latent：分辨率与采样参数写在这两个节点上。
 const singleStageNodes: Record<'t2i' | 'edit', { sampler: string; latent: string }> = {
   t2i: { sampler: '459:458', latent: '459:456' },
-  edit: { sampler: '573:458', latent: '573:456' },
+  edit: { sampler: '459:458', latent: '459:456' },
+}
+
+const EDIT_TEXT_ENCODER_NODE = '459:474'
+const EDIT_IMAGE_BATCH_NODE = '459:485'
+
+interface EditReferenceSlot {
+  nodeId: string
+  textInputKey: string
+  batchInputKey: string
+}
+
+/** 桌面版 qwen_image_2_1_edit.json 中四个 LoadImage 与动态图片输入的对应关系。 */
+const editReferenceSlots: readonly EditReferenceSlot[] = [
+  { nodeId: '470', textInputKey: 'images.image_1', batchInputKey: 'images.image0' },
+  // 按 BatchImagesNode 的 image0..image3 顺序排列，少于四张时仍保留连续槽位。
+  { nodeId: '574', textInputKey: 'images.image_10', batchInputKey: 'images.image1' },
+  { nodeId: '573', textInputKey: 'images.image_12', batchInputKey: 'images.image2' },
+  { nodeId: '572', textInputKey: 'images.image_9', batchInputKey: 'images.image3' },
+]
+
+/**
+ * 将上传后的 ComfyUI 图片名写入多参考图工作流。
+ * 少于四个输入时移除未使用的 LoadImage 节点和动态图片槽位，保留单参考图兼容性。
+ */
+function applyEditReferenceImages(workflow: ComfyWorkflow, referenceNames: string[]) {
+  if (referenceNames.length === 0) {
+    throw new WorkflowPlanningError('workspace.errors.missingReference', undefined, '缺失参考图')
+  }
+  if (referenceNames.length > editReferenceSlots.length) {
+    throw new WorkflowPlanningError(
+      'workspace.errors.tooManyReferences',
+      { max: editReferenceSlots.length },
+      `参考图最多 ${editReferenceSlots.length} 张`,
+    )
+  }
+  const textInputs = getNode(workflow, EDIT_TEXT_ENCODER_NODE).inputs
+  const batchInputs = getNode(workflow, EDIT_IMAGE_BATCH_NODE).inputs
+  for (const [index, slot] of editReferenceSlots.entries()) {
+    const name = referenceNames[index]
+    if (!name) {
+      delete workflow[slot.nodeId]
+      delete textInputs[slot.textInputKey]
+      delete batchInputs[slot.batchInputKey]
+      continue
+    }
+    setInput(workflow, slot.nodeId, 'image', name)
+  }
 }
 
 /** 文生图 / 参考图编辑的默认采样参数（与角色档案同一形状，设置页共用一套控件） */
@@ -369,7 +416,7 @@ function resolveCustomMeta(request: GenerationRequest, skill: CustomSkillRecord)
 function buildCustomGraph(
   request: GenerationRequest,
   skill: CustomSkillRecord,
-  referenceName?: string,
+  referenceNames: string[] = [],
 ): ComfyWorkflow {
   const workflow = JSON.parse(JSON.stringify(skill.workflow)) as ComfyWorkflow
   const { analysis } = skill
@@ -404,6 +451,7 @@ function buildCustomGraph(
     else if (field.kind === 'image' && typeof value === 'string' && value) node.inputs[field.inputKey] = value
   }
 
+  const referenceName = referenceNames[0]
   if (referenceName && analysis.imageInputId && workflow[analysis.imageInputId]) {
     workflow[analysis.imageInputId]!.inputs.image = referenceName
   }
@@ -473,7 +521,7 @@ function resolveMeta(request: GenerationRequest): WorkflowMeta {
   const count = clampCount(request.count, config.defaultCount)
   const steps = Math.round(clampNumber(request.steps, Number.parseFloat(config.defaultSteps) || 40, 1, 150))
   const cfg = String(clampNumber(request.cfg, Number.parseFloat(config.defaultCfg) || 5, 0, 30))
-  const samplerNode = request.mode === 'edit' ? '573:458' : '459:458'
+  const samplerNode = '459:458'
   const labels: WorkspaceImageLabel[] = Array.from({ length: count }, (_, index) => ({
     kind: 'mode',
     mode: request.mode,
@@ -495,7 +543,7 @@ function resolveMeta(request: GenerationRequest): WorkflowMeta {
     ratio: fixedSize ? `${fixedSize.width}:${fixedSize.height}` : ratio.ratio,
     ratioCss: imageRatioCss,
     resolution: fixedSize ? `${fixedSize.width} × ${fixedSize.height}` : ratio.res,
-    outputNodes: request.mode === 'edit' ? ['574'] : ['461'],
+    outputNodes: ['461'],
     progressNodes: { [samplerNode]: [0, 100] },
     progressLabels: { [samplerNode]: 'generate' },
     labels,
@@ -503,7 +551,7 @@ function resolveMeta(request: GenerationRequest): WorkflowMeta {
   }
 }
 
-function buildGraph(request: GenerationRequest, meta: WorkflowMeta, referenceName?: string) {
+function buildGraph(request: GenerationRequest, meta: WorkflowMeta, referenceNames: string[] = []) {
   if (request.mode === 't2i') {
     const workflow = cloneWorkflow('t2i')
     setInput(workflow, '459:474', 'switch', false)
@@ -519,18 +567,20 @@ function buildGraph(request: GenerationRequest, meta: WorkflowMeta, referenceNam
   }
 
   if (request.mode === 'edit') {
-    if (!referenceName) throw new WorkflowPlanningError('workspace.errors.missingReference', undefined, '缺少参考图')
     const workflow = cloneWorkflow('edit')
-    setInput(workflow, '572', 'image', referenceName)
-    setInput(workflow, '573:484', 'switch', false)
-    setInput(workflow, '573:484', 'on_false', request.prompt)
-    setInput(workflow, '575', 'aspect_ratio', ratioOption(request).aspect)
-    setInput(workflow, '573:456', 'batch_size', meta.count)
-    setInput(workflow, '573:458', 'seed', meta.seed)
-    setInput(workflow, '573:458', 'steps', meta.steps)
-    setInput(workflow, '573:458', 'cfg', Number(meta.cfg))
+    applyEditReferenceImages(workflow, referenceNames)
+    setInput(workflow, '459:484', 'switch', false)
+    setInput(workflow, '459:484', 'on_false', request.prompt)
+    // 新模板没有 ResolutionSelector，仍让输入框比例生效；技能配置可在后面覆盖像素尺寸。
+    const size = resolutionSize(ratioOption(request).ratio)
+    setInput(workflow, '459:456', 'width', size.width)
+    setInput(workflow, '459:456', 'height', size.height)
+    setInput(workflow, '459:456', 'batch_size', meta.count)
+    setInput(workflow, '459:458', 'seed', meta.seed)
+    setInput(workflow, '459:458', 'steps', meta.steps)
+    setInput(workflow, '459:458', 'cfg', Number(meta.cfg))
     applySingleStageConfig(workflow, 'edit', request.skillConfig)
-    appendNegative(workflow, '573:474', request.negative)
+    appendNegative(workflow, '459:474', request.negative)
     return workflow
   }
 
@@ -563,8 +613,8 @@ export function prepareWorkflow(
       const meta = resolveCustomMeta(request, skill)
       return {
         meta,
-        build: (referenceName, runId) => withLocalizedErrors(() => {
-          const workflow = buildCustomGraph(request, skill, referenceName)
+        build: (referenceNames, runId) => withLocalizedErrors(() => {
+          const workflow = buildCustomGraph(request, skill, referenceNames)
           if (runId) {
             for (const nodeId of skill.analysis.samplerNodes) {
               const node = workflow[nodeId]
@@ -579,8 +629,8 @@ export function prepareWorkflow(
     const meta = resolveMeta(request)
     return {
       meta,
-      build: (referenceName, runId) => withLocalizedErrors(() => {
-        const workflow = buildGraph(request, meta, referenceName)
+      build: (referenceNames, runId) => withLocalizedErrors(() => {
+        const workflow = buildGraph(request, meta, referenceNames)
         if (runId) {
           // ComfyUI 以节点输入签名做执行缓存，参数完全相同时会直接复用上次结果（表现为瞬间完成）；
           // 给采样节点挂一个执行期会被忽略的输入即可改变签名，让相同参数真正重跑采样。

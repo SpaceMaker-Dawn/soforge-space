@@ -1001,13 +1001,17 @@ body.rail-resizing {
   font-size: var(--ws-body-font-size, 13px);
   line-height: 1.9;
 }
+.ws-page .msg-refs {
+  display: grid;
+  gap: 8px;
+  margin-top: 11px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--line-soft);
+}
 .ws-page .msg-ref {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin-top: 11px;
-  padding-top: 10px;
-  border-top: 1px dashed var(--line-soft);
 }
 .ws-page .msg-ref-thumb {
   width: 46px;
@@ -1646,12 +1650,16 @@ body.rail-resizing {
 .ws-page .composer.is-shake {
   animation: ws-shake 0.38s ease;
 }
+.ws-page .attach-list {
+  display: grid;
+  gap: 7px;
+  margin-bottom: 9px;
+}
 .ws-page .attach-row {
   display: flex;
   align-items: center;
   gap: 9px;
-  margin-bottom: 9px;
-  padding-bottom: 9px;
+  padding-bottom: 7px;
   border-bottom: 1px dashed var(--line-soft);
 }
 .ws-page .attach-thumb {

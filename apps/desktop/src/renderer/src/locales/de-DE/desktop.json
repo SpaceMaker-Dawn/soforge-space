@@ -221,7 +221,8 @@
       "shortcuts": "Tastenkürzel",
       "about": "Über",
       "plugins": "Erweiterungen",
-      "agents": "Agenten"
+      "agents": "Agenten",
+      "prompts": "Prompt-Presets"
     },
     "plugins": {
       "aria": "Erweiterungen",
@@ -726,6 +727,60 @@
       "enabled": "Aktiviert",
       "disabled": "Deaktiviert",
       "note": "Deaktivierte Agenten können keine neuen Läufe starten; Änderungen wirken sofort."
+    },
+    "promptPresets": {
+      "aria": "Prompt-Preset-Verwaltung",
+      "eyebrow": "PROMPT PRESETS",
+      "title": "Prompt-Presets",
+      "desc": "Verwalte wiederverwendbare Fragmente für Figur, Kleidung und Stil. Agenten erkennen Auslöser und setzen sie in Workflows ein.",
+      "add": "Preset hinzufügen",
+      "searchAria": "Prompt-Presets durchsuchen",
+      "searchPlaceholder": "Name, Auslöser oder Inhalt suchen",
+      "listGroup": "Prompt-Fragmente",
+      "empty": "Keine passenden Prompt-Presets",
+      "loginRequired": "Melde dich an, um Prompt-Presets zu verwalten",
+      "listNote": "Integrierte Fragmente stammen aus dem früheren Character-Sheet-Workflow. Sie können bearbeitet oder deaktiviert, aber nicht gelöscht werden.",
+      "editorDesc": "Wenn ein Auslöser passt, wird das Fragment unverändert in den Agent-Workflow-Prompt eingefügt.",
+      "enabled": "Preset aktivieren",
+      "category": "Kategorie",
+      "triggers": "Auslöser",
+      "triggersPlaceholder": "z. B. erwachsene weibliche Figur, Manhua-Figur",
+      "triggersHint": "Mit Kommas oder Zeilenumbrüchen trennen. Beim Abgleich werden Leerzeichen und Groß-/Kleinschreibung ignoriert.",
+      "rulesTitle": "Abgleichregeln",
+      "rulesMono": "MATCH RULES",
+      "promptTitle": "Prompt-Fragmente",
+      "promptMono": "PROMPT FRAGMENTS",
+      "positive": "Positiver Preset-Prompt",
+      "positivePlaceholder": "Prompt-Text, der direkt in den Workflow eingefügt wird",
+      "negative": "Negativer Preset-Prompt (optional)",
+      "negativePlaceholder": "Optional: wird bei Treffer an den negativen Workflow-Prompt angehängt",
+      "promptHint": "Mehrere Treffer werden in Listenreihenfolge mit Leerzeilen verbunden; negative Fragmente mit Kommas.",
+      "name": "Preset-Name",
+      "namePlaceholder": "z. B. antike Hanfu",
+      "builtin": "Integriert",
+      "custom": "Benutzerdefiniert",
+      "delete": "Preset löschen",
+      "deleted": "Preset gelöscht",
+      "deleteFailed": "Preset konnte nicht gelöscht werden",
+      "reset": "Standard wiederherstellen",
+      "resetConfirm": "Alle Standard-Presets wiederherstellen? Aktuelle Änderungen gehen verloren.",
+      "resetDone": "Standard-Presets wiederhergestellt",
+      "deleteConfirm": "Preset \"{{name}}\" löschen?",
+      "save": "Speichern",
+      "saved": "Preset gespeichert",
+      "saveFailed": "Preset konnte nicht gespeichert werden",
+      "discard": "Änderungen verwerfen",
+      "unsaved": "Ungespeicherte Änderungen",
+      "savedHint": "Gespeichert",
+      "nameRequired": "Preset-Namen eingeben",
+      "triggersRequired": "Mindestens einen Auslöser eingeben",
+      "promptRequired": "Positiven Preset-Prompt eingeben",
+      "categories": {
+        "character": "Figur / Körperbau",
+        "clothing": "Kleidung",
+        "style": "Stil",
+        "other": "Sonstiges"
+      }
     }
   },
   "upload": {
@@ -834,7 +889,8 @@
   "agents": {
     "modal": {
       "title": "Agentenlauf",
-      "descFallback": "Eingabeform wählen und Lauf starten"
+      "descFallback": "Eingabeform wählen und Lauf starten",
+      "agentLabel": "Agent auswählen"
     },
     "action": {
       "run": "Lauf starten",
@@ -847,7 +903,8 @@
     },
     "input": {
       "chapterPlaceholder": "Romankapitel einfügen oder hochladen…",
-      "instructionPlaceholder": "Gestaltungsauftrag (z. B. Cyberpunk-Welt, Cyborg-Schwertkämpferin)"
+      "instructionPlaceholder": "Gestaltungsauftrag (z. B. Cyberpunk-Welt, Cyborg-Schwertkämpferin)",
+      "presetHint": "Passende Prompt-Presets"
     },
     "error": {
       "noAgent": "Kein Agent verfügbar",
@@ -876,7 +933,7 @@
       "awaiting-confirmation": "Warte auf Bestätigung"
     },
     "result": {
-      "characterTitle": "Charakterprofil",
+      "structuredTitle": "Strukturierte Informationen",
       "imageAlt": "Generiertes Bild"
     },
     "history": {
@@ -890,7 +947,13 @@
       "basicInfo": "Basisdaten",
       "weapons": "Waffen",
       "backstory": "Vorgeschichte",
-      "worldview": "Weltsicht"
+      "worldview": "Weltsicht",
+      "type": "Typ",
+      "features": "Hauptmerkmale",
+      "environment": "Umgebung",
+      "abilities": "Fähigkeiten",
+      "background": "Hintergrund",
+      "designNotes": "Designhinweise"
     }
   }
 }

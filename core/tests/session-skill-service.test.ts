@@ -110,7 +110,7 @@ describe('技能服务', () => {
     expect(state.settings.t2i).toMatchObject({ enabled: false, prompt: 'p', negativePrompt: 'n' })
     expect(state.settings.edit.enabled).toBe(true)
     expect(state.customs.map((item) => item.skillId)).toEqual(['custom-1'])
-    expect(service.entries().map((entry) => entry.id)).toEqual(['t2i', 'edit', 'archive', 'custom-1'])
+    expect(service.entries().map((entry) => entry.id)).toEqual(['t2i', 'edit', 'custom-1'])
   })
 
   test('保存设置先更新状态再落库，自定义技能按更新时间排序', async () => {

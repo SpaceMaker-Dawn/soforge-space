@@ -15,7 +15,7 @@ import {
   type SkillParamField,
   type WorkspaceFileSource,
 } from '@spaceforge/harness-domain'
-import { archiveImageRatios, modeConfig, ratioOptionOf, ratioOptions } from '@spaceforge/harness-domain'
+import { archiveImageRatios, MAX_EDIT_REFERENCE_IMAGES, modeConfig, ratioOptionOf, ratioOptions } from '@spaceforge/harness-domain'
 import { archiveSamplingDefaults } from '@spaceforge/harness-domain'
 
 const MAX_REFERENCE_BYTES = 50 * 1024 * 1024
@@ -48,7 +48,7 @@ export interface HarnessInvocationPlan {
   skill: HarnessSkillDescriptor
   request: GenerationRequest
   customSkills: CustomSkillRecord[]
-  reference?: DecodedReference
+  references?: DecodedReference[]
 }
 
 /**
@@ -168,7 +168,7 @@ export class BuiltinSkillSource implements HarnessSkillSource {
     let seed: string
     let steps: number
     let cfg: number
-    let reference: DecodedReference | undefined
+    let references: DecodedReference[] = []
     let stagePrompts: GenerationRequest['stagePrompts']
     let stageSampling: GenerationRequest['stageSampling']
     let skillConfig: SkillGenerationConfig | undefined
@@ -176,7 +176,7 @@ export class BuiltinSkillSource implements HarnessSkillSource {
     if (skillId === 'archive') {
       if (args.count !== undefined && args.count !== 3) invalid('archive 的 count 固定为 3')
       if (args.ratio !== undefined) invalid('archive 不接受 ratio 参数')
-      if (args.reference !== undefined) invalid('archive 不接受参考图')
+      if (args.reference !== undefined || args.references !== undefined) invalid('archive 不接受参考图')
       count = 3
       ratio = ratioOptionOf('9:16')
       const saved = setting?.archive
@@ -230,8 +230,8 @@ export class BuiltinSkillSource implements HarnessSkillSource {
       cfg = numberOption(args.cfg ?? saved?.cfg, 'cfg', 0, 30) ?? Number(defaults.defaultCfg)
       skillConfig = { ...generationFields(saved), ...definedFields(args.skillConfig) }
       if (skillId === 'edit') {
-        reference = decodeReference(args.reference, true)
-      } else if (args.reference !== undefined) {
+        references = decodeReferences(args.reference, args.references, true)
+      } else if (args.reference !== undefined || args.references !== undefined) {
         invalid('文生图不接受参考图')
       }
     }
@@ -256,7 +256,9 @@ export class BuiltinSkillSource implements HarnessSkillSource {
       skill: this.builtinDescriptor(skillId),
       request,
       customSkills: [],
-      reference: reference ? { source: reference.source, bytes: reference.bytes } : undefined,
+      references: references.length
+        ? references.map((item) => ({ source: item.source, bytes: item.bytes }))
+        : undefined,
     }
   }
 }
@@ -324,6 +326,7 @@ export class CustomSkillSource implements HarnessSkillSource {
       }
       customParams[batchField.id] = count
     }
+    if (args.references !== undefined) invalid('该自定义技能暂不支持多参考图')
     if (args.reference !== undefined && !skill.analysis.imageInputId) invalid('该自定义技能不接受参考图')
     const reference = decodeReference(args.reference, Boolean(skill.analysis.imageInputId))
     const request: GenerationRequest = {
@@ -351,7 +354,7 @@ export class CustomSkillSource implements HarnessSkillSource {
       },
       request,
       customSkills: [skill],
-      reference: reference ? { source: reference.source, bytes: reference.bytes } : undefined,
+      references: reference ? [{ source: reference.source, bytes: reference.bytes }] : undefined,
     }
   }
 }
@@ -436,6 +439,25 @@ function validateCustomParam(field: SkillParamField, value: number | string | bo
   }
   if (typeof value !== 'string' || value.length > MAX_TEXT_LENGTH) invalid(`参数 ${field.id} 必须为不超过 100000 的字符串`)
   return value
+}
+
+function decodeReferences(
+  reference: HarnessInvokeArguments['reference'],
+  references: HarnessInvokeArguments['references'],
+  required: boolean,
+): DecodedReference[] {
+  if (reference !== undefined && references !== undefined) {
+    invalid('参考图请使用 reference 或 references 之一，不要同时传入')
+  }
+  const inputs = references ?? (reference ? [reference] : [])
+  if (!inputs.length) {
+    if (required) invalid('该技能需要参考图')
+    return []
+  }
+  if (inputs.length > MAX_EDIT_REFERENCE_IMAGES) {
+    invalid(`参考图最多 ${MAX_EDIT_REFERENCE_IMAGES} 张`)
+  }
+  return inputs.map((item) => decodeReference(item, true)!)
 }
 
 function decodeReference(

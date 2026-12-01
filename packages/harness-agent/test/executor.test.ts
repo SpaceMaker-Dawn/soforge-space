@@ -33,8 +33,15 @@ function makeGateway(options: {
   skillStatus?: string
   skillError?: string
   rejectSkill?: boolean
-} = {}): { gateway: AgentGateway; calls: { llm: string[]; skills: string[]; persisted: string[]; steps: string[] } } {
-  const calls = { llm: [] as string[], skills: [] as string[], persisted: [] as string[], steps: [] as string[] }
+} = {}): { gateway: AgentGateway; calls: { llm: string[]; skills: string[]; prompts: string[]; negatives: string[]; persisted: string[]; steps: string[] } } {
+  const calls = {
+    llm: [] as string[],
+    skills: [] as string[],
+    prompts: [] as string[],
+    negatives: [] as string[],
+    persisted: [] as string[],
+    steps: [] as string[],
+  }
   let llmCalls = 0
   let skillSeq = 0
   const gateway: AgentGateway = {
@@ -47,6 +54,8 @@ function makeGateway(options: {
     },
     async invokeSkill(args, signal) {
       calls.skills.push(args.skillId)
+      calls.prompts.push(args.prompt)
+      calls.negatives.push(args.negativePrompt ?? '')
       if (options.rejectSkill) throw new AgentError('execution_failed', '技能拒绝')
       const runId = `skill-${++skillSeq}`
       const wait = async () => {
@@ -140,6 +149,37 @@ test('可选技能失败时运行 partial 且继续后续步骤', async () => {
   const final = executor.getRun(run.agentRunId)
   assert.equal(final.status, 'partial')
   assert.equal(final.steps[2]!.status, 'succeeded')
+})
+
+test('预设提示词：命中的正向/负向片段直接追加到技能调用，并记录预设标识', async () => {
+  const registry = new AgentRegistry()
+  registry.registerSource({
+    list: () => [makePreset({
+      steps: [
+        { kind: 'llm', key: 'create', title: '创作', expect: 'json', instruction: '创作 {{input.instruction}}' },
+        { kind: 'skill', key: 'generate', title: '生成', skillId: 't2i', promptFrom: 'steps.create.mainPrompt', negativeFrom: 'steps.create.negativePrompt' },
+      ],
+    })],
+  })
+  const { gateway, calls } = makeGateway({ llm: () => '{"mainPrompt":"base prompt","negativePrompt":"base negative"}' })
+  const executor = new AgentExecutor({ gateway, registry, policy: allowPolicy })
+  const run = executor.run({
+    presetId: 'agent-test',
+    input: {
+      mode: 'create',
+      instruction: '[成年女性角色,国漫身材]',
+      promptPresetText: 'PRESET BODY',
+      promptPresetNegative: 'PRESET NEGATIVE',
+      promptPresetIds: ['preset-adult-female'],
+    },
+  }, 'desktop')
+  await flush()
+  const final = executor.getRun(run.agentRunId)
+  assert.equal(final.status, 'succeeded')
+  assert.deepEqual(calls.prompts, ['base prompt\n\nPRESET BODY'])
+  assert.deepEqual(calls.negatives, ['base negative，PRESET NEGATIVE'])
+  const generate = final.steps.find((step) => step.key === 'generate')!
+  assert.deepEqual((generate.output as { promptPresetIds?: string[] }).promptPresetIds, ['preset-adult-female'])
 })
 
 test('取消：运行与全部活动步骤收敛为 cancelled', async () => {
@@ -301,4 +341,84 @@ test('isActive 只认排队与运行中', () => {
   assert.equal(isActive('queued'), true)
   assert.equal(isActive('skipped'), false)
   assert.equal(isActive('succeeded'), false)
+})
+
+// ---------------------------------------------------------------------------
+// 1078：技能作用域强制与结构化输出约定（1079 移除角色档案技能后，智能体作用域为 t2i/edit）
+// ---------------------------------------------------------------------------
+
+test('技能作用域强制：步骤技能不在 preset.skillScope 时失败且不调用技能', async () => {
+  const base = makePreset()
+  const registry = new AgentRegistry()
+  registry.registerSource({
+    list: () => [{
+      ...base,
+      descriptor: { ...base.descriptor, skillScope: ['t2i'] },
+      steps: [
+        { kind: 'llm', key: 'create', title: '创作', expect: 'json', instruction: 'x' },
+        { kind: 'skill', key: 'generate', title: '生成', skillId: 'edit', promptFallback: 'p' },
+      ],
+    }],
+  })
+  const { gateway, calls } = makeGateway()
+  const executor = new AgentExecutor({ gateway, registry, policy: allowPolicy })
+  const run = executor.run({ presetId: 'agent-test', input: { mode: 'create', instruction: 'x' } }, 'desktop')
+  await flush()
+  const final = executor.getRun(run.agentRunId)
+  assert.equal(final.status, 'failed')
+  assert.deepEqual(calls.skills, [])
+  const generate = final.steps.find((step) => step.key === 'generate')!
+  assert.equal(generate.status, 'failed')
+  assert.equal(generate.error?.code, 'invalid_arguments')
+  assert.match(generate.error?.message ?? '', /作用域/)
+})
+
+test('buildOutputs：结构化结果优先取创作步骤的 parsed.info（1078 约定）', async () => {
+  const registry = new AgentRegistry()
+  registry.registerSource({
+    list: () => [{
+      ...makePreset(),
+      steps: [
+        { kind: 'llm', key: 'create', title: '创作', expect: 'json', instruction: 'x' },
+        { kind: 'persist', key: 'archive', title: '归档' },
+      ],
+    }],
+  })
+  const { gateway } = makeGateway({
+    llm: () => '{"info":{"name":"月港","type":"海岸城市"},"skillId":"t2i","mainPrompt":"x"}',
+  })
+  const executor = new AgentExecutor({ gateway, registry, policy: allowPolicy })
+  const run = executor.run({ presetId: 'agent-test', input: { mode: 'create', instruction: 'x' } }, 'desktop')
+  await flush()
+  const final = executor.getRun(run.agentRunId)
+  assert.equal(final.status, 'succeeded')
+  assert.deepEqual(final.outputs?.structured, { name: '月港', type: '海岸城市' })
+})
+
+test('buildOutputs：extract 模式也优先 create.info（不被先出现的 extract 平铺 JSON 截断）', async () => {
+  const registry = new AgentRegistry()
+  registry.registerSource({
+    list: () => [{
+      ...makePreset(),
+      steps: [
+        { kind: 'llm', key: 'extract', title: '提取', expect: 'json', instruction: 'x', when: 'input.chapterText' },
+        { kind: 'llm', key: 'create', title: '创作', expect: 'json', instruction: 'x' },
+        { kind: 'persist', key: 'archive', title: '归档' },
+      ],
+    }],
+  })
+  const { gateway } = makeGateway({
+    llm: (call) => call === 1
+      ? '{"name":"提取名","type":"提取类型"}'
+      : '{"info":{"name":"补全名","type":"补全类型"},"skillId":"t2i","mainPrompt":"x"}',
+  })
+  const executor = new AgentExecutor({ gateway, registry, policy: allowPolicy })
+  const run = executor.run(
+    { presetId: 'agent-test', input: { mode: 'extract', chapterText: '少年握刀' } },
+    'desktop',
+  )
+  await flush()
+  const final = executor.getRun(run.agentRunId)
+  assert.equal(final.status, 'succeeded')
+  assert.deepEqual(final.outputs?.structured, { name: '补全名', type: '补全类型' })
 })

@@ -20,6 +20,11 @@ export function WorkspaceUserMessage({ message, operator, avatarUrl, onCopy }: W
 
   const showAvatarImage = Boolean(avatarUrl) && !avatarBroken
   const avatarLetter = operator.charAt(0).toUpperCase() || 'S'
+  const references = message.references?.length
+    ? message.references
+    : message.reference
+      ? [message.reference]
+      : []
 
   return (
     <article className="msg msg-user">
@@ -38,15 +43,19 @@ export function WorkspaceUserMessage({ message, operator, avatarUrl, onCopy }: W
       </div>
       <div className="msg-bubble">
         <p>{message.text}</p>
-        {message.reference ? (
-          <div className="msg-ref">
-            <span className="msg-ref-thumb">
-              <img src={message.reference.src} alt={message.reference.alt} />
-            </span>
-            <span className="msg-ref-copy">
-              <b>{message.reference.label}</b>
-              <small>{message.reference.note}</small>
-            </span>
+        {references.length > 0 ? (
+          <div className="msg-refs">
+            {references.map((reference, index) => (
+              <div className="msg-ref" key={`${reference.src}-${index}`}>
+                <span className="msg-ref-thumb">
+                  <img src={reference.src} alt={reference.alt} />
+                </span>
+                <span className="msg-ref-copy">
+                  <b>{reference.label}</b>
+                  <small>{reference.note}</small>
+                </span>
+              </div>
+            ))}
           </div>
         ) : null}
         <div className="msg-actions">
@@ -56,7 +65,7 @@ export function WorkspaceUserMessage({ message, operator, avatarUrl, onCopy }: W
             </svg>
             {t('workspace.userMessage.copy')}
           </button>
-          {message.reference ? (
+          {references.length > 0 ? (
             <button type="button" onClick={() => showToast(t('workspace.userMessage.editToast'))}>
               <svg className="icon" aria-hidden="true">
                 <use href="#i-ws-sliders" />

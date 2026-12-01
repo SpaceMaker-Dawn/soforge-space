@@ -23,6 +23,11 @@ export const HARNESS_PLUGIN_IDS = [
   'tool-llm-text',
   'agent-runtime',
   'agent-ip-character',
+  // 1078：场景/怪物/武器/载具四个内置视觉创作智能体预设插件
+  'agent-scene',
+  'agent-monster',
+  'agent-weapon',
+  'agent-vehicle',
   'transport-mcp',
   'transport-ipc',
   'policy-approval',

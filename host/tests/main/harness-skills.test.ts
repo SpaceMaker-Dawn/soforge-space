@@ -170,8 +170,36 @@ describe('HarnessSkillCatalog', () => {
       prompt: 'repaint',
       reference: { name: 'reference.png', mimeType: 'image/png', dataBase64: PNG_BASE64 },
     })
-    expect(plan.reference?.bytes).toBeGreaterThan(0)
-    expect(plan.reference?.source.type).toBe('image/png')
+    expect(plan.references?.[0]?.bytes).toBeGreaterThan(0)
+    expect(plan.references?.[0]?.source.type).toBe('image/png')
+  })
+
+  it('decodes up to four references for edit and rejects more', () => {
+    const { catalog } = setup([skillRow('edit')])
+    const references = ['one.png', 'two.png', 'three.png', 'four.png'].map((name) => ({
+      name,
+      mimeType: 'image/png',
+      dataBase64: PNG_BASE64,
+    }))
+    const plan = catalog.prepare({
+      skillId: 'edit',
+      prompt: 'compose references',
+      references,
+    })
+    expect(plan.references?.map((reference) => reference.source.name)).toEqual([
+      'one.png', 'two.png', 'three.png', 'four.png',
+    ])
+    expectCode(() => catalog.prepare({
+      skillId: 'edit',
+      prompt: 'too many',
+      references: [...references, { ...references[0]!, name: 'five.png' }],
+    }), 'invalid_arguments')
+    expectCode(() => catalog.prepare({
+      skillId: 'edit',
+      prompt: 'ambiguous',
+      reference: references[0],
+      references: [references[1]!],
+    }), 'invalid_arguments')
   })
 
   it.each([
@@ -186,8 +214,8 @@ describe('HarnessSkillCatalog', () => {
       reference: { name: `reference.${extension}`, mimeType, dataBase64: bytes.toString('base64') },
     })
 
-    expect(plan.reference?.bytes).toBe(bytes.byteLength)
-    expect(plan.reference?.source.type).toBe(mimeType)
+    expect(plan.references?.[0]?.bytes).toBe(bytes.byteLength)
+    expect(plan.references?.[0]?.source.type).toBe(mimeType)
   })
 
   it('rejects mismatched reference signatures and images over 50 MB', () => {

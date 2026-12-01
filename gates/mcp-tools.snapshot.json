@@ -75,6 +75,37 @@
             ],
             "additionalProperties": false
           },
+          "references": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 4,
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "mimeType": {
+                  "type": "string",
+                  "enum": [
+                    "image/png",
+                    "image/jpeg",
+                    "image/webp"
+                  ]
+                },
+                "dataBase64": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name",
+                "mimeType",
+                "dataBase64"
+              ],
+              "additionalProperties": false
+            }
+          },
           "params": {
             "type": "object",
             "additionalProperties": {
@@ -128,5 +159,5 @@
       }
     }
   ],
-  "sha256": "adffc0121ed2ef5dfb4cd932881c8f0e6cbf5c6e13ad7ba17eaea73e0fd6afaf"
+  "sha256": "4bff648958c65155e5f337143ab5059667bfaa16b093b6d8fa4686ae09ec6673"
 }

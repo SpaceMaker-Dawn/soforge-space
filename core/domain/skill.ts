@@ -23,13 +23,12 @@ export interface SkillEntry {
   record: CustomSkillRecord | null
 }
 
-export const builtinSkillIds = ['t2i', 'edit', 'archive'] as const
+export const builtinSkillIds = ['t2i', 'edit'] as const
 
 export function builtinSkillDefaults(): Record<string, SkillSettings> {
   return {
     t2i: { enabled: true, prompt: '', negativePrompt: '' },
     edit: { enabled: true, prompt: '', negativePrompt: '' },
-    archive: { enabled: true, prompt: '', negativePrompt: '' },
   }
 }
 

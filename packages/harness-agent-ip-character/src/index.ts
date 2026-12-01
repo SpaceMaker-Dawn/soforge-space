@@ -48,6 +48,9 @@ const CREATE_INSTRUCTION = `请完成 IP 角色创作补全，严格输出 JSON 
 }
 要求：已有提取信息中的内容原样沿用；缺失项依据世界观与创作指令自行创作补全。除该 JSON 外不要输出任何其他文本。
 
+用户选择的预设提示词（必须原样放入提示词字段，不得改写或删减；为空则忽略）：
+{{input.promptPresetText}}
+
 已有提取信息（可能为空）：
 {{steps.extract.parsed}}
 
@@ -61,8 +64,8 @@ export const ipCharacterPreset: AgentPreset = {
     version: '1.0.0',
     capabilities: ['skills.invoke', 'llm.complete'],
     available: true,
-    description: '从小说章节提取角色设定，或从零创作补全；并调用文生图、参考图编辑与角色档案技能生成角色立绘与武器设定图。',
-    skillScope: ['t2i', 'edit', 'archive'],
+    description: '从小说章节提取角色设定，或从零创作补全；并调用文生图与参考图编辑技能生成角色立绘与武器设定图。',
+    skillScope: ['t2i', 'edit'],
     toolWhitelist: [],
     inputModes: ['extract', 'create'],
     plan: [

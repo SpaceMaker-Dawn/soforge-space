@@ -85,7 +85,7 @@
     "desc": "面向 ComfyUI 的生图控制台。选择工作流、写好提示词，并在下方确认调用模式与本地链路状态。",
     "tipLead": "三个工作流直连 ComfyUI（",
     "tipTail": "），云端通道暂为占位。",
-    "agentRun": "IP 角色创作",
+    "agentRun": "智能体创作",
     "newSession": "新建会话"
   },
   "composer": {
@@ -144,6 +144,7 @@
     },
     "toasts": {
       "unsupportedType": "仅支持 PNG / JPG / WebP 参考图",
+      "maxReferences": "参考图最多 {max} 张",
       "attached": "参考图已挂载",
       "running": "当前仍有铸造任务在运行",
       "emptyPrompt": "先写一句提示词，再开始铸造",
@@ -233,6 +234,7 @@
   "errors": {
     "missingNode": "工作流缺少节点 {id}",
     "missingReference": "参考图编辑缺少已上传的参考图",
+    "tooManyReferences": "参考图最多 {max} 张",
     "uploadFailedHttp": "参考图上传失败（HTTP {status}）",
     "uploadNoName": "参考图上传失败：ComfyUI 未返回文件名",
     "rejectedHttp": "ComfyUI 拒绝了工作流（HTTP {status}）",

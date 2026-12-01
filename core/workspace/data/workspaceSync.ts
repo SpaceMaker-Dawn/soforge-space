@@ -13,7 +13,15 @@ import {
   type WorkspacePushResult,
   type WorkspaceSessionDoc,
   type WorkspaceSyncErrorReason,
+  type WorkspaceUserMessageDoc,
 } from '@spaceforge/harness-domain'
+
+function referenceDocsOfMessage(
+  message: WorkspaceUserMessageDoc,
+): NonNullable<WorkspaceUserMessageDoc['references']> {
+  if (message.references?.length) return message.references
+  return message.reference ? [message.reference] : []
+}
 
 export interface WorkspaceSyncStore {
   /** 含墓碑；同步引擎需要看到本地删除 */
@@ -353,9 +361,10 @@ async function prepareDocForPush(
   const next = cloneDoc(doc)
   if (ports.syncMedia === false) {
     for (const message of next.messages) {
-      if (message.kind !== 'generation' && message.reference) {
-        delete message.reference.thumbDataUrl
-        delete message.reference.thumbRef
+      if (message.kind === 'generation') continue
+      for (const reference of referenceDocsOfMessage(message)) {
+        delete reference.thumbDataUrl
+        delete reference.thumbRef
       }
     }
     return next
@@ -365,22 +374,23 @@ async function prepareDocForPush(
       for (const image of message.images) {
         image.source = await ensureImage(context, ports, image.source)
       }
-    } else if (message.reference) {
-      const reference = message.reference
-      if (!reference.thumbUrl) {
-        try {
-          const blob = await ports.fetchThumbnail(reference)
-          if (blob) {
-            const media = await uploadBlob(ports, blob, reference.note || 'thumbnail.png')
-            reference.thumbUrl = media.url
+    } else {
+      for (const reference of referenceDocsOfMessage(message)) {
+        if (!reference.thumbUrl) {
+          try {
+            const blob = await ports.fetchThumbnail(reference)
+            if (blob) {
+              const media = await uploadBlob(ports, blob, reference.note || 'thumbnail.png')
+              reference.thumbUrl = media.url
+            }
+          } catch {
+            // 缩略图失败不阻塞正文：按允许丢弃内嵌缩略图处理
           }
-        } catch {
-          // 缩略图失败不阻塞正文：按允许丢弃内嵌缩略图处理
         }
+        // 远端缩略图优先；本地引用只对本机有效，不再随文档传输
+        delete reference.thumbDataUrl
+        delete reference.thumbRef
       }
-      // 远端缩略图优先；本地引用只对本机有效，不再随文档传输
-      delete reference.thumbDataUrl
-      delete reference.thumbRef
     }
   }
   if (next.cover) {

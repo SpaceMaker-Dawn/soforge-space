@@ -85,7 +85,7 @@
     "desc": "ComfyUI를 위한 이미지 생성 콘솔입니다. 워크플로를 고르고 프롬프트를 작성한 뒤, 아래에서 호출 모드와 로컬 연결 상태를 확인하세요.",
     "tipLead": "세 가지 워크플로가 ComfyUI에 직접 연결됩니다 (",
     "tipTail": "). 클라우드 채널은 아직 자리만 잡아 둔 상태입니다.",
-    "agentRun": "IP 캐릭터 창작",
+    "agentRun": "에이전트 생성",
     "newSession": "새 세션"
   },
   "composer": {
@@ -144,6 +144,7 @@
     },
     "toasts": {
       "unsupportedType": "PNG / JPG / WebP 참조 이미지만 지원합니다",
+      "maxReferences": "참조 이미지는 최대 {max}장까지 지원됩니다",
       "attached": "참조 이미지가 첨부되었습니다",
       "running": "아직 실행 중인 생성 작업이 있습니다",
       "emptyPrompt": "먼저 프롬프트를 한 줄 작성한 뒤 생성을 시작하세요",
@@ -233,6 +234,7 @@
   "errors": {
     "missingNode": "워크플로에 {id} 노드가 없습니다",
     "missingReference": "참조 이미지 편집에 업로드된 참조 이미지가 없습니다",
+    "tooManyReferences": "참조 이미지는 최대 {max}장까지 지원됩니다",
     "uploadFailedHttp": "참조 이미지 업로드 실패 (HTTP {status})",
     "uploadNoName": "참조 이미지 업로드 실패: ComfyUI가 파일명을 반환하지 않았습니다",
     "rejectedHttp": "ComfyUI가 워크플로를 거부했습니다 (HTTP {status})",

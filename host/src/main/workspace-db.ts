@@ -344,6 +344,21 @@ const MIGRATIONS: ReadonlyArray<{ from: number; name: string; run: (db: Database
 ]
 
 /** 把会话文档里用户的参考图引用收集成 名字 → 出现次数 */
+type RawReferenceRecord = { thumbRef?: unknown; thumbDataUrl?: unknown }
+
+function rawReferenceRecords(value: unknown): RawReferenceRecord[] {
+  if (!value || typeof value !== 'object') return []
+  const record = value as { reference?: unknown; references?: unknown }
+  if (Array.isArray(record.references) && record.references.length > 0) {
+    return record.references.filter(
+      (item): item is RawReferenceRecord => Boolean(item && typeof item === 'object'),
+    )
+  }
+  return record.reference && typeof record.reference === 'object'
+    ? [record.reference as RawReferenceRecord]
+    : []
+}
+
 function collectReferenceCounts(raw: string | null | undefined): Map<string, number> {
   const counts = new Map<string, number>()
   if (!raw) return counts
@@ -356,11 +371,13 @@ function collectReferenceCounts(raw: string | null | undefined): Map<string, num
   if (!Array.isArray(messages)) return counts
   for (const message of messages) {
     if (!message || typeof message !== 'object') continue
-    const record = message as { kind?: unknown; reference?: { thumbRef?: unknown } }
-    if (record.kind !== 'user' || !record.reference) continue
-    const ref = record.reference.thumbRef
-    if (typeof ref !== 'string' || !isThumbnailName(ref)) continue
-    counts.set(ref, (counts.get(ref) ?? 0) + 1)
+    const record = message as { kind?: unknown; reference?: unknown; references?: unknown }
+    if (record.kind !== 'user') continue
+    for (const reference of rawReferenceRecords(record)) {
+      const ref = reference.thumbRef
+      if (typeof ref !== 'string' || !isThumbnailName(ref)) continue
+      counts.set(ref, (counts.get(ref) ?? 0) + 1)
+    }
   }
   return counts
 }
@@ -1558,25 +1575,23 @@ export class WorkspaceDb {
       let changed = false
       for (const message of messages) {
         if (!message || typeof message !== 'object') continue
-        const record = message as {
-          kind?: unknown
-          reference?: { thumbRef?: unknown; thumbDataUrl?: unknown }
-        }
-        if (record.kind !== 'user' || !record.reference) continue
-        const reference = record.reference
-        if (typeof reference.thumbRef === 'string' && isThumbnailName(reference.thumbRef)) {
-          totals.set(reference.thumbRef, (totals.get(reference.thumbRef) ?? 0) + 1)
-          continue
-        }
-        if (row.deleted_at !== null || typeof reference.thumbDataUrl !== 'string') continue
-        try {
-          const stored = this.assets.write(reference.thumbDataUrl)
-          reference.thumbRef = stored.ref
-          delete reference.thumbDataUrl
-          changed = true
-          totals.set(stored.ref, (totals.get(stored.ref) ?? 0) + 1)
-        } catch {
-          skipped += 1
+        const record = message as { kind?: unknown; reference?: unknown; references?: unknown }
+        if (record.kind !== 'user') continue
+        for (const reference of rawReferenceRecords(record)) {
+          if (typeof reference.thumbRef === 'string' && isThumbnailName(reference.thumbRef)) {
+            totals.set(reference.thumbRef, (totals.get(reference.thumbRef) ?? 0) + 1)
+            continue
+          }
+          if (row.deleted_at !== null || typeof reference.thumbDataUrl !== 'string') continue
+          try {
+            const stored = this.assets.write(reference.thumbDataUrl)
+            reference.thumbRef = stored.ref
+            delete reference.thumbDataUrl
+            changed = true
+            totals.set(stored.ref, (totals.get(stored.ref) ?? 0) + 1)
+          } catch {
+            skipped += 1
+          }
         }
       }
       if (changed) updates.push({ id: row.id, json: JSON.stringify(messages) })

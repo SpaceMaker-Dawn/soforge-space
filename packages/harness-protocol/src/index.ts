@@ -145,7 +145,10 @@ export interface SkillInput {
   seed?: string
   steps?: number
   cfg?: number
+  /** 兼容单参考图调用；内置参考图编辑请优先使用 references。 */
   reference?: SkillReferenceInput
+  /** 内置参考图编辑支持的多参考图输入（最多 4 张）。 */
+  references?: SkillReferenceInput[]
   params?: Readonly<Record<string, string | number | boolean>>
   purpose?: SkillPurpose
 }
@@ -241,6 +244,12 @@ export interface AgentRunInput {
   chapterText?: string
   /** create 模式的自由创作指令 */
   instruction?: string
+  /** 管理页按触发词解析后的正向预设提示词；执行器会原样追加到技能正向提示词。 */
+  promptPresetText?: string
+  /** 管理页按触发词解析后的负向预设提示词；执行器会追加到技能负向提示词。 */
+  promptPresetNegative?: string
+  /** 本次命中的预设标识，供运行记录追溯。 */
+  promptPresetIds?: readonly string[]
 }
 
 /** 1070：计划步骤概要（管理界面展示；执行细节在预设插件内） */
@@ -420,7 +429,10 @@ export interface HarnessInvokeArguments {
   seed?: string
   steps?: number
   cfg?: number
+  /** 兼容单参考图调用；内置参考图编辑请优先使用 references。 */
   reference?: HarnessReferenceInput
+  /** 内置参考图编辑支持的多参考图输入（最多 4 张）。 */
+  references?: HarnessReferenceInput[]
   params?: Record<string, number | string | boolean>
   /** 角色档案：按次覆盖分阶段提示词 */
   stagePrompts?: ArchiveStagePrompts

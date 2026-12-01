@@ -85,7 +85,7 @@
     "desc": "Eine Generierungskonsole für ComfyUI. Workflow wählen, Prompt schreiben und unten Aufrufmodus und lokalen Verbindungsstatus prüfen.",
     "tipLead": "Alle drei Workflows verbinden direkt mit ComfyUI (",
     "tipTail": "); der Cloud-Kanal ist vorerst ein Platzhalter.",
-    "agentRun": "IP-Charakter-Studio",
+    "agentRun": "Agentenerstellung",
     "newSession": "Neue Sitzung"
   },
   "composer": {
@@ -144,6 +144,7 @@
     },
     "toasts": {
       "unsupportedType": "Nur PNG / JPG / WebP-Referenzen werden unterstützt",
+      "maxReferences": "Maximal {max} Referenzbilder",
       "attached": "Referenz angehängt",
       "running": "Eine Generierungsaufgabe läuft noch",
       "emptyPrompt": "Zuerst einen Prompt schreiben, dann die Generierung starten",
@@ -233,6 +234,7 @@
   "errors": {
     "missingNode": "Dem Workflow fehlt Knoten {id}",
     "missingReference": "Der Referenzbearbeitung fehlt eine hochgeladene Referenz",
+    "tooManyReferences": "Maximal {max} Referenzbilder",
     "uploadFailedHttp": "Referenz-Upload fehlgeschlagen (HTTP {status})",
     "uploadNoName": "Referenz-Upload fehlgeschlagen: ComfyUI lieferte keinen Dateinamen",
     "rejectedHttp": "ComfyUI hat den Workflow abgelehnt (HTTP {status})",

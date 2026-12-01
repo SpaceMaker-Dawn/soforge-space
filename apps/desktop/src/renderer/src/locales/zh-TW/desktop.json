@@ -221,7 +221,8 @@
       "shortcuts": "快速鍵",
       "about": "關於",
       "plugins": "擴充與外掛",
-      "agents": "智慧代理管理"
+      "agents": "智慧代理管理",
+      "prompts": "預設提示詞"
     },
     "plugins": {
       "aria": "擴充與外掛",
@@ -726,6 +727,60 @@
       "enabled": "已啟用",
       "disabled": "已停用",
       "note": "停用後不可發起新的執行；變更即時生效，無需重新啟動。"
+    },
+    "promptPresets": {
+      "aria": "預設提示詞管理",
+      "eyebrow": "PROMPT PRESETS",
+      "title": "預設提示詞",
+      "desc": "管理角色、服飾與風格提示詞片段；智能體按觸發詞自動匹配並填入工作流。",
+      "add": "新增預設",
+      "searchAria": "搜尋預設提示詞",
+      "searchPlaceholder": "搜尋名稱、觸發詞或內容",
+      "listGroup": "提示詞片段",
+      "empty": "暫無符合的預設提示詞",
+      "loginRequired": "請先登入後管理預設提示詞",
+      "listNote": "內建片段來自原角色檔案工作流，可編輯和停用，但不可刪除。",
+      "editorDesc": "觸發詞命中後，片段會原樣填入智能體工作流提示詞。",
+      "enabled": "啟用預設",
+      "category": "分類",
+      "triggers": "觸發詞",
+      "triggersPlaceholder": "例如：成年女性角色, 國漫身材",
+      "triggersHint": "使用逗號或換行分隔；匹配時忽略空白和大小寫。",
+      "rulesTitle": "匹配規則",
+      "rulesMono": "MATCH RULES",
+      "promptTitle": "提示詞片段",
+      "promptMono": "PROMPT FRAGMENTS",
+      "positive": "正向預設提示詞",
+      "positivePlaceholder": "輸入要直接填入工作流的提示詞內容",
+      "negative": "負向預設提示詞（可選）",
+      "negativePlaceholder": "可選：命中後追加到工作流負向提示詞",
+      "promptHint": "命中多個預設時按列表順序以空行拼接；負向片段以逗號拼接。",
+      "name": "預設名稱",
+      "namePlaceholder": "例如：古風漢服",
+      "builtin": "內建",
+      "custom": "自訂",
+      "delete": "刪除預設",
+      "deleteConfirm": "確定刪除預設「{{name}}」？",
+      "deleted": "預設已刪除",
+      "deleteFailed": "刪除預設失敗",
+      "reset": "恢復預設",
+      "resetConfirm": "確定恢復全部預設？目前編輯將遺失。",
+      "resetDone": "已恢復預設",
+      "save": "儲存",
+      "saved": "預設已儲存",
+      "saveFailed": "儲存預設失敗",
+      "discard": "放棄修改",
+      "unsaved": "有未儲存修改",
+      "savedHint": "已儲存",
+      "nameRequired": "請填寫預設名稱",
+      "triggersRequired": "請至少填寫一個觸發詞",
+      "promptRequired": "請填寫正向預設提示詞",
+      "categories": {
+        "character": "角色 / 身材",
+        "clothing": "服飾",
+        "style": "風格",
+        "other": "其他"
+      }
     }
   },
   "upload": {
@@ -834,7 +889,8 @@
   "agents": {
     "modal": {
       "title": "智慧代理執行",
-      "descFallback": "選擇輸入形態並發起執行"
+      "descFallback": "選擇輸入形態並發起執行",
+      "agentLabel": "選擇智慧體"
     },
     "action": {
       "run": "發起執行",
@@ -847,7 +903,8 @@
     },
     "input": {
       "chapterPlaceholder": "貼上或上傳小說章節文字…",
-      "instructionPlaceholder": "創作指令（如：賽博龐克世界，義體少女劍士）"
+      "instructionPlaceholder": "創作指令（如：賽博龐克世界，義體少女劍士）",
+      "presetHint": "已命中預設提示詞"
     },
     "error": {
       "noAgent": "目前沒有可用的智慧代理",
@@ -876,7 +933,7 @@
       "awaiting-confirmation": "待確認"
     },
     "result": {
-      "characterTitle": "角色檔案",
+      "structuredTitle": "結構化資訊",
       "imageAlt": "生成圖像"
     },
     "history": {
@@ -890,7 +947,13 @@
       "basicInfo": "基礎資訊",
       "weapons": "武器",
       "backstory": "背景故事",
-      "worldview": "世界觀"
+      "worldview": "世界觀",
+      "type": "類型",
+      "features": "關鍵特徵",
+      "environment": "環境",
+      "abilities": "能力",
+      "background": "背景",
+      "designNotes": "設定備註"
     }
   }
 }

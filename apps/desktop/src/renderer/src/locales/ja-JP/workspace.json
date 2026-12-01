@@ -85,7 +85,7 @@
     "desc": "ComfyUI のための生成コンソール。ワークフローを選び、プロンプトを書き、下で呼び出しモードとローカル接続状態を確認してください。",
     "tipLead": "3 つのワークフローはいずれも ComfyUI に直接接続します（",
     "tipTail": "）。クラウドチャネルは現在プレースホルダーです。",
-    "agentRun": "IPキャラクター創作",
+    "agentRun": "エージェント作成",
     "newSession": "新規セッション"
   },
   "composer": {
@@ -144,6 +144,7 @@
     },
     "toasts": {
       "unsupportedType": "参照画像は PNG / JPG / WebP のみ対応しています",
+      "maxReferences": "参照画像は最大 {max} 枚までです",
       "attached": "参照画像を添付しました",
       "running": "実行中の生成タスクがあります",
       "emptyPrompt": "先にプロンプトを入力してから生成を開始してください",
@@ -233,6 +234,7 @@
   "errors": {
     "missingNode": "ワークフローにノード {id} がありません",
     "missingReference": "参照画像編集にアップロード済みの参照画像がありません",
+    "tooManyReferences": "参照画像は最大 {max} 枚までです",
     "uploadFailedHttp": "参照画像のアップロードに失敗（HTTP {status}）",
     "uploadNoName": "参照画像のアップロードに失敗：ComfyUI がファイル名を返しませんでした",
     "rejectedHttp": "ComfyUI がワークフローを拒否しました（HTTP {status}）",

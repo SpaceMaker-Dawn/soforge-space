@@ -85,7 +85,7 @@
     "desc": "面向 ComfyUI 的生圖主控台。選擇工作流、寫好提示詞，並在下方確認呼叫模式與本機鏈路狀態。",
     "tipLead": "三個工作流直連 ComfyUI（",
     "tipTail": "），雲端通道暫為佔位。",
-    "agentRun": "IP 角色創作",
+    "agentRun": "智慧體創作",
     "newSession": "新增會話"
   },
   "composer": {
@@ -144,6 +144,7 @@
     },
     "toasts": {
       "unsupportedType": "僅支援 PNG / JPG / WebP 參考圖",
+      "maxReferences": "參考圖最多 {max} 張",
       "attached": "參考圖已掛載",
       "running": "目前仍有鑄造任務在執行",
       "emptyPrompt": "先寫一句提示詞，再開始鑄造",
@@ -233,6 +234,7 @@
   "errors": {
     "missingNode": "工作流缺少節點 {id}",
     "missingReference": "參考圖編輯缺少已上傳的參考圖",
+    "tooManyReferences": "參考圖最多 {max} 張",
     "uploadFailedHttp": "參考圖上傳失敗（HTTP {status}）",
     "uploadNoName": "參考圖上傳失敗：ComfyUI 未回傳檔名",
     "rejectedHttp": "ComfyUI 拒絕了工作流（HTTP {status}）",

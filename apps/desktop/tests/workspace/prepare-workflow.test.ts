@@ -144,8 +144,8 @@ describe('单段内置技能的分段配置（与角色档案同一套字段）'
       cfg: 4,
       sampler: 'euler',
       scheduler: 'simple',
-      width: 1368,
-      height: 768,
+      width: 1928,
+      height: 1080,
     })
   })
 
@@ -181,9 +181,9 @@ describe('单段内置技能的分段配置（与角色档案同一套字段）'
     const prepared = prepareWorkflow(
       singleStageRequest('edit', { width: 1000, height: 1500, sampler: 'euler_ancestral' }),
     )
-    const graph = prepared.build('reference.png')
-    expect(graph['573:458']!.inputs).toMatchObject({ sampler_name: 'euler_ancestral' })
-    expect(graph['573:456']!.inputs).toMatchObject({ width: 1000, height: 1504 })
+    const graph = prepared.build(['reference.png'])
+    expect(graph['459:458']!.inputs).toMatchObject({ sampler_name: 'euler_ancestral' })
+    expect(graph['459:456']!.inputs).toMatchObject({ width: 1000, height: 1504 })
     expect(prepared.meta.resolution).toBe('1000 × 1504')
     expect(prepared.meta.ratioCss).toBe('1000 / 1504')
     expect(prepared.meta.imageRatios).toEqual(['1000 / 1504', '1000 / 1504'])
@@ -194,4 +194,43 @@ describe('单段内置技能的分段配置（与角色档案同一套字段）'
     expect(prepared.meta.resolution).toBe('840 × 1256')
     expect(prepared.meta.imageRatios).toEqual(['2 / 3', '2 / 3'])
   })
+  test('多张参考图写入四个 LoadImage 槽位和动态图片输入', () => {
+    const prepared = prepareWorkflow(singleStageRequest('edit'))
+    const graph = prepared.build(['a.png', 'b.png', 'c.png', 'd.png'])
+    expect(graph['470']!.inputs.image).toBe('a.png')
+    expect(graph['574']!.inputs.image).toBe('b.png')
+    expect(graph['573']!.inputs.image).toBe('c.png')
+    expect(graph['572']!.inputs.image).toBe('d.png')
+    expect(graph['459:474']!.inputs).toMatchObject({
+      'images.image_1': ['470', 0],
+      'images.image_10': ['574', 0],
+      'images.image_12': ['573', 0],
+      'images.image_9': ['572', 0],
+    })
+    expect(graph['459:485']!.inputs).toMatchObject({
+      'images.image0': ['470', 0],
+      'images.image1': ['574', 0],
+      'images.image2': ['573', 0],
+      'images.image3': ['572', 0],
+    })
+    expect(graph['461']!.inputs.images).toEqual(['459:457', 0])
+  })
+
+  test('少于四张参考图时移除未使用的图片节点与槽位', () => {
+    const prepared = prepareWorkflow(singleStageRequest('edit'))
+    const graph = prepared.build(['first.png', 'second.png'])
+    expect(graph['470']!.inputs.image).toBe('first.png')
+    expect(graph['574']!.inputs.image).toBe('second.png')
+    expect(graph['573']).toBeUndefined()
+    expect(graph['572']).toBeUndefined()
+    expect(graph['459:474']!.inputs).toMatchObject({
+      'images.image_1': ['470', 0],
+      'images.image_10': ['574', 0],
+    })
+    expect(graph['459:474']!.inputs).not.toHaveProperty('images.image_12')
+    expect(graph['459:474']!.inputs).not.toHaveProperty('images.image_9')
+    expect(graph['459:485']!.inputs).not.toHaveProperty('images.image2')
+    expect(graph['459:485']!.inputs).not.toHaveProperty('images.image3')
+  })
+
 })

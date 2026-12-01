@@ -221,7 +221,8 @@
       "shortcuts": "ショートカット",
       "about": "情報",
       "plugins": "拡張機能",
-      "agents": "エージェント管理"
+      "agents": "エージェント管理",
+      "prompts": "プリセットプロンプト"
     },
     "plugins": {
       "aria": "拡張機能",
@@ -726,6 +727,60 @@
       "enabled": "有効",
       "disabled": "無効",
       "note": "無効なエージェントは新規実行できません。変更は即時反映され、再起動は不要です。"
+    },
+    "promptPresets": {
+      "aria": "プリセットプロンプト管理",
+      "eyebrow": "PROMPT PRESETS",
+      "title": "プリセットプロンプト",
+      "desc": "キャラクター・衣装・スタイルのプロンプト断片を管理します。エージェントがトリガーに一致させてワークフローへ自動入力します。",
+      "add": "プリセットを追加",
+      "searchAria": "プリセットプロンプトを検索",
+      "searchPlaceholder": "名前・トリガー・内容を検索",
+      "listGroup": "プロンプト断片",
+      "empty": "一致するプリセットがありません",
+      "loginRequired": "プリセットを管理するにはログインしてください",
+      "listNote": "内蔵断片は旧キャラクターシートワークフロー由来です。編集・無効化はできますが削除できません。",
+      "editorDesc": "トリガーに一致すると、断片がエージェントのワークフロープロンプトへそのまま追加されます。",
+      "enabled": "プリセットを有効化",
+      "category": "カテゴリ",
+      "triggers": "トリガー",
+      "triggersPlaceholder": "例：成人女性キャラクター, 国漫体型",
+      "triggersHint": "カンマまたは改行で区切ります。照合時は空白と大文字小文字を無視します。",
+      "rulesTitle": "一致ルール",
+      "rulesMono": "MATCH RULES",
+      "promptTitle": "プロンプト断片",
+      "promptMono": "PROMPT FRAGMENTS",
+      "positive": "ポジティブプリセットプロンプト",
+      "positivePlaceholder": "ワークフローへ直接入力するプロンプト",
+      "negative": "ネガティブプリセットプロンプト（任意）",
+      "negativePlaceholder": "任意：一致時にワークフローのネガティブプロンプトへ追加",
+      "promptHint": "複数一致時は一覧順に空行で連結し、ネガティブ断片はカンマで連結します。",
+      "name": "プリセット名",
+      "namePlaceholder": "例：古風漢服",
+      "builtin": "内蔵",
+      "custom": "カスタム",
+      "delete": "プリセットを削除",
+      "deleteConfirm": "プリセット「{{name}}」を削除しますか？",
+      "deleted": "プリセットを削除しました",
+      "deleteFailed": "プリセットの削除に失敗しました",
+      "reset": "既定に戻す",
+      "resetConfirm": "すべての既定プリセットに戻しますか？現在の編集は失われます。",
+      "resetDone": "既定プリセットに戻しました",
+      "save": "保存",
+      "saved": "プリセットを保存しました",
+      "saveFailed": "プリセットの保存に失敗しました",
+      "discard": "変更を破棄",
+      "unsaved": "未保存の変更があります",
+      "savedHint": "保存済み",
+      "nameRequired": "プリセット名を入力してください",
+      "triggersRequired": "トリガーを1つ以上入力してください",
+      "promptRequired": "ポジティブプリセットプロンプトを入力してください",
+      "categories": {
+        "character": "キャラクター / 体型",
+        "clothing": "衣装",
+        "style": "スタイル",
+        "other": "その他"
+      }
     }
   },
   "upload": {
@@ -834,7 +889,8 @@
   "agents": {
     "modal": {
       "title": "エージェント実行",
-      "descFallback": "入力形式を選んで実行します"
+      "descFallback": "入力形式を選んで実行します",
+      "agentLabel": "エージェントを選択"
     },
     "action": {
       "run": "実行",
@@ -847,7 +903,8 @@
     },
     "input": {
       "chapterPlaceholder": "小説の章テキストを貼り付け…",
-      "instructionPlaceholder": "創作指示（例：サイバーパンク世界の義体少女剣士）"
+      "instructionPlaceholder": "創作指示（例：サイバーパンク世界の義体少女剣士）",
+      "presetHint": "一致したプリセットプロンプト"
     },
     "error": {
       "noAgent": "利用可能なエージェントがありません",
@@ -876,7 +933,7 @@
       "awaiting-confirmation": "確認待ち"
     },
     "result": {
-      "characterTitle": "キャラクタープロフィール",
+      "structuredTitle": "構造化情報",
       "imageAlt": "生成画像"
     },
     "history": {
@@ -890,7 +947,13 @@
       "basicInfo": "基本情報",
       "weapons": "武器",
       "backstory": "背景",
-      "worldview": "世界観"
+      "worldview": "世界観",
+      "type": "タイプ",
+      "features": "主な特徴",
+      "environment": "環境",
+      "abilities": "能力",
+      "background": "背景",
+      "designNotes": "設定メモ"
     }
   }
 }

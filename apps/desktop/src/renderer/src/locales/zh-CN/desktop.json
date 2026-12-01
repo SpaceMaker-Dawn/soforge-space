@@ -221,7 +221,8 @@
       "shortcuts": "快捷键",
       "about": "关于",
       "plugins": "扩展与插件",
-      "agents": "智能体管理"
+      "agents": "智能体管理",
+      "prompts": "预设提示词"
     },
     "plugins": {
       "aria": "扩展与插件",
@@ -726,6 +727,60 @@
       "enabled": "已启用",
       "disabled": "已停用",
       "note": "停用后不可发起新的运行；变更即时生效，无需重启。"
+    },
+    "promptPresets": {
+      "aria": "预设提示词管理",
+      "eyebrow": "PROMPT PRESETS",
+      "title": "预设提示词",
+      "desc": "管理角色、服饰与风格提示词片段；智能体按触发词自动匹配并填充到工作流。",
+      "add": "新增预设",
+      "searchAria": "搜索预设提示词",
+      "searchPlaceholder": "搜索名称、触发词或内容",
+      "listGroup": "提示词片段",
+      "empty": "暂无匹配的预设提示词",
+      "loginRequired": "请先登录后管理预设提示词",
+      "listNote": "内置片段来自原角色档案工作流，可编辑和停用，但不可删除。",
+      "editorDesc": "触发词命中后，片段会原样填入智能体工作流提示词。",
+      "enabled": "启用预设",
+      "category": "分类",
+      "triggers": "触发词",
+      "triggersPlaceholder": "例如：成年女性角色, 国漫身材",
+      "triggersHint": "使用逗号或换行分隔；匹配时忽略空白和大小写。",
+      "rulesTitle": "匹配规则",
+      "rulesMono": "MATCH RULES",
+      "promptTitle": "提示词片段",
+      "promptMono": "PROMPT FRAGMENTS",
+      "positive": "正向预设提示词",
+      "positivePlaceholder": "输入要直接填入工作流的提示词内容",
+      "negative": "负向预设提示词（可选）",
+      "negativePlaceholder": "可选：命中后追加到工作流负向提示词",
+      "promptHint": "命中多个预设时按列表顺序以空行拼接；负向片段用逗号拼接。",
+      "name": "预设名称",
+      "namePlaceholder": "例如：古风汉服",
+      "builtin": "内置",
+      "custom": "自定义",
+      "delete": "删除预设",
+      "deleteConfirm": "确定删除预设「{{name}}」？",
+      "deleted": "预设已删除",
+      "deleteFailed": "删除预设失败",
+      "reset": "恢复默认",
+      "resetConfirm": "确定恢复全部默认预设？当前编辑将丢失。",
+      "resetDone": "已恢复默认预设",
+      "save": "保存",
+      "saved": "预设已保存",
+      "saveFailed": "保存预设失败",
+      "discard": "放弃修改",
+      "unsaved": "有未保存修改",
+      "savedHint": "已保存",
+      "nameRequired": "请填写预设名称",
+      "triggersRequired": "请至少填写一个触发词",
+      "promptRequired": "请填写正向预设提示词",
+      "categories": {
+        "character": "角色 / 身材",
+        "clothing": "服饰",
+        "style": "风格",
+        "other": "其他"
+      }
     }
   },
   "upload": {
@@ -834,7 +889,8 @@
   "agents": {
     "modal": {
       "title": "智能体运行",
-      "descFallback": "选择输入形态并发起运行"
+      "descFallback": "选择输入形态并发起运行",
+      "agentLabel": "选择智能体"
     },
     "action": {
       "run": "发起运行",
@@ -847,7 +903,8 @@
     },
     "input": {
       "chapterPlaceholder": "粘贴或上传小说章节文本…",
-      "instructionPlaceholder": "创作指令（如：赛博朋克世界，义体少女剑士）"
+      "instructionPlaceholder": "创作指令（如：赛博朋克世界，义体少女剑士）",
+      "presetHint": "已命中预设提示词"
     },
     "error": {
       "noAgent": "当前没有可用的智能体",
@@ -876,7 +933,7 @@
       "awaiting-confirmation": "待确认"
     },
     "result": {
-      "characterTitle": "角色档案",
+      "structuredTitle": "结构化信息",
       "imageAlt": "生成图像"
     },
     "history": {
@@ -890,7 +947,13 @@
       "basicInfo": "基础信息",
       "weapons": "武器",
       "backstory": "背景故事",
-      "worldview": "世界观"
+      "worldview": "世界观",
+      "type": "类型",
+      "features": "关键特征",
+      "environment": "环境",
+      "abilities": "能力",
+      "background": "背景",
+      "designNotes": "设定备注"
     }
   }
 }

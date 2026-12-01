@@ -114,6 +114,7 @@ export class HarnessRuntime {
     this.pendingInvocations += 1
 
     try {
+      const references = plan.references ?? []
       const allowed = await withAbort(this.confirm({
         client: context.client,
         skillId: plan.skill.skillId,
@@ -124,8 +125,8 @@ export class HarnessRuntime {
         seed: plan.request.seed || '自动',
         steps: Number(plan.request.steps) || 0,
         cfg: plan.request.cfg,
-        referenceName: plan.reference?.source.name,
-        referenceBytes: plan.reference?.bytes,
+        referenceName: references.length ? references.map((item) => item.source.name).join('、') : undefined,
+        referenceBytes: references.reduce((total, item) => total + item.bytes, 0) || undefined,
       }), context.signal)
       const confirmation: HarnessAuditEntry = {
         time: new Date().toISOString(),
@@ -294,28 +295,28 @@ export class HarnessRuntime {
       return
     }
     record.snapshot.status = 'running'
-    record.snapshot.stage = plan.reference ? 'upload' : 'generate'
+    record.snapshot.stage = plan.references?.length ? 'upload' : 'generate'
     let unsubscribe = () => {}
     let socketError = ''
     let prepared: PreparedWorkflow | undefined
 
     try {
       throwIfAborted(record.controller.signal)
-      let referenceName: string | undefined
-      if (plan.reference) {
-        const source = plan.reference.source
+      const referenceNames: string[] = []
+      for (const [index, reference] of (plan.references ?? []).entries()) {
+        const source = reference.source
         const extension = extensionOf(source.name) || extensionOfMime(source.type)
-        const filename = `harness-${record.snapshot.runId}${extension}`
+        const filename = `harness-${record.snapshot.runId}-${index + 1}${extension}`
         const bytes = await source.arrayBuffer()
         throwIfAborted(record.controller.signal)
         const uploaded = await this.comfy.upload(record.endpoint, filename, source.type, bytes)
-        referenceName = uploaded.subfolder ? `${uploaded.subfolder}/${uploaded.filename}` : uploaded.filename
+        referenceNames.push(uploaded.subfolder ? `${uploaded.subfolder}/${uploaded.filename}` : uploaded.filename)
       }
       throwIfAborted(record.controller.signal)
       record.snapshot.stage = 'generate'
       record.snapshot.progress = 2
       prepared = prepareWorkflow(plan.request, plan.customSkills)
-      const workflow = prepared.build(referenceName, record.snapshot.runId)
+      const workflow = prepared.build(referenceNames, record.snapshot.runId)
       const meta = prepared.meta
       unsubscribe = this.comfy.onEvent((event) => {
         if (event.clientId !== record.clientId) return

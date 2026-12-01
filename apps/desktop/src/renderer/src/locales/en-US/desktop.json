@@ -221,7 +221,8 @@
       "shortcuts": "Shortcuts",
       "about": "About",
       "plugins": "Extensions",
-      "agents": "Agents"
+      "agents": "Agents",
+      "prompts": "Prompt presets"
     },
     "plugins": {
       "aria": "Extensions",
@@ -726,6 +727,60 @@
       "enabled": "Enabled",
       "disabled": "Disabled",
       "note": "Disabled agents cannot start new runs; changes apply immediately without restart."
+    },
+    "promptPresets": {
+      "aria": "Prompt preset management",
+      "eyebrow": "PROMPT PRESETS",
+      "title": "Prompt presets",
+      "desc": "Manage reusable character, outfit and style fragments. Agents match triggers and fill them into workflows.",
+      "add": "Add preset",
+      "searchAria": "Search prompt presets",
+      "searchPlaceholder": "Search name, trigger or content",
+      "listGroup": "Prompt fragments",
+      "empty": "No matching prompt presets",
+      "loginRequired": "Sign in to manage prompt presets",
+      "listNote": "Built-in fragments come from the former character-sheet workflow. They can be edited or disabled, but not deleted.",
+      "editorDesc": "When a trigger matches, the fragment is inserted verbatim into the agent workflow prompt.",
+      "enabled": "Enable preset",
+      "category": "Category",
+      "triggers": "Triggers",
+      "triggersPlaceholder": "e.g. adult female character, manhua figure",
+      "triggersHint": "Separate with commas or new lines. Matching ignores whitespace and case.",
+      "rulesTitle": "Matching rules",
+      "rulesMono": "MATCH RULES",
+      "promptTitle": "Prompt fragments",
+      "promptMono": "PROMPT FRAGMENTS",
+      "positive": "Positive preset prompt",
+      "positivePlaceholder": "Prompt text inserted directly into the workflow",
+      "negative": "Negative preset prompt (optional)",
+      "negativePlaceholder": "Optional: appended to the workflow negative prompt on match",
+      "promptHint": "Multiple matches are joined in list order with blank lines; negative fragments use commas.",
+      "name": "Preset name",
+      "namePlaceholder": "e.g. Ancient Hanfu",
+      "builtin": "Built-in",
+      "custom": "Custom",
+      "delete": "Delete preset",
+      "deleteConfirm": "Delete preset \"{{name}}\"?",
+      "deleted": "Preset deleted",
+      "deleteFailed": "Failed to delete preset",
+      "reset": "Restore defaults",
+      "resetConfirm": "Restore all default presets? Current edits will be lost.",
+      "resetDone": "Default presets restored",
+      "save": "Save",
+      "saved": "Preset saved",
+      "saveFailed": "Failed to save preset",
+      "discard": "Discard changes",
+      "unsaved": "Unsaved changes",
+      "savedHint": "Saved",
+      "nameRequired": "Enter a preset name",
+      "triggersRequired": "Add at least one trigger",
+      "promptRequired": "Enter a positive preset prompt",
+      "categories": {
+        "character": "Character / figure",
+        "clothing": "Clothing",
+        "style": "Style",
+        "other": "Other"
+      }
     }
   },
   "upload": {
@@ -834,7 +889,8 @@
   "agents": {
     "modal": {
       "title": "Agent run",
-      "descFallback": "Choose an input mode and start a run"
+      "descFallback": "Choose an input mode and start a run",
+      "agentLabel": "Select agent"
     },
     "action": {
       "run": "Start run",
@@ -847,7 +903,8 @@
     },
     "input": {
       "chapterPlaceholder": "Paste or upload a novel chapter…",
-      "instructionPlaceholder": "Creation instruction (e.g. cyberpunk world, cyborg swordswoman)"
+      "instructionPlaceholder": "Creation instruction (e.g. cyberpunk world, cyborg swordswoman)",
+      "presetHint": "Matched prompt presets"
     },
     "error": {
       "noAgent": "No agent available",
@@ -876,7 +933,7 @@
       "awaiting-confirmation": "Awaiting confirmation"
     },
     "result": {
-      "characterTitle": "Character profile",
+      "structuredTitle": "Structured info",
       "imageAlt": "Generated image"
     },
     "history": {
@@ -890,7 +947,13 @@
       "basicInfo": "Basic info",
       "weapons": "Weapons",
       "backstory": "Backstory",
-      "worldview": "Worldview"
+      "worldview": "Worldview",
+      "type": "Type",
+      "features": "Key features",
+      "environment": "Environment",
+      "abilities": "Abilities",
+      "background": "Background",
+      "designNotes": "Design notes"
     }
   }
 }

@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react'
 import { SlotHost } from '@/ui'
 import { useStore } from '@/runtime'
 import { authStore } from '@/services/auth'
-import { useEngineState } from '@/services/engine'
 import { useThemeStyle } from '@/services/theme'
 import { useAccountAvatar } from '@/services/avatar'
 import { useI18n } from '@/i18n'
@@ -34,20 +33,12 @@ export function RailAccountCard({
   const accountMenu = useRef<HTMLDivElement | null>(null)
 
   const auth = useStore(authStore)
-  const engineState = useEngineState()
   const themeStyle = useThemeStyle()
   const { avatarUrl, showAvatarImage, onAvatarError } = useAccountAvatar()
 
   const avatarLetter = accountName.charAt(0).toUpperCase() || 'S'
   const role = auth.profile?.role || auth.session?.user.role || accountRole
   const roleLabel = role ? t(`account.roles.${role}`) : t('account.roles.creator')
-  const engineLabel = t(
-    engineState.state === 'online'
-      ? 'settings.connection.online'
-      : engineState.state === 'checking'
-        ? 'settings.connection.checking'
-        : 'settings.connection.offline',
-  )
   const themeLabel = t(`account.themes.${themeStyle}.name`)
   const localeLabel = t(`account.languages.${locale}`)
 
@@ -170,10 +161,6 @@ export function RailAccountCard({
             ) : (
               avatarLetter
             )}
-            <i
-              className={`rail-user-presence${engineState.state === 'online' ? ' is-online' : ''}`}
-              title={engineLabel}
-            ></i>
           </span>
           <span className="rail-user-copy">
             <b>{accountName}</b>

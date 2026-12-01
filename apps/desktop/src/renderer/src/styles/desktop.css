@@ -620,7 +620,7 @@ body[data-view='signin'] .engine-status i {
   color: var(--muted-2);
 }
 
-/* 紧凑账号卡：单行名称 + 头像状态点 + 两个快捷入口 */
+/* 紧凑账号卡：单行名称 + 两个快捷入口 */
 .rail-user {
   display: flex;
   align-items: center;
@@ -675,21 +675,6 @@ body[data-view='signin'] .engine-status i {
   height: 100%;
   border-radius: inherit;
   object-fit: cover;
-}
-
-.rail-user-presence {
-  position: absolute;
-  top: -2px;
-  right: -2px;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--muted-2);
-  box-shadow: 0 0 0 2px var(--bg);
-}
-
-.rail-user-presence.is-online {
-  background: var(--green);
 }
 
 .rail-user-copy {
@@ -5020,6 +5005,26 @@ html[data-theme-style='daylight'] .sf-site .login-qr-mask {
   gap: 10px;
 }
 
+/* 1078：多智能体选择器沿用表单列宽与主题 token，不改变既有段落布局 */
+.agent-run-agent-select {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+}
+
+.agent-run-agent-select > span {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+/* 1078：UiSelect 的下拉 Portal 到 body，z-index 60 低于 UiModal 遮罩（useOverlay 取 80+seed=81），
+   弹窗内下拉会被遮罩盖住；仅在弹窗打开时抬高，不改 react-ui 全局 --ui-z-dropdown（message 仍为 100）。
+   上传弹窗（ArchiveUploadModal）的同类下拉一并修复。 */
+body:has(.ui-modal-overlay) .ui-select__menu {
+  z-index: 90;
+}
+
 .agent-run-modes {
   display: flex;
   gap: 6px;
@@ -5385,4 +5390,44 @@ html[data-theme-style='daylight'] .sf-site .login-qr-mask {
   flex: none;
   width: 12px;
   height: 12px;
+}
+
+/* 预设提示词管理页与智能体命中提示 */
+.prompt-presets-rail-actions {
+  display: flex;
+  justify-content: flex-end;
+  padding: 10px 14px 0;
+}
+
+.agent-run-presets {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 10px 12px;
+  border: 1px solid rgba(var(--cyan-rgb), 0.2);
+  border-radius: var(--radius-sm);
+  background: rgba(var(--cyan-rgb), 0.045);
+}
+
+.agent-run-presets > span {
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.agent-run-presets > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.agent-run-presets em {
+  padding: 3px 7px;
+  border: 1px solid rgba(var(--cyan-rgb), 0.28);
+  border-radius: 999px;
+  background: rgba(var(--cyan-rgb), 0.08);
+  color: var(--cyan);
+  font-size: 10.5px;
+  font-style: normal;
 }
