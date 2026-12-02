@@ -2417,7 +2417,7 @@ body:has(.ui-drawer.ws-advanced-drawer) .ui-select__menu {
   z-index: 90;
 }
 /* 不压暗画布：根节点继承 .sf-site 的 --bg 底色，必须显式清零，否则会整窗盖住工作台；
-   遮罩层保留透明，仅供点击外部关闭 */
+   遮罩层保留透明，仅供点击外部关闭（开合动效由 react-ui 的 UiDrawer 统一负责） */
 .ui-drawer-overlay:has(> .ui-drawer.ws-advanced-drawer) {
   background: none;
   backdrop-filter: none;

@@ -51,6 +51,7 @@
   --ui-z-dropdown: 60;
   --ui-z-modal: 80;
   --ui-z-message: 100;
+  --ui-drawer-duration: 240ms;
 }
 
 html[data-theme-style="nexus"] {
