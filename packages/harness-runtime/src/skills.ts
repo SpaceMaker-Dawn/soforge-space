@@ -4,6 +4,7 @@ import {
   type HarnessSkillDescriptor,
   type HarnessSkillParameter,
 } from './contracts.ts'
+import { BUILTIN_SKILL_SPECS, IMAGE_TOOL_IDS, type BuiltinSkillSpec } from '@spaceforge/harness-protocol'
 import {
   isBuiltinSkillId,
   type ArchiveStageSampling,
@@ -22,11 +23,15 @@ const MAX_REFERENCE_BYTES = 50 * 1024 * 1024
 const MAX_TEXT_LENGTH = 100_000
 const REFERENCE_MIME_TYPES = new Set(['image/png', 'image/jpeg', 'image/webp'])
 
-const BUILTIN_SKILLS: Record<'t2i' | 'edit' | 'archive', { name: string; description: string }> = {
-  t2i: { name: '文生图', description: '从提示词直接生成概念立绘' },
-  edit: { name: '参考图编辑', description: '挂载参考图，按提示词重绘与改造' },
-  archive: { name: '角色档案', description: '依次生成主视觉、三视图与解构图' },
-}
+/**
+ * 内置技能的**声明**（2026-12-02 起为单源）：名称、描述、绑定的能力工具、参考图要求与数量上限。
+ * 参数校验与默认值仍由各技能自己的 prepare 负责，但「这个技能落到哪个工具」只在这里定义一次。
+ * `maxCount`/`agentCallable` 同时被参数校验与 `scripts/check-ai-constraints.mjs` 使用，
+ * 保证 SKILL.md 的约束与运行时一致。
+ */
+const BUILTIN_SKILLS = Object.fromEntries(
+  BUILTIN_SKILL_SPECS.map((spec) => [spec.skillId, spec]),
+) as Record<BuiltinSkillSpec['skillId'], BuiltinSkillSpec>
 
 interface HarnessSkillDatabase {
   listSkills(userId: string): SkillConfig[]
@@ -46,6 +51,8 @@ interface DecodedReference {
 export interface HarnessInvocationPlan {
   ownerId: string
   skill: HarnessSkillDescriptor
+  /** 该技能绑定的能力工具；运行态按 toolId 分派，不再按技能名分支 */
+  toolId: string
   request: GenerationRequest
   customSkills: CustomSkillRecord[]
   references?: DecodedReference[]
@@ -125,7 +132,6 @@ export class BuiltinSkillSource implements HarnessSkillSource {
       const setting = rows.get(skillId)
       if (setting && !setting.enabled) continue
       skills.push({
-        skillId,
         kind: 'builtin',
         ...BUILTIN_SKILLS[skillId],
         acceptsReference: skillId === 'edit',
@@ -145,7 +151,6 @@ export class BuiltinSkillSource implements HarnessSkillSource {
 
   private builtinDescriptor(skillId: 't2i' | 'edit' | 'archive'): HarnessSkillDescriptor {
     return {
-      skillId,
       kind: 'builtin',
       ...BUILTIN_SKILLS[skillId],
       acceptsReference: skillId === 'edit',
@@ -254,6 +259,7 @@ export class BuiltinSkillSource implements HarnessSkillSource {
     return {
       ownerId,
       skill: this.builtinDescriptor(skillId),
+      toolId: BUILTIN_SKILLS[skillId].toolId,
       request,
       customSkills: [],
       references: references.length
@@ -349,9 +355,11 @@ export class CustomSkillSource implements HarnessSkillSource {
         kind: 'custom',
         name: skill.name,
         description: skill.description,
+        toolId: IMAGE_TOOL_IDS.custom,
         acceptsReference: Boolean(skill.analysis.imageInputId),
         parameters: skill.analysis.params.filter((field) => field.kind !== 'image').map(customParameter),
       },
+      toolId: IMAGE_TOOL_IDS.custom,
       request,
       customSkills: [skill],
       references: reference ? [{ source: reference.source, bytes: reference.bytes }] : undefined,

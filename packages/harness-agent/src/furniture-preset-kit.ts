@@ -1,4 +1,5 @@
-import type { AgentPlanStep, AgentPreset } from './preset.ts'
+import { IMAGE_TOOL_IDS } from '@spaceforge/harness-protocol'
+import { planSummaries, skillBindingsOf, skillScopeOf, type AgentPlanStep, type AgentPreset } from './preset.ts'
 import type { FieldSpec } from './preset-kit.ts'
 
 /**
@@ -25,8 +26,8 @@ export const FURNITURE_DETAIL_RATIOS = ['1:1', '4:3'] as const
 /** 成套系列比例：横构图画整组关系，方形用于系列九宫格，3:4 用于社媒竖版系列图。 */
 export const FURNITURE_SET_RATIOS = ['16:9', '4:3', '1:1', '3:4'] as const
 
-/** 技能作用域与另三套骨架一致：只允许文生图与参考图编辑。 */
-export const FURNITURE_SKILL_SCOPE = ['t2i', 'edit'] as const
+/** 能力工具白名单：家具配图只用文生图与参考图编辑。 */
+const FURNITURE_TOOL_WHITELIST = [IMAGE_TOOL_IDS.t2i, IMAGE_TOOL_IDS.edit] as const
 
 const JSON_ONLY = '除该 JSON 外不要输出任何其他文本。'
 
@@ -283,6 +284,7 @@ export function createFurniturePreset(spec: FurniturePresetSpec): AgentPreset {
       key: 'hero',
       title: '白底主图',
       skillId: 't2i',
+      responsibility: 'main-visual',
       promptFrom: 'steps.analyze.heroPrompt',
       negativeFrom: 'steps.analyze.negativePrompt',
       promptFallback: spec.heroPromptFallback,
@@ -299,6 +301,7 @@ export function createFurniturePreset(spec: FurniturePresetSpec): AgentPreset {
       key: 'scene',
       title: '空间场景',
       skillId: 't2i',
+      responsibility: 'scene',
       promptFrom: 'steps.analyze.scenePrompt',
       negativeFrom: 'steps.analyze.negativePrompt',
       ratio: spec.sceneRatio,
@@ -315,6 +318,7 @@ export function createFurniturePreset(spec: FurniturePresetSpec): AgentPreset {
       key: 'detail',
       title: '材质细节',
       skillId: 'edit',
+      responsibility: 'detail',
       promptFrom: 'steps.analyze.detailPrompt',
       negativeFrom: 'steps.analyze.negativePrompt',
       referenceFrom: 'steps.hero.images[0]',
@@ -333,6 +337,7 @@ export function createFurniturePreset(spec: FurniturePresetSpec): AgentPreset {
       key: 'set',
       title: '成套系列',
       skillId: 't2i',
+      responsibility: 'variant',
       promptFrom: 'steps.analyze.setPrompt',
       negativeFrom: 'steps.analyze.negativePrompt',
       ratio: spec.setRatio,
@@ -356,20 +361,12 @@ export function createFurniturePreset(spec: FurniturePresetSpec): AgentPreset {
       capabilities: ['skills.invoke', 'llm.complete'],
       available: true,
       description: spec.description,
-      skillScope: [...FURNITURE_SKILL_SCOPE],
-      toolWhitelist: [],
+      skillScope: skillScopeOf(steps),
+      toolWhitelist: [...FURNITURE_TOOL_WHITELIST],
+      skillBindings: skillBindingsOf(steps),
       inputModes: ['extract', 'create'],
       inputHints: spec.inputHints,
-      // 计划摘要是界面展示契约：场景可按渠道跳过，细节与成套可跳过、可失败降级，均标 optional。
-      plan: [
-        { key: 'analyze', kind: 'llm', title: '家具识别' },
-        { key: 'confirm', kind: 'gate', title: '方案确认' },
-        { key: 'hero', kind: 'skill', title: '白底主图' },
-        { key: 'scene', kind: 'skill', title: '空间场景' },
-        { key: 'detail', kind: 'skill', title: '材质细节', optional: true },
-        { key: 'set', kind: 'skill', title: '成套系列', optional: true },
-        { key: 'archive', kind: 'persist', title: '产品卡归档' },
-      ],
+      plan: planSummaries(steps),
     },
     steps,
   }

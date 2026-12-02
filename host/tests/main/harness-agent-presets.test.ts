@@ -77,8 +77,8 @@ const EXPECTED_PLAN = [
   { key: 'extract', kind: 'llm', title: '章节提取', optional: true },
   { key: 'create', kind: 'llm', title: '设定补全' },
   { key: 'confirm', kind: 'gate', title: '设定确认' },
-  { key: 'generate', kind: 'skill', title: '主体生成' },
-  { key: 'detail', kind: 'skill', title: '细节设定图', optional: true },
+  { key: 'generate', kind: 'skill', title: '主体生成', responsibility: 'main-visual' },
+  { key: 'detail', kind: 'skill', title: '细节设定图', optional: true, responsibility: 'detail' },
   { key: 'archive', kind: 'persist', title: '设定归档' },
 ] as const
 
@@ -161,7 +161,12 @@ describe('内置视觉智能体预设结构', () => {
       expect(descriptor.description!.trim().length, `${presetId} description 不能为空`).toBeGreaterThan(0)
       expect(descriptor.description).not.toMatch(/档案技能/)
       expect(descriptor.skillScope).toEqual(['t2i', 'edit'])
-      expect(descriptor.toolWhitelist).toEqual([])
+      // 2026-12-02：技能经 skillBindings 绑定能力工具，白名单不再是空数组
+      expect(descriptor.toolWhitelist).toEqual(['image.t2i', 'image.edit'])
+      expect(descriptor.skillBindings).toEqual([
+        { skillId: 't2i', toolId: 'image.t2i', responsibilities: ['main-visual'] },
+        { skillId: 'edit', toolId: 'image.edit', responsibilities: ['detail'] },
+      ])
       expect(descriptor.inputModes).toEqual(['extract', 'create'])
       expect(descriptor.plan?.length).toBe(6)
     }

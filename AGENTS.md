@@ -64,6 +64,7 @@ npm run build                     # 各 workspace 构建（桌面含 electron-vi
 npm test --workspaces --if-present
 # 以下两项是 1068 引入的门禁脚本，已存在且每批必跑
 node scripts/check-package-boundaries.mjs   # packages/* 的 electron 引用必须为 0
+node scripts/check-ai-constraints.mjs       # 智能体/技能约束文档（AGENT.md、SKILL.md）与代码一致
 node scripts/contract-snapshot.mjs --check  # MCP 四工具快照比对（不带 --check 会覆写基线）
 ```
 
@@ -89,6 +90,7 @@ node scripts/contract-snapshot.mjs --check  # MCP 四工具快照比对（不带
 | 桌面设计稿与状态 | `design/desktop/DESIGN.md`、`design/desktop/index.html` |
 | 新需求五件套工作流 | [新需求五件套交付](.agents/skills/new-requirement-five-piece/SKILL.md) |
 | 五件套逐文档写作规范 | [五件套文档行文规范](.agents/skills/five-piece-writing-standard/SKILL.md) |
+| 智能体/技能的 AI 约束写法 | [AI 约束规范](docs/AI-CONSTRAINTS.md)（`AGENT.md` / `SKILL.md`，`npm run check:ai` 复算） |
 | 现有 Harness 实现 | `packages/harness-*`（内核/运行时/协议/领域）、`host/src/main/`（宿主：内核装配、系统绑定、`bindings/ipc/*` IPC 投影）、`core/`（客户端形态无关核心：领域/端口/应用服务/BFF API/协议数据层） |
 | 渲染层协议调用入口 | `apps/desktop/src/renderer/src/workspace/data/harnessRun.ts` |
 

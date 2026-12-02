@@ -522,6 +522,16 @@ export class AgentExecutor {
     if (preset.descriptor.skillScope && !preset.descriptor.skillScope.includes(skillId)) {
       throw new AgentError('invalid_arguments', `技能不在智能体作用域内：${skillId}`)
     }
+    // 2026-12-02：技能经描述符的 skillBindings 绑定到能力工具；声明了白名单就必须命中，
+    // 否则按失败处理（空数组 = 显式禁止任何工具，不再「缺省放行」）。
+    const declaredTools = preset.descriptor.toolWhitelist
+    if (declaredTools) {
+      const binding = preset.descriptor.skillBindings?.find((item) => item.skillId === skillId)
+      if (!binding) throw new AgentError('invalid_arguments', `技能未声明能力绑定：${skillId}`)
+      if (!declaredTools.includes(binding.toolId)) {
+        throw new AgentError('invalid_arguments', `能力工具不在智能体白名单内：${binding.toolId}`)
+      }
+    }
     const generatedPrompt = (step.promptFrom ? stringValue(resolvePath(context, step.promptFrom)) : '') || step.promptFallback || ''
     const presetPrompt = stringValue(resolvePath(context, 'input.promptPresetText'))
     const prompt = appendPromptFragment(generatedPrompt, presetPrompt, '\n\n')

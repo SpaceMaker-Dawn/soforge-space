@@ -2,14 +2,12 @@ export { AgentRegistry } from './registry.ts'
 export { AgentExecutor, isActive, renderTemplate, resolvePath, type GateDecision } from './executor.ts'
 export {
   createVisualPreset,
-  VISUAL_SKILL_SCOPE,
   type FieldSpec,
   type VisualPresetSpec,
 } from './preset-kit.ts'
 export {
   COMMERCE_HERO_RATIOS,
   COMMERCE_SCENE_RATIOS,
-  COMMERCE_SKILL_SCOPE,
   createCommercePreset,
   type CommerceCategory,
   type CommercePlatform,
@@ -18,7 +16,6 @@ export {
 export {
   MENU_COMBO_RATIOS,
   MENU_HERO_RATIOS,
-  MENU_SKILL_SCOPE,
   MENU_TEXTURE_RATIOS,
   createMenuPreset,
   type DishForm,
@@ -31,7 +28,6 @@ export {
   FURNITURE_HERO_RATIOS,
   FURNITURE_SCENE_RATIOS,
   FURNITURE_SET_RATIOS,
-  FURNITURE_SKILL_SCOPE,
   createFurniturePreset,
   type FurnitureChannel,
   type FurnitureForm,
@@ -43,6 +39,9 @@ export {
 export {
   AgentError,
   planSummaries,
+  skillBindingsOf,
+  skillScopeOf,
+  skillToolId,
   type AgentGateway,
   type AgentGateStep,
   type AgentLlmStep,

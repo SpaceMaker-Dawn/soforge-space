@@ -8,11 +8,11 @@
 export const HARNESS_PROTOCOL_VERSION = 1 as const
 
 // 宿主与桌面共享的纯 IPC/配置契约；不依赖 Electron、Node 或客户端核心。
-export * from './desktop-config'
-export * from './desktop-engine'
-export * from './desktop-models'
-export * from './desktop-types'
-export * from './desktop-ipc'
+export * from './desktop-config.ts'
+export * from './desktop-engine.ts'
+export * from './desktop-models.ts'
+export * from './desktop-types.ts'
+export * from './desktop-ipc.ts'
 export type HarnessProtocolVersion = typeof HARNESS_PROTOCOL_VERSION
 
 export const HARNESS_METHODS = [
@@ -137,6 +137,10 @@ export interface SkillReferenceInput {
 
 export type SkillPurpose = 'profile' | 'field-rewrite' | 'image-prompt'
 
+export * from './tool-ids.ts'
+export * from './skill-specs.ts'
+
+
 export interface SkillInput {
   prompt?: string
   negativePrompt?: string
@@ -235,6 +239,12 @@ export interface AgentPresetDescriptor {
   plan?: readonly AgentPlanStepSummary[]
   /** 1084 只增：运行弹窗输入位文案（预设自带中文，缺省回退界面词条） */
   inputHints?: AgentInputHints
+  /**
+   * 2026-12-02 只增：技能—工具绑定。每个技能在该智能体里承担哪些职责，
+   * 以及它落到哪个能力工具；执行器按此校验 `toolWhitelist`，
+   * 管理页可直接展示「这个智能体用哪些能力、各自负责什么」。
+   */
+  skillBindings?: readonly AgentSkillBinding[]
 }
 
 /**
@@ -268,11 +278,27 @@ export interface AgentRunInput {
 }
 
 /** 1070：计划步骤概要（管理界面展示；执行细节在预设插件内） */
+/**
+ * 2026-12-02：智能体步骤里技能承担的职责。
+ * 用来回答「这一步为什么用这个技能」，而不是只记一个 skillId；
+ * 计划摘要与描述符的 `skillBindings` 共用这套枚举。
+ */
+export type AgentSkillResponsibility = 'main-visual' | 'detail' | 'scene' | 'variant' | 'proof'
+
+/** 智能体声明的技能—工具绑定：一个技能在某个智能体里负责哪些职责。 */
+export interface AgentSkillBinding {
+  skillId: string
+  toolId: string
+  responsibilities: readonly AgentSkillResponsibility[]
+}
+
 export interface AgentPlanStepSummary {
   key: string
   kind: AgentStepKind
   title: string
   optional?: boolean
+  /** 2026-12-02 只增：技能步骤的职责（非技能步骤为空） */
+  responsibility?: AgentSkillResponsibility
 }
 
 export interface AgentListResult {
@@ -433,6 +459,8 @@ export interface HarnessSkillDescriptor {
   imageLabels?: Array<'main' | 'turnaround' | 'breakdown'>
   /** 每张输出的画面比例 CSS；缺省时沿用请求比例 */
   imageRatios?: string[]
+  /** 2026-12-02 只增：该技能绑定的能力工具 id（自定义技能为 `image.custom`） */
+  toolId?: string
 }
 
 export interface HarnessReferenceInput {

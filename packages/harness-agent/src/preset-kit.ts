@@ -1,4 +1,5 @@
-import type { AgentPlanStep, AgentPreset } from './preset.ts'
+import { IMAGE_TOOL_IDS } from '@spaceforge/harness-protocol'
+import { skillBindingsOf, skillScopeOf, planSummaries, type AgentPlanStep, type AgentPreset } from './preset.ts'
 
 /**
  * 预设骨架：五步视觉创作契约（1078 定式，2026-12-02 起由本包统一提供）。
@@ -15,8 +16,8 @@ import type { AgentPlanStep, AgentPreset } from './preset.ts'
  * 内容包只声明自己的字段词表、提示词与比例。骨架不 import 宿主能力、不 import electron。
  */
 
-/** 静态技能作用域：generate 固定 t2i，detail 固定 edit；执行器在步骤边界强制校验。 */
-export const VISUAL_SKILL_SCOPE = ['t2i', 'edit'] as const
+/** 静态技能作用域由步骤派生（generate 固定 t2i，detail 固定 edit）；执行器在步骤边界强制校验。 */
+const VISUAL_TOOL_WHITELIST = [IMAGE_TOOL_IDS.t2i, IMAGE_TOOL_IDS.edit] as const
 
 const JSON_ONLY = '除该 JSON 外不要输出任何其他文本。'
 
@@ -134,6 +135,7 @@ export function createVisualPreset(spec: VisualPresetSpec): AgentPreset {
       key: 'generate',
       title: '主体生成',
       skillId: 't2i',
+      responsibility: 'main-visual',
       promptFrom: 'steps.create.mainPrompt',
       negativeFrom: 'steps.create.negativePrompt',
       promptFallback: spec.promptFallback,
@@ -147,6 +149,7 @@ export function createVisualPreset(spec: VisualPresetSpec): AgentPreset {
       key: 'detail',
       title: '细节设定图',
       skillId: 'edit',
+      responsibility: 'detail',
       promptFrom: 'steps.create.detailPrompt',
       referenceFrom: 'steps.generate.images[0]',
       when: 'steps.create.detailPrompt',
@@ -167,19 +170,12 @@ export function createVisualPreset(spec: VisualPresetSpec): AgentPreset {
       capabilities: ['skills.invoke', 'llm.complete'],
       available: true,
       description: spec.description,
-      skillScope: [...VISUAL_SKILL_SCOPE],
-      toolWhitelist: [],
+      skillScope: skillScopeOf(steps),
+      toolWhitelist: [...VISUAL_TOOL_WHITELIST],
+      skillBindings: skillBindingsOf(steps),
       inputModes: ['extract', 'create'],
-      // 计划概要是界面展示契约：extract 可因无章节文本跳过、
-      // detail 可因无细节提示词跳过或失败降级，均标注 optional；执行语义仍以 steps 为准。
-      plan: [
-        { key: 'extract', kind: 'llm', title: '章节提取', optional: true },
-        { key: 'create', kind: 'llm', title: '设定补全' },
-        ...(gate ? [{ key: 'confirm', kind: 'gate' as const, title: '设定确认' }] : []),
-        { key: 'generate', kind: 'skill', title: '主体生成' },
-        { key: 'detail', kind: 'skill', title: '细节设定图', optional: true },
-        { key: 'archive', kind: 'persist', title: '设定归档' },
-      ],
+      // 计划摘要由步骤派生（含 optional 与技能职责），不再手写第二份，避免与执行语义漂移。
+      plan: planSummaries(steps),
     },
     steps,
   }

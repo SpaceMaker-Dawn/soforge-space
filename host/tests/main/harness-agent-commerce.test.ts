@@ -34,7 +34,7 @@ describe('1084 电商智能体预设结构', () => {
     expect(descriptor.capabilities).toEqual(['skills.invoke', 'llm.complete'])
     expect(descriptor.available).toBe(true)
     expect(descriptor.skillScope).toEqual(['t2i', 'edit'])
-    expect(descriptor.toolWhitelist).toEqual([])
+    expect(descriptor.toolWhitelist).toEqual(['image.t2i', 'image.edit'])
     expect(descriptor.inputModes).toEqual(['extract', 'create'])
     // 输入位文案不能沿用「小说章节」措辞，否则商品资料粘贴入口会误导
     expect(descriptor.inputHints?.extractLabel).toBe('粘贴商品资料')

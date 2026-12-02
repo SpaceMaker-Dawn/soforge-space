@@ -64,6 +64,24 @@ Origin/Host 校验）暴露且仅暴露四个工具；`skillId` 与逐次确认�
   队列上限 3（不含执行中的那个），**队列满**才返回 `run_limit`（错误码不变，触发条件由「已有在途」变为
   「队列已满」）。排队运行可由 `agents:run-cancel` 取消且不产生任何技能/模型调用。
 
+## 能力工具与技能绑定（内部契约，2026-12-02）
+
+工具与技能的接线是**实现层契约**，不进 MCP 四工具、不新增方法或 IPC 通道，线上形状只增字段：
+
+- `IMAGE_TOOL_IDS`（`harness-protocol`）定义四个能力工具：`image.t2i`、`image.edit`、`image.archive`、
+  `image.custom`。工具实现与「请求 → 工作流」编译入口在 `harness-runtime/src/tools.ts`。
+- `HarnessSkillDescriptor` 只增可选 `toolId`（`skills.list` 与桌面技能目录多一个字段，旧消费方忽略即可）：
+  内置技能分别为 `image.t2i`/`image.edit`/`image.archive`，`custom-*` 统一为 `image.custom`。
+- `AgentPresetDescriptor` 只增可选 `skillBindings`（`{ skillId, toolId, responsibilities }[]`）；
+  `AgentPlanStepSummary` 只增可选 `responsibility`（`main-visual`/`detail`/`scene`/`variant`/`proof`）。
+  预设步骤的 `responsibility` 是编译期常量字段，不进线上 DTO，经计划摘要投影给界面。
+- **行为变化（同一批）**：内置预设的 `toolWhitelist` 由 `[]` 改为 `['image.t2i','image.edit']`；
+  执行器在技能步骤边界校验「技能绑定到的工具 ∈ 白名单」。规则：
+  - 未声明 `toolWhitelist`（`undefined`）→ 保持旧行为，不校验（兼容自定义/历史预设）；
+  - 声明了（含空数组）→ 必须命中绑定工具，否则 `invalid_arguments`；技能没有绑定同样失败（fail closed）。
+- 治理边界不变：确认、并发限额、审计、运行快照仍由技能与 runtime 负责；工具不对客户端或 MCP 直接暴露，
+  避免绕过治理。MCP 四工具与 `agents.*` 暴露面、`skillId`、逐次确认语义均未变。
+
 ## IPC 投影（桌面）
 
 - channel 常量与桌面 DTO：`packages/harness-protocol/src/desktop-ipc.ts`（IPC channel、engine 配置与桌面类型同属协议包）；`apps/desktop/src/shared/{ipc,engine,config}.ts` 仅保留兼容 re-export；

@@ -1,0 +1,197 @@
+# AI 约束规范
+
+> 本规范定义：产品里的**智能体**与**内置技能**，如何用 Markdown 写出「模型与人共同遵守的约束」，
+> 以及这些文档如何被门禁校验、与代码保持一致。
+> 适用对象：`packages/harness-agent-*/AGENT.md`、`packages/harness-runtime/skills/*/SKILL.md`、
+> 共享词表 `packages/harness-domain/RESOLUTION.md`。
+> 不适用于仓库里给编码代理用的 `.agents/skills/*`（那是另一套东西，见 §8）。
+
+## 1. 为什么用 Markdown 做约束
+
+代码里的常量能保证「执行什么」，但保证不了「模型被要求什么」。约束文档补的是后者：
+
+| 读者 | 从文档里拿到什么 |
+| --- | --- |
+| 产品内的 LLM | 角色、目标、必须遵守的硬规则、明确禁止的行为 |
+| 维护者 | 这个智能体/技能负责到哪一步、不负责什么、失败时算什么 |
+| 门禁脚本 | frontmatter 的结构化声明，与代码逐项比对，漂移即失败 |
+| 未来的编码代理 | 改这个能力之前必须先读的边界，避免「顺手加一个步骤」 |
+
+关键原则：**文档不是代码的注释，代码不是文档的实现**。两者是同一份契约的两个投影，
+不一致就是缺陷——门禁负责发现，维护者负责修其中一侧。
+
+## 2. 文件位置与命名
+
+| 对象 | 路径 | 命名 |
+| --- | --- | --- |
+| 智能体 | `packages/harness-agent-{name}/AGENT.md` | 与包名、`presetId` 对应 |
+| 内置技能 | `packages/harness-runtime/skills/{skillId}/SKILL.md` | 目录名即 `skillId` |
+| 共享词表 | `packages/harness-domain/{NAME}.md` | 目前只有 `RESOLUTION.md`（分辨率阶梯） |
+
+约束与实现同包存放：改能力的人一定在同一目录里看到约束，不用去别处找。
+新增智能体包若不提供 `AGENT.md`，门禁直接失败（`packages/harness-agent-*` 目录会被枚举）。
+
+## 3. 文件结构
+
+一份约束文档只允许三段结构，顺序固定：
+
+```md
+---
+（YAML frontmatter：结构化声明，门禁逐项比对）
+---
+
+# {名称}约束
+
+> 一段引用块：说明这是约束不是需求文档，冲突时以代码为准。
+
+## 1. 角色与目标
+## 2. 职责
+## 3. 边界
+### 必须
+### 禁止
+## 4. 输入
+## 5. 执行计划
+## 6. 领域词表与比例
+## 7. 产出与失败
+## 8. 系统提示词        （智能体专有；模型实际收到的 system 文本）
+## 9. 不变量
+## 10. 不在本文件定义
+```
+
+技能的章节少一些，但同样固定：
+
+```md
+## 1. 能力
+## 2. 调用契约
+## 3. 边界（明确拒绝）
+## 4. 失败与错误码
+## 5. 不变量
+## 6. 不在本文件定义
+```
+
+章节标题必须带序号且文字完全一致（门禁按标题查找）。第 6 节按领域展开：
+所有智能体都要有 `6.1 比例与可跳过`；电商另加 `6.2 平台适配` 与 `6.3 类目范式`，
+食品加 `6.2 点餐渠道`，家具加 `6.2 发布渠道`。这些表由代码词表生成，门禁逐格比对。
+正文总行数上限 220 行；
+超了说明在写实现细节，应该挪到「不在本文件定义」指向的代码里。
+
+## 4. frontmatter 字段
+
+### 4.1 智能体（`kind: agent`）
+
+| 字段 | 类型 | 必填 | 含义 | 门禁比对对象 |
+| --- | --- | --- | --- | --- |
+| `kind` | string | 是 | 固定 `agent` | — |
+| `id` | string | 是 | 预设 id，如 `agent-character` | `descriptor.presetId` |
+| `name` | string | 是 | 显示名 | `descriptor.name` |
+| `package` | string | 是 | 包名 `@spaceforge/harness-agent-*` | 所在目录 |
+| `plugin` | string | 是 | Cordis 插件 id | `descriptor.presetId` |
+| `version` | string | 是 | 预设版本 | `descriptor.version` |
+| `inputModes` | string[] | 是 | `extract` / `create` | `descriptor.inputModes` |
+| `skills` | string[] | 是 | 可调用的技能 | `descriptor.skillScope` |
+| `tools` | string[] | 是 | 可使用的工具 | `descriptor.toolWhitelist` |
+| `responsibilities` | string[] | 是 | 技能职责集合 | `skillBindings[].responsibilities` 去重排序 |
+| `steps` | object[] | 是 | 步骤序列 `{key,kind,skill?,responsibility?,optional?}` | `preset.steps` |
+
+### 4.2 技能（`kind: skill`）
+
+| 字段 | 类型 | 必填 | 含义 | 门禁比对对象 |
+| --- | --- | --- | --- | --- |
+| `kind` | string | 是 | 固定 `skill` | — |
+| `id` | string | 是 | 技能 id | `BuiltinSkillSpec.skillId` |
+| `name` | string | 是 | 显示名 | `.name` |
+| `tool` | string | 是 | 绑定的能力工具 | `.toolId` |
+| `acceptsReference` | boolean | 是 | 是否接受参考图 | `.acceptsReference` |
+| `maxCount` | number | 是 | 单次最多产出张数 | `.maxCount` |
+| `agentCallable` | boolean | 是 | 智能体能否调用 | `.agentCallable` |
+
+新增字段的规则：先改代码与门禁，再改文档；不允许只写在 Markdown 里。
+
+### 4.3 共享词表（`kind: reference`）
+
+用于跨技能复用的**词表类**约束（目前只有分辨率）。它不绑定某一个技能，也不参与 prompt；
+它的表格由门禁独立复算，并由领域测试与 `resolutionFor()` 逐格比对。
+
+| 字段 | 类型 | 必填 | 含义 |
+| --- | --- | --- | --- |
+| `kind` | string | 是 | 固定 `reference` |
+| `id` | string | 是 | 词表 id（如 `resolution`） |
+| `name` | string | 是 | 展示名 |
+| `status` | string | 是 | `defined-not-wired` / `wired`；未接线时正文必须写明现状 |
+| `tiers` | object[] | 是 | 档位 `{id,label,shortEdge,devices,note}`，短边严格递增 |
+| `ratios` | string[] | 是 | 覆盖的比例，必须含 `9:16`、`16:9`、`1:1` |
+
+固定章节：`定义` / `尺寸表（横竖屏）` / `设备映射` / `与生成链路的关系` / `不变量（可判定）` / `不在本文件定义`。
+
+门禁的额外要求：
+
+- 尺寸表按「短边定级 + 长边 8 对齐」独立复算，逐格与表格比对；
+- 同一档位下 9:16 与 16:9 必须互为转置；
+- 设备映射每个档位至少一行、至少一类设备；
+- `status: defined-not-wired` 时，正文必须出现「未接线」与「1 MP」——防止文档悄悄变成「已生效」。
+
+## 5. 正文写作规则
+
+1. **可判定**：每条约束都要能被验证（字段名、数量、比例、错误码、产物形状）。
+   禁止使用「尽量」「酌情」「视情况」「适当」——门禁会扫「边界」小节。
+2. **写边界，不写流程**：步骤顺序属于代码（执行器强制），文档只声明「不允许改顺序/不允许加步骤」。
+3. **禁区要具体**：不写「不要做无关的事」，写「不做三视图、解构图——那是 `archive` 的职责」。
+4. **不重复代码常量**：重试次数、超时、门文案不搬进正文，用「不在本文件定义」指向文件。
+5. **系统提示词逐字冻结**：智能体的 `## 系统提示词` 下每个代码块标注步骤 key（```` ```text create ````），
+   内容必须与代码里该步骤的 `system` 完全一致；改一处必须同批改另一处。
+6. **第二人称可选，主语必须明确**：写「智能体必须…」「模型不得…」，不写「应该会…」。
+
+## 6. 约束强度分级
+
+| 级别 | 例子 | 谁保证 |
+| --- | --- | --- |
+| 硬约束（机器校验） | 步骤 key、技能作用域、工具白名单、职责集合、技能参数上限、系统提示词 | `node scripts/check-ai-constraints.mjs` |
+| 硬约束（运行时强制） | 技能越界即失败、工具不在白名单即失败、JSON 解析失败即步骤失败 | 执行器 / 运行时 |
+| 软约束（人工评审） | 「主图必须写清光线」「不做数值平衡」 | 评审与抽查 |
+| 指针（不在本文） | 模板、超时、门文案、词条 | 指向具体文件 |
+
+写文档时先问：这条属于哪一级？如果既不能机器校验、也不是评审关注点，就别写。
+
+## 7. 校验与流程
+
+```bash
+node scripts/check-ai-constraints.mjs     # 或 npm run check:ai
+```
+
+失败输出会给出文件与具体字段，例如：
+
+```
+packages/harness-agent-character/AGENT.md: steps 与代码不一致：文档=[...] 代码=[...]
+```
+
+新增或修改能力时：
+
+1. 改代码（预设/技能声明/工具）；
+2. 改 `AGENT.md` 或 `SKILL.md`：frontmatter 与正文同批；
+3. 跑 `npm run check:ai`、`node scripts/check-package-boundaries.mjs`、`node scripts/contract-snapshot.mjs --check`；
+4. 若新增智能体包，登记到 `scripts/check-ai-constraints.mjs` 的 `AGENTS` 列表（否则门禁会报未登记）。
+
+## 8. 与 `.agents/skills` 的区别
+
+| | 本规范的 AGENT.md / SKILL.md | 仓库 `.agents/skills/*/SKILL.md` |
+| --- | --- | --- |
+| 约束谁 | 产品里的 LLM（智能体/技能） | 在本仓写代码的 AI 代理 |
+| 事实源 | `packages/harness-*` 代码常量 | 仓库工作流（五件套、部署等） |
+| 校验 | `scripts/check-ai-constraints.mjs` | 无自动校验；需人工保持与 checkout 一致 |
+
+两者不要混用文件名，也不要把产品约束写进 `.agents/skills`。
+
+## 9. 当前覆盖
+
+门禁的表格比对规模：8 张比例表、10 × 6 平台字段、12 × 4 类目字段、5 × 7 食品渠道字段、
+6 × 8 家具渠道字段、4 × 8 分辨率尺寸格。
+
+| 类型 | 数量 | 位置 |
+| --- | --- | --- |
+| 智能体约束 | 8 | `packages/harness-agent-{character,scene,monster,weapon,vehicle,ecommerce,food,furniture}/AGENT.md`；每份含 `6.1 比例与可跳过`，电商另含 10 个平台 + 12 个类目表，食品 5 个渠道表，家具 6 个渠道表（均逐格校验） |
+| 技能约束 | 3 | `packages/harness-runtime/skills/{t2i,edit,archive}/SKILL.md` |
+| 共享词表 | 1 | `packages/harness-domain/RESOLUTION.md`（4 档 × 8 比例 = 32 个尺寸 + 设备映射） |
+| 能力工具 | 4 | 暂由 `packages/harness-runtime/src/tools.ts` 的 `IMAGE_TOOLS` 声明（未单独出 `TOOL.md`） |
+
+工具是否也要 `TOOL.md`：暂不。工具没有对模型暴露的指令面，它的契约（输入/产出/参考图要求）
+已经在 `IMAGE_TOOLS` 与技能文档里；等出现「模型直接选工具」的 tool-loop 再补。

@@ -95,7 +95,7 @@ describe('1086 家具智能体预设结构', () => {
     expect(descriptor.capabilities).toEqual(['skills.invoke', 'llm.complete'])
     expect(descriptor.available).toBe(true)
     expect(descriptor.skillScope).toEqual(['t2i', 'edit'])
-    expect(descriptor.toolWhitelist).toEqual([])
+    expect(descriptor.toolWhitelist).toEqual(['image.t2i', 'image.edit'])
     expect(descriptor.inputModes).toEqual(['extract', 'create'])
     // 输入位文案不能沿用「小说章节」措辞，否则商品资料粘贴入口会误导
     expect(descriptor.inputHints?.extractLabel).toBe('粘贴商品资料')
@@ -130,9 +130,10 @@ describe('1086 家具智能体预设结构', () => {
       expect(summary.kind).toBe(step.kind)
       expect(summary.title).toBe(step.title)
     })
-    // 场景可因渠道（工程经销）跳过，但失败即失败——家具没有场景图就没有尺度感；
-    // 细节与成套可跳过、可失败降级；白底主图不可降级
-    expect(plan.find((item) => item.key === 'scene')?.optional).toBeUndefined()
+    // 场景可因渠道（工程经销）跳过，因此计划概要标 optional（展示层「可跳过」）；
+    // 但执行层没有 optional 标记，失败即整跑失败——家具没有场景图就没有尺度感。
+    // 细节与成套可跳过、可失败降级；白底主图不可降级。
+    expect(plan.find((item) => item.key === 'scene')?.optional).toBe(true)
     expect(plan.find((item) => item.key === 'detail')?.optional).toBe(true)
     expect(plan.find((item) => item.key === 'set')?.optional).toBe(true)
     expect(plan.find((item) => item.key === 'hero')?.optional).toBeUndefined()

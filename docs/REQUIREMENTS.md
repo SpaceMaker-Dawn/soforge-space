@@ -4,6 +4,33 @@
 > 按各需求交付提交在 git 历史中可回溯（`git log --oneline -- docs/`）。
 > 新需求仍按 `.agents/skills/new-requirement-five-piece` 工作流在 `docs/02-需求/{需求号}/` 交付。
 
+> 2026-12-03 立项 **1087 DSH 分层对齐纠偏**（方案阶段，仅交付五件套、代码零改动）：
+> 用户 2026-12-03 拍板「就按 A 来，先出五份文档再开工」，选定 **A 对齐纠偏**，
+> 排除 B 拓扑重排与 C 全量重建。当前架构已是 1068 DSH 化重构的产物，本需求不重建执行体，
+> 而是以五条机械判据为标尺归位第二轮评审 A-01–A-08：工具正名与单一分派键、
+> skill→tool 映射单源、`skills.list` 描述符字段收敛并纳入契约快照、声明字段与运行时对齐、
+> 门禁下沉与独立复算、协议零实现依赖、孤儿词表明确状态、约束文档登记为镜像。
+> 保留 `toolWhitelist`、系统提示词冻结、MCP 四工具冻结面与 8 个声明式预设；
+> 不新增包、不改 MCP 四工具形状、不引入双运行时或 legacy 分支，按 12 批次每批可回退。
+> Q-01/Q-02/Q-03/Q-06/Q-08 待答复（冻结字段集 / 包边界 / 删除类变更须先授权），24 条 AC 全部未执行。
+> 上一轮误按 C 全量重建产出的 1087 初稿未评审未入库，已由本版替换。
+> 五件套位于 `docs/02-需求/1087-DSH分层对齐纠偏/`。
+>
+> 2026-12-03 架构合理性审查·第二轮（无需求号，评审产出，**未改生产代码**）：复核能力工具化 /
+> AI 约束文档化 / 分辨率词表 / 全量约束覆盖四批增量，产出
+> `docs/ARCHITECTURE-REVIEW-2026-12-03.md`（A-01–A-08，3 个 P1）。主要修正：「技能→工具
+> 绑定已单源」不成立（实际 3 份映射）、`skills.list` 返回体泄漏 `maxCount`/`agentCallable`
+> 且契约快照不覆盖返回体、工具层并未持有能力知识。处置建议按「不改协议 / 需立项 / 架构级」分三批。
+>
+> 2026-12-02 智能体与技能的 AI 约束文档化（无需求号，内部重构）：8 个 `AGENT.md` + 3 个 `SKILL.md`
+> 承载角色/职责/边界/计划/系统提示词，`scripts/check-ai-constraints.mjs` 与代码逐项比对并冻结
+> 系统提示词；`BUILTIN_SKILL_SPECS` 上移到协议包作为技能契约单源。规范见 `docs/AI-CONSTRAINTS.md`。
+>
+> 2026-12-02 能力工具化与三件套职责接线（无需求号，内部重构）：新增能力工具目录
+> `image.t2i`/`image.edit`/`image.archive`/`image.custom`，技能经 `toolId` 绑定工具，智能体步骤声明
+> `responsibility` 并由描述符汇总 `skillBindings`；`toolWhitelist` 由空数组改为实际工具并在执行器强制。
+> 协议只增可选字段，MCP 四工具不变；详见 `docs/变更说明-2026-12-02-能力工具化与职责接线.md`。
+>
 > 2026-12-02 包结构与命名归一（无需求号，内部重构）：五个内置智能体改为一个智能体一个包
 > （`packages/harness-agent-character`/`-scene`/`-monster`/`-weapon`/`-vehicle`），插件 id 统一为
 > `agent-character`/`agent-scene`/`agent-monster`/`agent-weapon`/`agent-vehicle`；原 `harness-agent-visual`

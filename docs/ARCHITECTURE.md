@@ -5,6 +5,10 @@
 
 ## 分层总览
 
+> 智能体与技能的职责边界（八个内置智能体、三类内置技能、横切关注点归属）见
+> [DESIGN-AGENTS-SKILLS.md](DESIGN-AGENTS-SKILLS.md)；本架构的评审结论、发现清单与 ADR 提案见
+> [ARCHITECTURE-REVIEW-2026-12-02.md](ARCHITECTURE-REVIEW-2026-12-02.md)。本文只描述现状，不复述职责判定规则。
+
 依赖单向：**形态层 → core → 协议栈；宿主 ↔ 形态层只经协议交互**。
 五条判据由 `node scripts/check-package-boundaries.mjs` 复算：
 
@@ -17,7 +21,7 @@
 ```
 形态层    apps/desktop（Electron UI + 产品装配）；未来 apps/web|cli|mobile 只自带 UI 交互层与适配装配
 客户端核心 core/        领域(domain) 端口(ports) 应用服务(application) 云端 BFF(api) 协议数据层(workspace) 词表(types)
-宿主层    host/src/main  内核装配(harness-kernel-host/plugins/bindings) 系统绑定 bindings/ipc/*(63 handler)
+宿主层    host/src/main  内核装配(harness-kernel-host/plugins/bindings) 系统绑定 bindings/ipc/*(66 handler)
 协议栈    packages/harness-{core,protocol,runtime,domain,llm}  packages/react-ui
 ```
 
@@ -57,6 +61,13 @@
   五金六个属性轴；**结构清单白名单**（腿数、门数、抽屉数、格数、扶手、五金只增不删）与**尺度锚**（门高 2.1m、
   层高 2.8m、坐高 42cm）是家具区别于电商/食品的两条硬约束；
   执行面经封闭 `AgentGateway` 访问宿主能力，单测断言无 llm/comfy/store/secrets 句柄）。
+- **能力工具层（2026-12-02）**：`packages/harness-runtime/src/tools.ts` 定义四个能力工具
+  `image.t2i`（文生图）/`image.edit`（参考图编辑）/`image.archive`（三阶段档案）/`image.custom`（自定义工作流），
+  id 词表在协议 `IMAGE_TOOL_IDS`。工具拥有「规范化请求 → ComfyUI 工作流」的编译入口（`prepare`）与能力描述，
+  是**能力执行单元**；技能用 `toolId` 绑定工具，智能体用描述符的 `skillBindings` 声明每个技能承担的职责
+  （`main-visual`/`detail`/`scene`/`variant`/`proof`），执行器按绑定校验 `toolWhitelist`
+  （声明了白名单就 fail closed；不声明时保持旧行为）。工具**不**承担确认、限额、审计与运行快照——
+  这些治理仍归技能与 runtime，分层为：智能体 → 技能 → 工具 → `comfy.*` 原语 → ComfyUI。
 - **工作流执行策略（2026-12-02）**：步骤级 `retries`/`backoffMs`/`timeoutMs`（仅对超时、模型/引擎不可用、
   执行失败等可重试错误生效，参数非法/权限类不重试）；`gate` 步骤在执行器中暂停为
   `awaiting-confirmation`，由 `confirmGate` 裁决（approve 继续 / reject 取消），取消、账号切换与退出都会解开
@@ -78,7 +89,7 @@
   （冒烟断言：插件全 ACTIVE、退出无残留）。
 - **共享契约独立**：宿主只从 `harness-protocol` 消费 IPC/DTO/配置/引擎类型，工作区词表从
   `harness-domain` 消费；不反向依赖 `apps/desktop` 或 `core/`。
-- **IPC 投影**：63 个 handler 按域拆在 `bindings/ipc/*`，由 `transport-ipc` 插件在 effect 内注册、
+- **IPC 投影**：66 个 handler 按域拆在 `bindings/ipc/*`，由 `transport-ipc` 插件在 effect 内注册、
   卸载即逐个 `removeHandler`；重复 channel 拒绝覆盖，部分注册失败整体回滚。信封统一
   `{ok,data}/{ok:false,error:{code,message}}`，`HarnessToolError`/`AgentError` 的协议错误码原样保留。
   每次 invoke 建立请求级 AbortSignal，
@@ -114,10 +125,11 @@
 ## 门禁
 
 ```bash
-npm run typecheck            # 10 workspace
+npm run typecheck            # 16 workspace（desktop 含 web/node 双配置）
 npm test                     # desktop/host/core/react-ui 四棵测试树
 npm run build                # 各 workspace 构建
 npm run smoke:desktop        # 桌面冒烟：dev profile 25 插件 ACTIVE（生产 desktop 24）、窗口加载、退出无残留
 node scripts/check-package-boundaries.mjs   # 分层门禁（判据 1–5）
+npm run check:ai                            # AI 约束文档（AGENT.md/SKILL.md）与代码一致
 node scripts/contract-snapshot.mjs          # MCP 契约快照比对（默认；--write 显式覆写基线）
 ```

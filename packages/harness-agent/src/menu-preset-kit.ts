@@ -1,4 +1,5 @@
-import type { AgentPlanStep, AgentPreset } from './preset.ts'
+import { IMAGE_TOOL_IDS } from '@spaceforge/harness-protocol'
+import { planSummaries, skillBindingsOf, skillScopeOf, type AgentPlanStep, type AgentPreset } from './preset.ts'
 import type { FieldSpec } from './preset-kit.ts'
 
 /**
@@ -21,8 +22,8 @@ export const MENU_TEXTURE_RATIOS = ['1:1', '4:3'] as const
 /** 套餐场景比例：16:9 用于自助机/海报横幅，4:3 与 3:4 用于堂食菜单与团购。 */
 export const MENU_COMBO_RATIOS = ['16:9', '4:3', '3:4'] as const
 
-/** 技能作用域与另两套骨架一致：只允许文生图与参考图编辑。 */
-export const MENU_SKILL_SCOPE = ['t2i', 'edit'] as const
+/** 能力工具白名单：点餐配图只用文生图与参考图编辑。 */
+const MENU_TOOL_WHITELIST = [IMAGE_TOOL_IDS.t2i, IMAGE_TOOL_IDS.edit] as const
 
 const JSON_ONLY = '除该 JSON 外不要输出任何其他文本。'
 
@@ -214,6 +215,7 @@ export function createMenuPreset(spec: MenuPresetSpec): AgentPreset {
       key: 'hero',
       title: '菜品主图',
       skillId: 't2i',
+      responsibility: 'main-visual',
       promptFrom: 'steps.analyze.heroPrompt',
       negativeFrom: 'steps.analyze.negativePrompt',
       promptFallback: spec.heroPromptFallback,
@@ -230,6 +232,7 @@ export function createMenuPreset(spec: MenuPresetSpec): AgentPreset {
       key: 'texture',
       title: '质感特写',
       skillId: 'edit',
+      responsibility: 'detail',
       promptFrom: 'steps.analyze.texturePrompt',
       negativeFrom: 'steps.analyze.negativePrompt',
       referenceFrom: 'steps.hero.images[0]',
@@ -248,6 +251,7 @@ export function createMenuPreset(spec: MenuPresetSpec): AgentPreset {
       key: 'combo',
       title: '套餐场景',
       skillId: 't2i',
+      responsibility: 'scene',
       promptFrom: 'steps.analyze.comboPrompt',
       negativeFrom: 'steps.analyze.negativePrompt',
       ratio: spec.comboRatio,
@@ -271,19 +275,12 @@ export function createMenuPreset(spec: MenuPresetSpec): AgentPreset {
       capabilities: ['skills.invoke', 'llm.complete'],
       available: true,
       description: spec.description,
-      skillScope: [...MENU_SKILL_SCOPE],
-      toolWhitelist: [],
+      skillScope: skillScopeOf(steps),
+      toolWhitelist: [...MENU_TOOL_WHITELIST],
+      skillBindings: skillBindingsOf(steps),
       inputModes: ['extract', 'create'],
       inputHints: spec.inputHints,
-      // 计划摘要是界面展示契约：特写与套餐可因提示词为空跳过、可失败降级，均标 optional。
-      plan: [
-        { key: 'analyze', kind: 'llm', title: '菜品识别' },
-        { key: 'confirm', kind: 'gate', title: '方案确认' },
-        { key: 'hero', kind: 'skill', title: '菜品主图' },
-        { key: 'texture', kind: 'skill', title: '质感特写', optional: true },
-        { key: 'combo', kind: 'skill', title: '套餐场景', optional: true },
-        { key: 'archive', kind: 'persist', title: '菜品卡归档' },
-      ],
+      plan: planSummaries(steps),
     },
     steps,
   }

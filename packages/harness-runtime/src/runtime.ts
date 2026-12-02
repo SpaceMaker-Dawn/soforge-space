@@ -12,9 +12,10 @@ import type {
   ComfyQueueResult,
   ComfyStopResult,
 } from './contracts.ts'
-import { prepareWorkflow, type PreparedWorkflow } from '@spaceforge/harness-domain'
+import type { PreparedWorkflow } from '@spaceforge/harness-domain'
 import { MAX_CONCURRENT_RUNS, MAX_OUTPUT_COUNT } from '@spaceforge/harness-domain'
 import type { HarnessInvocationPlan, HarnessSkillCatalog } from './skills.ts'
+import { imageTool } from './tools.ts'
 
 const HISTORY_INTERVAL_MS = 900
 const HISTORY_TIMEOUT_MS = 15_000
@@ -72,6 +73,8 @@ interface ComfyHistoryEntry {
 interface RunRecord {
   ownerId: string
   client: string
+  /** 本次运行分派的能力工具（技能 → 工具，运行态按工具执行） */
+  toolId: string
   endpoint: string
   clientId: string
   controller: AbortController
@@ -171,6 +174,7 @@ export class HarnessRuntime {
       const record: RunRecord = {
         ownerId: plan.ownerId,
         client: context.client,
+        toolId: plan.toolId,
         endpoint,
         clientId: `harness-${runId}`,
         controller: new AbortController(),
@@ -296,6 +300,15 @@ export class HarnessRuntime {
     }
     record.snapshot.status = 'running'
     record.snapshot.stage = plan.references?.length ? 'upload' : 'generate'
+    const tool = imageTool(record.toolId)
+    if (!tool) {
+      record.snapshot.status = 'failed'
+      record.snapshot.error = { code: 'execution_failed', message: `未注册的能力工具：${record.toolId}` }
+      this.auditTerminal(record)
+      record.detachRequest?.()
+      // 技能运行时没有排队，运行直接终结；这里不涉及并发槽释放
+      return
+    }
     let unsubscribe = () => {}
     let socketError = ''
     let prepared: PreparedWorkflow | undefined
@@ -315,7 +328,7 @@ export class HarnessRuntime {
       throwIfAborted(record.controller.signal)
       record.snapshot.stage = 'generate'
       record.snapshot.progress = 2
-      prepared = prepareWorkflow(plan.request, plan.customSkills)
+      prepared = tool.prepare(plan.request, plan.customSkills)
       const workflow = prepared.build(referenceNames, record.snapshot.runId)
       const meta = prepared.meta
       unsubscribe = this.comfy.onEvent((event) => {

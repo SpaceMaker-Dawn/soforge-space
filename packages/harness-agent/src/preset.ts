@@ -1,8 +1,11 @@
+import { IMAGE_TOOL_IDS } from '@spaceforge/harness-protocol'
 import type {
   AgentPlanStepSummary,
   AgentPresetDescriptor,
   AgentRunInput,
   AgentRunStatus,
+  AgentSkillBinding,
+  AgentSkillResponsibility,
   AgentStepKind,
   AgentStepSnapshot,
   HarnessErrorCode,
@@ -60,6 +63,11 @@ export interface AgentSkillStep {
   ratioOptions?: readonly string[]
   /** 参考图来源：先前技能步骤产物图（如 steps.portrait.images[0]） */
   referenceFrom?: string
+  /**
+   * 2026-12-02：该技能在本智能体里承担的职责。
+   * 与 `descriptor.skillBindings` 同源（由 `skillBindingsOf` 汇总），执行器按绑定校验工具白名单。
+   */
+  responsibility?: AgentSkillResponsibility
   when?: string
   optional?: boolean
   /** 失败重试次数（不含首次）；仅对可重试错误生效（超时/引擎离线/执行失败） */
@@ -102,11 +110,58 @@ export interface AgentPreset {
 }
 
 export function planSummaries(steps: readonly AgentPlanStep[]): AgentPlanStepSummary[] {
-  return steps.map((step) => ({
-    key: step.key,
-    kind: step.kind as AgentStepKind,
-    title: step.title,
-    ...('optional' in step && step.optional ? { optional: true } : {}),
+  return steps.map((step) => {
+    // 「可跳过」= 显式 optional，或带 when 条件（条件不成立即 skipped）；
+    // 两者都意味着该步不会让整跑失败，界面与续跑口径一致。
+    const skippable = ('optional' in step && step.optional === true) || ('when' in step && Boolean(step.when))
+    return {
+      key: step.key,
+      kind: step.kind as AgentStepKind,
+      title: step.title,
+      ...(skippable ? { optional: true } : {}),
+      ...(step.kind === 'skill' && step.responsibility ? { responsibility: step.responsibility } : {}),
+    }
+  })
+}
+
+/**
+ * 2026-12-02：技能 → 能力工具。内置技能用协议词表，`custom-*` 落到自定义工作流。
+ * 未知技能返回 undefined——描述符里不写绑定，执行器在白名单存在时按失败处理（fail closed）。
+ */
+export function skillToolId(skillId: string): string | undefined {
+  if (skillId === 't2i') return IMAGE_TOOL_IDS.t2i
+  if (skillId === 'edit') return IMAGE_TOOL_IDS.edit
+  if (skillId === 'archive') return IMAGE_TOOL_IDS.archive
+  return skillId.startsWith('custom-') ? IMAGE_TOOL_IDS.custom : undefined
+}
+
+/** 计划里出现的技能作用域（由步骤派生，不再由各骨架各自维护一份常量）。 */
+export function skillScopeOf(steps: readonly AgentPlanStep[]): string[] {
+  const scope: string[] = []
+  for (const step of steps) {
+    if (step.kind !== 'skill' || scope.includes(step.skillId)) continue
+    scope.push(step.skillId)
+  }
+  return scope
+}
+
+/** 技能—工具绑定：按技能汇总它在本智能体里承担的职责。 */
+export function skillBindingsOf(steps: readonly AgentPlanStep[]): AgentSkillBinding[] {
+  const bySkill = new Map<string, { toolId: string; roles: AgentSkillResponsibility[] }>()
+  for (const step of steps) {
+    if (step.kind !== 'skill') continue
+    const toolId = skillToolId(step.skillId)
+    if (!toolId) continue
+    const entry = bySkill.get(step.skillId) ?? { toolId, roles: [] }
+    if (step.responsibility && !entry.roles.includes(step.responsibility)) {
+      entry.roles.push(step.responsibility)
+    }
+    bySkill.set(step.skillId, entry)
+  }
+  return [...bySkill].map(([skillId, entry]) => ({
+    skillId,
+    toolId: entry.toolId,
+    responsibilities: entry.roles,
   }))
 }
 

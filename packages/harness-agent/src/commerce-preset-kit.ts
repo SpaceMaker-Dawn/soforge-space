@@ -1,4 +1,5 @@
-import type { AgentPlanStep, AgentPreset } from './preset.ts'
+import { IMAGE_TOOL_IDS } from '@spaceforge/harness-protocol'
+import { planSummaries, skillBindingsOf, skillScopeOf, type AgentPlanStep, type AgentPreset } from './preset.ts'
 import type { FieldSpec } from './preset-kit.ts'
 
 /**
@@ -18,8 +19,8 @@ export const COMMERCE_HERO_RATIOS = ['1:1', '3:4', '9:16'] as const
 /** 场景图可选比例：含 16:9 供独立站横幅与 A+ 模块 */
 export const COMMERCE_SCENE_RATIOS = ['1:1', '3:4', '16:9', '9:16'] as const
 
-/** 技能作用域与视觉创作一致：只允许文生图与参考图编辑 */
-export const COMMERCE_SKILL_SCOPE = ['t2i', 'edit'] as const
+/** 能力工具白名单：电商只用文生图与参考图编辑（与视觉创作一致） */
+const COMMERCE_TOOL_WHITELIST = [IMAGE_TOOL_IDS.t2i, IMAGE_TOOL_IDS.edit] as const
 
 const JSON_ONLY = '除该 JSON 外不要输出任何其他文本。'
 
@@ -169,6 +170,7 @@ export function createCommercePreset(spec: CommercePresetSpec): AgentPreset {
       key: 'hero',
       title: '主图生成',
       skillId: 't2i',
+      responsibility: 'main-visual',
       promptFrom: 'steps.analyze.heroPrompt',
       negativeFrom: 'steps.analyze.negativePrompt',
       promptFallback: spec.heroPromptFallback,
@@ -185,6 +187,7 @@ export function createCommercePreset(spec: CommercePresetSpec): AgentPreset {
       key: 'scene',
       title: '场景图生成',
       skillId: 't2i',
+      responsibility: 'scene',
       promptFrom: 'steps.analyze.scenePrompt',
       negativeFrom: 'steps.analyze.negativePrompt',
       ratio: spec.sceneRatio,
@@ -201,6 +204,7 @@ export function createCommercePreset(spec: CommercePresetSpec): AgentPreset {
       key: 'feature',
       title: '卖点图生成',
       skillId: 'edit',
+      responsibility: 'proof',
       promptFrom: 'steps.analyze.featurePrompt',
       negativeFrom: 'steps.analyze.negativePrompt',
       referenceFrom: 'steps.hero.images[0]',
@@ -222,18 +226,12 @@ export function createCommercePreset(spec: CommercePresetSpec): AgentPreset {
       capabilities: ['skills.invoke', 'llm.complete'],
       available: true,
       description: spec.description,
-      skillScope: [...COMMERCE_SKILL_SCOPE],
-      toolWhitelist: [],
+      skillScope: skillScopeOf(steps),
+      toolWhitelist: [...COMMERCE_TOOL_WHITELIST],
+      skillBindings: skillBindingsOf(steps),
       inputModes: ['extract', 'create'],
       inputHints: spec.inputHints,
-      plan: [
-        { key: 'analyze', kind: 'llm', title: '商品识别' },
-        { key: 'confirm', kind: 'gate', title: '方案确认' },
-        { key: 'hero', kind: 'skill', title: '主图生成' },
-        { key: 'scene', kind: 'skill', title: '场景图生成', optional: true },
-        { key: 'feature', kind: 'skill', title: '卖点图生成', optional: true },
-        { key: 'archive', kind: 'persist', title: '方案归档' },
-      ],
+      plan: planSummaries(steps),
     },
     steps,
   }
