@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { createHarnessKernel, PROFILE_BUNDLES, type HarnessBundle } from '@spaceforge/harness-core'
+import { createHarnessKernel, PROFILE_BUNDLES, type HarnessBundle } from '@soforge/harness-core'
 import { createInfrastructurePlugins } from '@host/main/harness-bindings'
 
 const INFRA = ['store-workspace-db', 'auth-bridge', 'audit-jsonl', 'confirm-native'] as const

@@ -1,4 +1,4 @@
-import { UiSelect, type UiSelectOption } from '@spaceforge/react-ui'
+import { UiSelect, type UiSelectOption } from '@soforge/react-ui'
 import { ARCHIVE_SAMPLERS, ARCHIVE_SCHEDULERS } from '@desktop/shared/workspace'
 import { useI18n } from '@/i18n'
 import type { SkillStageDraft } from './skillStageDraft'

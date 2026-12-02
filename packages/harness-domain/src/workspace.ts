@@ -9,7 +9,7 @@ import type {
   WorkspaceImageLabel,
   WorkspaceImageSource,
   WorkspaceModeId,
-} from './types/workspace'
+} from './types/workspace.ts'
 
 export {
   WORKSPACE_DEFAULT_ID,
@@ -19,7 +19,7 @@ export {
   WORKSPACE_NAME_MAX_CHARS,
   WORKSPACE_PULL_PAGE_LIMIT,
   WORKSPACE_PUSH_BATCH_LIMIT,
-} from './types/workspace'
+} from './types/workspace.ts'
 
 export type {
   ArchiveSampler,
@@ -53,14 +53,14 @@ export type {
   WorkspaceSyncErrorReason,
   WorkspaceSyncState,
   WorkspaceUserMessageDoc,
-} from './types/workspace'
+} from './types/workspace.ts'
 
 export {
   ARCHIVE_SAMPLERS,
   ARCHIVE_SCHEDULERS,
   isArchiveSampler,
   isArchiveScheduler,
-} from './types/workspace'
+} from './types/workspace.ts'
 
 export type BuiltinSkillId = 't2i' | 'edit' | 'archive'
 

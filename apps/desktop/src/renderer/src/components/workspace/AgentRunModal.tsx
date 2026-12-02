@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { UiButton, UiModal, UiSelect } from '@spaceforge/react-ui'
-import type { UiSelectOption, UiSelectValue } from '@spaceforge/react-ui'
+import { UiButton, UiModal, UiSelect } from '@soforge/react-ui'
+import type { UiSelectOption, UiSelectValue } from '@soforge/react-ui'
 import { useI18n } from '@/i18n'
 import { showSystemNotification } from '@/services/desktop'
 import { comfyViewUrl } from '@/workspace/data/comfyClient'

@@ -1,7 +1,7 @@
 import { resolutionSize } from './config.ts'
 
 /**
- * 分辨率阶梯（2026-12-02）。
+ * 分辨率阶梯（2026-12-02；2026-12-03 标记 experimental，1087 I-07）。
  *
  * 定义方式：**按短边定级**，长边由比例推出并按 8 取整。这样横竖屏、方图、超宽屏
  * 共用一条规则，不需要为每个比例各写一张表：
@@ -9,9 +9,9 @@ import { resolutionSize } from './config.ts'
  *   短边 = 1080 / 1440 / 2160 / 4320  →  1K / 2K / 4K / 8K
  *   长边 = 短边 × (长边比例 / 短边比例)，按 8 对齐
  *
- * 现状：**词表已定义、生成链路尚未接线**。当前出图仍按 `resolutionSize` 的 1MP 基准
- * （例如 9:16 → 768×1368），档位选择需要新增参数（会触碰 `skills.invoke` 契约），
- * 因此本批只落词表与约束文档，不改出图尺寸。详见 `packages/harness-domain/RESOLUTION.md`。
+ * 现状：**experimental——词表已定义、生成链路尚未接线**。当前出图仍按 `resolutionSize`
+ * 的 1MP 基准（例如 9:16 → 768×1368），档位选择需要新增参数（会触碰 `skills.invoke` 契约）；
+ * 接线候选已登记在 `docs/REQUIREMENTS.md`。详见 `packages/harness-domain/RESOLUTION.md`。
  */
 
 export type ResolutionTierId = '1k' | '2k' | '4k' | '8k'

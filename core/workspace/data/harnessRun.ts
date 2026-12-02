@@ -1,4 +1,4 @@
-import type { HarnessInvokeArguments, HarnessRunSnapshot } from '@spaceforge/harness-protocol'
+import type { HarnessInvokeArguments, HarnessRunSnapshot } from '@soforge/harness-protocol'
 import type { IpcResult } from '../../types/ipc'
 
 export interface HarnessRunBridge {

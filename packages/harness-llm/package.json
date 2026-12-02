@@ -1,5 +1,5 @@
 {
-  "name": "@spaceforge/harness-llm",
+  "name": "@soforge/harness-llm",
   "version": "0.0.0",
   "private": true,
   "description": "OpenAI-compatible LLM service contract and adapter.",

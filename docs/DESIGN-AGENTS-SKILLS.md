@@ -36,9 +36,9 @@
 | 层 | 负责 | 不负责 | 落位 | 失效表现 |
 | --- | --- | --- | --- | --- |
 | 内核 | 插件生命周期、服务容器、依赖注入、装配计算 | 业务语义、权限、内容 | `packages/harness-core` | 插件 `PENDING` / `degraded` |
-| 协议 | 方法、事件、DTO、错误码、词表、校验器 | 传输实现 | `packages/harness-protocol` | 契约漂移、双份定义 |
-| 领域 | 生成请求 → ComfyUI 工作流映射、模板、比例、采样默认 | 鉴权、IO、编排 | `packages/harness-domain` | 出图错、参数错 |
-| 工具 | 单次能力执行：能力标识、输入契约、工作流编译入口（`image.*`） | 参数契约、确认、限额、审计、编排 | `packages/harness-runtime/src/tools.ts` | 能力缺失、工作流编译失败 |
+| 协议 | 方法、事件、DTO、错误码、校验器；桌面 IPC 投影类型（2026-12-03 起不再承载能力/工作区词表） | 传输实现、能力词表 | `packages/harness-protocol` | 契约漂移、双份定义 |
+| 领域 | 生成请求 → ComfyUI 工作流映射、模板、比例、采样默认；能力工具 id 与内置技能声明词表 | 鉴权、IO、编排 | `packages/harness-domain` | 出图错、参数错 |
+| 工具 | 能力标签 / 权限与观测单元：能力标识、名称与描述 | 工作流编译、参数契约、确认、限额、审计、编排 | `packages/harness-runtime/src/tools.ts`（id 词表在 `harness-domain`） | 能力缺失、绑定错位 |
 | 运行时 | 技能目录、调用计划、确认、限额、提交与轮询、产物、取消 | 智能体编排、UI | `packages/harness-runtime` | 运行卡住、取消不掉 |
 | 智能体 | 预设契约、注册表、执行器、四套骨架 | 生成实现、宿主系统能力 | `packages/harness-agent` + 8 个预设包 | 步骤越界、队列阻塞 |
 | 宿主 | 系统能力实现、内核装配、IPC/MCP 投影、持久化 | 编排、提示词 | `host/src/main` | 启动失败、通道缺失 |
@@ -193,7 +193,7 @@
 | 目录 | `HarnessSkillCatalog` | 聚合来源、登录 + 许可鉴权、把 `skillId` 路由到来源 | 解释参数、执行生成 |
 | 来源 | `BuiltinSkillSource` / `CustomSkillSource` | 描述符、参数校验、默认值合并、参考图解码、生成计划 | 提交、轮询、取消 |
 | 运行时 | `HarnessRuntime` | 逐次确认、并发限额（2）、按 `toolId` 分派能力、提交 ComfyUI、轮询历史、产物、取消、审计 | 理解技能语义（不知道 `t2i` 与 `edit` 的差别） |
-| 能力工具 | `IMAGE_TOOLS`（`harness-runtime/src/tools.ts`） | 能力标识、输入契约、参考图要求、「请求 → 工作流」编译入口 | 鉴权、确认、限额、审计、编排 |
+| 能力工具 | `IMAGE_TOOLS`（`harness-runtime/src/tools.ts`；id 词表与技能声明在 `harness-domain`） | 能力标识、名称、描述；声明能力边界与绑定关系 | 工作流编译（唯一入口是 domain 的 `prepareWorkflow`）、鉴权、确认、限额、审计、编排 |
 | 传输工具 | `ToolRegistry` + `tool-comfy-image` | 原语：`comfy.probe/upload/queue/history/stop` | 鉴权、确认、审计（只给受信调用方） |
 | 工作流域 | `harness-domain/src/workflow` | 生成请求 → workflow 纯函数映射、模板、比例 | 鉴权、IO、状态 |
 
@@ -210,12 +210,15 @@
 
 1. **工具不做治理**：确认、限额、审计、运行快照都在技能与 runtime；工具被直接调用就会绕过治理，
    因此工具不注册进 MCP、不暴露 IPC。
-2. **工具拥有能力知识**（**2026-12-03 复核修正**）：当前 4 个工具的 `prepare` 都转发到
-   `prepareWorkflow`，实际按 `request.mode` 在 `harness-domain` 分支；工具层暂为能力标签/权限单元。
-   见 [ARCHITECTURE-REVIEW-2026-12-03.md](ARCHITECTURE-REVIEW-2026-12-03.md) A-01——
-   正名或真搬能力二选一，未定之前不要按「能力在工具里」做设计假设。
-3. **技能与工具一一对应**：技能是「谁可以调、要什么参数、怎么确认」，工具是「怎么执行」。
-   新增一种基础能力 = 新增一个工具 + 一个绑定它的技能，而不是往 `skills.ts` 里加 `if`。
+2. **工具不拥有能力知识**（2026-12-03 定案，1087 I-05）：工具是**能力标签 / 权限与观测单元**，
+   不编译工作流；「请求 → ComfyUI 工作流」的唯一编译入口是 `harness-domain` 的 `prepareWorkflow`，
+   runtime 校验 `plan.toolId` 已登记后直接调用。技能→工具映射单源在 domain 的 `skillToolId`，
+   `HarnessSkillCatalog.prepare` 断言 `plan.toolId === skillToolId(skillId)`（单一分派键，
+   分叉即 `invalid_arguments`）。A-01 采用「正名」分支，(b) 真搬 `buildGraph` 能力另立需求；
+   见 [ARCHITECTURE-REVIEW-2026-12-03.md](ARCHITECTURE-REVIEW-2026-12-03.md) A-01。
+3. **技能与工具一一对应**：技能是「谁可以调、要什么参数、怎么确认、怎么治理」，工具是「允许用哪种能力」；
+   实际执行 = domain 工作流编译 + runtime 提交 ComfyUI。新增一种基础能力 = 扩展领域工作流 +
+   新增一个工具标签 + 一个绑定它的技能，而不是往 `skills.ts` 里加 `if`。
 
 ## 8. 技能职责矩阵
 
@@ -313,7 +316,7 @@
 | G-03 | 配额/出口/审批三插件未实现 | 智能体运行次数与成本无上限 | R-01 关联 | 先在 `AgentPolicy` 留钩子，再做 `policy-quota` |
 | G-04 | 运行态不跨重启，`interrupted` 不可达 | 「断点续跑」名不副实；历史列表出现在途死记录 | R-01 | 启动对账 + 从快照恢复 |
 | G-05 | `archive` 的归属未写清 | 容易被读成「1079 没删干净」 | §6.3 | 本文件 §5.10 已定义；同步到 CONTRACTS 的技能表 |
-| G-06 | 技能定义仍分散两处（描述符+工具绑定在 `skills.ts`，模板/默认值在 `harness-domain`） | 新增技能仍需改两处；**工具绑定并非单源**（3 份映射，见 2026-12-03 第二轮 A-02） | R-08 | 先收敛映射，再收敛为 `SkillDefinition` 单源（ADR-004） |
+| G-06 | 技能定义仍分散两处：描述符（`skills.ts`，字段已显式构造）与模板/默认值（`harness-domain`） | 新增技能仍需改两处；工具绑定已单源（1087 I-04 处置，映射只在 domain 的 `skillToolId`），剩余缺口是参数模板与默认值两处 | R-08 | 收敛为 `SkillDefinition` 单源（ADR-004） |
 | G-07 | 确认职责叠加：计划门 + 原生逐次确认 | 用户可能被弹两次；或安全策略不清晰 | R-13 | 明确「计划门是否等同逐次确认」，二选一 |
 | G-08 | `.agents/skills` 与 checkout 不一致 | 误导在本仓工作的 AI 代理 | R-10 | 标注适用仓库或移出 |
 
@@ -321,12 +324,15 @@
 
 ### 13.1 新增智能体（checklist）
 
-1. 新包 `packages/harness-agent-{name}`，包名 `@spaceforge/harness-agent-{name}`，只导出预设常量。
+1. 新包 `packages/harness-agent-{name}`，包名 `@soforge/harness-agent-{name}`，只导出预设常量。
 2. `presetId = agent-{name}`；加入 `HARNESS_PLUGIN_IDS`、`HARNESS_BUNDLES` 的 `agents` 组、
    `harness-agent-host.ts` 的 `AGENT_PRESET_PLUGINS` 三处（缺一处会静默不生效）。
 3. 优先复用现有骨架；确需新骨架时，骨架放 `harness-agent` 并导出，内容词表留在本包。
 4. 每个技能步骤声明 `responsibility`；描述符的 `skillScope` 由步骤派生，`skillBindings` 与 `toolWhitelist` 由骨架自动生成（不要手写第二份）。
-5. 同批写 `packages/harness-agent-{name}/AGENT.md`（frontmatter 与正文，规范见 [AI-CONSTRAINTS.md](AI-CONSTRAINTS.md)），并登记到 `scripts/check-ai-constraints.mjs` 的 `AGENTS` 列表。
+5. 同批写 `packages/harness-agent-{name}/AGENT.md`（frontmatter 与正文，规范见 [AI-CONSTRAINTS.md](AI-CONSTRAINTS.md)），
+   并新增包内检查入口 `packages/harness-agent-{name}/scripts/check.mjs`（调用 `scripts/lib/ai-doc-checks.mjs`
+   的 `checkAgentPackage`），在根脚本 `CHECKS` 清单登记一行；`scripts/check-ai-constraints.mjs`
+   按目录做覆盖检查并聚合各包入口，根脚本不 import 产品包。
 6. 单测覆盖：描述符（名称/描述/`skillScope`/`skillBindings`/`toolWhitelist`/`inputModes`/`plan`）、步骤数与技能绑定、条件与 `optional` 一致性。
 7. 本文件 §5 增加一行与一个小节；`docs/README.md` 的需求台账同步；冒烟插件计数更新；`npm run check:ai` 通过。
 8. 不在执行器里加任何与 `presetId` 相关的分支。
@@ -334,11 +340,14 @@
 ### 13.2 新增技能
 
 1. 先判定：内置（改代码）还是自定义（走 `custom_skills` 数据）。能用参数表达的不要新增内置技能。
-2. 绑定工具：在 `IMAGE_TOOL_IDS` 里加工具 id、在 `IMAGE_TOOLS` 加能力实现，再让技能 `toolId` 指向它；
-   没有现成工具时不要用技能名硬编码分支。
-3. 内置技能必须同时更新：`BUILTIN_SKILL_SPECS`（protocol）、描述符与参数（runtime）、
-   默认值与模板（domain）、参考图策略、宿主参数剥离规则（若被智能体调用）、MCP 快照（若暴露），
-   以及 `packages/harness-runtime/skills/{id}/SKILL.md`。
+2. 绑定工具：在 `harness-domain/src/tool-ids.ts` 的 `IMAGE_TOOL_IDS` 加工具 id、在
+   `harness-runtime/src/tools.ts` 的 `IMAGE_TOOLS` 加能力标签（名称/描述），并在 `harness-domain` 的
+   `skill-specs.ts` 让技能 `toolId` 指向它；工作流编译实现放 `harness-domain`（`prepareWorkflow`），
+   不要用技能名硬编码分支。
+3. 内置技能必须同时更新：`BUILTIN_SKILL_SPECS`（domain，分派/参数/执行器/门禁都从它派生）、
+   描述符与参数（runtime，显式字段）、默认值与模板（domain）、参考图策略、宿主参数剥离规则
+   （若被智能体调用）、MCP 快照（若暴露），以及 `packages/harness-runtime/skills/{id}/SKILL.md`；
+   新增描述符字段先登记到 `HARNESS_SKILL_DESCRIPTOR_FIELDS` 再更新快照。
 4. 技能不做编排、不读会话、不写库；产物只经运行时回传。
 5. 确认与限额沿用运行时，不在技能内自带。
 
@@ -356,7 +365,7 @@
 node scripts/check-package-boundaries.mjs     # 新增预设包后仍需 EXIT 0
 node scripts/contract-snapshot.mjs --check    # 职责变更不得改变 MCP 四工具
 npm run typecheck
-npm test -w @spaceforge/harness-agent         # 预设描述符/步骤断言
+npm test -w @soforge/harness-agent         # 预设描述符/步骤断言
 npx vitest run host/tests/main/harness-agent-tool-binding.test.ts   # 工具/技能/智能体接线
 npm run check:ai                              # AGENT.md / SKILL.md 与代码一致
 ```

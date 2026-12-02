@@ -1,7 +1,9 @@
 # SoForge Harness 现行架构
 
-> 本文描述 checkout 的**当前真实状态**（2026-12-01，1070/1078 智能体域扩展后）。
+> 本文描述 checkout 的**当前真实状态**（2026-12-03，1070/1078 智能体域扩展、1087 分层对齐纠偏后）。
 > 历史需求五件套（1063–1068）与架构规划（ARC-06/07/08）已从工作区清理，按提交 `ceb3edb` 及其后各提交在 git 历史中可回溯。
+> 2026-12-03 的 1087 只归位分层、词表归属与门禁形态，不改运行时行为与线上形状，
+> 细节见 [变更说明-2026-12-03-分层对齐纠偏.md](变更说明-2026-12-03-分层对齐纠偏.md)。
 
 ## 分层总览
 
@@ -10,13 +12,15 @@
 > [ARCHITECTURE-REVIEW-2026-12-02.md](ARCHITECTURE-REVIEW-2026-12-02.md)。本文只描述现状，不复述职责判定规则。
 
 依赖单向：**形态层 → core → 协议栈；宿主 ↔ 形态层只经协议交互**。
-五条判据由 `node scripts/check-package-boundaries.mjs` 复算：
+六条判据由 `node scripts/check-package-boundaries.mjs` 复算：
 
 1. `packages/*` 零 electron 引用；包之间只经入口导入，无深路径；
 2. `core/` 零 `@desktop/*`、零 `apps/*`、零 `host/*` 引用（自包含）；
 3. `host/src` 零 core、零 apps、零 `@desktop/*`/渲染层别名引用；
 4. `apps/desktop` 的 electron 代码只在产品装配与 `host/`；
-5. Harness 包全部 `private` 且 `type: module`，单一入口。
+5. Harness 包全部 `private` 且 `type: module`，单一入口；
+6. `harness-protocol` 对 `harness-domain` **零值导入**（只允许 `import type`；
+   2026-12-03，1087 I-06）。
 
 ```
 形态层    apps/desktop（Electron UI + 产品装配）；未来 apps/web|cli|mobile 只自带 UI 交互层与适配装配
@@ -61,13 +65,18 @@
   五金六个属性轴；**结构清单白名单**（腿数、门数、抽屉数、格数、扶手、五金只增不删）与**尺度锚**（门高 2.1m、
   层高 2.8m、坐高 42cm）是家具区别于电商/食品的两条硬约束；
   执行面经封闭 `AgentGateway` 访问宿主能力，单测断言无 llm/comfy/store/secrets 句柄）。
-- **能力工具层（2026-12-02）**：`packages/harness-runtime/src/tools.ts` 定义四个能力工具
+- **能力工具层（2026-12-02 落地；2026-12-03 正名，1087 I-05）**：`packages/harness-runtime/src/tools.ts` 定义四个能力工具
   `image.t2i`（文生图）/`image.edit`（参考图编辑）/`image.archive`（三阶段档案）/`image.custom`（自定义工作流），
-  id 词表在协议 `IMAGE_TOOL_IDS`。工具拥有「规范化请求 → ComfyUI 工作流」的编译入口（`prepare`）与能力描述，
-  是**能力执行单元**；技能用 `toolId` 绑定工具，智能体用描述符的 `skillBindings` 声明每个技能承担的职责
+  但工具是**能力标签 / 权限与观测单元**：只声明能力边界与绑定关系，不编译工作流。
+  id 词表 `IMAGE_TOOL_IDS`、内置技能声明 `BUILTIN_SKILL_SPECS` 与技能→工具映射 `skillToolId` 归
+  `packages/harness-domain/src/`；「请求 → ComfyUI 工作流」的**唯一编译入口**是 domain 的 `prepareWorkflow`，
+  runtime 按 `plan.toolId` 校验工具已登记后直接调用它，工具目录不再持有 `prepare`。
+  技能用 `toolId` 绑定工具，`HarnessSkillCatalog.prepare` 断言 `plan.toolId === skillToolId(skillId)`
+  （**单一分派键**，分叉即 `invalid_arguments`）；智能体用描述符的 `skillBindings` 声明每个技能承担的职责
   （`main-visual`/`detail`/`scene`/`variant`/`proof`），执行器按绑定校验 `toolWhitelist`
   （声明了白名单就 fail closed；不声明时保持旧行为）。工具**不**承担确认、限额、审计与运行快照——
-  这些治理仍归技能与 runtime，分层为：智能体 → 技能 → 工具 → `comfy.*` 原语 → ComfyUI。
+  这些治理仍归技能与 runtime，分层为：智能体 → 技能 → 工具（能力标签/权限单元）→ `comfy.*` 原语 → ComfyUI。
+  （2026-12-02 版「工具拥有工作流编译入口」的措辞已按 1087 订正。）
 - **工作流执行策略（2026-12-02）**：步骤级 `retries`/`backoffMs`/`timeoutMs`（仅对超时、模型/引擎不可用、
   执行失败等可重试错误生效，参数非法/权限类不重试）；`gate` 步骤在执行器中暂停为
   `awaiting-confirmation`，由 `confirmGate` 裁决（approve 继续 / reject 取消），取消、账号切换与退出都会解开
@@ -88,7 +97,10 @@
   等宿主对象 → 组装插件表 → `kernelHost.start()`；退出链 `kernelHost.stop() → engine.dispose()`
   （冒烟断言：插件全 ACTIVE、退出无残留）。
 - **共享契约独立**：宿主只从 `harness-protocol` 消费 IPC/DTO/配置/引擎类型，工作区词表从
-  `harness-domain` 消费；不反向依赖 `apps/desktop` 或 `core/`。
+  `harness-domain` 消费；不反向依赖 `apps/desktop` 或 `core/`。协议对 domain 只剩 **type-only 边**
+  （IPC/工作区 DTO 用到的类型），零值导入由边界判据第 6 条复算（2026-12-03，1087 I-06）；
+  `IMAGE_TOOL_IDS`/`BUILTIN_SKILL_SPECS`/`skillToolId` 等词表在 `harness-domain`，
+  `harness-agent` 与 `harness-runtime` 均从 domain 消费，协议包不再充当全局词表桶。
 - **IPC 投影**：66 个 handler 按域拆在 `bindings/ipc/*`，由 `transport-ipc` 插件在 effect 内注册、
   卸载即逐个 `removeHandler`；重复 channel 拒绝覆盖，部分注册失败整体回滚。信封统一
   `{ok,data}/{ok:false,error:{code,message}}`，`HarnessToolError`/`AgentError` 的协议错误码原样保留。
@@ -129,7 +141,7 @@ npm run typecheck            # 16 workspace（desktop 含 web/node 双配置）
 npm test                     # desktop/host/core/react-ui 四棵测试树
 npm run build                # 各 workspace 构建
 npm run smoke:desktop        # 桌面冒烟：dev profile 25 插件 ACTIVE（生产 desktop 24）、窗口加载、退出无残留
-node scripts/check-package-boundaries.mjs   # 分层门禁（判据 1–5）
-npm run check:ai                            # AI 约束文档（AGENT.md/SKILL.md）与代码一致
-node scripts/contract-snapshot.mjs          # MCP 契约快照比对（默认；--write 显式覆写基线）
+node scripts/check-package-boundaries.mjs   # 分层门禁（判据 1–6）
+npm run check:ai                            # AI 约束文档聚合门禁：各包 scripts/check.mjs（10 个入口：8 智能体 + 内置技能 + 分辨率词表），根脚本只做覆盖与聚合、不 import 产品包
+node scripts/contract-snapshot.mjs          # MCP 契约快照比对（四工具 + skills.list 返回体字段集；默认比对，--write 显式覆写基线）
 ```

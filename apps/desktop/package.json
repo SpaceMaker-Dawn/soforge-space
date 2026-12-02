@@ -1,5 +1,5 @@
 {
-  "name": "@spaceforge/desktop",
+  "name": "@soforge/desktop",
   "productName": "SoForge Harness",
   "private": true,
   "version": "0.1.0",
@@ -15,12 +15,12 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@spaceforge/harness-core": "*",
-    "@spaceforge/harness-domain": "*",
-    "@spaceforge/harness-llm": "*",
-    "@spaceforge/harness-protocol": "*",
-    "@spaceforge/harness-runtime": "*",
-    "@spaceforge/react-ui": "*",
+    "@soforge/harness-core": "*",
+    "@soforge/harness-domain": "*",
+    "@soforge/harness-llm": "*",
+    "@soforge/harness-protocol": "*",
+    "@soforge/harness-runtime": "*",
+    "@soforge/react-ui": "*",
     "qrcode-generator": "^1.4.4",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",

@@ -4,11 +4,13 @@
  *
  * 规则：
  * 1. packages/* 不得 import electron；
- * 2. 包之间不得深路径引用（@spaceforge/<pkg>/<sub>，package.json 除外）；
- * 3. 每个包必须有 @spaceforge/ 前缀、private、type=module，且入口文件存在；
+ * 2. 包之间不得深路径引用（@soforge/<pkg>/<sub>，package.json 除外）；
+ * 3. 每个包必须有 @soforge/ 前缀、private、type=module，且入口文件存在；
  * 4. core（客户端形态无关核心）不得引用 apps/*、host/* 或任何
  *    @desktop/* 别名——UI 形态层不得影响工程执行（DSH 原则，1068 B12）；
- * 5. host/src 不得引用 core 或渲染层（宿主与客户端只经协议交互）。
+ * 5. host/src 不得引用 core 或渲染层（宿主与客户端只经协议交互）；
+ * 6. harness-protocol 不得从 harness-domain 做**值导入**（1087 I-06）：协议只保留
+ *    IPC/工作区 DTO 的 type-only 边，词表归 domain，协议不再充当全局词表桶。
  *
  * 退出码：0 通过；1 存在违规；2 运行错误。
  */
@@ -78,6 +80,21 @@ function checkHostSource(file) {
   }
 }
 
+/** 协议层只消费 domain 的类型，不做值导入（1087 I-06：协议不再充当全局词表桶）。 */
+function checkProtocolSource(file) {
+  const text = readFileSync(file, 'utf8')
+  const rel = relative(ROOT, file)
+  const valueImport = /import\s+(?!type\b)[^'"]*?from\s+['"]@spaceforge\/harness-domain['"]/g
+  let match
+  while ((match = valueImport.exec(text)) !== null) {
+    violations.push(`${rel}: 从 harness-domain 值导入（协议对 domain 只允许 import type，1087 I-06）`)
+  }
+  const valueExport = /export\s+(?!type\b)[^'"]*?from\s+['"]@spaceforge\/harness-domain['"]/g
+  while ((match = valueExport.exec(text)) !== null) {
+    violations.push(`${rel}: 从 harness-domain 值再导出（协议对 domain 只允许 type-only，1087 I-06）`)
+  }
+}
+
 function checkPackage(dir) {
   const manifestPath = join(dir, 'package.json')
   if (!existsSync(manifestPath)) {
@@ -86,11 +103,11 @@ function checkPackage(dir) {
   }
   const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'))
   const rel = relative(ROOT, dir)
-  if (!String(manifest.name ?? '').startsWith('@spaceforge/')) {
-    violations.push(`${rel}: name 必须使用 @spaceforge/ 前缀`)
+  if (!String(manifest.name ?? '').startsWith('@soforge/')) {
+    violations.push(`${rel}: name 必须使用 @soforge/ 前缀`)
   }
   // Q-01：Harness 能力包全部私有；react-ui 是待发布组件库，不受此条约束。
-  if (String(manifest.name ?? '').startsWith('@spaceforge/harness-') && manifest.private !== true) {
+  if (String(manifest.name ?? '').startsWith('@soforge/harness-') && manifest.private !== true) {
     violations.push(`${rel}: Harness 包必须声明 "private": true（Q-01）`)
   }
   if (manifest.type !== 'module') {
@@ -114,6 +131,11 @@ for (const name of readdirSync(PACKAGES_DIR)) {
   walk(dir, checkSource)
 }
 
+const PROTOCOL_SRC_DIR = join(ROOT, 'packages', 'harness-protocol', 'src')
+if (existsSync(PROTOCOL_SRC_DIR)) {
+  walk(PROTOCOL_SRC_DIR, checkProtocolSource)
+}
+
 if (existsSync(CORE_DIR)) {
   walk(CORE_DIR, checkClientCoreSource)
 }
@@ -128,4 +150,4 @@ if (violations.length > 0) {
   process.exit(1)
 }
 
-console.log('包边界检查通过：packages/* 无 electron 引用、无深路径引用；core 自包含；host 不引用客户端层。')
+console.log('包边界检查通过：packages/* 无 electron 引用、无深路径引用；core 自包含；host 不引用客户端层；协议对 domain 零值导入。')

@@ -3,7 +3,7 @@ import {
   TRAY_CLOSE_BEHAVIORS,
   type TrayCloseBehavior,
   type TrayPrefs,
-} from '@spaceforge/harness-protocol'
+} from '@soforge/harness-protocol'
 
 export type CloseAction = 'hide' | 'ask' | 'confirm' | 'quit'
 

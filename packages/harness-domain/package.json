@@ -1,5 +1,5 @@
 {
-  "name": "@spaceforge/harness-domain",
+  "name": "@soforge/harness-domain",
   "version": "0.0.0",
   "private": true,
   "description": "Portable workspace contracts and ComfyUI workflow builders for the Harness.",
@@ -17,7 +17,8 @@
     "src"
   ],
   "scripts": {
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "check:ai": "node ./scripts/check.mjs"
   },
   "engines": {
     "node": ">=22"

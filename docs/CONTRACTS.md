@@ -1,8 +1,10 @@
 # SoForge Harness 契约
 
-> 客户端与宿主之间的**事实源**是 `packages/harness-protocol`（方法、事件、错误码、词表、
+> 客户端与宿主之间的**事实源**是 `packages/harness-protocol`（方法、事件、错误码、DTO 类型与
 > 结构校验器）。Electron IPC 与 MCP 都只是它的投影。改契约前先读本文件；
 > **字段只增不删，枚举只增不改义**，改契约必须同批更新协议、投影类型与本文。
+> 2026-12-03（1087 I-06）起，工作区/能力词表（`IMAGE_TOOL_IDS`、`BUILTIN_SKILL_SPECS` 等）
+> 归 `harness-domain`，协议只保留客户端↔宿主线上契约与桌面 IPC 投影类型，见文末「协议包职责边界」。
 
 ## MCP 四工具（冻结）
 
@@ -64,14 +66,22 @@ Origin/Host 校验）暴露且仅暴露四个工具；`skillId` 与逐次确认�
   队列上限 3（不含执行中的那个），**队列满**才返回 `run_limit`（错误码不变，触发条件由「已有在途」变为
   「队列已满」）。排队运行可由 `agents:run-cancel` 取消且不产生任何技能/模型调用。
 
-## 能力工具与技能绑定（内部契约，2026-12-02）
+## 能力工具与技能绑定（内部契约，2026-12-02；2026-12-03 纠偏）
 
 工具与技能的接线是**实现层契约**，不进 MCP 四工具、不新增方法或 IPC 通道，线上形状只增字段：
 
-- `IMAGE_TOOL_IDS`（`harness-protocol`）定义四个能力工具：`image.t2i`、`image.edit`、`image.archive`、
-  `image.custom`。工具实现与「请求 → 工作流」编译入口在 `harness-runtime/src/tools.ts`。
-- `HarnessSkillDescriptor` 只增可选 `toolId`（`skills.list` 与桌面技能目录多一个字段，旧消费方忽略即可）：
-  内置技能分别为 `image.t2i`/`image.edit`/`image.archive`，`custom-*` 统一为 `image.custom`。
+- `IMAGE_TOOL_IDS`（2026-12-03 由 `harness-protocol` 迁入 `harness-domain`，1087 I-06）定义四个能力工具：
+  `image.t2i`、`image.edit`、`image.archive`、`image.custom`。内置技能声明 `BUILTIN_SKILL_SPECS`、
+  技能→工具唯一映射 `skillToolId`、`builtinSkillSpecOf` 同在 `harness-domain/src/skill-specs.ts`；
+  `harness-agent` 增加对 `@soforge/harness-domain` 的依赖。
+- **工具不编译工作流**（2026-12-03，1087 I-05）：工具是**能力标签 / 权限与观测单元**，
+  `harness-runtime/src/tools.ts` 的 `IMAGE_TOOLS` 只声明 id、名称与描述，不再持有 `prepare`；
+  「请求 → ComfyUI 工作流」的**唯一编译入口**是 `harness-domain` 的 `prepareWorkflow`，runtime 直接调用。
+  `HarnessSkillCatalog.prepare` 增加单一分派键断言：`plan.toolId === skillToolId(skillId)`
+  （含 `custom-*`），白名单依据与运行时真实分派依据分叉即 `invalid_arguments`，不静默错位。
+- `HarnessSkillDescriptor` 只增可选字段：2026-12-02 增 `toolId`（内置技能分别为
+  `image.t2i`/`image.edit`/`image.archive`，`custom-*` 统一为 `image.custom`）；
+  2026-12-03（1087 I-03）增 `maxCount`/`agentCallable`，返回体字段集正式冻结，见下节。
 - `AgentPresetDescriptor` 只增可选 `skillBindings`（`{ skillId, toolId, responsibilities }[]`）；
   `AgentPlanStepSummary` 只增可选 `responsibility`（`main-visual`/`detail`/`scene`/`variant`/`proof`）。
   预设步骤的 `responsibility` 是编译期常量字段，不进线上 DTO，经计划摘要投影给界面。
@@ -81,6 +91,41 @@ Origin/Host 校验）暴露且仅暴露四个工具；`skillId` 与逐次确认�
   - 声明了（含空数组）→ 必须命中绑定工具，否则 `invalid_arguments`；技能没有绑定同样失败（fail closed）。
 - 治理边界不变：确认、并发限额、审计、运行快照仍由技能与 runtime 负责；工具不对客户端或 MCP 直接暴露，
   避免绕过治理。MCP 四工具与 `agents.*` 暴露面、`skillId`、逐次确认语义均未变。
+- 声明字段与运行时对齐（2026-12-03，1087 I-02）：`builtinParameters(spec)` 的 `count.min/max`
+  由 `spec.maxCount` 派生、`acceptsReference` 取 spec 值；`agentCallable` 由 `executor.ts` 在步骤边界强制
+  （`agentCallable: false` 的内置技能如 `archive` 即使被误写进预设也以 `invalid_arguments` 失败）。
+
+### `skills.list` 返回体冻结字段集（2026-12-03，1087 I-03）
+
+`HarnessSkillDescriptor` 的字段集由协议常量 `HARNESS_SKILL_DESCRIPTOR_FIELDS` 冻结，共 **11 个**：
+
+`skillId`、`kind`、`name`、`description`、`acceptsReference`、`parameters`、`imageLabels`、
+`imageRatios`、`toolId`、`maxCount`、`agentCallable`。
+
+- `maxCount`/`agentCallable` 是 2026-12-03 只增的可选字段（内置技能提供，自定义技能缺省）；
+  旧 MCP 客户端忽略即可。接口只增字段时必须同批登记到冻结字段集，类型级断言
+  `SkillDescriptorFieldsComplete` 会让漏登记在 `typecheck` 失败。
+- `listSkills` / `builtinDescriptor` **显式构造**描述符，不再展开 `BUILTIN_SKILL_SPECS`
+  （对象展开会绕过 TS excess property check，曾把未声明字段泄漏进返回体）。
+- 契约快照基线 `gates/mcp-tools.snapshot.json` 由 `scripts/contract-snapshot.mjs` 生成，
+  现含三段：四工具定义、`toolsSha256`、`skillsList`（11 字段与字段集 sha）。
+  复算口径：`toolsSha256 = sha256(JSON.stringify({source,toolCount,tools}, null, 2) + "\n")`
+  （与 1068 基线同一序列化方式，当前 `4bff648958c6…`）；`skillsList.sha256 = sha256(JSON.stringify(fields) + "\n")`
+  （当前 `5e6eb34f8caa…`）；整体 `sha256` 为不含该字段的快照序列化摘要。默认 `--check` 比对，
+  `--write` 显式覆写基线；四工具 `inputSchema` 形状未变。
+
+### 协议包职责边界（2026-12-03，1087 I-06）
+
+`harness-protocol` 的职责收敛为两类：
+
+1. **客户端 ↔ 宿主线上契约**：方法名、事件、错误码、DTO 类型与结构校验器；
+2. **桌面 IPC 投影类型**：`desktop-ipc.ts`/`desktop-models.ts` 的 channel 常量与桌面 DTO。
+
+以下内容**不再**进协议：能力/技能词表（`IMAGE_TOOL_IDS`、`BUILTIN_SKILL_SPECS`、`skillToolId` 在
+`harness-domain`）、能力实现（`IMAGE_TOOLS` 目录在 `harness-runtime`）。协议对 `harness-domain`
+只保留 **type-only** 边（IPC/工作区 DTO 引用的类型）；**零值导入**由
+`scripts/check-package-boundaries.mjs` 第 6 条判据复算。新增词表应放 `harness-domain`（或后续独立包），
+不要继续往协议里堆（评审 A-06 的已知债）。
 
 ## IPC 投影（桌面）
 

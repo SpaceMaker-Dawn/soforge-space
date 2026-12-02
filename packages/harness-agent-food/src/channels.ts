@@ -1,4 +1,4 @@
-import type { MenuChannel } from '@spaceforge/harness-agent'
+import type { MenuChannel } from '@soforge/harness-agent'
 
 /**
  * 1085 食品智能体：点餐渠道词表（5 个，交付层）。

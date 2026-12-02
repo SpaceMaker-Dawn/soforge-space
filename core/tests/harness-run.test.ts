@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { runSkillInvocation, type HarnessRunBridge } from '../workspace/data/harnessRun'
-import type { HarnessInvokeArguments, HarnessRunSnapshot } from '@spaceforge/harness-protocol'
+import type { HarnessInvokeArguments, HarnessRunSnapshot } from '@soforge/harness-protocol'
 
 const args: HarnessInvokeArguments = { skillId: 't2i', prompt: 'p', count: 1, ratio: '1:1' }
 

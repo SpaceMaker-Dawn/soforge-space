@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import type { HarnessContext } from '@spaceforge/harness-core'
+import type { HarnessContext } from '@soforge/harness-core'
 import { createDevHmrPlugin } from '@host/main/bindings/dev-hmr'
 import type { HarnessKernelHost } from '@host/main/harness-kernel-host'
 

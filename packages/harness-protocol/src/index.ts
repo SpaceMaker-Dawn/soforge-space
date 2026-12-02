@@ -137,9 +137,6 @@ export interface SkillReferenceInput {
 
 export type SkillPurpose = 'profile' | 'field-rewrite' | 'image-prompt'
 
-export * from './tool-ids.ts'
-export * from './skill-specs.ts'
-
 
 export interface SkillInput {
   prompt?: string
@@ -425,14 +422,15 @@ export function isRunIdParams(value: unknown): value is RunGetParams {
 // ---------------------------------------------------------------------------
 // 当前代线上契约（B7 单源）：MCP 四工具与 IPC 投影今天实际收发的形状。
 // harness-runtime/contracts.ts 与宿主 shared/ipc.ts 都从这里派生；冻结面以此为准。
-// 分阶段词表（stagePrompts/stageSampling/skillConfig）type-only 引用 harness-domain，
-// 属「领域词表即协议词表」的登记偏差（1068 B7）。
+// 2026-12-03（1087 D-16）：协议对 harness-domain 只保留 **type-only** 边——本文件的分阶段
+// 采样/提示词类型与 desktop-ipc 的工作区 DTO 类型需要 domain 类型定义；词表与能力实现
+// 已迁出协议（tool-ids/skill-specs → domain），协议零值导入由 check-package-boundaries 第 6 条复算。
 // ---------------------------------------------------------------------------
 import type {
   ArchiveStagePrompts,
   ArchiveStageSamplingMap,
   SkillGenerationConfig,
-} from '@spaceforge/harness-domain'
+} from '@soforge/harness-domain'
 
 export type HarnessSkillKind = 'builtin' | 'custom'
 
@@ -461,7 +459,42 @@ export interface HarnessSkillDescriptor {
   imageRatios?: string[]
   /** 2026-12-02 只增：该技能绑定的能力工具 id（自定义技能为 `image.custom`） */
   toolId?: string
+  /** 2026-12-03（1087 I-03）只增：内置技能单次产出上限（自定义技能缺省） */
+  maxCount?: number
+  /** 2026-12-03（1087 I-03）只增：智能体是否可调用（内置技能提供，自定义技能缺省） */
+  agentCallable?: boolean
 }
+
+/**
+ * `skills.list` 返回体冻结字段集（2026-12-03，1087 I-03）。
+ *
+ * 用途：契约快照（`scripts/contract-snapshot.mjs`）记录该字段集，运行时单测断言
+ * 每个技能描述符的键集与它一致。字段只增不删；新增字段时接口与常量必须同批更新
+ * ——下面的类型级断言会在只改接口时让 typecheck 失败。
+ */
+export const HARNESS_SKILL_DESCRIPTOR_FIELDS = [
+  'skillId',
+  'kind',
+  'name',
+  'description',
+  'acceptsReference',
+  'parameters',
+  'imageLabels',
+  'imageRatios',
+  'toolId',
+  'maxCount',
+  'agentCallable',
+] as const satisfies readonly (keyof HarnessSkillDescriptor)[]
+
+type MissingSkillDescriptorField = Exclude<
+  keyof HarnessSkillDescriptor,
+  (typeof HARNESS_SKILL_DESCRIPTOR_FIELDS)[number]
+>
+type AssertTrue<T extends true> = T
+/** 新增接口字段但未登记到冻结字段集时，本类型别名会让 typecheck 失败。 */
+export type SkillDescriptorFieldsComplete = AssertTrue<
+  MissingSkillDescriptorField extends never ? true : false
+>
 
 export interface HarnessReferenceInput {
   name: string

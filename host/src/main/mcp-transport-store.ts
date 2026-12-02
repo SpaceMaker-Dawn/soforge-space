@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto'
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { HARNESS_PROTOCOL_VERSIONS } from '@spaceforge/harness-runtime'
+import { HARNESS_PROTOCOL_VERSIONS } from '@soforge/harness-runtime'
 
 interface HarnessConfig {
   version: 1

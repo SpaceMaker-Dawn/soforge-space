@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { readGitBranch, workspaceEnvOf } from '@host/main/workspace-env'
-import type { WorkspaceRecord } from '@spaceforge/harness-domain'
+import type { WorkspaceRecord } from '@soforge/harness-domain'
 
 function tempRoot(): string {
   return mkdtempSync(join(tmpdir(), 'sf-workspace-env-'))

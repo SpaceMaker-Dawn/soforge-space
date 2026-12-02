@@ -1,5 +1,5 @@
 import { ipcMain } from 'electron'
-import { HARNESS_PLUGIN_IDS, type HarnessContext, type HarnessPluginId } from '@spaceforge/harness-core'
+import { HARNESS_PLUGIN_IDS, type HarnessContext, type HarnessPluginId } from '@soforge/harness-core'
 import type { HarnessKernelHost } from '../harness-kernel-host'
 
 export interface DevHmrBindings {

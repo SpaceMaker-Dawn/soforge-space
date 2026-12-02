@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type ChangeEvent, type CSSProperties } from 'react'
-import { UiSwitch } from '@spaceforge/react-ui'
+import { UiSwitch } from '@soforge/react-ui'
 import {
   WORKSPACE_ICONS,
   type ArchiveStage,

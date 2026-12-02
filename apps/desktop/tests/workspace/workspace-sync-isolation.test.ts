@@ -1,5 +1,5 @@
 import { describe, expect, test, vi } from 'vitest'
-import { WORKSPACE_DEFAULT_ID, type WorkspaceDoc, type WorkspaceSessionDoc } from '@spaceforge/harness-domain'
+import { WORKSPACE_DEFAULT_ID, type WorkspaceDoc, type WorkspaceSessionDoc } from '@soforge/harness-domain'
 import {
   createWorkspaceSync,
   type WorkspaceSyncApi,

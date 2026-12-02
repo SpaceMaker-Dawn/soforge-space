@@ -1,4 +1,4 @@
-import type { StyleProfile } from '@spaceforge/harness-agent'
+import type { StyleProfile } from '@soforge/harness-agent'
 
 /**
  * 1086 家具智能体：风格词表（12 个，第三主轴）。

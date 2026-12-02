@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import type { WorkspaceRecord } from '@spaceforge/harness-domain'
+import type { WorkspaceRecord } from '@soforge/harness-domain'
 import { visibleWorkspaceRecords } from '../domain/workspace'
 
 function record(id: string, overrides: Partial<WorkspaceRecord> = {}): WorkspaceRecord {

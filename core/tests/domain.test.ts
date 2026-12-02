@@ -6,7 +6,7 @@ import type {
   WorkspaceGenerationMessageDoc,
   WorkspaceRecord,
   WorkspaceSessionDoc,
-} from '@spaceforge/harness-domain'
+} from '@soforge/harness-domain'
 import {
   archiveStageSeeds,
   builtinSkillDefaults,

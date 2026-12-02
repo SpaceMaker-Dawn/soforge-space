@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { PROFILE_BUNDLES, resolveAssembly, type HarnessPluginId, type HarnessPluginTable } from '@spaceforge/harness-core'
+import { PROFILE_BUNDLES, resolveAssembly, type HarnessPluginId, type HarnessPluginTable } from '@soforge/harness-core'
 import { createInfrastructurePlugins } from '@host/main/harness-bindings'
 import { createHarnessKernelHost } from '@host/main/harness-kernel-host'
 import { HARNESS_BUNDLES } from '@host/main/harness-bundles'

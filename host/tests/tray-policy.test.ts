@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { DEFAULT_TRAY_PREFS } from '@spaceforge/harness-protocol'
+import { DEFAULT_TRAY_PREFS } from '@soforge/harness-protocol'
 import {
   MAX_TRAY_TASK_COUNT,
   normalizeTaskCount,

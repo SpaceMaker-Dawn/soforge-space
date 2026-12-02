@@ -1,4 +1,4 @@
-import { UiModal } from '@spaceforge/react-ui'
+import { UiModal } from '@soforge/react-ui'
 import { useI18n } from '@/i18n'
 
 export interface DeleteSessionModalProps {

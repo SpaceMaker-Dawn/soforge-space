@@ -1,5 +1,5 @@
 import type { PickedFile, SaveImageEntry, SaveImagesResult } from '../types/ipc'
-import type { WorkflowFilePick } from '@spaceforge/harness-domain'
+import type { WorkflowFilePick } from '@soforge/harness-domain'
 
 export interface FileGateway {
   pickImages(multiple: boolean): Promise<PickedFile[]>

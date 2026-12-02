@@ -2,7 +2,7 @@ import type {
   WorkspacePatch,
   WorkspaceRecord,
   WorkspaceSessionDoc,
-} from '@spaceforge/harness-domain'
+} from '@soforge/harness-domain'
 import { DesktopError } from '../errors'
 import { isLiveSessionDoc, sortSessionDocs, sortWorkspaces } from '../domain/session'
 import type { SessionRepository, WorkspaceOutputInput } from '../ports/session-repository'

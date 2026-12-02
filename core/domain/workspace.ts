@@ -1,4 +1,4 @@
-import type { WorkspaceRecord } from '@spaceforge/harness-domain'
+import type { WorkspaceRecord } from '@soforge/harness-domain'
 
 /**
  * 工作区侧栏的可见工作区（纯规则，供视图与选择逻辑共用）。

@@ -14,7 +14,7 @@ import {
   type WorkspaceSessionDoc,
   type WorkspaceSyncErrorReason,
   type WorkspaceUserMessageDoc,
-} from '@spaceforge/harness-domain'
+} from '@soforge/harness-domain'
 
 function referenceDocsOfMessage(
   message: WorkspaceUserMessageDoc,

@@ -1,5 +1,5 @@
 import { BrowserWindow, dialog } from 'electron'
-import type { ConfirmationRequest } from '@spaceforge/harness-core'
+import type { ConfirmationRequest } from '@soforge/harness-core'
 import { tNative } from '../locale'
 
 /**

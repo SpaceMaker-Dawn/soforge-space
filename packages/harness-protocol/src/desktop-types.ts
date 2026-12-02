@@ -3,10 +3,10 @@
  *
  * 这些类型是形态无关的客户端词表：桌面 IPC 投影（apps/desktop/src/shared/ipc.ts）
  * 从这里 re-export，未来 Web/CLI/移动客户端直接复用本文件。
- * 协议级类型（HarnessInvokeArguments/ComfyImageRef 等）在 @spaceforge/harness-protocol。
+ * 协议级类型（HarnessInvokeArguments/ComfyImageRef 等）在 @soforge/harness-protocol。
  */
 
-// 协议级类型（HarnessInvokeArguments/ComfyImageRef 等）在 @spaceforge/harness-protocol。
+// 协议级类型（HarnessInvokeArguments/ComfyImageRef 等）在 @soforge/harness-protocol。
 
 export type IpcResult<T> =
   | { ok: true; data: T }

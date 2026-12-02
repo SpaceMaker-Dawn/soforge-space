@@ -1,11 +1,11 @@
 import { IMAGE_TOOL_IDS } from './tool-ids.ts'
 
 /**
- * 内置技能声明（2026-12-02）：名称、描述、绑定工具、参考图要求与数量上限。
+ * 内置技能声明（2026-12-03 由协议包迁入 domain，1087 I-06）。
  *
- * 放在协议包而不是运行时：它是**契约数据**，运行时用来校验与分派，界面用来展示，
- * `scripts/check-ai-constraints.mjs` 用来比对 SKILL.md —— 三处共用一份，避免第二份事实源。
- * 参数校验与默认值仍由运行时的 prepare 负责。
+ * 它是**技能契约的唯一事实源**：技能→工具映射、参考图要求、产出上限、智能体可调用性
+ * 都在这里定义一次，运行时参数校验、智能体执行器、界面与门禁都从这里派生。
+ * 协议包不再承载该词表（评审 A-06：协议不做全局词表桶）。
  */
 export interface BuiltinSkillSpec {
   skillId: 't2i' | 'edit' | 'archive'
@@ -48,3 +48,19 @@ export const BUILTIN_SKILL_SPECS: readonly BuiltinSkillSpec[] = [
     agentCallable: false,
   },
 ]
+
+export function builtinSkillSpecOf(skillId: string): BuiltinSkillSpec | undefined {
+  return BUILTIN_SKILL_SPECS.find((spec) => spec.skillId === skillId)
+}
+
+/**
+ * 技能 → 能力工具映射（**全仓唯一映射定义**，1087 I-04）。
+ *
+ * 内置技能查声明表；`custom-*` 统一落到自定义工作流工具；未知技能返回 undefined
+ * ——调用方在白名单存在时按失败处理（fail closed）。
+ */
+export function skillToolId(skillId: string): string | undefined {
+  const spec = builtinSkillSpecOf(skillId)
+  if (spec) return spec.toolId
+  return skillId.startsWith('custom-') ? IMAGE_TOOL_IDS.custom : undefined
+}

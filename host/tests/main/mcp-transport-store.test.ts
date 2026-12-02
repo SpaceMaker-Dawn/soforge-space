@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import { McpTransportFileStore } from '@host/main/mcp-transport-store'
-import { HARNESS_PROTOCOL_VERSIONS } from '@spaceforge/harness-runtime'
+import { HARNESS_PROTOCOL_VERSIONS } from '@soforge/harness-runtime'
 
 const directories: string[] = []
 

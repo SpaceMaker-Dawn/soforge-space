@@ -8,7 +8,7 @@ import {
   baselineResolution,
   formatResolution,
   resolutionFor,
-} from '@spaceforge/harness-domain'
+} from '@soforge/harness-domain'
 
 /**
  * 分辨率词表 ↔ 约束文档的对照测试。
@@ -35,7 +35,7 @@ describe('分辨率阶梯词表与约束文档一致', () => {
   it('frontmatter 与 RESOLUTION_TIERS/RESOLUTION_RATIOS 完全一致', () => {
     expect(meta.kind).toBe('reference')
     expect(meta.id).toBe('resolution')
-    expect(meta.status).toBe('defined-not-wired')
+    expect(meta.status).toBe('experimental')
     expect(meta.tiers.map((tier) => tier.id)).toEqual(RESOLUTION_TIERS.map((tier) => tier.id))
     expect(meta.tiers.map((tier) => tier.shortEdge)).toEqual(RESOLUTION_TIERS.map((tier) => tier.shortEdge))
     expect(meta.tiers.map((tier) => tier.label)).toEqual(RESOLUTION_TIERS.map((tier) => tier.label))

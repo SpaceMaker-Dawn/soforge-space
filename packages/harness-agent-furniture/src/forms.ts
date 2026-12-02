@@ -1,4 +1,4 @@
-import type { FurnitureForm } from '@spaceforge/harness-agent'
+import type { FurnitureForm } from '@soforge/harness-agent'
 
 /**
  * 1086 家具智能体：形态词表（14 类，第一主轴）。

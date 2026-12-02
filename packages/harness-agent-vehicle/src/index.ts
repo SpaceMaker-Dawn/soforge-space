@@ -1,9 +1,9 @@
-import { createVisualPreset, type FieldSpec } from '@spaceforge/harness-agent'
+import { createVisualPreset, type FieldSpec } from '@soforge/harness-agent'
 
 /**
  * 1078 内置智能体：载具智能体（agent-vehicle 插件）。
  *
- * 五步骨架由 `@spaceforge/harness-agent` 的 `createVisualPreset` 提供（章节提取 → 设定补全 →
+ * 五步骨架由 `@soforge/harness-agent` 的 `createVisualPreset` 提供（章节提取 → 设定补全 →
  * 主体生成 t2i → 细节设定图 edit → 设定归档）；本包只声明载具的字段词表、提示词与 16:9 比例。
  * 隔离红线：只产出编译期预设常量，不 import 宿主能力、不 import electron。
  */

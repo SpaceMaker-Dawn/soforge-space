@@ -1,4 +1,4 @@
-import type { WorkflowStage, WorkspaceGenerationStatus } from '../workspace'
+import type { WorkflowStage, WorkspaceGenerationStatus } from '../workspace.ts'
 
 /** 同时进行的生成上限：第 3 个请求直接拒绝而不是排队（1048 定案） */
 export const MAX_CONCURRENT_RUNS = 2

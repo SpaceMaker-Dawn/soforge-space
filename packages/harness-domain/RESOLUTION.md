@@ -2,7 +2,7 @@
 kind: reference
 id: resolution
 name: 分辨率阶梯
-status: defined-not-wired
+status: experimental
 baselineMegapixels: 1
 alignment: 8
 rule: 档位由短边定义（1080/1440/2160/4320）；长边 = 短边 × (长边比例 / 短边比例)，按 8 对齐
@@ -50,9 +50,12 @@ ratios:
 # 分辨率阶梯约束
 
 > 本文件定义「1K / 2K / 4K / 8K」的分辨率口径、横竖屏尺寸与设备映射，是技能与界面共用的词表。
-> **状态：已定义、未接线**——当前出图仍按 1 MP 基准（`resolutionSize`），档位选择需要新增参数，
-> 见 §4。结构化字段由 `scripts/check-ai-constraints.mjs` 校验，尺寸表由领域测试与
-> `resolutionFor()` 逐格比对。
+> **状态：experimental（已定义、未接线）**——当前出图仍按 1 MP 基准（`resolutionSize`），档位选择需要新增参数，
+> 见 §4。结构化字段由 `scripts/check-ai-constraints.mjs` 经 `packages/harness-domain/scripts/check.mjs`
+> 校验，尺寸表由领域测试与 `resolutionFor()` 逐格比对。
+> 2026-12-03（1087 I-07）：本词表被标记为 `experimental` 而非长期悬置的「计划功能」；
+> 门禁保留一致性校验（防文档与词表漂移），但不再要求接线状态固定——接线候选已登记在
+> `docs/REQUIREMENTS.md`，接线需另立需求（会改 `skills.invoke` 参数与 MCP 快照）。
 
 ## 1. 定义
 
@@ -108,7 +111,8 @@ ratios:
 | 16:9 | 1368 × 768 | 1920 × 1080 | ×1.97 |
 | 21:9 | 1568 × 672 | 2520 × 1080 | ×2.58 |
 
-接线（把档位变成可选出图尺寸）需要改三处，且触碰契约，故本批不做：
+接线（把档位变成可选出图尺寸）需要改三处，且触碰契约，故本批不做；需求候选已登记在
+`docs/REQUIREMENTS.md`「后续候选」，接线时须同批更新 MCP 快照与界面档位选择：
 
 1. 技能参数新增可选 `resolution`（`1k|2k|4k|8k`）——会改变 `skills.invoke` 的 `tools/list` schema 与 MCP 快照；
 2. 工作流按 `resolutionFor()` 取 width/height，替代 `resolutionSize` 的默认值；

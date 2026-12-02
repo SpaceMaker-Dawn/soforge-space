@@ -1,9 +1,9 @@
-import { createVisualPreset, type FieldSpec } from '@spaceforge/harness-agent'
+import { createVisualPreset, type FieldSpec } from '@soforge/harness-agent'
 
 /**
  * 1070 内置智能体：角色智能体（agent-character 插件）。
  *
- * 五步骨架由 `@spaceforge/harness-agent` 的 `createVisualPreset` 提供，与场景/怪物/武器/载具完全同构
+ * 五步骨架由 `@soforge/harness-agent` 的 `createVisualPreset` 提供，与场景/怪物/武器/载具完全同构
  * （章节提取 → 设定补全 → 主体生成 t2i → 细节设定图 edit → 设定归档）；本包只声明角色的字段词表、
  * 提示词与 3:4 比例。角色立绘即主体主图，细节设定图按 detailPrompt 局部细化（服饰纹样、配饰、武器结构）。
  *

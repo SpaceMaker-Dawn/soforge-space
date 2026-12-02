@@ -1,5 +1,5 @@
-import { IPC } from '@spaceforge/harness-protocol'
-import type { ModelConnectionInput, ModelProbeRequest } from '@spaceforge/harness-protocol'
+import { IPC } from '@soforge/harness-protocol'
+import type { ModelConnectionInput, ModelProbeRequest } from '@soforge/harness-protocol'
 import type { IpcHandle, IpcServices } from './transport'
 
 export function registerModelsIpc(handle: IpcHandle, services: IpcServices): void {

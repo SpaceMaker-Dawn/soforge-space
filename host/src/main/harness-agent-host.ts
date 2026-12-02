@@ -1,19 +1,19 @@
 import { BrowserWindow } from 'electron'
-import type { HarnessContext, HarnessPluginTable } from '@spaceforge/harness-core'
-import { AgentExecutor, AgentRegistry, type AgentGateway, type AgentPreset } from '@spaceforge/harness-agent'
-import { characterPreset } from '@spaceforge/harness-agent-character'
-import { ecommercePreset } from '@spaceforge/harness-agent-ecommerce'
-import { foodPreset } from '@spaceforge/harness-agent-food'
-import { furniturePreset } from '@spaceforge/harness-agent-furniture'
-import { monsterPreset } from '@spaceforge/harness-agent-monster'
-import { scenePreset } from '@spaceforge/harness-agent-scene'
-import { vehiclePreset } from '@spaceforge/harness-agent-vehicle'
-import { weaponPreset } from '@spaceforge/harness-agent-weapon'
-import { AgentError } from '@spaceforge/harness-agent'
-import { IPC } from '@spaceforge/harness-protocol'
-import type { HarnessAuditEntry, HarnessRuntime } from '@spaceforge/harness-runtime'
-import type { LlmError, LlmService } from '@spaceforge/harness-llm'
-import type { AuthService } from '@spaceforge/harness-core'
+import type { HarnessContext, HarnessPluginTable } from '@soforge/harness-core'
+import { AgentExecutor, AgentRegistry, type AgentGateway, type AgentPreset } from '@soforge/harness-agent'
+import { characterPreset } from '@soforge/harness-agent-character'
+import { ecommercePreset } from '@soforge/harness-agent-ecommerce'
+import { foodPreset } from '@soforge/harness-agent-food'
+import { furniturePreset } from '@soforge/harness-agent-furniture'
+import { monsterPreset } from '@soforge/harness-agent-monster'
+import { scenePreset } from '@soforge/harness-agent-scene'
+import { vehiclePreset } from '@soforge/harness-agent-vehicle'
+import { weaponPreset } from '@soforge/harness-agent-weapon'
+import { AgentError } from '@soforge/harness-agent'
+import { IPC } from '@soforge/harness-protocol'
+import type { HarnessAuditEntry, HarnessRuntime } from '@soforge/harness-runtime'
+import type { LlmError, LlmService } from '@soforge/harness-llm'
+import type { AuthService } from '@soforge/harness-core'
 import type { WorkspaceDb } from './workspace-db'
 
 /**
@@ -28,7 +28,7 @@ export interface AgentHostDeps {
   license: { requireAccess(userId: string): { userId: string } }
   broadcastStep(payload: { agentRunId: string; step: unknown }): void
   /** 运行进入终态时由宿主决定是否发系统通知。 */
-  notifyRunSettled?(snapshot: import('@spaceforge/harness-protocol').AgentRunSnapshot): void
+  notifyRunSettled?(snapshot: import('@soforge/harness-protocol').AgentRunSnapshot): void
 }
 
 type ExecutorGateway = AgentGateway

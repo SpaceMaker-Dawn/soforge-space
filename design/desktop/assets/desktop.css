@@ -2954,7 +2954,7 @@ html[data-theme-style='ironcore'] .sf-site .footer-watermark {
   color: var(--muted-2);
   pointer-events: none;
 }
-/* @spaceforge/ui 搜索框与下拉沿用筛选栏尺寸 */
+/* @soforge/ui 搜索框与下拉沿用筛选栏尺寸 */
 .sf-site .filter-search .ui-control {
   height: auto;
   padding: 0;
@@ -8801,7 +8801,7 @@ html[data-theme-style='ironcore'] .sf-site .me-name {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
 }
-/* @spaceforge/ui 控件沿用站点表单的尺寸与底色，避免两套边框叠加 */
+/* @soforge/ui 控件沿用站点表单的尺寸与底色，避免两套边框叠加 */
 .sf-site .field .ui-control {
   height: 38px;
   padding: 0 12px;
@@ -16449,7 +16449,7 @@ html[data-theme-style='daylight'] .ui-select__dropdown.ws-select-popper {
 /* ==========================================================================
    SpaceForge Forge · Desktop workspace design draft
    The prototype freezes website/workspace styles for review only; the app
-   implementation consumes @spaceforge/theme and @spaceforge/ui directly.
+   implementation consumes @soforge/theme and @soforge/ui directly.
    ========================================================================== */
 
 @font-face {

@@ -1,4 +1,4 @@
-import type { AgentListResult, AgentPresetDescriptor } from '@spaceforge/harness-protocol'
+import type { AgentListResult, AgentPresetDescriptor } from '@soforge/harness-protocol'
 import { AgentError, type AgentPreset } from './preset.ts'
 
 /**

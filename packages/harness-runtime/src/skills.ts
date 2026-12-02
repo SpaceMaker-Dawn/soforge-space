@@ -4,7 +4,7 @@ import {
   type HarnessSkillDescriptor,
   type HarnessSkillParameter,
 } from './contracts.ts'
-import { BUILTIN_SKILL_SPECS, IMAGE_TOOL_IDS, type BuiltinSkillSpec } from '@spaceforge/harness-protocol'
+import { BUILTIN_SKILL_SPECS, skillToolId, type BuiltinSkillSpec } from '@soforge/harness-domain'
 import {
   isBuiltinSkillId,
   type ArchiveStageSampling,
@@ -15,19 +15,20 @@ import {
   type SkillGenerationConfig,
   type SkillParamField,
   type WorkspaceFileSource,
-} from '@spaceforge/harness-domain'
-import { archiveImageRatios, MAX_EDIT_REFERENCE_IMAGES, modeConfig, ratioOptionOf, ratioOptions } from '@spaceforge/harness-domain'
-import { archiveSamplingDefaults } from '@spaceforge/harness-domain'
+} from '@soforge/harness-domain'
+import { archiveImageRatios, MAX_EDIT_REFERENCE_IMAGES, modeConfig, ratioOptionOf, ratioOptions } from '@soforge/harness-domain'
+import { archiveSamplingDefaults } from '@soforge/harness-domain'
 
 const MAX_REFERENCE_BYTES = 50 * 1024 * 1024
 const MAX_TEXT_LENGTH = 100_000
 const REFERENCE_MIME_TYPES = new Set(['image/png', 'image/jpeg', 'image/webp'])
 
 /**
- * 内置技能的**声明**（2026-12-02 起为单源）：名称、描述、绑定的能力工具、参考图要求与数量上限。
- * 参数校验与默认值仍由各技能自己的 prepare 负责，但「这个技能落到哪个工具」只在这里定义一次。
- * `maxCount`/`agentCallable` 同时被参数校验与 `scripts/check-ai-constraints.mjs` 使用，
- * 保证 SKILL.md 的约束与运行时一致。
+ * 内置技能的**声明**（2026-12-02 起单源，2026-12-03 迁入 `harness-domain`，1087 I-06）：
+ * 名称、描述、绑定的能力工具、参考图要求、产出上限与智能体可调用性。
+ * 这些字段**全部有运行时消费点**：`toolId` 是运行时分派键与白名单依据；`acceptsReference`
+ * 决定参数校验与 upload 阶段；`maxCount` 派生 `parameters.count.max`；`agentCallable`
+ * 由智能体执行器在步骤边界强制。`scripts/check-ai-constraints.mjs` 另由各包 check 入口比对 SKILL.md。
  */
 const BUILTIN_SKILLS = Object.fromEntries(
   BUILTIN_SKILL_SPECS.map((spec) => [spec.skillId, spec]),
@@ -104,7 +105,14 @@ export class HarnessSkillCatalog {
     const ownerId = this.currentUser()
     for (const source of this.sources) {
       const plan = source.prepare(ownerId, args)
-      if (plan) return plan
+      if (!plan) continue
+      // 1087 I-05：单一分派键断言。白名单依据（智能体 skillBindings）与运行时真实分派键
+      // （plan.toolId）必须由同一份 skill→tool 映射派生；分叉即失败，不静默错位。
+      const expectedToolId = skillToolId(args.skillId)
+      if (!expectedToolId || plan.toolId !== expectedToolId || plan.skill.toolId !== expectedToolId) {
+        invalid(`技能与能力工具绑定不一致：${args.skillId}`)
+      }
+      return plan
     }
     invalid(`技能不存在: ${args.skillId}`)
   }
@@ -131,15 +139,7 @@ export class BuiltinSkillSource implements HarnessSkillSource {
     for (const skillId of ['t2i', 'edit', 'archive'] as const) {
       const setting = rows.get(skillId)
       if (setting && !setting.enabled) continue
-      skills.push({
-        kind: 'builtin',
-        ...BUILTIN_SKILLS[skillId],
-        acceptsReference: skillId === 'edit',
-        parameters: builtinParameters(skillId),
-        ...(skillId === 'archive'
-          ? { imageLabels: ['main', 'turnaround', 'breakdown'] as const, imageRatios: archiveImageRatios }
-          : {}),
-      })
+      skills.push(this.builtinDescriptor(skillId))
     }
     return skills
   }
@@ -149,12 +149,26 @@ export class BuiltinSkillSource implements HarnessSkillSource {
     return this.prepareBuiltin(ownerId, args)
   }
 
-  private builtinDescriptor(skillId: 't2i' | 'edit' | 'archive'): HarnessSkillDescriptor {
+  /**
+   * 1087 I-03：**显式构造**冻结字段集，不展开 `BUILTIN_SKILL_SPECS`。
+   * 对象展开绕过 TS excess property check，曾把 `maxCount`/`agentCallable` 以协议未声明字段
+   * 泄漏到 `skills.list` 返回体（第二轮评审 A-03）；现在两者是协议可选字段并在此显式赋值。
+   */
+  private builtinDescriptor(skillId: BuiltinSkillSpec['skillId']): HarnessSkillDescriptor {
+    const spec = BUILTIN_SKILLS[skillId]
     return {
+      skillId: spec.skillId,
       kind: 'builtin',
-      ...BUILTIN_SKILLS[skillId],
-      acceptsReference: skillId === 'edit',
-      parameters: builtinParameters(skillId),
+      name: spec.name,
+      description: spec.description,
+      toolId: spec.toolId,
+      acceptsReference: spec.acceptsReference,
+      maxCount: spec.maxCount,
+      agentCallable: spec.agentCallable,
+      parameters: builtinParameters(spec),
+      ...(skillId === 'archive'
+        ? { imageLabels: ['main', 'turnaround', 'breakdown'] as const, imageRatios: archiveImageRatios }
+        : {}),
     }
   }
 
@@ -286,6 +300,8 @@ export class CustomSkillSource implements HarnessSkillSource {
         kind: 'custom',
         name: skill.name,
         description: skill.description,
+        // 契约：custom-* 统一绑定 image.custom；自定义技能本身缺省 maxCount/agentCallable
+        toolId: skillToolId(skill.skillId),
         acceptsReference: Boolean(skill.analysis.imageInputId),
         parameters: skill.analysis.params
           .filter((field) => field.kind !== 'image')
@@ -335,6 +351,9 @@ export class CustomSkillSource implements HarnessSkillSource {
     if (args.references !== undefined) invalid('该自定义技能暂不支持多参考图')
     if (args.reference !== undefined && !skill.analysis.imageInputId) invalid('该自定义技能不接受参考图')
     const reference = decodeReference(args.reference, Boolean(skill.analysis.imageInputId))
+    // 1087 I-04：自定义技能统一经唯一映射落到 image.custom，不手写第二份词表
+    const toolId = skillToolId(skill.skillId)
+    if (!toolId) invalid(`自定义技能无法映射能力工具：${skill.skillId}`)
     const request: GenerationRequest = {
       mode: skill.skillId,
       prompt,
@@ -355,11 +374,11 @@ export class CustomSkillSource implements HarnessSkillSource {
         kind: 'custom',
         name: skill.name,
         description: skill.description,
-        toolId: IMAGE_TOOL_IDS.custom,
+        toolId,
         acceptsReference: Boolean(skill.analysis.imageInputId),
         parameters: skill.analysis.params.filter((field) => field.kind !== 'image').map(customParameter),
       },
-      toolId: IMAGE_TOOL_IDS.custom,
+      toolId,
       request,
       customSkills: [skill],
       references: reference ? [{ source: reference.source, bytes: reference.bytes }] : undefined,
@@ -367,10 +386,14 @@ export class CustomSkillSource implements HarnessSkillSource {
   }
 }
 
-function builtinParameters(skillId: 't2i' | 'edit' | 'archive'): HarnessSkillParameter[] {
+/**
+ * 内置技能参数定义（导出供契约测试直接验证「上限由声明派生」，1087 I-01/I-02）。
+ */
+export function builtinParameters(spec: BuiltinSkillSpec): HarnessSkillParameter[] {
   const parameters: HarnessSkillParameter[] = [
-    { id: 'count', kind: 'number', label: '输出数量', min: skillId === 'archive' ? 3 : 1, max: skillId === 'archive' ? 3 : 4, step: 1 },
-    ...(skillId === 'archive' ? [] : [{ id: 'ratio', kind: 'text' as const, label: '画面比例', suggestions: ratioOptions.map((option) => option.ratio) }]),
+    // 1087 I-02：上限由 spec.maxCount 派生，不再硬编码 3/4（改声明即改实际校验上限）。
+    { id: 'count', kind: 'number', label: '输出数量', min: spec.skillId === 'archive' ? spec.maxCount : 1, max: spec.maxCount, step: 1 },
+    ...(spec.skillId === 'archive' ? [] : [{ id: 'ratio', kind: 'text' as const, label: '画面比例', suggestions: ratioOptions.map((option) => option.ratio) }]),
     { id: 'seed', kind: 'text', label: '种子' },
     { id: 'steps', kind: 'number', label: '采样步数', min: 1, max: 150, step: 1 },
     { id: 'cfg', kind: 'number', label: 'CFG', min: 0, max: 30, step: 0.1 },

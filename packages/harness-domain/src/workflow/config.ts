@@ -1,4 +1,4 @@
-import type { RatioOption, WorkspaceMode, WorkspaceModeId } from '../workspace'
+import type { RatioOption, WorkspaceMode, WorkspaceModeId } from '../workspace.ts'
 
 /** 归一化用户填写的 ComfyUI 地址；空串表示恢复默认，非法地址返回 null。
  * 核心不依赖 DOM/Node 的 URL 实现，这里只接受 http(s) 的 origin + path。 */

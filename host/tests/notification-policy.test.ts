@@ -10,7 +10,7 @@ import {
   normalizeNotificationPrefs,
   shouldDeliverNotification,
 } from '../src/main/notifications'
-import { DEFAULT_NOTIFICATION_PREFS } from '@spaceforge/harness-protocol'
+import { DEFAULT_NOTIFICATION_PREFS } from '@soforge/harness-protocol'
 
 describe('notification policy', () => {
   it('normalizes missing and invalid preferences to stable defaults', () => {

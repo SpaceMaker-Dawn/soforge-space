@@ -1,5 +1,5 @@
 {
-  "name": "@spaceforge/harness-agent-ecommerce",
+  "name": "@soforge/harness-agent-ecommerce",
   "version": "0.0.0",
   "private": true,
   "description": "Built-in e-commerce visual agent preset (1084).",
@@ -17,12 +17,13 @@
     "src"
   ],
   "scripts": {
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "check:ai": "node ./scripts/check.mjs"
   },
   "engines": {
     "node": ">=24"
   },
   "dependencies": {
-    "@spaceforge/harness-agent": "*"
+    "@soforge/harness-agent": "*"
   }
 }

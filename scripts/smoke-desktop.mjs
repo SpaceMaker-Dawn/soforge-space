@@ -32,7 +32,7 @@ const quitMs = Number(arg('quit-ms', '6000'))
 const timeoutMs = Number(arg('timeout-ms', '40000'))
 
 if (!existsSync(ENTRY)) {
-  console.error(`未找到构建产物：${ENTRY}\n先运行 npm run build -w @spaceforge/desktop`)
+  console.error(`未找到构建产物：${ENTRY}\n先运行 npm run build -w @soforge/desktop`)
   process.exit(2)
 }
 

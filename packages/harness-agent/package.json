@@ -1,5 +1,5 @@
 {
-  "name": "@spaceforge/harness-agent",
+  "name": "@soforge/harness-agent",
   "version": "0.0.0",
   "private": true,
   "description": "Agent preset registry and declarative plan executor (1070).",
@@ -25,6 +25,7 @@
     "node": ">=24"
   },
   "dependencies": {
-    "@spaceforge/harness-protocol": "*"
+    "@soforge/harness-domain": "*",
+    "@soforge/harness-protocol": "*"
   }
 }

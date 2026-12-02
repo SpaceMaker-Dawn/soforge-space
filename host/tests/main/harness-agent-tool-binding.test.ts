@@ -5,17 +5,17 @@ import {
   type AgentGateway,
   type AgentPlanStep,
   type AgentPreset,
-} from '@spaceforge/harness-agent'
-import { characterPreset } from '@spaceforge/harness-agent-character'
-import { scenePreset } from '@spaceforge/harness-agent-scene'
-import { monsterPreset } from '@spaceforge/harness-agent-monster'
-import { weaponPreset } from '@spaceforge/harness-agent-weapon'
-import { vehiclePreset } from '@spaceforge/harness-agent-vehicle'
-import { ecommercePreset } from '@spaceforge/harness-agent-ecommerce'
-import { foodPreset } from '@spaceforge/harness-agent-food'
-import { furniturePreset } from '@spaceforge/harness-agent-furniture'
-import { IMAGE_TOOL_IDS, type AgentSkillResponsibility } from '@spaceforge/harness-protocol'
-import { IMAGE_TOOLS, imageTool, imageToolOfSkill } from '@spaceforge/harness-runtime'
+} from '@soforge/harness-agent'
+import { characterPreset } from '@soforge/harness-agent-character'
+import { scenePreset } from '@soforge/harness-agent-scene'
+import { monsterPreset } from '@soforge/harness-agent-monster'
+import { weaponPreset } from '@soforge/harness-agent-weapon'
+import { vehiclePreset } from '@soforge/harness-agent-vehicle'
+import { ecommercePreset } from '@soforge/harness-agent-ecommerce'
+import { foodPreset } from '@soforge/harness-agent-food'
+import { furniturePreset } from '@soforge/harness-agent-furniture'
+import { BUILTIN_SKILL_SPECS, IMAGE_TOOL_IDS, skillToolId, type AgentSkillResponsibility } from '@soforge/harness-domain'
+import { IMAGE_TOOLS, imageTool, imageToolOfSkill } from '@soforge/harness-runtime'
 
 /**
  * AI 三件套（tool / skill / agent）的接线测试。
@@ -50,7 +50,7 @@ const EXPECTED_RESPONSIBILITY: Record<string, AgentSkillResponsibility[]> = {
 }
 
 describe('能力工具目录', () => {
-  it('四个工具各有 id、技能映射与工作流编译入口', () => {
+  it('四个工具各有 id、名称与描述；工具不编译工作流（无 prepare 入口）', () => {
     expect(IMAGE_TOOLS.map((tool) => tool.id)).toEqual([
       IMAGE_TOOL_IDS.t2i,
       IMAGE_TOOL_IDS.edit,
@@ -60,9 +60,10 @@ describe('能力工具目录', () => {
     for (const tool of IMAGE_TOOLS) {
       expect(tool.name.length, `${tool.id} 缺名称`).toBeGreaterThan(0)
       expect(tool.description.length, `${tool.id} 缺描述`).toBeGreaterThan(0)
-      expect(typeof tool.prepare, `${tool.id} 缺工作流编译入口`).toBe('function')
+      // 1087 I-05：能力知识的唯一编译入口是 harness-domain 的 prepareWorkflow，工具不再持有
+      expect('prepare' in tool, `${tool.id} 仍声明 prepare`).toBe(false)
     }
-    expect(imageTool(IMAGE_TOOL_IDS.t2i)?.skillId).toBe('t2i')
+    expect(imageTool(IMAGE_TOOL_IDS.t2i)?.id).toBe(IMAGE_TOOL_IDS.t2i)
     expect(imageTool('unknown.tool')).toBeUndefined()
   })
 
@@ -72,6 +73,23 @@ describe('能力工具目录', () => {
     expect(imageToolOfSkill('archive')?.id).toBe(IMAGE_TOOL_IDS.archive)
     expect(imageToolOfSkill('custom-abc')?.id).toBe(IMAGE_TOOL_IDS.custom)
     expect(imageToolOfSkill('llm-text')).toBeUndefined()
+  })
+
+  it('skill→tool 映射单源：声明表、唯一映射函数、工具目录三处相等（1087 I-04）', () => {
+    for (const spec of BUILTIN_SKILL_SPECS) {
+      expect(spec.toolId, `${spec.skillId} 声明与唯一映射不一致`).toBe(skillToolId(spec.skillId))
+      expect(imageToolOfSkill(spec.skillId)?.id, `${spec.skillId} 工具目录与唯一映射不一致`)
+        .toBe(skillToolId(spec.skillId))
+    }
+    // 智能体白名单依据（skillBindings）与运行时依据（skillToolId）必须相等
+    for (const preset of PRESETS) {
+      for (const binding of preset.descriptor.skillBindings ?? []) {
+        expect(binding.toolId, `${preset.descriptor.presetId}/${binding.skillId} 绑定与唯一映射不一致`)
+          .toBe(skillToolId(binding.skillId))
+      }
+    }
+    expect(skillToolId('custom-abc')).toBe(IMAGE_TOOL_IDS.custom)
+    expect(skillToolId('unknown')).toBeUndefined()
   })
 })
 
@@ -165,7 +183,11 @@ describe('执行器按工具白名单强制', () => {
   function presetOf(options: {
     toolWhitelist?: readonly string[]
     skillBindings?: AgentPreset['descriptor']['skillBindings']
+    skillId?: string
+    skillScope?: string[]
+    responsibility?: AgentSkillResponsibility
   }): AgentPreset {
+    const skillId = options.skillId ?? 't2i'
     return {
       descriptor: {
         presetId: 'agent-test',
@@ -173,13 +195,20 @@ describe('执行器按工具白名单强制', () => {
         version: '1.0.0',
         capabilities: ['skills.invoke'],
         available: true,
-        skillScope: ['t2i'],
+        skillScope: options.skillScope ?? [skillId],
         ...(options.toolWhitelist ? { toolWhitelist: options.toolWhitelist } : {}),
         ...(options.skillBindings ? { skillBindings: options.skillBindings } : {}),
         inputModes: ['create'],
       },
       steps: [
-        { kind: 'skill', key: 'gen', title: '生成', skillId: 't2i', responsibility: 'main-visual', promptFallback: 'p' },
+        {
+          kind: 'skill',
+          key: 'gen',
+          title: '生成',
+          skillId,
+          responsibility: options.responsibility ?? 'main-visual',
+          promptFallback: 'p',
+        },
       ],
     }
   }
@@ -227,5 +256,14 @@ describe('执行器按工具白名单强制', () => {
     const { snapshot, calls } = await runAndSettle(presetOf({}))
     expect(snapshot.status).toBe('succeeded')
     expect(calls).toEqual(['t2i'])
+  })
+
+  it('agentCallable=false 的内置技能在 executor 步骤边界被拒（1087 I-02）', async () => {
+    // archive 声明 agentCallable:false；即使预设误写进计划、且 whitelist 未声明，也必须失败
+    const { snapshot, calls } = await runAndSettle(presetOf({ skillId: 'archive', skillScope: ['archive'] }))
+    expect(snapshot.status).toBe('failed')
+    expect(snapshot.steps[0]?.error).toMatchObject({ code: 'invalid_arguments' })
+    expect(String(snapshot.steps[0]?.error?.message ?? '')).toContain('不可被智能体调用')
+    expect(calls).toEqual([])
   })
 })

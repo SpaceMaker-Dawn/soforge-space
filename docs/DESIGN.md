@@ -11,7 +11,7 @@
 ## 组件与宿主
 
 - 展示组件库：`packages/react-ui`（46 组件，含 overlay 与选择导航；playground 在包内
-  `npm run dev --workspace=@spaceforge/react-ui` 可视化核对）。
+  `npm run dev --workspace=@soforge/react-ui` 可视化核对）。
 - 桌面壳：`apps/desktop/src/renderer/src/ui/` 插件贡献宿主（ShellHost/SlotHost/
   ContributionHost），业务组件挂载于 `components/`；窗口为无边框自绘标题栏
   （`WindowBar`），布局骨架见 `layouts/`。

@@ -1,4 +1,4 @@
-import { createFurniturePreset } from '@spaceforge/harness-agent'
+import { createFurniturePreset } from '@soforge/harness-agent'
 import { FURNITURE_FORMS } from './forms.ts'
 import { FURNITURE_ROOMS } from './rooms.ts'
 import { FURNITURE_STYLES } from './styles.ts'
@@ -17,7 +17,7 @@ import {
 /**
  * 1086 内置智能体：家具智能体（agent-furniture 插件）。
  *
- * 骨架由 `@spaceforge/harness-agent` 的 `createFurniturePreset` 提供
+ * 骨架由 `@soforge/harness-agent` 的 `createFurniturePreset` 提供
  * （家具识别 → 方案确认 → 白底主图 → 空间场景 → 材质细节 → 成套系列 → 归档）；
  * 本包只提供形态（14）、空间（11）、风格（12）、材质（14）、渠道（6）四张词表、
  * 六个属性轴枚举、产品卡字段与提示词。

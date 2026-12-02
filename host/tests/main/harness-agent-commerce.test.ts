@@ -6,9 +6,9 @@ import {
   type AgentGateStep,
   type AgentLlmStep,
   type AgentSkillStep,
-} from '@spaceforge/harness-agent'
-import { ratioOptions } from '@spaceforge/harness-domain'
-import { ECOMMERCE_CATEGORIES, ECOMMERCE_PLATFORMS, ecommercePreset } from '@spaceforge/harness-agent-ecommerce'
+} from '@soforge/harness-agent'
+import { ratioOptions } from '@soforge/harness-domain'
+import { ECOMMERCE_CATEGORIES, ECOMMERCE_PLATFORMS, ecommercePreset } from '@soforge/harness-agent-ecommerce'
 
 /**
  * 1084 电商智能体预设结构测试（不依赖宿主）。

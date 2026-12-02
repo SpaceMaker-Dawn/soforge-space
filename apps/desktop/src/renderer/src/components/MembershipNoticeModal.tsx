@@ -1,4 +1,4 @@
-import { UiButton, UiModal } from '@spaceforge/react-ui'
+import { UiButton, UiModal } from '@soforge/react-ui'
 import { useI18n } from '@/i18n'
 import type { MembershipNoticeReason } from './membershipNotice'
 

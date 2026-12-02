@@ -2,7 +2,7 @@
 kind: agent
 id: agent-vehicle
 name: 载具智能体
-package: "@spaceforge/harness-agent-vehicle"
+package: "@soforge/harness-agent-vehicle"
 plugin: agent-vehicle
 version: 1.0.0
 inputModes:
@@ -38,6 +38,9 @@ steps:
 ---
 
 # 载具智能体约束
+
+> **镜像说明**：本文件是代码预设的**镜像**，不参与运行时提示词拼装；系统提示词由代码 `system` 构建，
+> 门禁只保证镜像与代码不漂移。定位与写法见 `docs/AI-CONSTRAINTS.md`。
 
 > 本文件是 **AI 约束**，不是需求文档：它规定这个智能体能做什么、不能做什么、产出什么形状。
 > 结构化字段（id/步骤/技能/工具/职责）由 `scripts/check-ai-constraints.mjs` 与代码比对；

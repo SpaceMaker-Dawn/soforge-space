@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { basename, extname, join } from 'node:path'
 import { net } from 'electron'
-import type { SaveWorkspaceOutputArgs, WorkspaceOutputSaved } from '@spaceforge/harness-protocol'
+import type { SaveWorkspaceOutputArgs, WorkspaceOutputSaved } from '@soforge/harness-protocol'
 import type { WorkspaceDb } from './workspace-db'
 
 const MIME: Record<string, string> = {

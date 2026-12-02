@@ -4,7 +4,7 @@ import {
   UiSwitch,
   type UiSelectOption,
   type UiSelectValue,
-} from '@spaceforge/react-ui'
+} from '@soforge/react-ui'
 import {
   DEFAULT_NOTIFICATION_PREFS,
   DEFAULT_TRAY_PREFS,

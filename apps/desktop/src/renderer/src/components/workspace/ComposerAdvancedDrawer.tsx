@@ -6,8 +6,8 @@ import {
   useState,
   type ChangeEvent,
 } from 'react'
-import { UiDrawer, UiSelect, UiSwitch } from '@spaceforge/react-ui'
-import type { UiSelectOption } from '@spaceforge/react-ui'
+import { UiDrawer, UiSelect, UiSwitch } from '@soforge/react-ui'
+import type { UiSelectOption } from '@soforge/react-ui'
 import { useSkillSettings, useCustomSkills } from '@/services/skills'
 import { showToast } from '@/services/toast'
 import { ratioOptions, workspaceModes } from '@/workspace/data/config'

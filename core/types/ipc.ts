@@ -13,4 +13,4 @@ export type {
   SaveImagesResult,
   ThumbnailPutResult,
   WorkspaceOutputSaved,
-} from '@spaceforge/harness-protocol'
+} from '@soforge/harness-protocol'

@@ -1,4 +1,4 @@
-import type { FieldSpec } from '@spaceforge/harness-agent'
+import type { FieldSpec } from '@soforge/harness-agent'
 
 /**
  * 1086 家具智能体：六个属性轴。

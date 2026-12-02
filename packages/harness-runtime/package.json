@@ -1,5 +1,5 @@
 {
-  "name": "@spaceforge/harness-runtime",
+  "name": "@soforge/harness-runtime",
   "version": "0.0.0",
   "private": true,
   "description": "Harness skills, run registry and MCP transport.",
@@ -13,13 +13,16 @@
     },
     "./package.json": "./package.json"
   },
-  "files": ["src"],
+  "files": [
+    "src"
+  ],
   "scripts": {
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "check:ai": "node ./scripts/check.mjs"
   },
   "dependencies": {
-    "@spaceforge/harness-domain": "*",
-    "@spaceforge/harness-protocol": "*"
+    "@soforge/harness-domain": "*",
+    "@soforge/harness-protocol": "*"
   },
   "engines": {
     "node": ">=22"

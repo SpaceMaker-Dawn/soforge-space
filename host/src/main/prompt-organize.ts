@@ -1,11 +1,11 @@
-import type { LlmService, LlmUsage } from '@spaceforge/harness-llm'
-import { LlmError } from '@spaceforge/harness-llm'
+import type { LlmService, LlmUsage } from '@soforge/harness-llm'
+import { LlmError } from '@soforge/harness-llm'
 import type {
   PromptIntent,
   PromptOrganizeInput,
   PromptOrganizeResult,
   PromptOrganizeUsage,
-} from '@spaceforge/harness-protocol'
+} from '@soforge/harness-protocol'
 
 const MAX_INPUT_CHARS = 100_000
 const MAX_OUTPUT_TOKENS = 1_600

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { UiSelect, UiSwitch, type UiSelectOption, type UiSelectValue } from '@spaceforge/react-ui'
+import { UiSelect, UiSwitch, type UiSelectOption, type UiSelectValue } from '@soforge/react-ui'
 import { useI18n } from '@/i18n'
 import {
   notifyService,

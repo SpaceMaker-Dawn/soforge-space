@@ -1,4 +1,4 @@
-import type { HarnessErrorCode, HarnessRunStatus } from '@spaceforge/harness-protocol'
+import type { HarnessErrorCode, HarnessRunStatus } from '@soforge/harness-protocol'
 
 /**
  * 当前代线上契约的类型唯一定义源在 harness-protocol（B7 单源接线）；
@@ -22,7 +22,7 @@ export type {
   HarnessSkillDescriptor,
   HarnessSkillKind,
   HarnessSkillParameter,
-} from '@spaceforge/harness-protocol'
+} from '@soforge/harness-protocol'
 
 export const HARNESS_PROTOCOL_VERSIONS = [
   '2025-03-26',

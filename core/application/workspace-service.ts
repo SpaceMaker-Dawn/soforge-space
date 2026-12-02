@@ -2,7 +2,7 @@ import type {
   WorkspacePatch,
   WorkspaceRecord,
   WorkspaceSessionDoc,
-} from '@spaceforge/harness-domain'
+} from '@soforge/harness-domain'
 import type { WorkspaceOutputSaved } from '../types/ipc'
 import { lastSessionKey, lastWorkspaceKey } from '../domain/prefs'
 import { DesktopError } from '../errors'

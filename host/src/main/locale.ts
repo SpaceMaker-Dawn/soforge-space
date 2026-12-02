@@ -1,4 +1,4 @@
-import type { AppLocale } from '@spaceforge/harness-protocol'
+import type { AppLocale } from '@soforge/harness-protocol'
 
 const zhCN = {
   'tray.openWorkspace': '打开工作台',

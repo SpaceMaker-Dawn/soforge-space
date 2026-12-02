@@ -1,5 +1,5 @@
-import { IPC } from '@spaceforge/harness-protocol'
-import type { SaveImageEntry } from '@spaceforge/harness-protocol'
+import { IPC } from '@soforge/harness-protocol'
+import type { SaveImageEntry } from '@soforge/harness-protocol'
 import { pickImages, pickWorkflow, saveImages } from '../../files'
 import { activeWindow, createAuthGuards, type IpcHandle, type IpcServices } from './transport'
 

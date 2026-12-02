@@ -1,4 +1,4 @@
-import type { MaterialProfile } from '@spaceforge/harness-agent'
+import type { MaterialProfile } from '@soforge/harness-agent'
 
 /**
  * 1086 家具智能体：材质词表（14 个，第四主轴）。

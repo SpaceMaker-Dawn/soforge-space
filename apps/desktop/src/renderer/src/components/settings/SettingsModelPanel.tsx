@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type CSSProperties } from 'react'
-import { UiSelect } from '@spaceforge/react-ui'
-import type { UiSelectOption, UiSelectValue } from '@spaceforge/react-ui'
+import { UiSelect } from '@soforge/react-ui'
+import type { UiSelectOption, UiSelectValue } from '@soforge/react-ui'
 import { normalizeModelBaseUrl } from '@desktop/shared/ipc'
 import type {
   LlmProbeResult,

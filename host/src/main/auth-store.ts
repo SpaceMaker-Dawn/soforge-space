@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname } from 'node:path'
 import { safeStorage } from 'electron'
-import type { AuthLoadResult, AuthSession, AuthUser } from '@spaceforge/harness-protocol'
+import type { AuthLoadResult, AuthSession, AuthUser } from '@soforge/harness-protocol'
 
 function text(value: unknown, limit: number): string {
   return typeof value === 'string' ? value.slice(0, limit) : ''

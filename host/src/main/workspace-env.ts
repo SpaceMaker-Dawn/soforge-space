@@ -1,7 +1,7 @@
 import { readFileSync, statSync } from 'node:fs'
 import { basename, isAbsolute, join, resolve } from 'node:path'
-import type { WorkspaceRecord } from '@spaceforge/harness-domain'
-import type { WorkspaceEnvInfo } from '@spaceforge/harness-protocol'
+import type { WorkspaceRecord } from '@soforge/harness-domain'
+import type { WorkspaceEnvInfo } from '@soforge/harness-protocol'
 
 const HEAD_REF_RE = /^ref:\s*refs\/heads\/(.+)$/
 const HEAD_HASH_RE = /^[0-9a-f]{40}(?:[0-9a-f]{24})?$/i

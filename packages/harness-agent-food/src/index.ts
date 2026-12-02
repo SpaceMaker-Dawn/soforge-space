@@ -1,4 +1,4 @@
-import { createMenuPreset, type FieldSpec } from '@spaceforge/harness-agent'
+import { createMenuPreset, type FieldSpec } from '@soforge/harness-agent'
 import { FOOD_FORMS } from './forms.ts'
 import { FOOD_FLAVORS } from './flavors.ts'
 import { FOOD_CHANNELS } from './channels.ts'
@@ -14,7 +14,7 @@ import {
 /**
  * 1085 内置智能体：食品智能体（agent-food 插件）。
  *
- * 骨架由 `@spaceforge/harness-agent` 的 `createMenuPreset` 提供
+ * 骨架由 `@soforge/harness-agent` 的 `createMenuPreset` 提供
  * （菜品识别 → 方案确认 → 菜品主图 → 质感特写 → 套餐场景 → 归档）；本包只提供
  * 形态词表（14）、风味区（11）、渠道档案（5）与六个属性轴枚举、字段词表与提示词。
  *

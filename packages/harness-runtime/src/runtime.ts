@@ -12,8 +12,8 @@ import type {
   ComfyQueueResult,
   ComfyStopResult,
 } from './contracts.ts'
-import type { PreparedWorkflow } from '@spaceforge/harness-domain'
-import { MAX_CONCURRENT_RUNS, MAX_OUTPUT_COUNT } from '@spaceforge/harness-domain'
+import type { PreparedWorkflow } from '@soforge/harness-domain'
+import { MAX_CONCURRENT_RUNS, MAX_OUTPUT_COUNT, prepareWorkflow } from '@soforge/harness-domain'
 import type { HarnessInvocationPlan, HarnessSkillCatalog } from './skills.ts'
 import { imageTool } from './tools.ts'
 
@@ -73,7 +73,7 @@ interface ComfyHistoryEntry {
 interface RunRecord {
   ownerId: string
   client: string
-  /** 本次运行分派的能力工具（技能 → 工具，运行态按工具执行） */
+  /** 本次运行分派的能力工具（技能 → 工具，运行态按工具做能力/权限校验后直接编译工作流） */
   toolId: string
   endpoint: string
   clientId: string
@@ -328,7 +328,9 @@ export class HarnessRuntime {
       throwIfAborted(record.controller.signal)
       record.snapshot.stage = 'generate'
       record.snapshot.progress = 2
-      prepared = tool.prepare(plan.request, plan.customSkills)
+      // 1087 I-05：工具是能力标签 / 权限与观测单元，不编译工作流；
+      // 「请求 → ComfyUI 工作流」的唯一编译入口是 harness-domain 的 prepareWorkflow。
+      prepared = prepareWorkflow(plan.request, plan.customSkills)
       const workflow = prepared.build(referenceNames, record.snapshot.runId)
       const meta = prepared.meta
       unsubscribe = this.comfy.onEvent((event) => {

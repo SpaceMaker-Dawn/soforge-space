@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import { HarnessAuditStore } from '@host/main/audit-store'
-import type { HarnessAuditEntry } from '@spaceforge/harness-runtime'
+import type { HarnessAuditEntry } from '@soforge/harness-runtime'
 
 const TOKEN = 'audit-store-test-token-0123456789abcdefghij'
 

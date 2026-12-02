@@ -1,7 +1,7 @@
 /* ==========================================================================
    SoForge Harness · Desktop workspace design draft
    The prototype freezes website/workspace styles for review only; the app
-   implementation consumes @spaceforge/theme and @spaceforge/ui directly.
+   implementation consumes @soforge/theme and @soforge/ui directly.
    ========================================================================== */
 
 @font-face {

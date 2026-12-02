@@ -2,9 +2,9 @@ import type {
   ArchiveStage,
   ArchiveStagePromptOverride,
   SkillGenerationConfig,
-} from '../workspace'
-import { isArchiveSampler, isArchiveScheduler } from '../workspace'
-import { deriveStageSeed } from './generation'
+} from '../workspace.ts'
+import { isArchiveSampler, isArchiveScheduler } from '../workspace.ts'
+import { deriveStageSeed } from './generation.ts'
 
 export interface ArchiveStagePromptPlan {
   positive: string

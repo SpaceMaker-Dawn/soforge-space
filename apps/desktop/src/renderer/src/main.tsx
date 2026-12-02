@@ -1,5 +1,5 @@
 import { createRoot } from 'react-dom/client'
-import { ThemeProvider } from '@spaceforge/react-ui'
+import { ThemeProvider } from '@soforge/react-ui'
 import { setMediaBase } from '@core/api/media'
 import { App } from './App'
 import { applyDesktopLocale, readDesktopLocale } from './i18n'
@@ -13,7 +13,7 @@ import './styles/website.css'
 import './styles/ui-kit.css'
 import './styles/workspace.css'
 import './styles/desktop.css'
-import '@spaceforge/react-ui/styles.css'
+import '@soforge/react-ui/styles.css'
 
 initTheme()
 applyDesktopLocale(readDesktopLocale())

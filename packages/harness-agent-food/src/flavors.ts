@@ -1,4 +1,4 @@
-import type { FlavorZone } from '@spaceforge/harness-agent'
+import type { FlavorZone } from '@soforge/harness-agent'
 
 /**
  * 1085 食品智能体：风味区词表（11 个，第二主轴）。

@@ -1,7 +1,7 @@
-import type { HarnessContext, HarnessPluginTable } from '@spaceforge/harness-core'
-import { ToolRegistry } from '@spaceforge/harness-core'
-import type { AgentExecutor } from '@spaceforge/harness-agent'
-import type { LlmService } from '@spaceforge/harness-llm'
+import type { HarnessContext, HarnessPluginTable } from '@soforge/harness-core'
+import { ToolRegistry } from '@soforge/harness-core'
+import type { AgentExecutor } from '@soforge/harness-agent'
+import type { LlmService } from '@soforge/harness-llm'
 import {
   HarnessMcpServer,
   HarnessRuntime,
@@ -10,14 +10,14 @@ import {
   CustomSkillSource,
   type HarnessComfyGateway,
   type McpTransportStore,
-} from '@spaceforge/harness-runtime'
+} from '@soforge/harness-runtime'
 import { createAgentHostPlugins } from './harness-agent-host'
 import { createInfrastructurePlugins, type InfrastructureBindings } from './harness-bindings'
 import type { WorkspaceDb } from './workspace-db'
 import type { EngineManager } from './engine-manager'
 import { createModelRouter, type ModelConnectionService } from './model-connection-service'
-import { effectiveComfyEndpoint } from '@spaceforge/harness-protocol'
-import type { AgentRunSnapshot, ComfyEngineConfig, ComfyEngineSaveResult, ComfyEngineStatus } from '@spaceforge/harness-protocol'
+import { effectiveComfyEndpoint } from '@soforge/harness-protocol'
+import type { AgentRunSnapshot, ComfyEngineConfig, ComfyEngineSaveResult, ComfyEngineStatus } from '@soforge/harness-protocol'
 
 export interface HarnessPluginDeps extends InfrastructureBindings {
   db: WorkspaceDb

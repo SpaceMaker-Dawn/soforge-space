@@ -1,4 +1,4 @@
-import type { CommercePlatform } from '@spaceforge/harness-agent'
+import type { CommercePlatform } from '@soforge/harness-agent'
 
 /**
  * 1084 电商智能体：平台档案（10 个）。

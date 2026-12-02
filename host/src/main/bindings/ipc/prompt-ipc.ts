@@ -1,5 +1,5 @@
-import type { PromptOrganizeInput } from '@spaceforge/harness-protocol'
-import { IPC } from '@spaceforge/harness-protocol'
+import type { PromptOrganizeInput } from '@soforge/harness-protocol'
+import { IPC } from '@soforge/harness-protocol'
 import { organizePrompt } from '../../prompt-organize'
 import type { IpcHandle, IpcServices } from './transport'
 

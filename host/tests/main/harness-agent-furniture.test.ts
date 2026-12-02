@@ -8,8 +8,8 @@ import {
   type AgentGateStep,
   type AgentLlmStep,
   type AgentSkillStep,
-} from '@spaceforge/harness-agent'
-import { ratioOptions } from '@spaceforge/harness-domain'
+} from '@soforge/harness-agent'
+import { ratioOptions } from '@soforge/harness-domain'
 import {
   FURNITURE_AUDIENCES,
   FURNITURE_CHANNELS,
@@ -23,7 +23,7 @@ import {
   FURNITURE_SIZES,
   FURNITURE_STYLES,
   furniturePreset,
-} from '@spaceforge/harness-agent-furniture'
+} from '@soforge/harness-agent-furniture'
 
 /**
  * 1086 家具智能体预设结构测试（不依赖宿主）。

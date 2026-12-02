@@ -18,7 +18,7 @@ import type {
   WorkspacePatch,
   WorkspaceRecord,
   WorkspaceSessionDoc,
-} from '@spaceforge/harness-domain'
+} from '@soforge/harness-domain'
 import type {
   AuthLoadResult,
   AuthSession,

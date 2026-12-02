@@ -1,14 +1,14 @@
 import { app, clipboard, shell } from 'electron'
 import { setAppLocale } from '../../locale'
 import { defaultTrayPrefs } from '../../tray'
-import { IPC, isAppLocale } from '@spaceforge/harness-protocol'
+import { IPC, isAppLocale } from '@soforge/harness-protocol'
 import type {
   NotificationCapabilities,
   NotificationPrefs,
   PluginRelaunchOptions,
   SystemNotificationPayload,
   TrayPrefs,
-} from '@spaceforge/harness-protocol'
+} from '@soforge/harness-protocol'
 import { defaultNotificationPrefs, isSystemNotificationCategory } from '../../notifications'
 import type { IpcHandle, IpcServices } from './transport'
 

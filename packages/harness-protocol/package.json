@@ -1,5 +1,5 @@
 {
-  "name": "@spaceforge/harness-protocol",
+  "name": "@soforge/harness-protocol",
   "version": "0.0.0",
   "private": true,
   "description": "Client-host protocol types and validators for the SoForge Harness.",
@@ -23,6 +23,6 @@
     "node": ">=18"
   },
   "dependencies": {
-    "@spaceforge/harness-domain": "*"
+    "@soforge/harness-domain": "*"
   }
 }

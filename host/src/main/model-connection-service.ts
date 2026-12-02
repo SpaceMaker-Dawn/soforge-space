@@ -2,14 +2,14 @@ import {
   createOpenAiCompatibleLlm,
   type LlmProbeResult,
   type LlmService,
-} from '@spaceforge/harness-llm'
+} from '@soforge/harness-llm'
 import {
   normalizeModelConnectionInput,
   type ModelConnectionInput,
   type ModelEffective,
   type ModelProbeRequest,
   type ModelState,
-} from '@spaceforge/harness-protocol'
+} from '@soforge/harness-protocol'
 import type { ModelConnectionStore, StoredModelConnection } from './model-connection-store'
 
 export interface ModelFallbackConfig {

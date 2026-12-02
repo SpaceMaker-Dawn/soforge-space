@@ -1,5 +1,5 @@
-import type { CustomSkillRecord, SkillConfig } from '@spaceforge/harness-domain'
-import { IPC } from '@spaceforge/harness-protocol'
+import type { CustomSkillRecord, SkillConfig } from '@soforge/harness-domain'
+import { IPC } from '@soforge/harness-protocol'
 import { createAuthGuards, type IpcHandle, type IpcServices } from './transport'
 
 export function registerSkillIpc(handle: IpcHandle, services: IpcServices): void {

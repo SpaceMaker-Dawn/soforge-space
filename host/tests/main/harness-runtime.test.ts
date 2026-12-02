@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { HarnessRuntime, type HarnessComfyGateway } from '@spaceforge/harness-runtime'
-import { BuiltinSkillSource, CustomSkillSource, HarnessSkillCatalog } from '@spaceforge/harness-runtime'
-import { HarnessToolError, type HarnessAuditEntry, type HarnessRunSnapshot } from '@spaceforge/harness-runtime'
+import { HarnessRuntime, type HarnessComfyGateway } from '@soforge/harness-runtime'
+import { BuiltinSkillSource, CustomSkillSource, HarnessSkillCatalog } from '@soforge/harness-runtime'
+import { HarnessToolError, type HarnessAuditEntry, type HarnessRunSnapshot } from '@soforge/harness-runtime'
 import type { ComfyEvent } from '@desktop/shared/ipc'
 
 class FakeComfy implements HarnessComfyGateway {

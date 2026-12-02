@@ -1,11 +1,11 @@
-import { createCommercePreset, type FieldSpec } from '@spaceforge/harness-agent'
+import { createCommercePreset, type FieldSpec } from '@soforge/harness-agent'
 import { ECOMMERCE_CATEGORIES } from './taxonomy.ts'
 import { ECOMMERCE_PLATFORMS } from './platforms.ts'
 
 /**
  * 1084 内置智能体：电商智能体（agent-ecommerce 插件）。
  *
- * 骨架由 `@spaceforge/harness-agent` 的 `createCommercePreset` 提供
+ * 骨架由 `@soforge/harness-agent` 的 `createCommercePreset` 提供
  * （商品识别 → 方案确认 → 主图 → 场景图 → 卖点图 → 归档）；本包只提供
  * 类目范式（12 类）与平台档案（10 个）两组词表、结构化字段与提示词。
  *

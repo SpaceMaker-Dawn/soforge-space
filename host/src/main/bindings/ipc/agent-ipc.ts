@@ -1,5 +1,5 @@
-import type { AgentRunInput } from '@spaceforge/harness-protocol'
-import { IPC } from '@spaceforge/harness-protocol'
+import type { AgentRunInput } from '@soforge/harness-protocol'
+import { IPC } from '@soforge/harness-protocol'
 import { createAuthGuards, type IpcHandle, type IpcServices } from './transport'
 
 const VALID_MODES = new Set(['extract', 'create'])

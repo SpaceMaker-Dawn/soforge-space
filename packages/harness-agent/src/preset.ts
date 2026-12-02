@@ -1,4 +1,4 @@
-import { IMAGE_TOOL_IDS } from '@spaceforge/harness-protocol'
+import { skillToolId } from '@soforge/harness-domain'
 import type {
   AgentPlanStepSummary,
   AgentPresetDescriptor,
@@ -9,7 +9,7 @@ import type {
   AgentStepKind,
   AgentStepSnapshot,
   HarnessErrorCode,
-} from '@spaceforge/harness-protocol'
+} from '@soforge/harness-protocol'
 
 /**
  * 1070 智能体域：预设声明与执行器契约。
@@ -125,15 +125,11 @@ export function planSummaries(steps: readonly AgentPlanStep[]): AgentPlanStepSum
 }
 
 /**
- * 2026-12-02：技能 → 能力工具。内置技能用协议词表，`custom-*` 落到自定义工作流。
- * 未知技能返回 undefined——描述符里不写绑定，执行器在白名单存在时按失败处理（fail closed）。
+ * 2026-12-03（1087 I-04）：技能 → 能力工具的**唯一映射**在 `harness-domain` 的 `skillToolId`，
+ * 本包只转出，不再维护第二份 `if` 链。未知技能返回 undefined——描述符里不写绑定，
+ * 执行器在白名单存在时按失败处理（fail closed）。
  */
-export function skillToolId(skillId: string): string | undefined {
-  if (skillId === 't2i') return IMAGE_TOOL_IDS.t2i
-  if (skillId === 'edit') return IMAGE_TOOL_IDS.edit
-  if (skillId === 'archive') return IMAGE_TOOL_IDS.archive
-  return skillId.startsWith('custom-') ? IMAGE_TOOL_IDS.custom : undefined
-}
+export { skillToolId }
 
 /** 计划里出现的技能作用域（由步骤派生，不再由各骨架各自维护一份常量）。 */
 export function skillScopeOf(steps: readonly AgentPlanStep[]): string[] {

@@ -8,7 +8,7 @@ import {
   type NotificationDelivery,
   type NotificationPrefs,
   type SystemNotificationCategory,
-} from '@spaceforge/harness-protocol'
+} from '@soforge/harness-protocol'
 import { tNative } from './locale'
 
 export const NOTIFICATION_PREFS_FILE = 'notification-prefs.json'

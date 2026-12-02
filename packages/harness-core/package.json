@@ -1,5 +1,5 @@
 {
-  "name": "@spaceforge/harness-core",
+  "name": "@soforge/harness-core",
   "version": "0.0.0",
   "private": true,
   "description": "Harness kernel assembly contracts: profiles, bundles, patches and plugin ids.",

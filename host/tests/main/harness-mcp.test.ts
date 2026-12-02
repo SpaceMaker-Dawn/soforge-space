@@ -4,9 +4,9 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
-import { HarnessMcpServer, HarnessToolError, type HarnessApi } from '@spaceforge/harness-runtime'
+import { HarnessMcpServer, HarnessToolError, type HarnessApi } from '@soforge/harness-runtime'
 import { McpTransportFileStore } from '@host/main/mcp-transport-store'
-import type { HarnessRunSnapshot } from '@spaceforge/harness-runtime'
+import type { HarnessRunSnapshot } from '@soforge/harness-runtime'
 
 const directories: string[] = []
 const mcpServers: HarnessMcpServer[] = []

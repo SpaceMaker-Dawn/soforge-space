@@ -5,6 +5,11 @@
 > 适用对象：`packages/harness-agent-*/AGENT.md`、`packages/harness-runtime/skills/*/SKILL.md`、
 > 共享词表 `packages/harness-domain/RESOLUTION.md`。
 > 不适用于仓库里给编码代理用的 `.agents/skills/*`（那是另一套东西，见 §8）。
+>
+> **定位（2026-12-03，1087 I-09）：这些 Markdown 是代码的镜像，不是事实源。**
+> 运行时 prompt 仍从代码构建（代码里的 `system` 才是模型实际收到的文本），门禁只保证镜像不漂移；
+> 改 Markdown 不会改变 AI 行为，要改行为必须改代码。第二轮评审 A-08 已登记，本批只登记定位，
+> 不做「从 Markdown 构建 prompt」的改造。
 
 ## 1. 为什么用 Markdown 做约束
 
@@ -84,7 +89,7 @@
 | `kind` | string | 是 | 固定 `agent` | — |
 | `id` | string | 是 | 预设 id，如 `agent-character` | `descriptor.presetId` |
 | `name` | string | 是 | 显示名 | `descriptor.name` |
-| `package` | string | 是 | 包名 `@spaceforge/harness-agent-*` | 所在目录 |
+| `package` | string | 是 | 包名 `@soforge/harness-agent-*` | 所在目录 |
 | `plugin` | string | 是 | Cordis 插件 id | `descriptor.presetId` |
 | `version` | string | 是 | 预设版本 | `descriptor.version` |
 | `inputModes` | string[] | 是 | `extract` / `create` | `descriptor.inputModes` |
@@ -107,6 +112,10 @@
 
 新增字段的规则：先改代码与门禁，再改文档；不允许只写在 Markdown 里。
 
+> 2026-12-03（1087 I-06）：`BUILTIN_SKILL_SPECS` / `BuiltinSkillSpec` 由协议包迁入
+> `packages/harness-domain/src/skill-specs.ts`，门禁比对对象不变；`tool` 字段的取值来自
+> 同包的 `IMAGE_TOOL_IDS`（技能→工具唯一映射 `skillToolId` 也在此定义）。
+
 ### 4.3 共享词表（`kind: reference`）
 
 用于跨技能复用的**词表类**约束（目前只有分辨率）。它不绑定某一个技能，也不参与 prompt；
@@ -117,7 +126,7 @@
 | `kind` | string | 是 | 固定 `reference` |
 | `id` | string | 是 | 词表 id（如 `resolution`） |
 | `name` | string | 是 | 展示名 |
-| `status` | string | 是 | `defined-not-wired` / `wired`；未接线时正文必须写明现状 |
+| `status` | string | 是 | `experimental`（已定义未接线）/ `wired`；experimental 时正文必须写明现状 |
 | `tiers` | object[] | 是 | 档位 `{id,label,shortEdge,devices,note}`，短边严格递增 |
 | `ratios` | string[] | 是 | 覆盖的比例，必须含 `9:16`、`16:9`、`1:1` |
 
@@ -128,7 +137,8 @@
 - 尺寸表按「短边定级 + 长边 8 对齐」独立复算，逐格与表格比对；
 - 同一档位下 9:16 与 16:9 必须互为转置；
 - 设备映射每个档位至少一行、至少一类设备；
-- `status: defined-not-wired` 时，正文必须出现「未接线」与「1 MP」——防止文档悄悄变成「已生效」。
+- `status: experimental` 时，正文必须出现「未接线」与「1 MP」——防止文档悄悄变成「已生效」；
+  状态为 `experimental` 表示词表已定义、生成链路未接线，接线另立需求（1087 I-07）。
 
 ## 5. 正文写作规则
 
@@ -145,7 +155,7 @@
 
 | 级别 | 例子 | 谁保证 |
 | --- | --- | --- |
-| 硬约束（机器校验） | 步骤 key、技能作用域、工具白名单、职责集合、技能参数上限、系统提示词 | `node scripts/check-ai-constraints.mjs` |
+| 硬约束（机器校验） | 步骤 key、技能作用域、工具白名单、职责集合、技能参数上限、系统提示词 | 各包 `scripts/check.mjs`；`npm run check:ai` 聚合 |
 | 硬约束（运行时强制） | 技能越界即失败、工具不在白名单即失败、JSON 解析失败即步骤失败 | 执行器 / 运行时 |
 | 软约束（人工评审） | 「主图必须写清光线」「不做数值平衡」 | 评审与抽查 |
 | 指针（不在本文） | 模板、超时、门文案、词条 | 指向具体文件 |
@@ -154,8 +164,18 @@
 
 ## 7. 校验与流程
 
+门禁采用「包内检查 + 根脚本聚合/覆盖」两层（2026-12-03，1087 I-08；第二轮评审 A-05）：
+
+- 每个受约束的包自带 `scripts/check.mjs` 入口，校验自己的 `AGENT.md` / `SKILL.md` / `RESOLUTION.md`
+  与同包代码常量一致；可复用的纯 JS 校验逻辑在 `scripts/lib/ai-doc-checks.mjs`；
+- 根脚本 `scripts/check-ai-constraints.mjs`（`npm run check:ai`）**不 import 任何产品包、不做逐格比对**，
+  只做覆盖检查（`packages/harness-agent-*` 必须有登记入口、入口文件存在）并聚合执行各包入口；
+- 当前共 **10 个包内入口**：8 个智能体包（`checkAgentPackage`）+ `harness-runtime`（3 份 SKILL.md）
+  + `harness-domain`（`RESOLUTION.md` 尺寸表独立复算）。
+
 ```bash
-node scripts/check-ai-constraints.mjs     # 或 npm run check:ai
+npm run check:ai                                          # 聚合 10 个包内入口
+node packages/harness-agent-character/scripts/check.mjs   # 单独排障某个包
 ```
 
 失败输出会给出文件与具体字段，例如：
@@ -169,7 +189,9 @@ packages/harness-agent-character/AGENT.md: steps 与代码不一致：文档=[..
 1. 改代码（预设/技能声明/工具）；
 2. 改 `AGENT.md` 或 `SKILL.md`：frontmatter 与正文同批；
 3. 跑 `npm run check:ai`、`node scripts/check-package-boundaries.mjs`、`node scripts/contract-snapshot.mjs --check`；
-4. 若新增智能体包，登记到 `scripts/check-ai-constraints.mjs` 的 `AGENTS` 列表（否则门禁会报未登记）。
+4. 若新增智能体包，**新建包内检查入口** `packages/harness-agent-{name}/scripts/check.mjs`
+   （调用 `checkAgentPackage`），并在根脚本的 `CHECKS` 清单登记一行；根脚本按目录枚举做覆盖检查，
+   漏登记会直接失败。根脚本只做聚合/覆盖，不再 import 产品包、也不再维护逐字段校验逻辑。
 
 ## 8. 与 `.agents/skills` 的区别
 
@@ -177,21 +199,23 @@ packages/harness-agent-character/AGENT.md: steps 与代码不一致：文档=[..
 | --- | --- | --- |
 | 约束谁 | 产品里的 LLM（智能体/技能） | 在本仓写代码的 AI 代理 |
 | 事实源 | `packages/harness-*` 代码常量 | 仓库工作流（五件套、部署等） |
-| 校验 | `scripts/check-ai-constraints.mjs` | 无自动校验；需人工保持与 checkout 一致 |
+| 校验 | 根脚本 `npm run check:ai` 聚合各包 `scripts/check.mjs`；包内校验自己的约束文档 | 无自动校验；需人工保持与 checkout 一致 |
 
 两者不要混用文件名，也不要把产品约束写进 `.agents/skills`。
 
 ## 9. 当前覆盖
 
 门禁的表格比对规模：8 张比例表、10 × 6 平台字段、12 × 4 类目字段、5 × 7 食品渠道字段、
-6 × 8 家具渠道字段、4 × 8 分辨率尺寸格。
+6 × 8 家具渠道字段、4 × 8 分辨率尺寸格。门禁形态：10 个包内 `scripts/check.mjs` 入口
+（8 智能体 + `harness-runtime` 内置技能 + `harness-domain` 分辨率词表），根脚本只做覆盖与聚合。
 
 | 类型 | 数量 | 位置 |
 | --- | --- | --- |
 | 智能体约束 | 8 | `packages/harness-agent-{character,scene,monster,weapon,vehicle,ecommerce,food,furniture}/AGENT.md`；每份含 `6.1 比例与可跳过`，电商另含 10 个平台 + 12 个类目表，食品 5 个渠道表，家具 6 个渠道表（均逐格校验） |
 | 技能约束 | 3 | `packages/harness-runtime/skills/{t2i,edit,archive}/SKILL.md` |
-| 共享词表 | 1 | `packages/harness-domain/RESOLUTION.md`（4 档 × 8 比例 = 32 个尺寸 + 设备映射） |
-| 能力工具 | 4 | 暂由 `packages/harness-runtime/src/tools.ts` 的 `IMAGE_TOOLS` 声明（未单独出 `TOOL.md`） |
+| 共享词表 | 1 | `packages/harness-domain/RESOLUTION.md`（4 档 × 8 比例 = 32 个尺寸 + 设备映射；`status: experimental`） |
+| 能力工具 | 4 | id 词表在 `packages/harness-domain/src/tool-ids.ts`；`IMAGE_TOOLS` 目录（id、名称、描述）在 `packages/harness-runtime/src/tools.ts`（未单独出 `TOOL.md`） |
 
-工具是否也要 `TOOL.md`：暂不。工具没有对模型暴露的指令面，它的契约（输入/产出/参考图要求）
-已经在 `IMAGE_TOOLS` 与技能文档里；等出现「模型直接选工具」的 tool-loop 再补。
+工具是否也要 `TOOL.md`：暂不。工具没有对模型暴露的指令面，它的契约（绑定关系、参考图要求、
+产出上限、智能体可调用性）在 `harness-domain` 的 `BUILTIN_SKILL_SPECS` 与技能文档里；`IMAGE_TOOLS`
+只是能力标签目录。等出现「模型直接选工具」的 tool-loop 再补。

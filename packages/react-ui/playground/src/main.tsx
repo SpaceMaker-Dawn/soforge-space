@@ -176,7 +176,7 @@ function Playground() {
             <UiTag tone="primary" dot>REACT 18 / 19</UiTag>
             <h1>为创作工作流而生的界面原语</h1>
             <p>统一令牌、紧凑密度、键盘可达与三套品牌皮肤。安装后导入样式即可组合业务页面。</p>
-            <div className="playground__install">npm install @spaceforge/react-ui</div>
+            <div className="playground__install">npm install @soforge/react-ui</div>
           </div>
           <UiCard className="playground__system-card" title="SYSTEM ONLINE" description="主题、组件、类型与打包状态">
             <div className="playground__system-row"><span><ShieldCheck size={14} /> ACCESSIBLE</span><UiTag tone="success">READY</UiTag></div>
@@ -601,7 +601,7 @@ function Playground() {
         </section>
       </main>
 
-      <footer className="playground__footer"><span>@spaceforge/react-ui</span><span>语义令牌 · 可访问交互 · npm ready</span></footer>
+      <footer className="playground__footer"><span>@soforge/react-ui</span><span>语义令牌 · 可访问交互 · npm ready</span></footer>
 
       <UiModal
         open={modalOpen}

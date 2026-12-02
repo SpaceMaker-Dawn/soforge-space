@@ -8,7 +8,7 @@ import {
   type ModelConnectionInput,
   type ModelConnectionPublic,
   type ModelProtocol,
-} from '@spaceforge/harness-protocol'
+} from '@soforge/harness-protocol'
 import type { WorkspaceKeyProtector } from './workspace-snapshot'
 
 export const MODEL_CONNECTIONS_FILE = 'models.bin'

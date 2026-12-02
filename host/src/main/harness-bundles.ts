@@ -1,4 +1,4 @@
-import type { HarnessBundle, HarnessPluginId } from '@spaceforge/harness-core'
+import type { HarnessBundle, HarnessPluginId } from '@soforge/harness-core'
 
 const entries = (ids: readonly HarnessPluginId[]) => ids.map((id) => ({ id }))
 

@@ -4,7 +4,7 @@ import {
   type LlmRequest,
   type LlmResult,
   type LlmService,
-} from '@spaceforge/harness-llm'
+} from '@soforge/harness-llm'
 import {
   cleanOrganizedPrompt,
   mergeNegativeTerms,

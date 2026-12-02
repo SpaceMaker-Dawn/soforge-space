@@ -1,9 +1,10 @@
 import { randomUUID } from 'node:crypto'
+import { builtinSkillSpecOf } from '@soforge/harness-domain'
 import type {
   AgentRunInput,
   AgentRunSnapshot,
   AgentStepSnapshot,
-} from '@spaceforge/harness-protocol'
+} from '@soforge/harness-protocol'
 import { AgentRegistry } from './registry.ts'
 import {
   AgentError,
@@ -516,9 +517,15 @@ export class AgentExecutor {
       return { text }
     }
     // skill 步骤：经既有技能运行链（逐次确认 + 审计 + 账号归属）
+    const skillId = step.skillId
+    // 1087 I-02：`agentCallable` 的保证点在步骤边界——内置技能声明为不可被智能体调用时
+    // （如 archive 只属于工作台直连链路），即使预设误写也在这里失败，不依赖各骨架自觉。
+    const spec = builtinSkillSpecOf(skillId)
+    if (spec && !spec.agentCallable) {
+      throw new AgentError('invalid_arguments', `技能不可被智能体调用：${skillId}`)
+    }
     // 1078：执行器在步骤边界强制校验技能 ∈ 预设 skillScope（1079 移除角色档案技能后，
     // 智能体技能作用域收敛为文生图/参考图编辑）；步骤顺序与数量仍由计划固定。
-    const skillId = step.skillId
     if (preset.descriptor.skillScope && !preset.descriptor.skillScope.includes(skillId)) {
       throw new AgentError('invalid_arguments', `技能不在智能体作用域内：${skillId}`)
     }

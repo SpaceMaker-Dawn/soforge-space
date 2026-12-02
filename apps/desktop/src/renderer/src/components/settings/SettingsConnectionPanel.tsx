@@ -1,5 +1,5 @@
 import { useEffect, useState, type CSSProperties } from 'react'
-import { UiSwitch, UiTabs } from '@spaceforge/react-ui'
+import { UiSwitch, UiTabs } from '@soforge/react-ui'
 import {
   createDefaultComfyEngineConfig,
   normalizeComfyEngineConfig,

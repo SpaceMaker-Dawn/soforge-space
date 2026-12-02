@@ -9,8 +9,8 @@ import {
   type DragEvent,
   type KeyboardEvent,
 } from 'react'
-import { UiSelect } from '@spaceforge/react-ui'
-import type { UiSelectOption, UiSelectValue } from '@spaceforge/react-ui'
+import { UiSelect } from '@soforge/react-ui'
+import type { UiSelectOption, UiSelectValue } from '@soforge/react-ui'
 import { pickImageFiles } from '@/services/desktop'
 import { useCustomSkills, useSkillSettings } from '@/services/skills'
 import {

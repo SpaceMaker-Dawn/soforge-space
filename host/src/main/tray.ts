@@ -7,8 +7,8 @@ import type {
   MessageBoxOptions,
   NativeImage,
 } from 'electron'
-import { DEFAULT_TRAY_PREFS, IPC } from '@spaceforge/harness-protocol'
-import type { AppCommand, TrayPrefs } from '@spaceforge/harness-protocol'
+import { DEFAULT_TRAY_PREFS, IPC } from '@soforge/harness-protocol'
+import type { AppCommand, TrayPrefs } from '@soforge/harness-protocol'
 import { tNative } from './locale'
 import {
   isTrayCloseBehavior,

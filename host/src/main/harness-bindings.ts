@@ -6,8 +6,8 @@ import type {
   HarnessAuditEntry,
   HarnessContext,
   HarnessPluginTable,
-} from '@spaceforge/harness-core'
-import type { HarnessAuditEntry as AppAuditEntry } from '@spaceforge/harness-runtime'
+} from '@soforge/harness-core'
+import type { HarnessAuditEntry as AppAuditEntry } from '@soforge/harness-runtime'
 import type { WorkspaceDb } from './workspace-db'
 import type { HarnessAuditStore } from './audit-store'
 

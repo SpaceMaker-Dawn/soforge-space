@@ -1,4 +1,4 @@
-import type { UiTheme, UiThemeMode } from '@spaceforge/react-ui'
+import type { UiTheme, UiThemeMode } from '@soforge/react-ui'
 import { createStore, useStore } from '../store'
 
 export type ThemeStyle = UiTheme

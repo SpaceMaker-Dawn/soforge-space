@@ -1,7 +1,7 @@
 import { mkdirSync } from 'node:fs'
 import { app, shell } from 'electron'
-import { IPC } from '@spaceforge/harness-protocol'
-import type { PluginDescriptor } from '@spaceforge/harness-protocol'
+import { IPC } from '@soforge/harness-protocol'
+import type { PluginDescriptor } from '@soforge/harness-protocol'
 import { pluginsRoot, scanPlugins } from '../../extensions'
 import type { IpcHandle } from './transport'
 

@@ -1,5 +1,5 @@
 import { useMemo, useState, type CSSProperties } from 'react'
-import { UiModal } from '@spaceforge/react-ui'
+import { UiModal } from '@soforge/react-ui'
 import { WORKSPACE_COLORS, WORKSPACE_ICONS, type WorkspaceRecord } from '@/workspace/types'
 import { useI18n } from '@/i18n'
 

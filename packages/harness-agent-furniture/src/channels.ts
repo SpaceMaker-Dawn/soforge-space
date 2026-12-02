@@ -1,4 +1,4 @@
-import type { FurnitureChannel } from '@spaceforge/harness-agent'
+import type { FurnitureChannel } from '@soforge/harness-agent'
 
 /**
  * 1086 家具智能体：渠道档案（6 个，决定四图比例与合规口径）。

@@ -8,11 +8,11 @@ import type {
   SaveDialogOptions,
   SaveDialogReturnValue,
 } from 'electron'
-import type { AuthService, HarnessContext } from '@spaceforge/harness-core'
-import type { AgentExecutor } from '@spaceforge/harness-agent'
-import { AgentError } from '@spaceforge/harness-agent'
-import { HarnessToolError, type HarnessComfyGateway, type HarnessRuntime } from '@spaceforge/harness-runtime'
-import { LlmError, type LlmService } from '@spaceforge/harness-llm'
+import type { AuthService, HarnessContext } from '@soforge/harness-core'
+import type { AgentExecutor } from '@soforge/harness-agent'
+import { AgentError } from '@soforge/harness-agent'
+import { HarnessToolError, type HarnessComfyGateway, type HarnessRuntime } from '@soforge/harness-runtime'
+import { LlmError, type LlmService } from '@soforge/harness-llm'
 import type { AuthStore } from '../../auth-store'
 import type { HarnessEngineService } from '../../harness-plugins'
 import type { ModelConnectionService } from '../../model-connection-service'

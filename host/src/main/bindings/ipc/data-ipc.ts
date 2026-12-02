@@ -2,8 +2,8 @@ import { join } from 'node:path'
 import { app } from 'electron'
 import { tNative } from '../../locale'
 import { SCHEMA_VERSION } from '../../workspace-db'
-import { IPC } from '@spaceforge/harness-protocol'
-import type { DataExportResult, DataImportResult, DataTidyResult, ThumbnailPutResult } from '@spaceforge/harness-protocol'
+import { IPC } from '@soforge/harness-protocol'
+import type { DataExportResult, DataImportResult, DataTidyResult, ThumbnailPutResult } from '@soforge/harness-protocol'
 import { showMessageBox, showOpenDialog, showSaveDialog, activeWindow, createAuthGuards, type IpcHandle, type IpcServices } from './transport'
 
 export function registerDataIpc(handle: IpcHandle, services: IpcServices): void {

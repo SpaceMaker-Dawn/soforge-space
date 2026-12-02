@@ -8,19 +8,19 @@ import {
   type AgentPlanStep,
   type AgentPreset,
   type AgentSkillStep,
-} from '@spaceforge/harness-agent'
-import { characterPreset } from '@spaceforge/harness-agent-character'
-import { monsterPreset } from '@spaceforge/harness-agent-monster'
-import { scenePreset } from '@spaceforge/harness-agent-scene'
-import { vehiclePreset } from '@spaceforge/harness-agent-vehicle'
-import { weaponPreset } from '@spaceforge/harness-agent-weapon'
+} from '@soforge/harness-agent'
+import { characterPreset } from '@soforge/harness-agent-character'
+import { monsterPreset } from '@soforge/harness-agent-monster'
+import { scenePreset } from '@soforge/harness-agent-scene'
+import { vehiclePreset } from '@soforge/harness-agent-vehicle'
+import { weaponPreset } from '@soforge/harness-agent-weapon'
 
 /**
  * 内置视觉创作智能体预设结构测试（不依赖宿主）。
  *
  * 1078 定式（2026-12-02 起五个智能体一致）：统一五步、统一 { info, mainPrompt, detailPrompt, negativePrompt } 输出约定；
  * 2026-12-02 起五个智能体各自独立成包（`harness-agent-character/-scene/-monster/-weapon/-vehicle`），
- * 五步骨架上提到 `@spaceforge/harness-agent` 的 `createVisualPreset`，本测试从各包入口取预设校验。
+ * 五步骨架上提到 `@soforge/harness-agent` 的 `createVisualPreset`，本测试从各包入口取预设校验。
  * 断言口径对齐 docs/02-需求/1078 实施方案 §4.4 与 D-08/D-09。
  */
 

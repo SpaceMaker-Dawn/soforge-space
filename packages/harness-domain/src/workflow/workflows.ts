@@ -1,9 +1,9 @@
-import archiveTemplate from './qwen-image-2.1-character.json'
-import editTemplate from './qwen-image-2.1-edit.json'
-import t2iTemplate from './qwen-image-2.1-t2i.json'
-import { clampCount, clampNumber, resolveSeed } from './generation'
-import { archiveImageRatios, modeConfig, ratioOptionOf, resolutionSize } from './config'
-import { archiveStageSeeds, composeArchiveStagePrompt, normalizeSkillSampling } from './archive'
+import archiveTemplate from './qwen-image-2.1-character.json' with { type: 'json' }
+import editTemplate from './qwen-image-2.1-edit.json' with { type: 'json' }
+import t2iTemplate from './qwen-image-2.1-t2i.json' with { type: 'json' }
+import { clampCount, clampNumber, resolveSeed } from './generation.ts'
+import { archiveImageRatios, modeConfig, ratioOptionOf, resolutionSize } from './config.ts'
+import { archiveStageSeeds, composeArchiveStagePrompt, normalizeSkillSampling } from './archive.ts'
 import type {
   ArchiveSheetStage,
   ArchiveStage,
@@ -17,8 +17,8 @@ import type {
   WorkflowStage,
   WorkspaceImageLabel,
   WorkspaceModeId,
-} from '../workspace'
-import { isBuiltinSkillId } from '../workspace'
+} from '../workspace.ts'
+import { isBuiltinSkillId } from '../workspace.ts'
 
 interface ComfyNode {
   class_type: string
@@ -30,13 +30,14 @@ export type ComfyWorkflow = Record<string, ComfyNode>
 export type WorkflowTranslator = (key: string, params?: Record<string, unknown>) => string
 
 class WorkflowPlanningError extends Error {
-  constructor(
-    readonly key: string,
-    readonly params: Record<string, unknown> | undefined,
-    message: string,
-  ) {
+  readonly key: string
+  readonly params: Record<string, unknown> | undefined
+
+  constructor(key: string, params: Record<string, unknown> | undefined, message: string) {
     super(message)
     this.name = 'WorkflowPlanningError'
+    this.key = key
+    this.params = params
   }
 }
 

@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import type { AuthSession } from '@spaceforge/harness-protocol'
+import type { AuthSession } from '@soforge/harness-protocol'
 
 const mocks = vi.hoisted(() => ({ encryptionAvailable: true, renameError: false }))
 

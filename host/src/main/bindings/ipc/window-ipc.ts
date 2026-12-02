@@ -1,5 +1,5 @@
-import { IPC } from '@spaceforge/harness-protocol'
-import type { WindowState } from '@spaceforge/harness-protocol'
+import { IPC } from '@soforge/harness-protocol'
+import type { WindowState } from '@soforge/harness-protocol'
 import { activeWindow, type IpcHandle } from './transport'
 
 export function registerWindowIpc(handle: IpcHandle): void {

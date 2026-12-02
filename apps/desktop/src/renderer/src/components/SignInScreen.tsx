@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { UiModal } from '@spaceforge/react-ui'
+import { UiModal } from '@soforge/react-ui'
 import type { LoginResult } from '@core/api/auth'
 import type { QrcodeStatusResult } from '@core/api/qrcode'
 import { useI18n } from '@/i18n'
@@ -740,7 +740,7 @@ export function SignInScreen({ notice, version, onSignedIn, onClose }: SignInScr
 }
 
 /* ---------- 登录页协议文案 ----------
-   源仓从 `@spaceforge/shared/data/legal` 读取；目标仓尚未移植该模块，
+   源仓从 `@soforge/shared/data/legal` 读取；目标仓尚未移植该模块，
    按迁移约定在组件内本地实现同名查找，内容与源仓逐字一致。 */
 
 const userAgreement: LegalDocument = {

@@ -1,10 +1,10 @@
 import { shell } from 'electron'
 import { tNative } from '../../locale'
-import { IPC } from '@spaceforge/harness-protocol'
-import type { WorkspaceDoc, WorkspacePatch, WorkspaceRecord } from '@spaceforge/harness-domain'
+import { IPC } from '@soforge/harness-protocol'
+import type { WorkspaceDoc, WorkspacePatch, WorkspaceRecord } from '@soforge/harness-domain'
 import { saveComfyOutput } from '../../workspace-output'
 import { workspaceEnvOf } from '../../workspace-env'
-import type { SaveWorkspaceOutputArgs } from '@spaceforge/harness-protocol'
+import type { SaveWorkspaceOutputArgs } from '@soforge/harness-protocol'
 import { showOpenDialog, createAuthGuards, type IpcHandle, type IpcServices } from './transport'
 
 export function registerWorkspaceIpc(handle: IpcHandle, services: IpcServices): void {

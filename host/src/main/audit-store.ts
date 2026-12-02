@@ -1,6 +1,6 @@
 import { appendFileSync, mkdirSync } from 'node:fs'
 import { join } from 'node:path'
-import type { HarnessAuditEntry } from '@spaceforge/harness-runtime'
+import type { HarnessAuditEntry } from '@soforge/harness-runtime'
 
 function cleanAuditValue(value: string, token: string): string {
   return value.split(token).join('[redacted]').replace(/[\u0000-\u001f\u007f]/g, '').slice(0, 160)

@@ -6,7 +6,7 @@ import {
   type HarnessPluginId,
   type HarnessPluginTable,
   type HarnessProfile,
-} from '@spaceforge/harness-core'
+} from '@soforge/harness-core'
 import { HARNESS_BUNDLES } from './harness-bundles'
 
 export interface HarnessKernelHostOptions {

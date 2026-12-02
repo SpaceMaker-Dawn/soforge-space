@@ -1,5 +1,5 @@
 import { useEffect, useState, type CSSProperties } from 'react'
-import { UiSwitch } from '@spaceforge/react-ui'
+import { UiSwitch } from '@soforge/react-ui'
 import { useI18n } from '@/i18n'
 import type { AgentPresetDescriptor } from '@desktop/shared/ipc'
 import {

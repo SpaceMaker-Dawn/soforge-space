@@ -1,5 +1,5 @@
-import type { HarnessInvokeArguments } from '@spaceforge/harness-runtime'
-import { IPC } from '@spaceforge/harness-protocol'
+import type { HarnessInvokeArguments } from '@soforge/harness-runtime'
+import { IPC } from '@soforge/harness-protocol'
 import type { IpcHandle, IpcInvokeEvent, IpcServices } from './transport'
 
 export function registerHarnessIpc(handle: IpcHandle, services: IpcServices): void {

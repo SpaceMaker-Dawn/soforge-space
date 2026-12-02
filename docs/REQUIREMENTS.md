@@ -4,17 +4,24 @@
 > 按各需求交付提交在 git 历史中可回溯（`git log --oneline -- docs/`）。
 > 新需求仍按 `.agents/skills/new-requirement-five-piece` 工作流在 `docs/02-需求/{需求号}/` 交付。
 
-> 2026-12-03 立项 **1087 DSH 分层对齐纠偏**（方案阶段，仅交付五件套、代码零改动）：
-> 用户 2026-12-03 拍板「就按 A 来，先出五份文档再开工」，选定 **A 对齐纠偏**，
-> 排除 B 拓扑重排与 C 全量重建。当前架构已是 1068 DSH 化重构的产物，本需求不重建执行体，
-> 而是以五条机械判据为标尺归位第二轮评审 A-01–A-08：工具正名与单一分派键、
-> skill→tool 映射单源、`skills.list` 描述符字段收敛并纳入契约快照、声明字段与运行时对齐、
-> 门禁下沉与独立复算、协议零实现依赖、孤儿词表明确状态、约束文档登记为镜像。
-> 保留 `toolWhitelist`、系统提示词冻结、MCP 四工具冻结面与 8 个声明式预设；
-> 不新增包、不改 MCP 四工具形状、不引入双运行时或 legacy 分支，按 12 批次每批可回退。
-> Q-01/Q-02/Q-03/Q-06/Q-08 待答复（冻结字段集 / 包边界 / 删除类变更须先授权），24 条 AC 全部未执行。
-> 上一轮误按 C 全量重建产出的 1087 初稿未评审未入库，已由本版替换。
-> 五件套位于 `docs/02-需求/1087-DSH分层对齐纠偏/`。
+> 2026-12-03 **1087 DSH 分层对齐纠偏**（已实施，部分验收）：用户选定 **A 对齐纠偏**
+> （排除 B 拓扑重排与 C 全量重建），以机械判据归位第二轮评审 A-01–A-08。
+> I-01–I-10 已按依赖顺序落地：工具正名为能力标签/权限与观测单元并加单一分派键断言、
+> skill→tool 映射单源、`skills.list` 返回体 11 字段冻结并纳入契约快照、声明字段与运行时对齐、
+> 门禁下沉为包内 `scripts/check.mjs` + 根脚本聚合/覆盖、`IMAGE_TOOL_IDS`/`BUILTIN_SKILL_SPECS`
+> 迁入 `harness-domain`（协议对 domain 零值导入）、`RESOLUTION.md` 标记 `experimental`、
+> 约束文档登记为镜像。Node v24.21.0 下 typecheck/build/test 与边界/`check:ai`/契约快照 EXIT 0，
+> 另做 1 例门禁负向实测；真实 LLM+ComfyUI 与两视口人工实点未执行，桌面冒烟 `smoke:desktop` EXIT 0（`active:25`）。
+> 实施记录见 `docs/变更说明-2026-12-03-分层对齐纠偏.md`；五件套位于
+> `docs/02-需求/1087-DSH分层对齐纠偏/`。上一轮误按 C 全量重建产出的 1087 初稿未评审未入库，
+> 已由本 A 版替换。
+>
+> 2026-12-03 **包作用域更名**（无需求号，内部重构）：`packages/*`、`apps/desktop` 及全部
+> 消费点的 npm 作用域由 `@spaceforge/*` 改为 `@soforge/*`，同步依赖、import、构建配置、
+> 门禁脚本、锁文件与现行文档；历史记录（两轮评审、2026-12-02 变更说明、1069–1086 五件套）
+> 保留旧作用域不改写。`npm install --ignore-scripts` 重建 workspace 链接后，
+> typecheck/build/test/边界/`check:ai`/契约快照/桌面冒烟全部 EXIT 0；详见
+> `docs/变更说明-2026-12-03-包作用域更名.md`。
 >
 > 2026-12-03 架构合理性审查·第二轮（无需求号，评审产出，**未改生产代码**）：复核能力工具化 /
 > AI 约束文档化 / 分辨率词表 / 全量约束覆盖四批增量，产出
@@ -34,7 +41,7 @@
 > 2026-12-02 包结构与命名归一（无需求号，内部重构）：五个内置智能体改为一个智能体一个包
 > （`packages/harness-agent-character`/`-scene`/`-monster`/`-weapon`/`-vehicle`），插件 id 统一为
 > `agent-character`/`agent-scene`/`agent-monster`/`agent-weapon`/`agent-vehicle`；原 `harness-agent-visual`
-> 删除，五步骨架上提到 `@spaceforge/harness-agent` 的 `createVisualPreset`；角色智能体同批把原独立计划
+> 删除，五步骨架上提到 `@soforge/harness-agent` 的 `createVisualPreset`；角色智能体同批把原独立计划
 > （角色立绘/武器设定图）收敛为共用五步，输出改为 `info`/`mainPrompt`/`detailPrompt`/`negativePrompt`。
 > 本表各行的历史包名/旧 id
 > （`harness-agent-visual`、`harness-agent-ip-character`、`agent-ip-character`）保留为当时交付记录。
@@ -66,6 +73,7 @@
 | 1085 | 食品智能体（点餐系统配图） | ✅ 已实现（部分验收）：新增内置智能体 `agent-food`（`packages/harness-agent-food`）与骨架 `createMenuPreset`；分类用**正交矩阵**而非单树——形态 14（器皿/视角/质感事件/禁忌）× 风味 11（只注入点缀）× 点餐渠道 5（三图比例/底色/构图/文案位），外挂器皿/食材/烹饪/口味/上桌温度/份型六个属性轴；六步（菜品识别→方案确认→主图 `t2i`→质感特写 `edit`→套餐场景 `t2i`→归档），后两者可降级；食材白名单进硬约束（未声明配料不画）；插件 23→24、编译期 id 28→29、目录 7 个描述符。门禁/单测（desktop 50 文件 371 例）/边界/契约快照/冒烟 `active:24` 全通过；真实 LLM+ComfyUI 端到端出图与分类命中率未执行。五件套见 `docs/02-需求/1085-食品智能体/` |
 | 1086 | 家具智能体（家具系统配图） | ✅ 已实现（部分验收）：新增内置智能体 `agent-furniture`（`packages/harness-agent-furniture`）与骨架 `createFurniturePreset`；分类同样用**正交矩阵**——形态 14（结构聚类：拍法 + 结构核对项）× 空间 11（硬装/光位/尺度参照）× 风格 12（造型语言）× 材质 14（质感事件）× 发布渠道 6（四图比例与合规），外挂尺寸/组合度/安装形态/人群/色系/五金六个属性轴；七步（家具识别→方案确认→白底主图 `t2i`→空间场景 `t2i`→材质细节 `edit`→成套系列 `t2i`→归档），场景失败即失败、细节与成套可降级；结构清单白名单（腿数/门数/抽屉数/格数/扶手/五金不得增删）与尺度锚进硬约束；插件 24→25、编译期 id 29→30、目录 8 个描述符。门禁/单测/边界/契约快照/冒烟 `active:25` 见方案验收；真实 LLM+ComfyUI 端到端出图未执行。五件套（设计三份 + 验收）见 `docs/02-需求/1086-家具智能体/` |
 | 1084 | 电商智能体 | ✅ 已实现（部分验收）：新增内置「电商智能体」（`agent-ecommerce`，新包 `packages/harness-agent-ecommerce`）做商品详情页配图。按三层解耦设计——12 个一级类目绑 12 种视觉范式（类目层）、10 个平台档案决定比例/基调/硬约束/文案位（平台层）、一次运行出主图+场景图+卖点图（交付层）；组合由识别步骤运行时产生，不按类目或平台拆包。骨架 `createCommercePreset`（商品识别→方案确认→主图 t2i→场景图 t2i→卖点图 edit→归档），主图/场景图比例经 `ratioFrom` 在白名单内运行期解析（越界回退），确认门文案取识别摘要，输入位文案由描述符 `inputHints` 提供（协议只增）。三张图定位为「无字底图」。门禁全通过（typecheck/build/363 例测试/边界/MCP 快照无 diff/冒烟 23 插件）；真实 LLM+ComfyUI 端到端、两视口实点与白底像素级校验未执行。五件套见 `docs/02-需求/1084-电商智能体/` |
+| 1087 | DSH 分层对齐纠偏 | ✅ 已实施（部分验收）：A 对齐纠偏归位第二轮评审 A-01–A-08；I-01–I-10 落地——工具正名为能力标签/权限与观测单元（去 `prepare`、单一分派键断言）、skill→tool 映射单源（domain `skillToolId`）、`skills.list` 返回体 11 字段冻结并纳入契约快照、声明字段与运行时对齐（`maxCount` 派生 / `acceptsReference` 取 spec / `agentCallable` 步骤边界强制）、门禁下沉为 10 个包内 check + 根脚本聚合、`IMAGE_TOOL_IDS`/`BUILTIN_SKILL_SPECS` 迁入 `harness-domain`（协议对 domain 零值导入）、`RESOLUTION.md` 标记 `experimental`、约束文档登记为镜像。Node v24.21.0 下 typecheck/build/test 与边界/`check:ai`/契约快照 EXIT 0（四工具 sha `4bff648958c6…` 未变、`skills.list` 11 字段 sha `5e6eb34f8caa…`），门禁负向实测 1 例；真实 LLM+ComfyUI 与两视口人工实点未执行，桌面冒烟 `smoke:desktop` EXIT 0（`active:25`）。五件套见 `docs/02-需求/1087-DSH分层对齐纠偏/`，实施记录见 `docs/变更说明-2026-12-03-分层对齐纠偏.md` |
 
 ## 当前进行中
 - 1085：✅ 已实现（部分验收）——食品智能体落地（`agent-food`，正交分类 14/11/5 + 六属性轴、三图工作流、食材白名单），门禁与冒烟通过；待补真实 LLM+ComfyUI 端到端与分类命中率抽样，见 `docs/02-需求/1085-食品智能体/`。
@@ -79,4 +87,5 @@
 
 - 1078：实现与工程门禁已完成（typecheck/build/test/边界/契约快照/冒烟通过）；剩余客户端两视口实点与真实 LLM+ComfyUI 端到端补验，见 `docs/02-需求/1078-场景怪物武器载具智能体/`。
 - 1073：生产账号登录/profile/CORS 实点与两视口偏好恢复实点。1072 剩余验收：两视口客户端实点与真实 LLM/ComfyUI/MCP 外部客户端联调。1069 登出/过期路径与 1070 端到端运行补验均待后端环境；1071 真实中文 IME 走查待人工；1074 真实登录态项目/分支点击、运行态停止按钮与桌面模型名视觉补验。后续候选（立项后补五件套）：
-  headless/远程宿主（ARC-08 P-08）、Web/CLI 形态客户端、WorkspaceView 组件化拆分。
+  headless/远程宿主（ARC-08 P-08）、Web/CLI 形态客户端、WorkspaceView 组件化拆分、
+  分辨率档位接线（1087 I-07 登记，需新需求号；技能参数新增 `resolution` → `resolutionFor()` → 界面档位选择，会改 `skills.invoke` 参数与 MCP 快照）。

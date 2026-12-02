@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type CSSProperties } from 'react'
-import { UiSelect, UiSwitch, type UiSelectOption, type UiSelectValue } from '@spaceforge/react-ui'
+import { UiSelect, UiSwitch, type UiSelectOption, type UiSelectValue } from '@soforge/react-ui'
 import { PROMPT_PRESET_CATEGORIES, type PromptPreset, type PromptPresetCategory } from '@desktop/shared/workspace'
 import { useI18n } from '@/i18n'
 import { authStore, useStore } from '@/runtime'

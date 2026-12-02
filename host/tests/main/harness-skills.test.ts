@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { BuiltinSkillSource, CustomSkillSource, HarnessSkillCatalog } from '@spaceforge/harness-runtime'
-import { HarnessToolError, type HarnessErrorCode } from '@spaceforge/harness-runtime'
+import { BuiltinSkillSource, CustomSkillSource, HarnessSkillCatalog } from '@soforge/harness-runtime'
+import { HarnessToolError, type HarnessErrorCode } from '@soforge/harness-runtime'
 import type { CustomSkillRecord, SkillConfig } from '@desktop/shared/workspace'
 
 const PNG_BASE64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Y9Z1xkAAAAASUVORK5CYII='

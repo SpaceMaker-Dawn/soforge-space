@@ -1,5 +1,5 @@
 {
-  "name": "@spaceforge/react-ui",
+  "name": "@soforge/react-ui",
   "version": "0.1.0",
   "description": "Three-theme React UI primitives for SpaceForge desktop, web and mobile products.",
   "type": "module",

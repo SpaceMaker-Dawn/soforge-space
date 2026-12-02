@@ -1,4 +1,4 @@
-import type { RoomProfile } from '@spaceforge/harness-agent'
+import type { RoomProfile } from '@soforge/harness-agent'
 
 /**
  * 1086 家具智能体：空间词表（11 个，第二主轴）。

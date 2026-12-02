@@ -1,4 +1,4 @@
-import { IMAGE_TOOL_IDS } from '@spaceforge/harness-protocol'
+import { IMAGE_TOOL_IDS } from '@soforge/harness-domain'
 import { skillBindingsOf, skillScopeOf, planSummaries, type AgentPlanStep, type AgentPreset } from './preset.ts'
 
 /**

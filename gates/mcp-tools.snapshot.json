@@ -159,5 +159,24 @@
       }
     }
   ],
-  "sha256": "4bff648958c65155e5f337143ab5059667bfaa16b093b6d8fa4686ae09ec6673"
+  "toolsSha256": "4bff648958c65155e5f337143ab5059667bfaa16b093b6d8fa4686ae09ec6673",
+  "skillsList": {
+    "source": "packages/harness-protocol/src/index.ts",
+    "interface": "HarnessSkillDescriptor",
+    "fields": [
+      "skillId",
+      "kind",
+      "name",
+      "description",
+      "acceptsReference",
+      "parameters",
+      "imageLabels",
+      "imageRatios",
+      "toolId",
+      "maxCount",
+      "agentCallable"
+    ],
+    "sha256": "5e6eb34f8caa53806ad1daee2ff307bcb4478f5b9e756042d705fd76bee5e0aa"
+  },
+  "sha256": "896fb36d992a2635e9e18396d7053fd42fc563234a886ef4d55d07cc0da6be71"
 }

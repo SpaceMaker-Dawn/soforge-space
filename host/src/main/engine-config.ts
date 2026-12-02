@@ -7,7 +7,7 @@ import {
   splitComfyArgs,
   type ComfyEngineConfig,
   type ComfyEngineDefaults,
-} from '@spaceforge/harness-protocol'
+} from '@soforge/harness-protocol'
 
 export const ENGINE_CONFIG_FILE = 'engine.json'
 export const ENGINE_DATA_DIR = 'engine'

@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, s
 import { basename, dirname, join, resolve } from 'node:path'
 import { randomUUID } from 'node:crypto'
 import { DatabaseSync } from 'node:sqlite'
-import type { DataExportResult, DataImportResult, DataTidyResult } from '@spaceforge/harness-protocol'
+import type { DataExportResult, DataImportResult, DataTidyResult } from '@soforge/harness-protocol'
 import {
   WORKSPACE_COLORS,
   WORKSPACE_DEFAULT_ID,
@@ -19,7 +19,7 @@ import {
   type WorkspacePatch,
   type WorkspaceRecord,
   type WorkspaceSessionDoc,
-} from '@spaceforge/harness-domain'
+} from '@soforge/harness-domain'
 import { tNative } from './locale'
 import { isThumbnailName, WorkspaceAssets, type StoredThumbnail } from './workspace-assets'
 import { EncryptedWorkspaceSnapshot, type WorkspaceKeyProtector } from './workspace-snapshot'

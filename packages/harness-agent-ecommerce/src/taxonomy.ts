@@ -1,4 +1,4 @@
-import type { CommerceCategory } from '@spaceforge/harness-agent'
+import type { CommerceCategory } from '@soforge/harness-agent'
 
 /**
  * 1084 电商智能体：一级类目词表（12 类）。
