@@ -105,6 +105,9 @@
     "decreaseCount": "Bildanzahl verringern",
     "increaseCount": "Bildanzahl erhöhen",
     "negative": "Negativ",
+    "generation": {
+      "title": "Ausgabe"
+    },
     "advanced": "Erweitert",
     "stop": "Stoppen",
     "generate": "Generieren",

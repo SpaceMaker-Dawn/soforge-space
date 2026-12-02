@@ -105,6 +105,9 @@
     "decreaseCount": "生成枚数を減らす",
     "increaseCount": "生成枚数を増やす",
     "negative": "ネガティブ",
+    "generation": {
+      "title": "生成設定"
+    },
     "advanced": "詳細設定",
     "stop": "停止",
     "generate": "生成",

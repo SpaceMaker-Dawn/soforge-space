@@ -2411,11 +2411,18 @@ html[data-theme-style='daylight'] .ui-select__dropdown.ws-select-popper {
   animation: ws-bar-sweep 1.8s ease-in-out infinite;
 }
 /* ---------- 高级参数抽屉（Teleport 到 body，主题变量由 .sf-site 根类提供） ---------- */
+/* 比例下拉在抽屉内：UiSelect 的下拉 Portal 到 body（z-index 60），低于抽屉遮罩（useOverlay 取 80+seed），
+   只在抽屉打开时抬高，不改 react-ui 全局 --ui-z-dropdown（message 仍为 100） */
+body:has(.ui-drawer.ws-advanced-drawer) .ui-select__menu {
+  z-index: 90;
+}
 /* 不压暗画布：根节点继承 .sf-site 的 --bg 底色，必须显式清零，否则会整窗盖住工作台；
    遮罩层保留透明，仅供点击外部关闭 */
 .ui-drawer-overlay:has(> .ui-drawer.ws-advanced-drawer) {
   background: none;
   backdrop-filter: none;
+  /* 从窗口栏下方展开：栏高 38px（含 1px 下边框），否则抽屉会盖住最小化/最大化/关闭与拖拽区 */
+  top: 38px;
 }
 .ui-drawer.ws-advanced-drawer {
   border-left-color: rgba(var(--cyan-rgb), 0.22);
@@ -2486,6 +2493,92 @@ html[data-theme-style='daylight'] .ui-select__dropdown.ws-select-popper {
   font-size: 10px;
   font-weight: 400;
   color: var(--muted);
+}
+/* ---------- 生成配置（比例 / 尺寸 / 张数）：原输入区工具条整体迁入 ---------- */
+.ws-advanced-drawer .adv-output {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  grid-column: 1 / -1;
+}
+.ws-advanced-drawer .adv-output-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.ws-advanced-drawer .adv-ratio-select {
+  width: 100%;
+}
+/* 触发面沿用 ui-control 的主题外观，只对齐抽屉里 SEED/STEPS 的高度与等宽字体 */
+.ws-advanced-drawer .adv-ratio-select .ui-select__trigger {
+  height: 30px;
+  gap: 5px;
+  padding: 0 8px;
+  font: inherit;
+}
+.ws-advanced-drawer .adv-ratio-select .ui-select__value {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  overflow: visible;
+  font-family: var(--font-mono);
+  font-size: 10px;
+}
+.ws-advanced-drawer .adv-ratio-select .ui-select__value .icon {
+  width: 12px;
+  height: 12px;
+  color: var(--muted-2);
+}
+.ws-advanced-drawer .adv-ratio-select .ui-select__caret {
+  width: 10px;
+  height: 10px;
+  opacity: 0.7;
+}
+.ws-advanced-drawer .adv-size-btn,
+.ws-advanced-drawer .adv-stepper {
+  justify-content: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--muted);
+}
+.ws-advanced-drawer .adv-size-btn {
+  cursor: pointer;
+}
+.ws-advanced-drawer .adv-size-btn b,
+.ws-advanced-drawer .adv-stepper b {
+  font-weight: 400;
+}
+.ws-advanced-drawer .adv-stepper {
+  justify-content: space-between;
+  padding: 0 4px;
+}
+.ws-advanced-drawer .adv-stepper button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border: 0;
+  border-radius: 2px;
+  background: transparent;
+  color: var(--muted-2);
+  cursor: pointer;
+  transition: color 0.16s, background 0.16s;
+}
+.ws-advanced-drawer .adv-stepper button:hover {
+  color: var(--cyan);
+  background: rgba(var(--cyan-rgb), 0.08);
+}
+.ws-advanced-drawer .adv-stepper .icon {
+  width: 11px;
+  height: 11px;
+}
+.ws-advanced-drawer .adv-negative {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  grid-column: 1 / -1;
 }
 .ws-advanced-drawer .adv-note {
   grid-column: 1 / -1;
@@ -2728,7 +2821,8 @@ html[data-theme-style='daylight'] .ui-select__dropdown.ws-select-popper {
   letter-spacing: 0.12em;
   color: var(--muted-2);
 }
-.ws-advanced-drawer .stage-prompt-field textarea {
+.ws-advanced-drawer .stage-prompt-field textarea,
+.ws-advanced-drawer .adv-negative textarea {
   width: 100%;
   min-height: 46px;
   padding: 6px 7px;
@@ -2742,10 +2836,12 @@ html[data-theme-style='daylight'] .ui-select__dropdown.ws-select-popper {
   font-size: 9px;
   line-height: 1.6;
 }
-.ws-advanced-drawer .stage-prompt-field textarea:focus {
+.ws-advanced-drawer .stage-prompt-field textarea:focus,
+.ws-advanced-drawer .adv-negative textarea:focus {
   border-color: rgba(var(--cyan-rgb), 0.45);
 }
-.ws-advanced-drawer .stage-prompt-field textarea::placeholder {
+.ws-advanced-drawer .stage-prompt-field textarea::placeholder,
+.ws-advanced-drawer .adv-negative textarea::placeholder {
   color: var(--muted-2);
 }
 .ws-advanced-drawer .stage-prompt-row {

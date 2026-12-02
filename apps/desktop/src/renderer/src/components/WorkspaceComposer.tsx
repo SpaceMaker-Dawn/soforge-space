@@ -152,7 +152,6 @@ export const WorkspaceComposer = forwardRef<WorkspaceComposerHandle, WorkspaceCo
       Math.max(0, ratioOptions.findIndex((item) => item.ratio === modeConfig.defaultRatio)),
     )
     const [advancedOpen, setAdvancedOpen] = useState(false)
-    const [negativeOpen, setNegativeOpen] = useState(false)
     const [negative, setNegative] = useState('')
     const [attachFiles, setAttachFiles] = useState<AttachedReferenceImage[]>([])
     const [shake, setShake] = useState(false)
@@ -245,16 +244,6 @@ export const WorkspaceComposer = forwardRef<WorkspaceComposerHandle, WorkspaceCo
     const textarea = useRef<HTMLTextAreaElement | null>(null)
     const shakeTimer = useRef(0)
     const attachFilesRef = useRef<AttachedReferenceImage[]>([])
-
-    const ratioSelectOptions: UiSelectOption[] = useMemo(
-      () =>
-        ratioOptions.map((item) => ({
-          value: item.ratio,
-          label: item.aspect,
-          description: item.res,
-        })),
-      [],
-    )
 
     // 只读展示当前生效模型；换模型走设置页，不在本控件切换
     const models = useModels()
@@ -373,7 +362,6 @@ export const WorkspaceComposer = forwardRef<WorkspaceComposerHandle, WorkspaceCo
       setCount(config.defaultCount)
       setRatioIndex(Math.max(0, ratioOptions.findIndex((item) => item.ratio === config.defaultRatio)))
       setAdvancedOpen(false)
-      setNegativeOpen(false)
       if (!(mode === 'edit' || Boolean(customSkill?.analysis.imageInputId))) clearAttach()
       else if (mode !== 'edit' && attachFilesRef.current.length > 1) clearAttach()
       requestAnimationFrame(autoGrow)
@@ -399,7 +387,6 @@ export const WorkspaceComposer = forwardRef<WorkspaceComposerHandle, WorkspaceCo
       negativeValue: () => negative,
       setNegativeText(text: string) {
         setNegative(text)
-        setNegativeOpen(Boolean(text))
       },
     }))
 
@@ -431,21 +418,6 @@ export const WorkspaceComposer = forwardRef<WorkspaceComposerHandle, WorkspaceCo
 
     function toggleAdvanced() {
       setAdvancedOpen((current) => !current)
-    }
-
-    function toggleNegative() {
-      setNegativeOpen((current) => {
-        const next = !current
-        if (next) {
-          requestAnimationFrame(() => document.getElementById('workspace-negative')?.focus())
-        }
-        return next
-      })
-    }
-
-    function clearNegative() {
-      setNegative('')
-      setNegativeOpen(false)
     }
 
     function applyFiles(files: File[]) {
@@ -602,24 +574,6 @@ export const WorkspaceComposer = forwardRef<WorkspaceComposerHandle, WorkspaceCo
             </div>
           )}
 
-          {negativeOpen && (
-            <div className="neg-row">
-              <svg className="icon" aria-hidden="true">
-                <use href="#i-alert" />
-              </svg>
-              <input
-                id="workspace-negative"
-                value={negative}
-                onChange={(event) => setNegative(event.target.value)}
-                type="text"
-                placeholder={t('composer.negativePlaceholder')}
-              />
-              <button type="button" onClick={clearNegative}>
-                {t('composer.remove')}
-              </button>
-            </div>
-          )}
-
           {/* 1082：智能体入口芯片（点击开面板；非默认技能保留恢复默认生成） */}
           <div className="composer-skill-row">
             <button
@@ -765,62 +719,7 @@ export const WorkspaceComposer = forwardRef<WorkspaceComposerHandle, WorkspaceCo
                 </span>
               )}
 
-              {!isCustom && (
-                <UiSelect
-                  value={ratio.ratio}
-                  className="ws-size-select"
-                  size="small"
-                  options={ratioSelectOptions}
-                  onValueChange={onRatioSelect}
-                  renderValue={() => (
-                    <>
-                      <svg className="icon" aria-hidden="true">
-                        <use href="#i-ws-crop" />
-                      </svg>
-                      <b>{ratio.ratio}</b>
-                    </>
-                  )}
-                />
-              )}
-              {!isCustom && (
-                <button
-                  className="ctl"
-                  type="button"
-                  onClick={() => showToast(t('composer.toasts.megapixel'))}
-                >
-                  <span>{ratio.res}</span>
-                </button>
-              )}
-              {!isArchive && !isCustom && (
-                <span className="ctl ctl-count" title={t('composer.countTitle')}>
-                  <button
-                    type="button"
-                    aria-label={t('composer.decreaseCount')}
-                    onClick={() => changeCount(-1)}
-                  >
-                    <svg className="icon" aria-hidden="true">
-                      <use href="#i-ws-minus" />
-                    </svg>
-                  </button>
-                  <b>{count}</b>
-                  <button
-                    type="button"
-                    aria-label={t('composer.increaseCount')}
-                    onClick={() => changeCount(1)}
-                  >
-                    <svg className="icon" aria-hidden="true">
-                      <use href="#i-plus" />
-                    </svg>
-                  </button>
-                </span>
-              )}
-
-              <button className="ctl" type="button" onClick={toggleNegative}>
-                <svg className="icon" aria-hidden="true">
-                  <use href="#i-alert" />
-                </svg>
-                {t('composer.negative')}
-              </button>
+              {/* 比例、尺寸、张数与负向提示词统一收进高级抽屉，输入区只留入口 */}
               <button
                 className={`ctl${advancedOpen ? ' is-on' : ''}`}
                 type="button"
@@ -906,6 +805,12 @@ export const WorkspaceComposer = forwardRef<WorkspaceComposerHandle, WorkspaceCo
             open={advancedOpen}
             mode={mode}
             onOpenChange={setAdvancedOpen}
+            ratio={ratio}
+            onRatioChange={onRatioSelect}
+            count={count}
+            onCountChange={changeCount}
+            negative={negative}
+            onNegativeChange={setNegative}
           />
         </div>
 

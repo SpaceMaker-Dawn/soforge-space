@@ -105,6 +105,9 @@
     "decreaseCount": "생성 장수 줄이기",
     "increaseCount": "생성 장수 늘리기",
     "negative": "네거티브",
+    "generation": {
+      "title": "생성 설정"
+    },
     "advanced": "고급",
     "stop": "중지",
     "generate": "생성",

@@ -105,6 +105,9 @@
     "decreaseCount": "减少生成张数",
     "increaseCount": "增加生成张数",
     "negative": "负向",
+    "generation": {
+      "title": "生成配置"
+    },
     "advanced": "高级",
     "stop": "停止",
     "generate": "生成",

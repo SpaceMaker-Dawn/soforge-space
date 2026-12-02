@@ -6,9 +6,11 @@ import {
   useState,
   type ChangeEvent,
 } from 'react'
-import { UiDrawer, UiSwitch } from '@spaceforge/react-ui'
+import { UiDrawer, UiSelect, UiSwitch } from '@spaceforge/react-ui'
+import type { UiSelectOption } from '@spaceforge/react-ui'
 import { useSkillSettings, useCustomSkills } from '@/services/skills'
-import { workspaceModes } from '@/workspace/data/config'
+import { showToast } from '@/services/toast'
+import { ratioOptions, workspaceModes } from '@/workspace/data/config'
 import { archiveSamplingDefaults, archiveStageDefaults } from '@/workspace/data/workflows'
 import { isBuiltinSkillId } from '@/workspace/types'
 import type {
@@ -19,6 +21,7 @@ import type {
   ArchiveStageSampling,
   ArchiveStageSamplingMap,
   CustomSkillRecord,
+  RatioOption,
   SkillGenerationConfig,
   SkillParamField,
   WorkspaceMode,
@@ -42,6 +45,13 @@ export interface ComposerAdvancedDrawerProps {
   mode: WorkspaceMode['id']
   open: boolean
   onOpenChange: (open: boolean) => void
+  /** 比例、尺寸、张数与负向提示词由输入区持有状态，这里只做控件渲染与回写 */
+  ratio: RatioOption
+  onRatioChange: (ratio: string) => void
+  count: number
+  onCountChange: (delta: number) => void
+  negative: string
+  onNegativeChange: (text: string) => void
 }
 
 interface StagePromptDraft {
@@ -94,10 +104,33 @@ function initialStageDrafts(): Record<ArchiveSheetStage, StagePromptDraft> {
 export const ComposerAdvancedDrawer = forwardRef<
   ComposerAdvancedDrawerHandle,
   ComposerAdvancedDrawerProps
->(function ComposerAdvancedDrawer({ mode, open, onOpenChange }, ref) {
+>(function ComposerAdvancedDrawer(
+  {
+    mode,
+    open,
+    onOpenChange,
+    ratio,
+    onRatioChange,
+    count,
+    onCountChange,
+    negative,
+    onNegativeChange,
+  },
+  ref,
+) {
   const { t } = useI18n()
   const skillSettings = useSkillSettings()
   const customSkills = useCustomSkills()
+
+  const ratioSelectOptions: UiSelectOption[] = useMemo(
+    () =>
+      ratioOptions.map((item) => ({
+        value: item.ratio,
+        label: item.aspect,
+        description: item.res,
+      })),
+    [],
+  )
 
   const modeConfig = useMemo(
     () => workspaceModes.find((item) => item.id === mode) ?? workspaceModes[0]!,
@@ -365,6 +398,96 @@ export const ComposerAdvancedDrawer = forwardRef<
       </div>
 
       <div className="ws-advanced-body">
+        {!isCustom && (
+          <section className="adv-output">
+            <header className="adv-sampling-head">
+              <span className="adv-sampling-title">
+                <svg className="icon">
+                  <use href="#i-ws-crop" />
+                </svg>
+                {t('composer.generation.title')}
+              </span>
+              <span className="adv-sampling-hint">RATIO · SIZE · COUNT</span>
+            </header>
+            <div className="adv-output-grid">
+              <div className="adv-field">
+                <span>RATIO</span>
+                <UiSelect
+                  className="adv-ratio-select"
+                  size="small"
+                  value={ratio.ratio}
+                  options={ratioSelectOptions}
+                  onValueChange={(next) => onRatioChange(String(next ?? ratio.ratio))}
+                  renderValue={() => (
+                    <>
+                      <svg className="icon" aria-hidden="true">
+                        <use href="#i-ws-crop" />
+                      </svg>
+                      <b>{ratio.ratio}</b>
+                    </>
+                  )}
+                />
+              </div>
+              <div className="adv-field">
+                <span>SIZE</span>
+                <button
+                  type="button"
+                  className="ui-control ui-control--sm adv-control adv-size-btn"
+                  title={t('composer.toasts.megapixel')}
+                  onClick={() => showToast(t('composer.toasts.megapixel'))}
+                >
+                  <b>{ratio.res}</b>
+                </button>
+              </div>
+              {!isArchive && (
+                <div className="adv-field">
+                  <span>COUNT</span>
+                  <span className="ui-control ui-control--sm adv-control adv-stepper">
+                    <button
+                      type="button"
+                      aria-label={t('composer.decreaseCount')}
+                      onClick={() => onCountChange(-1)}
+                    >
+                      <svg className="icon" aria-hidden="true">
+                        <use href="#i-ws-minus" />
+                      </svg>
+                    </button>
+                    <b>{count}</b>
+                    <button
+                      type="button"
+                      aria-label={t('composer.increaseCount')}
+                      onClick={() => onCountChange(1)}
+                    >
+                      <svg className="icon" aria-hidden="true">
+                        <use href="#i-plus" />
+                      </svg>
+                    </button>
+                  </span>
+                </div>
+              )}
+            </div>
+          </section>
+        )}
+
+        <section className="adv-negative">
+          <header className="adv-sampling-head">
+            <span className="adv-sampling-title">
+              <svg className="icon">
+                <use href="#i-alert" />
+              </svg>
+              {t('composer.negative')}
+            </span>
+            <span className="adv-sampling-hint">NEGATIVE PROMPT</span>
+          </header>
+          <textarea
+            value={negative}
+            rows={2}
+            placeholder={t('composer.negativePlaceholder')}
+            aria-label={t('composer.negative')}
+            onChange={(event) => onNegativeChange(event.target.value)}
+          ></textarea>
+        </section>
+
         {isCustom ? (
           <>
             {customParamGroups.length ? (

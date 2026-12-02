@@ -105,6 +105,9 @@
     "decreaseCount": "Decrease image count",
     "increaseCount": "Increase image count",
     "negative": "Negative",
+    "generation": {
+      "title": "Output"
+    },
     "advanced": "Advanced",
     "stop": "Stop",
     "generate": "Generate",
