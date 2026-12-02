@@ -14,6 +14,7 @@ import type {
   SkillConfig,
   WorkflowFilePick,
   WorkspaceDoc,
+  WorkspaceModeId,
   WorkspacePatch,
   WorkspaceRecord,
   WorkspaceSessionDoc,
@@ -303,6 +304,46 @@ export interface DataTidyResult {
   freed: number
 }
 
+/** 1080：会话内提示词整理请求（宿主 LLM 网关执行，渲染层不持密钥） */
+export interface PromptOrganizeInput {
+  /** 用户原始创作要求，1–100000 字符 */
+  text: string
+  /** 当前技能，仅用于整理口径提示 */
+  mode: WorkspaceModeId
+  /** 2026-12-02：输入区已有的反向提示词；整理时保留并与模型结果合并 */
+  negative?: string
+}
+
+/** 2026-12-02：意图分析投影；字段可缺失，只做展示，不参与工作流参数计算 */
+export interface PromptIntent {
+  subject?: string
+  appearance?: string
+  scene?: string
+  composition?: string
+  lighting?: string
+  style?: string
+  quality?: string
+}
+
+export interface PromptOrganizeResult {
+  /** 整理后的正向提示词；不含引号与解释 */
+  prompt: string
+  /** 2026-12-02：整理后的反向提示词；缺失按输入框已有值处理 */
+  negative?: string
+  /** 2026-12-02：模型对用户意图的结构化理解，供会话内确认时展示 */
+  intent?: PromptIntent
+  /** 实际使用的模型名 */
+  model: string
+  /** 1081：供应商返回的 token 用量；缺失表示未返回，由消费方估算 */
+  usage?: PromptOrganizeUsage
+}
+
+/** 1081：上下文用量投影；字段只增，语义与 LLM 插件 LlmUsage 一致 */
+export interface PromptOrganizeUsage {
+  promptTokens?: number
+  completionTokens?: number
+}
+
 export interface DesktopBridge {
   info(): Promise<IpcResult<AppInfo>>
   windowMinimize(): Promise<IpcResult<null>>
@@ -340,6 +381,8 @@ export interface DesktopBridge {
   harnessRunGet(runId: string): Promise<IpcResult<HarnessRunSnapshot>>
   harnessRunCancel(runId: string): Promise<IpcResult<HarnessRunSnapshot>>
   llmTest(): Promise<IpcResult<LlmProbeResult>>
+  /** 1080：把用户创作要求整理成可填入工作流的提示词 */
+  llmPromptOrganize(input: PromptOrganizeInput): Promise<IpcResult<PromptOrganizeResult>>
 
   /** 1076：用户手动添加的模型连接（密钥只写入，不回读） */
   modelsList(): Promise<IpcResult<ModelState>>
@@ -353,6 +396,10 @@ export interface DesktopBridge {
   agentsRun(params: AgentRunParams): Promise<IpcResult<AgentRunSnapshot>>
   agentsRunGet(agentRunId: string): Promise<IpcResult<AgentRunSnapshot>>
   agentsRunCancel(agentRunId: string): Promise<IpcResult<AgentRunSnapshot>>
+  /** 2026-12-02：人工确认门裁决（approve 继续 / reject 终止） */
+  agentsRunConfirm(agentRunId: string, decision: 'approve' | 'reject'): Promise<IpcResult<AgentRunSnapshot>>
+  /** 2026-12-02：失败/中断运行从第一个未成功步骤续跑 */
+  agentsRunResume(agentRunId: string): Promise<IpcResult<AgentRunSnapshot>>
   agentSettingsList(userId: string): Promise<IpcResult<AgentSettingEntry[]>>
   agentSettingsPut(userId: string, agentId: string, enabled: boolean): Promise<IpcResult<null>>
   agentRunsList(userId: string, agentId?: string): Promise<IpcResult<AgentRunRecordSummary[]>>
@@ -437,6 +484,7 @@ export const IPC = {
   harnessRunGet: 'harness:run-get',
   harnessRunCancel: 'harness:run-cancel',
   llmTest: 'llm:test',
+  llmPromptOrganize: 'llm:prompt-organize',
   modelsList: 'models:list',
   modelsSave: 'models:save',
   modelsDelete: 'models:delete',
@@ -446,6 +494,8 @@ export const IPC = {
   agentsRun: 'agents:run',
   agentsRunGet: 'agents:run-get',
   agentsRunCancel: 'agents:run-cancel',
+  agentsRunConfirm: 'agents:run-confirm',
+  agentsRunResume: 'agents:run-resume',
   agentSettingsList: 'agents:settings-list',
   agentSettingsPut: 'agents:settings-put',
   agentRunsList: 'agents:runs-list',

@@ -233,6 +233,21 @@ export interface AgentPresetDescriptor {
   toolWhitelist?: readonly string[]
   inputModes?: readonly AgentRunInputMode[]
   plan?: readonly AgentPlanStepSummary[]
+  /** 1084 只增：运行弹窗输入位文案（预设自带中文，缺省回退界面词条） */
+  inputHints?: AgentInputHints
+}
+
+/**
+ * 1084：智能体运行输入位文案。提示词与预设内容本就是预设自带的中文常量，
+ * 因此这里不做六语词条，界面仅在缺省时回退到 i18n。
+ */
+export interface AgentInputHints {
+  extractLabel?: string
+  createLabel?: string
+  extractPlaceholder?: string
+  instructionPlaceholder?: string
+  /** 提取形态下未填写文本时的提示（电商为商品资料、小说为章节） */
+  extractEmptyError?: string
 }
 
 /** 1070：智能体运行输入形态（章节提取 / 从零创作） */
@@ -281,6 +296,10 @@ export interface AgentStepSnapshot {
   /** 1070 只增：步骤标题与输出摘要（技能产物图引用 / llm 解析结果） */
   title?: string
   output?: Readonly<Record<string, unknown>>
+  /** 2026-12-02 只增：步骤起止时间与耗时（毫秒），供进度展示与排查 */
+  startedAt?: string
+  endedAt?: string
+  durationMs?: number
 }
 
 export interface AgentRunSnapshot {
@@ -290,6 +309,8 @@ export interface AgentRunSnapshot {
   steps: readonly AgentStepSnapshot[]
   outputs?: Readonly<Record<string, unknown>>
   error?: RunError
+  /** 2026-12-02 只增：排队位次（1 起，仅 status=queued 时有值） */
+  queuePosition?: number
 }
 
 export interface SessionListParams {

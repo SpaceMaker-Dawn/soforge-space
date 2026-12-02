@@ -152,20 +152,24 @@
       "megapixel": "1 MP wird im Seitenverhältnis umgerechnet, Pixel auf Vielfache von 8 gerundet"
     },
     "palette": {
-      "title": "Skills",
+      "title": "Agenten",
       "hint": "Eingeben zum Filtern, ↑↓ auswählen, Enter bestätigen, Esc schließen",
-      "empty": "Keine passenden Skills"
+      "empty": "Keine passenden Agenten",
+      "noAgents": "Keine Agenten verfügbar",
+      "loading": "Agenten werden geladen…"
     },
-    "skillChip": {
-      "clearAria": "Standard-Skill wiederherstellen",
-      "openTitle": "Klicken, um einen Skill zu wählen ( / öffnet ebenfalls)",
-      "customFallback": "Eigener Skill"
+    "agentChip": {
+      "label": "Agenten",
+      "openTitle": "Klicken, um einen Agenten zu wählen ( / öffnet ebenfalls)",
+      "resetMode": "Standardgenerierung wiederherstellen (Text zu Bild)"
     },
     "context": {
       "local": "Lokal",
       "openFolder": "Arbeitsbereichsordner öffnen",
       "openFolderTitle": "Ordner öffnen: {path}",
-      "refreshBranchTitle": "Branch aktualisieren"
+      "refreshBranchTitle": "Branch aktualisieren",
+      "usageTitle": "KI-Kontext · {percent}% in dieser Sitzung genutzt ({used} / {window} Tokens · {model})",
+      "usageTitleEstimated": "KI-Kontext · ca. {percent}% in dieser Sitzung genutzt (ca. {used} / {window} Tokens · {model})"
     },
     "model": {
       "label": "Modell",
@@ -262,6 +266,43 @@
     "invalid": "Ungültige Adresse. Geben Sie eine http(s)://-URL oder einen Pfad mit / am Anfang ein.",
     "cancel": "Abbrechen",
     "save": "Speichern & prüfen"
+  },
+  "draft": {
+    "statusOrganizing": "Absicht wird analysiert, Prompts werden aufbereitet",
+    "statusReady": "Warte auf Bestätigung",
+    "statusFailed": "Aufbereitung fehlgeschlagen",
+    "organizing": "Die kreative Absicht wird analysiert und positive / negative Prompts werden aufbereitet…",
+    "organizingHint": "ComfyUI startet erst nach Bestätigung; die Eingabe bleibt währenddessen editierbar",
+    "intentLabel": "Absichtsanalyse",
+    "intent": {
+      "subject": "Motiv",
+      "appearance": "Aussehen",
+      "scene": "Szene",
+      "composition": "Komposition",
+      "lighting": "Licht",
+      "style": "Stil",
+      "quality": "Qualität"
+    },
+    "promptLabel": "Aufbereiteter Prompt",
+    "positiveLabel": "Positiver Prompt",
+    "negativeLabel": "Negativer Prompt",
+    "negativeHint": "Wird nach der Bestätigung in die negative Eingabe des Workflows geschrieben und mit vorhandenen Negativangaben zusammengeführt",
+    "textCommandHint": "Sende „bestätigen / confirm / generieren“ oder klicke auf „Generierung starten“",
+    "model": "Modell {model}",
+    "failedDefault": "Prompt-Aufbereitung fehlgeschlagen. Du kannst direkt mit dem Original-Prompt generieren",
+    "notConfigured": "Kein Textmodell konfiguriert: richte es in den „Modell“-Einstellungen ein und versuche es erneut – oder generiere direkt.",
+    "bridgeUnavailable": "Diese Umgebung unterstützt keine Prompt-Aufbereitung. Du kannst direkt mit dem Original-Prompt generieren",
+    "pendingNote": "Nach der Bestätigung werden positive / negative Prompts in den Workflow geschrieben und ComfyUI aufgerufen",
+    "start": "Generierung starten",
+    "cancel": "Abbrechen",
+    "retry": "Aufbereitung erneut versuchen",
+    "direct": "Direkt generieren (Original-Prompt)",
+    "copy": "Prompt kopieren",
+    "copyPositive": "Positiven kopieren",
+    "copyNegative": "Negativen kopieren",
+    "discarded": "Diese Generierung wurde abgebrochen",
+    "organizingBlocked": "Der Prompt wird noch aufbereitet, bitte warten",
+    "failedBlocked": "Aufbereitung fehlgeschlagen – nutze „Aufbereitung erneut versuchen“ oder „Direkt generieren“"
   },
   "toasts": {
     "copied": "In die Zwischenablage kopiert",

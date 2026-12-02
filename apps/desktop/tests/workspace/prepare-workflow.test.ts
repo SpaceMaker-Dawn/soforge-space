@@ -102,6 +102,40 @@ describe('角色档案分段配置装配', () => {
   })
 })
 
+describe('2026-12-02 确认后的正/反向提示词写入工作流对应输入', () => {
+  test('文生图：正向写入正向开关，反向追加到负向编码器', () => {
+    const graph = prepareWorkflow({
+      ...singleStageRequest('t2i'),
+      prompt: '银发少女，汉服，庭院逆光',
+      negative: '低质量，模糊',
+    }).build()
+    expect(graph['459:474']!.inputs.on_false).toBe('银发少女，汉服，庭院逆光')
+    expect(graph['459:452']!.inputs.negative_prompt).toContain('低质量，模糊')
+  })
+
+  test('参考图编辑：正向写入编辑开关，反向追加到负向编码器', () => {
+    const graph = prepareWorkflow({
+      ...singleStageRequest('edit'),
+      prompt: '把外套改成皮衣，保留发型',
+      negative: '改坏脸部',
+    }).build(['reference.png'])
+    expect(graph['459:484']!.inputs.on_false).toBe('把外套改成皮衣，保留发型')
+    expect(graph['459:474']!.inputs.negative_prompt).toContain('改坏脸部')
+  })
+
+  test('角色档案：正向写入主视觉，反向对三段生效', () => {
+    const graph = prepareWorkflow({
+      ...archiveRequest(),
+      prompt: '青霞仙子，古风汉服',
+      negative: '比例失调',
+    }).build()
+    expect(graph['566:562']!.inputs.on_false).toBe('青霞仙子，古风汉服')
+    expect(graph['566:553']!.inputs.negative_prompt).toContain('比例失调')
+    expect(graph['539:510']!.inputs.negative_prompt).toContain('比例失调')
+    expect(graph['569:474']!.inputs.negative_prompt).toContain('比例失调')
+  })
+})
+
 const portraitRatio: RatioOption = {
   ratio: '2:3',
   aspect: '2:3 (Portrait Photo)',

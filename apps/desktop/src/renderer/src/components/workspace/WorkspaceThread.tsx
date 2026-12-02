@@ -3,7 +3,9 @@ import type {
   WorkspaceImage,
   WorkspaceMessage,
 } from '@/workspace/types'
+import type { PendingPromptDraft } from '@/workspace/promptDraft'
 import { WorkspaceGenerationCard } from './WorkspaceGenerationCard'
+import { WorkspacePromptDraftCard } from './WorkspacePromptDraftCard'
 import { WorkspaceUserMessage } from './WorkspaceUserMessage'
 
 export interface WorkspaceThreadProps {
@@ -12,6 +14,8 @@ export interface WorkspaceThreadProps {
   operator: string
   avatarUrl: string
   canUploadArchive: boolean
+  /** 1080：当前会话的待确认提示词草稿（仅内存） */
+  draft?: PendingPromptDraft
   onCopy: (text: string) => void
   onZoom: (image: WorkspaceImage) => void
   onDownload: (image: WorkspaceImage) => void
@@ -23,6 +27,12 @@ export interface WorkspaceThreadProps {
   onRegenerate: (message: WorkspaceGenerationMessage) => void
   onUpload: (message: WorkspaceGenerationMessage) => void
   onSettings: () => void
+  onDraftConfirm: (draft: PendingPromptDraft) => void
+  onDraftCancel: (draft: PendingPromptDraft) => void
+  onDraftRetry: (draft: PendingPromptDraft) => void
+  onDraftDirect: (draft: PendingPromptDraft) => void
+  onDraftCopy: (draft: PendingPromptDraft) => void
+  onDraftCopyNegative: (draft: PendingPromptDraft) => void
 }
 
 export function WorkspaceThread({
@@ -31,6 +41,7 @@ export function WorkspaceThread({
   operator,
   avatarUrl,
   canUploadArchive,
+  draft,
   onCopy,
   onZoom,
   onDownload,
@@ -42,6 +53,12 @@ export function WorkspaceThread({
   onRegenerate,
   onUpload,
   onSettings,
+  onDraftConfirm,
+  onDraftCancel,
+  onDraftRetry,
+  onDraftDirect,
+  onDraftCopy,
+  onDraftCopyNegative,
 }: WorkspaceThreadProps) {
   return (
     <div className="thread">
@@ -77,6 +94,18 @@ export function WorkspaceThread({
           />
         ),
       )}
+
+      {draft ? (
+        <WorkspacePromptDraftCard
+          draft={draft}
+          onConfirm={onDraftConfirm}
+          onCancel={onDraftCancel}
+          onRetry={onDraftRetry}
+          onDirect={onDraftDirect}
+          onCopy={onDraftCopy}
+          onCopyNegative={onDraftCopyNegative}
+        />
+      ) : null}
     </div>
   )
 }

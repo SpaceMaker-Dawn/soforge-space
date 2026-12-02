@@ -152,20 +152,24 @@
       "megapixel": "1 MP scales with the aspect ratio, pixels rounded to multiples of 8"
     },
     "palette": {
-      "title": "Skills",
-      "hint": "Type to filter skills, ↑↓ to select, Enter to confirm, Esc to close",
-      "empty": "No matching skills"
+      "title": "Agents",
+      "hint": "Type to filter agents, ↑↓ to select, Enter to confirm, Esc to close",
+      "empty": "No matching agents",
+      "noAgents": "No agents available",
+      "loading": "Loading agents…"
     },
-    "skillChip": {
-      "clearAria": "Restore default skill",
-      "openTitle": "Click to pick a skill (type / to open)",
-      "customFallback": "Custom skill"
+    "agentChip": {
+      "label": "Agents",
+      "openTitle": "Click to pick an agent (type / to open)",
+      "resetMode": "Restore default generation (text-to-image)"
     },
     "context": {
       "local": "Local",
       "openFolder": "Open workspace folder",
       "openFolderTitle": "Open folder: {path}",
-      "refreshBranchTitle": "Refresh branch"
+      "refreshBranchTitle": "Refresh branch",
+      "usageTitle": "AI context · {percent}% used this session ({used} / {window} tokens · {model})",
+      "usageTitleEstimated": "AI context · ~{percent}% used this session (~{used} / {window} tokens · {model})"
     },
     "model": {
       "label": "Model",
@@ -262,6 +266,43 @@
     "invalid": "Invalid address. Enter an http(s):// URL or a path starting with /.",
     "cancel": "Cancel",
     "save": "Save & probe"
+  },
+  "draft": {
+    "statusOrganizing": "Analyzing intent and building prompts",
+    "statusReady": "Awaiting confirmation",
+    "statusFailed": "Organize failed",
+    "organizing": "Analyzing the creative intent and building positive / negative prompts…",
+    "organizingHint": "ComfyUI runs only after you confirm; the input stays editable meanwhile",
+    "intentLabel": "Intent analysis",
+    "intent": {
+      "subject": "Subject",
+      "appearance": "Appearance",
+      "scene": "Scene",
+      "composition": "Composition",
+      "lighting": "Lighting",
+      "style": "Style",
+      "quality": "Quality"
+    },
+    "promptLabel": "Organized prompt",
+    "positiveLabel": "Positive prompt",
+    "negativeLabel": "Negative prompt",
+    "negativeHint": "Written to the workflow's negative input on confirmation, merged with any existing negative terms",
+    "textCommandHint": "Send \"confirm / proceed / generate\" or click Start generation",
+    "model": "Model {model}",
+    "failedDefault": "Prompt organization failed. You can generate directly with the original prompt",
+    "notConfigured": "No text model configured: set one up in Model settings and retry, or generate directly.",
+    "bridgeUnavailable": "Prompt organization is unavailable here. You can generate directly with the original prompt",
+    "pendingNote": "Confirmation writes the positive / negative prompts into the workflow and invokes ComfyUI",
+    "start": "Start generation",
+    "cancel": "Cancel",
+    "retry": "Retry organization",
+    "direct": "Generate directly (original prompt)",
+    "copy": "Copy prompt",
+    "copyPositive": "Copy positive",
+    "copyNegative": "Copy negative",
+    "discarded": "Generation cancelled",
+    "organizingBlocked": "The prompt is still being organized, please wait",
+    "failedBlocked": "Organization failed – use Retry organization or Generate directly"
   },
   "toasts": {
     "copied": "Copied to clipboard",

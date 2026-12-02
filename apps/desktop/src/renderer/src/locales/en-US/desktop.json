@@ -895,7 +895,11 @@
     "action": {
       "run": "Start run",
       "cancel": "Cancel run",
-      "close": "Close"
+      "confirm": "Confirm & continue",
+      "reject": "Stop run",
+      "resume": "Resume from failed step",
+      "close": "Close",
+      "enqueue": "Add to queue"
     },
     "mode": {
       "extract": "From chapter",
@@ -914,6 +918,14 @@
     },
     "progress": {
       "title": "Run progress"
+    },
+    "queue": {
+      "position": "Queued (position {position})",
+      "enqueued": "Added to queue (position {position})",
+      "pending": "{count} run(s) waiting in queue"
+    },
+    "gate": {
+      "hint": "Waiting for confirmation: review the settings and prompts before generating"
     },
     "kind": {
       "llm": "Create",
@@ -953,7 +965,15 @@
       "environment": "Environment",
       "abilities": "Abilities",
       "background": "Background",
-      "designNotes": "Design notes"
+      "designNotes": "Design notes",
+      "productName": "Product name",
+      "category": "Category",
+      "sellingPoints": "Selling points",
+      "specs": "Specs",
+      "audience": "Audience",
+      "platform": "Platform",
+      "visualStyle": "Visual plan",
+      "complianceNotes": "Compliance notes"
     }
   }
 }

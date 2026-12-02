@@ -10,12 +10,15 @@ import type {
   DataExportResult,
   DataImportResult,
   DataTidyResult,
+  IpcResult,
   LlmProbeResult,
   ModelConnectionInput,
   ModelProbeRequest,
   NotificationCapabilities,
   NotificationPrefs,
   ModelState,
+  PromptOrganizeInput,
+  PromptOrganizeResult,
   SaveImageEntry,
   SaveImagesResult,
   SystemNotificationPayload,
@@ -249,6 +252,12 @@ export function probeComfyEndpoint(endpoint: string, timeoutMs?: number): Promis
 
 export function testLlmConnection(): Promise<LlmProbeResult> {
   return callBridge((bridge) => bridge.llmTest())
+}
+
+/** 1080：保留 IpcResult 原样，供草稿卡片区分 not_configured 等降级分支 */
+export async function organizePromptDraft(input: PromptOrganizeInput): Promise<IpcResult<PromptOrganizeResult>> {
+  const bridge = requireDesktopBridge()
+  return bridge.llmPromptOrganize(input)
 }
 
 export function listModelConnections(): Promise<ModelState> {

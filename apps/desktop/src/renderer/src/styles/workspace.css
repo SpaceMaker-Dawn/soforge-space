@@ -1435,6 +1435,138 @@ body.rail-resizing {
 .ws-page .msg-forge.is-cancelled .forge-id span {
   color: var(--muted-2);
 }
+
+/* ---------- 1080 提示词整理草稿 ---------- */
+.ws-page .msg-draft.is-failed .forge-avatar {
+  color: var(--ws-danger);
+  background: rgba(239, 107, 94, 0.1);
+  box-shadow: inset 0 0 0 1px rgba(239, 107, 94, 0.3);
+}
+.ws-page .msg-draft.is-failed .forge-id span {
+  color: var(--ws-danger);
+}
+.ws-page .msg-draft.is-ready .forge-id span {
+  color: var(--cyan);
+}
+.ws-page .draft-status {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 10px;
+  padding: 12px 14px;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius-md);
+  background: rgba(var(--surface-rgb), 0.45);
+}
+.ws-page .draft-status b {
+  font-family: var(--font-mono);
+  font-size: 8px;
+  font-weight: 400;
+  letter-spacing: 0.12em;
+  color: var(--cyan);
+}
+.ws-page .draft-status p {
+  margin-top: 7px;
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--muted-2);
+}
+.ws-page .draft-dot {
+  width: 8px;
+  height: 8px;
+  margin-top: 3px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--cyan);
+  box-shadow: 0 0 8px rgba(var(--cyan-rgb), 0.6);
+  animation: draft-pulse 1.2s ease-in-out infinite;
+}
+@keyframes draft-pulse {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+.ws-page .draft-body {
+  margin-bottom: 10px;
+}
+.ws-page .draft-intent {
+  margin-bottom: 10px;
+}
+.ws-page .draft-intent dl {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-md);
+  background: rgba(var(--surface-rgb), 0.35);
+}
+.ws-page .draft-intent-row {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 10px;
+}
+.ws-page .draft-intent-row dt {
+  padding-top: 2px;
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 0.12em;
+  color: var(--muted-2);
+}
+.ws-page .draft-intent-row dd {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: var(--fg);
+  word-break: break-word;
+}
+.ws-page .draft-prompt.is-negative {
+  border-style: dashed;
+  color: var(--muted);
+}
+.ws-page .draft-label {
+  display: block;
+  margin-bottom: 7px;
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 0.12em;
+  color: var(--muted-2);
+}
+.ws-page .draft-prompt {
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-md);
+  background: rgba(var(--surface-rgb), 0.45);
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--fg);
+  white-space: pre-wrap;
+  word-break: break-word;
+  user-select: text;
+}
+.ws-page .draft-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 7px;
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 0.06em;
+  color: var(--muted-2);
+}
+.ws-page .draft-meta .draft-model {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.ws-page .msg-draft .gen-error .draft-note {
+  color: var(--muted-2);
+}
 .ws-page .shot.skeleton {
   border-color: rgba(var(--cyan-rgb), 0.18);
 }
@@ -1617,6 +1749,54 @@ body.rail-resizing {
   color: var(--cyan);
   border-color: rgba(var(--cyan-rgb), 0.25);
   background: rgba(var(--cyan-rgb), 0.05);
+}
+/* 1081：AI 上下文用量（会话累计 ÷ 模型窗口），手机电量样式 */
+.ws-page .composer-context__usage {
+  margin-left: auto;
+  max-width: none;
+  gap: 6px;
+  color: var(--muted-2);
+  font-variant-numeric: tabular-nums;
+  cursor: default;
+}
+.ws-page .composer-context__usage b {
+  font-weight: 600;
+  color: var(--muted);
+}
+.ws-page .context-battery {
+  position: relative;
+  display: inline-flex;
+  align-items: stretch;
+  width: 18px;
+  height: 10px;
+  padding: 1.5px;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  flex: none;
+}
+.ws-page .context-battery::after {
+  content: '';
+  position: absolute;
+  right: -3px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 2px;
+  height: 4px;
+  border-radius: 0 1px 1px 0;
+  background: currentColor;
+}
+.ws-page .context-battery i {
+  display: block;
+  height: 100%;
+  border-radius: 1px;
+  background: var(--green);
+  transition: width 0.16s ease, background 0.16s ease;
+}
+.ws-page .context-battery.is-warn i {
+  background: var(--gold);
+}
+.ws-page .context-battery.is-danger i {
+  background: var(--danger, #d33);
 }
 .ws-page .composer {
   position: relative;
@@ -2055,6 +2235,12 @@ html[data-theme-style='daylight'] .ui-select__dropdown.ws-select-popper {
   max-width: 220px;
   flex: none;
 }
+.ws-page .composer-send .composer-model-shell {
+  display: inline-flex;
+  flex: none;
+  min-width: 0;
+  max-width: 220px;
+}
 .ws-page .composer-send .ui-select__trigger {
   height: 33px;
   gap: 6px;
@@ -2085,7 +2271,8 @@ html[data-theme-style='daylight'] .ui-select__dropdown.ws-select-popper {
   min-width: 0;
   overflow: hidden;
 }
-.ws-page .composer-send .ui-select__value .icon {
+.ws-page .composer-send .ui-select__value .icon,
+.ws-page .composer-send .ui-select__value .model-brand-icon {
   width: 13px;
   height: 13px;
   flex: none;
@@ -2093,7 +2280,9 @@ html[data-theme-style='daylight'] .ui-select__dropdown.ws-select-popper {
   transition: color 0.16s;
 }
 .ws-page .composer-send .ui-select__trigger:hover .icon,
-.ws-page .composer-send .ui-select__trigger.is-open .icon {
+.ws-page .composer-send .ui-select__trigger:hover .model-brand-icon,
+.ws-page .composer-send .ui-select__trigger.is-open .icon,
+.ws-page .composer-send .ui-select__trigger.is-open .model-brand-icon {
   color: var(--cyan);
 }
 .ws-page .composer-send .ui-select__value b {
@@ -3025,6 +3214,9 @@ html[data-theme-style='daylight'] .ui-select__dropdown.ws-select-popper {
     min-height: 44px;
   }
   .ws-page .composer-send .ui-select {
+    max-width: 150px;
+  }
+  .ws-page .composer-send .composer-model-shell {
     max-width: 150px;
   }
   .ws-advanced-drawer .adv-sampling-grid {

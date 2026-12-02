@@ -12,8 +12,16 @@ import {
 import { UiSelect } from '@spaceforge/react-ui'
 import type { UiSelectOption, UiSelectValue } from '@spaceforge/react-ui'
 import { pickImageFiles } from '@/services/desktop'
-import { enabledSkillEntries, useCustomSkills, useSkillSettings } from '@/services/skills'
+import { useCustomSkills, useSkillSettings } from '@/services/skills'
+import {
+  currentUserId,
+  loadAgentCatalog,
+  loadAgentSettings,
+  useAgentCatalog,
+  useAgentSettings,
+} from '@/services/agents'
 import { showToast } from '@/services/toast'
+import { enabledAgentEntries } from '@desktop/shared/agents'
 import {
   ComposerAdvancedDrawer,
   type ComposerAdvancedDrawerHandle,
@@ -25,6 +33,7 @@ import {
   workspaceModes,
 } from '@/workspace/data/config'
 import { isBuiltinSkillId, MAX_EDIT_REFERENCE_IMAGES } from '@/workspace/types'
+import type { AiContextUsage } from '@/workspace/contextUsage'
 import type {
   ComfyInvocationMode,
   CustomSkillRecord,
@@ -37,6 +46,8 @@ import type {
 import { SlotHost } from '@/ui'
 import { useI18n } from '@/i18n'
 import { ensureModelsLoaded, useModels } from '@/services/models'
+import { matchModelBrand, modelDisplayName } from '@desktop/shared/model-brand'
+import { ModelBrandIcon } from '@/components/ModelBrandIcon'
 
 export interface WorkspaceComposerHandle {
   focusInput: () => void
@@ -64,9 +75,15 @@ interface WorkspaceComposerProps {
   runArchive: boolean
   invocation: ComfyInvocationMode
   environment: ComposerEnvironment | null
+  /** 1081：本会话 AI 上下文用量快照；由 WorkspaceView 组装，组件只做展示 */
+  contextUsage: AiContextUsage
   onChange: (value: string) => void
   onModeChange: (mode: WorkspaceModeId) => void
   onSubmit: (request: GenerationRequest) => void
+  /** 1082：斜杠面板选中智能体时上抛（由工作台打开运行弹窗并预选） */
+  onInvokeAgent: (presetId: string) => void
+  /** 1080：确认/取消文字指令可跳过编辑模式的参考图前置校验 */
+  isDraftCommand?: (text: string) => boolean
   onCancel: () => void
   onOpenFolder: () => void
   onRefreshBranch: () => void
@@ -95,9 +112,12 @@ export const WorkspaceComposer = forwardRef<WorkspaceComposerHandle, WorkspaceCo
       runArchive,
       invocation,
       environment,
+      contextUsage,
       onChange,
       onModeChange,
       onSubmit,
+      onInvokeAgent,
+      isDraftCommand,
       onCancel,
       onOpenFolder,
       onRefreshBranch,
@@ -137,25 +157,48 @@ export const WorkspaceComposer = forwardRef<WorkspaceComposerHandle, WorkspaceCo
     const [attachFiles, setAttachFiles] = useState<AttachedReferenceImage[]>([])
     const [shake, setShake] = useState(false)
     const [composing, setComposing] = useState(false)
-    // 1071：'/' 技能面板（value 行首斜杠推导开启；芯片点击可强制开启）
+    // 1082：'/' 智能体面板（value 行首斜杠推导开启；芯片点击可强制开启）
     const [paletteForceOpen, setPaletteForceOpen] = useState(false)
     const [paletteIndex, setPaletteIndex] = useState(0)
+    const [paletteLoading, setPaletteLoading] = useState(false)
+    const agentCatalog = useAgentCatalog()
+    const agentSettings = useAgentSettings()
 
     const paletteOpen = (value.startsWith('/') || paletteForceOpen) && !composing
     const paletteQuery = value.startsWith('/') ? value.slice(1) : ''
 
     const paletteEntries = useMemo(
       () =>
-        enabledSkillEntries().map((entry) => ({
-          id: entry.id,
-          name: entry.record?.name ?? t(`modes.${entry.id}.title`),
-          description:
-            entry.record?.description ??
-            (entry.record ? t('composer.skillChip.customFallback') : t(`modes.${entry.id}.desc`)),
-          icon: entry.record?.icon ?? workspaceModes.find((item) => item.id === entry.id)?.icon ?? 'i-image',
+        enabledAgentEntries(agentCatalog, agentSettings).map((agent) => ({
+          id: agent.presetId,
+          name: agent.name,
+          description: agent.description ?? agent.unavailableReason ?? '',
+          icon: agent.icon ?? 'i-sparkles',
+          disabled: !agent.available,
         })),
-      [customSkills, skillSettings, t],
+      [agentCatalog, agentSettings],
     )
+
+    // 面板打开时刷新目录与账号启停设置；失败静默降级为空态，不阻断普通发送。
+    useEffect(() => {
+      if (!paletteOpen) return
+      let cancelled = false
+      setPaletteLoading(true)
+      void (async () => {
+        try {
+          await loadAgentCatalog()
+          const userId = currentUserId()
+          if (userId) await loadAgentSettings(userId)
+        } catch {
+          /* 无桥/未登录/切号竞态：保留空态 */
+        } finally {
+          if (!cancelled) setPaletteLoading(false)
+        }
+      })()
+      return () => {
+        cancelled = true
+      }
+    }, [paletteOpen])
 
     const paletteFiltered = useMemo(() => {
       const query = paletteQuery.trim().toLowerCase()
@@ -183,12 +226,13 @@ export const WorkspaceComposer = forwardRef<WorkspaceComposerHandle, WorkspaceCo
       onChange(value.replace(/^\/[^\s]*\s?/, ''))
     }
 
-    function selectPaletteSkill(skillId: WorkspaceModeId) {
+    function selectPaletteAgent(presetId: string) {
+      const target = paletteEntries.find((item) => item.id === presetId)
+      if (!target || target.disabled) return
       setPaletteForceOpen(false)
-      // 移除行首 '/' 令牌（含筛选词），保留其余输入
+      // 移除行首 '/' 令牌（含筛选词），保留其余输入；不追加会话消息、不发起运行
       if (value.startsWith('/')) stripSlashToken()
-      if (skillId !== mode) onModeChange(skillId)
-      requestAnimationFrame(() => textarea.current?.focus())
+      onInvokeAgent(presetId)
     }
 
     function closePalette() {
@@ -215,6 +259,8 @@ export const WorkspaceComposer = forwardRef<WorkspaceComposerHandle, WorkspaceCo
     // 只读展示当前生效模型；换模型走设置页，不在本控件切换
     const models = useModels()
     const configuredModel = models.state.effective.model ?? ''
+    const configuredModelName = modelDisplayName(configuredModel)
+    const configuredBrand = matchModelBrand(configuredModel)
     useEffect(() => {
       void ensureModelsLoaded()
     }, [])
@@ -223,7 +269,12 @@ export const WorkspaceComposer = forwardRef<WorkspaceComposerHandle, WorkspaceCo
         ? [
             {
               value: configuredModel,
-              label: configuredModel,
+              label: (
+                <span className="model-option-label">
+                  <ModelBrandIcon brand={configuredBrand} />
+                  <span>{configuredModelName}</span>
+                </span>
+              ),
               description:
                 models.state.effective.source === 'user'
                   ? models.state.effective.connectionName ?? t('composer.model.active')
@@ -243,7 +294,7 @@ export const WorkspaceComposer = forwardRef<WorkspaceComposerHandle, WorkspaceCo
         description: t('composer.model.settingsHint'),
       })
       return options
-    }, [configuredModel, models.state.effective, t])
+    }, [configuredModel, configuredModelName, configuredBrand, models.state.effective, t])
 
     function onModelSelect(next: UiSelectValue) {
       if (next === MODEL_SETTINGS_VALUE) onOpenModelSettings()
@@ -272,15 +323,26 @@ export const WorkspaceComposer = forwardRef<WorkspaceComposerHandle, WorkspaceCo
     const placeholder = customSkill
       ? t('composer.customPlaceholder', { name: customSkill.name })
       : t(`modes.${mode}.placeholder`)
-    const modeIcon =
-      customSkill?.icon ?? workspaceModes.find((item) => item.id === mode)?.icon ?? 'i-image'
-    const modeLabel = customSkill ? customSkill.name : t(`modes.${mode}.title`)
     const progressStyle: CSSProperties = {
       width: `${Math.min(100, Math.max(0, runProgress))}%`,
     }
     const runStepLabel = runSteps > 0 ? `${String(runStep).padStart(2, '0')} / ${runSteps}` : '—'
     const runQueueLabel = `${runCount} / ${runCount}`
     const runStageLabel = `${runStage} / ${runCount}`
+    const usageTone =
+      contextUsage.percent >= 90 ? ' is-danger' : contextUsage.percent >= 65 ? ' is-warn' : ''
+    const usageFill = contextUsage.usedTokens > 0 ? Math.max(6, contextUsage.percent) : 0
+    const usageTitle = t(
+      contextUsage.estimated
+        ? 'composer.context.usageTitleEstimated'
+        : 'composer.context.usageTitle',
+      {
+        percent: contextUsage.percent,
+        used: contextUsage.usedTokens,
+        window: contextUsage.windowTokens,
+        model: modelDisplayName(contextUsage.model) || t('composer.model.unsetShort'),
+      },
+    )
 
     function autoGrow() {
       const area = textarea.current
@@ -444,7 +506,7 @@ export const WorkspaceComposer = forwardRef<WorkspaceComposerHandle, WorkspaceCo
         textarea.current?.focus()
         return
       }
-      if (isEdit && attachFiles.length === 0) {
+      if (isEdit && attachFiles.length === 0 && !isDraftCommand?.(text)) {
         shakeComposer()
         showToast(t('composer.toasts.needReference'))
         void openFilePicker()
@@ -473,7 +535,7 @@ export const WorkspaceComposer = forwardRef<WorkspaceComposerHandle, WorkspaceCo
       })
     }
 
-    /** 1071：面板开启时拦截 Enter/方向键/Esc，语义让位给技能选择 */
+    /** 1071/1082：面板开启时拦截 Enter/方向键/Esc，语义让位给智能体选择 */
     function onTextareaKeydown(event: KeyboardEvent<HTMLTextAreaElement>) {
       if (paletteOpen && event.key === 'Escape') {
         event.preventDefault()
@@ -494,7 +556,7 @@ export const WorkspaceComposer = forwardRef<WorkspaceComposerHandle, WorkspaceCo
         if (event.key === 'Enter' && !event.shiftKey && !composing) {
           event.preventDefault()
           const target = paletteFiltered[paletteIndex]
-          if (target) selectPaletteSkill(target.id)
+          if (target) selectPaletteAgent(target.id)
           return
         }
       }
@@ -558,7 +620,7 @@ export const WorkspaceComposer = forwardRef<WorkspaceComposerHandle, WorkspaceCo
             </div>
           )}
 
-          {/* 1071：技能芯片（当前技能常驻入口；点击重开面板，× 恢复默认） */}
+          {/* 1082：智能体入口芯片（点击开面板；非默认技能保留恢复默认生成） */}
           <div className="composer-skill-row">
             <button
               type="button"
@@ -571,19 +633,19 @@ export const WorkspaceComposer = forwardRef<WorkspaceComposerHandle, WorkspaceCo
                   requestAnimationFrame(() => textarea.current?.focus())
                 }
               }}
-              title={t('composer.skillChip.openTitle')}
+              title={t('composer.agentChip.openTitle')}
             >
               <svg className="icon" aria-hidden="true">
-                <use href={`#${modeIcon}`} />
+                <use href="#i-sparkles" />
               </svg>
-              <b>{modeLabel}</b>
+              <b>{t('composer.agentChip.label')}</b>
             </button>
             {mode !== 't2i' && (
               <button
                 type="button"
                 className="composer-skill-clear"
-                aria-label={t('composer.skillChip.clearAria')}
-                title={t('composer.skillChip.clearAria')}
+                aria-label={t('composer.agentChip.resetMode')}
+                title={t('composer.agentChip.resetMode')}
                 onClick={() => {
                   setPaletteForceOpen(false)
                   onModeChange('t2i')
@@ -599,29 +661,39 @@ export const WorkspaceComposer = forwardRef<WorkspaceComposerHandle, WorkspaceCo
           {paletteOpen && (
             <div className="composer-skill-menu" role="listbox" aria-label={t('composer.palette.title')}>
               <div className="composer-skill-menu-title">{t('composer.palette.title')}</div>
-              <ul>
-                {paletteFiltered.map((item, index) => (
-                  <li key={item.id}>
-                    <button
-                      type="button"
-                      role="option"
-                      aria-selected={index === paletteIndex}
-                      className={`composer-skill-item${index === paletteIndex ? ' is-active' : ''}`}
-                      onMouseEnter={() => setPaletteIndex(index)}
-                      onClick={() => selectPaletteSkill(item.id)}
-                    >
-                      <svg className="icon" aria-hidden="true">
-                        <use href={`#${item.icon}`} />
-                      </svg>
-                      <b>/{item.id}</b>
-                      <small>{item.description}</small>
-                    </button>
-                  </li>
-                ))}
-                {paletteFiltered.length === 0 && (
-                  <li className="composer-skill-empty">{t('composer.palette.empty')}</li>
-                )}
-              </ul>
+              {paletteLoading && paletteEntries.length === 0 ? (
+                <div className="composer-skill-empty">{t('composer.palette.loading')}</div>
+              ) : (
+                <ul>
+                  {paletteFiltered.map((item, index) => (
+                    <li key={item.id}>
+                      <button
+                        type="button"
+                        role="option"
+                        aria-selected={index === paletteIndex}
+                        aria-disabled={item.disabled || undefined}
+                        disabled={item.disabled}
+                        className={`composer-skill-item${index === paletteIndex ? ' is-active' : ''}`}
+                        onMouseEnter={() => setPaletteIndex(index)}
+                        onClick={() => selectPaletteAgent(item.id)}
+                      >
+                        <svg className="icon" aria-hidden="true">
+                          <use href={`#${item.icon}`} />
+                        </svg>
+                        <b>{item.name}</b>
+                        <small>{item.description}</small>
+                      </button>
+                    </li>
+                  ))}
+                  {paletteFiltered.length === 0 && (
+                    <li className="composer-skill-empty">
+                      {paletteEntries.length === 0
+                        ? t('composer.palette.noAgents')
+                        : t('composer.palette.empty')}
+                    </li>
+                  )}
+                </ul>
+              )}
               <div className="composer-skill-menu-hint">
                 <svg className="icon" aria-hidden="true">
                   <use href="#i-info" />
@@ -782,22 +854,25 @@ export const WorkspaceComposer = forwardRef<WorkspaceComposerHandle, WorkspaceCo
                   stop: () => onCancel(),
                 }}
               />
-              <UiSelect
-                className="composer-model-select"
-                size="small"
-                value={configuredModel || MODEL_UNSET_VALUE}
-                options={modelSelectOptions}
-                onValueChange={onModelSelect}
-                aria-label={t('composer.model.label')}
-                renderValue={() => (
-                  <>
-                    <svg className="icon" aria-hidden="true">
-                      <use href="#i-cpu" />
-                    </svg>
-                    <b>{configuredModel || t('composer.model.unsetShort')}</b>
-                  </>
-                )}
-              />
+              <span
+                className="composer-model-shell"
+                title={configuredModel || undefined}
+              >
+                <UiSelect
+                  className="composer-model-select"
+                  size="small"
+                  value={configuredModel || MODEL_UNSET_VALUE}
+                  options={modelSelectOptions}
+                  onValueChange={onModelSelect}
+                  aria-label={t('composer.model.label')}
+                  renderValue={() => (
+                    <>
+                      <ModelBrandIcon brand={configuredBrand} />
+                      <b>{configuredModelName || t('composer.model.unsetShort')}</b>
+                    </>
+                  )}
+                />
+              </span>
               {running ? (
                 <button
                   className="send-btn is-stop"
@@ -871,6 +946,16 @@ export const WorkspaceComposer = forwardRef<WorkspaceComposerHandle, WorkspaceCo
               <span>{environment.branch}</span>
             </button>
           ) : null}
+          <span
+            className="composer-context__item composer-context__usage"
+            title={usageTitle}
+            aria-label={usageTitle}
+          >
+            <span className={`context-battery${usageTone}`} aria-hidden="true">
+              <i style={{ width: `${usageFill}%` }}></i>
+            </span>
+            <b>{contextUsage.percent}%</b>
+          </span>
         </div>
       </div>
     )

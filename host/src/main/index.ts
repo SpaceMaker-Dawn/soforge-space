@@ -21,6 +21,7 @@ import { registerAppIpc } from './bindings/ipc/app-ipc'
 import { registerWindowIpc } from './bindings/ipc/window-ipc'
 import { registerAuthIpc } from './bindings/ipc/auth-ipc'
 import { registerHarnessIpc } from './bindings/ipc/harness-ipc'
+import { registerPromptIpc } from './bindings/ipc/prompt-ipc'
 import { registerModelsIpc } from './bindings/ipc/models-ipc'
 import { registerComfyIpc } from './bindings/ipc/comfy-ipc'
 import { registerEngineIpc } from './bindings/ipc/engine-ipc'
@@ -342,7 +343,8 @@ if (!singleInstance) {
 
   app.whenReady().then(() => {
     const appConfig = ensureAppConfig().config
-    app.setAppUserModelId('cn.krado.spaceforge.forge')
+    // 开发实例使用独立 AUMID，避免被历史/遗留的快捷方式劫持任务栏图标与身份
+    app.setAppUserModelId(app.isPackaged ? 'cn.krado.spaceforge.forge' : 'cn.krado.spaceforge.forge.dev')
     setAppLocale(systemLocale(app.getLocale()))
     Menu.setApplicationMenu(null)
     session.defaultSession.setPermissionRequestHandler((_webContents, _permission, callback) => callback(false))
@@ -409,6 +411,7 @@ if (!singleInstance) {
       registerWindowIpc,
       registerAuthIpc,
       registerHarnessIpc,
+      registerPromptIpc,
       registerModelsIpc,
       registerComfyIpc,
       registerEngineIpc,

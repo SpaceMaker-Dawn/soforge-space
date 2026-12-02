@@ -895,7 +895,11 @@
     "action": {
       "run": "發起執行",
       "cancel": "取消執行",
-      "close": "關閉"
+      "confirm": "確認繼續",
+      "reject": "終止執行",
+      "resume": "從失敗步驟續跑",
+      "close": "關閉",
+      "enqueue": "加入佇列"
     },
     "mode": {
       "extract": "從章節擷取",
@@ -914,6 +918,14 @@
     },
     "progress": {
       "title": "執行進度"
+    },
+    "queue": {
+      "position": "排隊中（第 {position} 位）",
+      "enqueued": "已加入佇列（第 {position} 位）",
+      "pending": "佇列中還有 {count} 個執行"
+    },
+    "gate": {
+      "hint": "等待確認：檢查設定與提示詞後繼續出圖"
     },
     "kind": {
       "llm": "創作",
@@ -953,7 +965,15 @@
       "environment": "環境",
       "abilities": "能力",
       "background": "背景",
-      "designNotes": "設定備註"
+      "designNotes": "設定備註",
+      "productName": "商品名稱",
+      "category": "類目",
+      "sellingPoints": "核心賣點",
+      "specs": "規格參數",
+      "audience": "目標人群",
+      "platform": "投放平台",
+      "visualStyle": "視覺方案",
+      "complianceNotes": "合規提示"
     }
   }
 }

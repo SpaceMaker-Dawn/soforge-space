@@ -12,6 +12,12 @@ import {
   MODEL_PROVIDER_PRESETS,
   matchModelPreset,
 } from '@desktop/shared/model-presets'
+import {
+  matchModelBrand,
+  modelDisplayName,
+  presetBrand,
+} from '@desktop/shared/model-brand'
+import { ModelBrandIcon } from '@/components/ModelBrandIcon'
 import { useI18n } from '@/i18n'
 import { showToast } from '@/services/toast'
 import {
@@ -90,12 +96,22 @@ export function SettingsModelPanel({ style }: SettingsModelPanelProps) {
     () => [
       ...MODEL_PROVIDER_PRESETS.map((preset) => ({
         value: preset.id,
-        label: preset.label,
+        label: (
+          <span className="model-option-label">
+            <ModelBrandIcon brand={presetBrand(preset.id)} />
+            <span>{preset.label}</span>
+          </span>
+        ),
         description: preset.baseUrl,
       })),
       {
         value: CUSTOM_PROVIDER_ID,
-        label: t('settings.model.providerCustom'),
+        label: (
+          <span className="model-option-label">
+            <ModelBrandIcon brand="generic" />
+            <span>{t('settings.model.providerCustom')}</span>
+          </span>
+        ),
         description: t('settings.model.providerCustomHint'),
       },
     ],
@@ -261,7 +277,14 @@ export function SettingsModelPanel({ style }: SettingsModelPanelProps) {
           <div className="settings-row">
             <div className="settings-row-copy">
               <b>
-                {effective.model || t('settings.model.unset')}{' '}
+                {effective.model ? (
+                  <span className="model-inline">
+                    <ModelBrandIcon brand={matchModelBrand(effective.model)} />
+                    {modelDisplayName(effective.model)}
+                  </span>
+                ) : (
+                  t('settings.model.unset')
+                )}{' '}
                 <span
                   className={`settings-badge ${effective.source === 'none' ? 'is-muted' : 'is-accent'}`}
                 >
@@ -295,7 +318,7 @@ export function SettingsModelPanel({ style }: SettingsModelPanelProps) {
                 <small>
                   {effectiveProbe.error
                     ? `${effectiveProbe.error.code} · ${effectiveProbe.error.message}`
-                    : `${effectiveProbe.model ?? '—'} · ${effectiveProbe.sample ?? ''}`}
+                    : `${modelDisplayName(effectiveProbe.model) || '—'} · ${effectiveProbe.sample ?? ''}`}
                 </small>
               </div>
               <span className={`settings-badge ${effectiveProbe.ok ? 'is-accent' : 'is-muted'}`}>
@@ -357,7 +380,12 @@ export function SettingsModelPanel({ style }: SettingsModelPanelProps) {
               <div key={connection.id} className="settings-row">
                 <div className="settings-row-copy">
                   <b>
-                    {connection.name}{' '}
+                    <span className="model-inline">
+                      <ModelBrandIcon
+                        brand={matchModelBrand(connection.model, connection.baseUrl)}
+                      />
+                      <span title={connection.model}>{connection.name}</span>
+                    </span>{' '}
                     {active && (
                       <span className="settings-badge is-accent">{t('settings.model.active')}</span>
                     )}

@@ -895,7 +895,11 @@
     "action": {
       "run": "実行",
       "cancel": "実行をキャンセル",
-      "close": "閉じる"
+      "confirm": "確認して続行",
+      "reject": "実行を中止",
+      "resume": "失敗ステップから再開",
+      "close": "閉じる",
+      "enqueue": "キューに追加"
     },
     "mode": {
       "extract": "章から抽出",
@@ -914,6 +918,14 @@
     },
     "progress": {
       "title": "実行状況"
+    },
+    "queue": {
+      "position": "待機中（{position} 番目）",
+      "enqueued": "キューに追加しました（{position} 番目）",
+      "pending": "キューに {count} 件待機中"
+    },
+    "gate": {
+      "hint": "確認待ち：設定とプロンプトを確認してから生成します"
     },
     "kind": {
       "llm": "創作",
@@ -953,7 +965,15 @@
       "environment": "環境",
       "abilities": "能力",
       "background": "背景",
-      "designNotes": "設定メモ"
+      "designNotes": "設定メモ",
+      "productName": "商品名",
+      "category": "カテゴリ",
+      "sellingPoints": "セールスポイント",
+      "specs": "仕様",
+      "audience": "ターゲット",
+      "platform": "掲載先",
+      "visualStyle": "ビジュアル案",
+      "complianceNotes": "順守事項"
     }
   }
 }

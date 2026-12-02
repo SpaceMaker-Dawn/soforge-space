@@ -5,6 +5,7 @@ import { useI18n } from '@/i18n'
 import { showSystemNotification } from '@/services/desktop'
 import { comfyViewUrl } from '@/workspace/data/comfyClient'
 import { resolvePromptPresets } from '@desktop/shared/workspace'
+import { pickInitialAgentId } from '@desktop/shared/agents'
 import { loadPromptPresets, usePromptPresets } from '@/services/prompt-presets'
 import type { AgentPresetDescriptor, AgentRunRecordSummary, AgentRunSnapshot } from '@desktop/shared/ipc'
 
@@ -20,11 +21,14 @@ import {
   applyAgentStep,
   bindAgentStepEvents,
   cancelAgentRun,
+  confirmAgentRun,
   currentUserId,
   loadAgentCatalog,
   loadAgentHistory,
   loadAgentSettings,
+  promoteQueuedRun,
   refreshAgentRun,
+  resumeAgentRun,
   setAgentEnabled as _setAgentEnabled,
   startAgentRun,
   useAgentRunState,
@@ -35,6 +39,8 @@ void _setAgentEnabled
 interface AgentRunModalProps {
   open: boolean
   onClose: () => void
+  /** 1082：从斜杠面板选中打开时的预选智能体；缺省/不在目录时回落首个 */
+  initialAgentId?: string | null
 }
 
 type Mode = 'extract' | 'create'
@@ -43,8 +49,17 @@ function isTerminal(status: string): boolean {
   return status === 'succeeded' || status === 'partial' || status === 'failed' || status === 'cancelled'
 }
 
-function stepImages(snapshot: AgentRunSnapshot): AgentStepImage[] {
-  const images: AgentStepImage[] = []
+/** 等待确认时的文案：取 gate 步骤自带的 confirmText，缺失则回落词条 */
+function gateHintOf(snapshot: AgentRunSnapshot): string | null {
+  for (const step of snapshot.steps) {
+    if (step.kind !== 'gate') continue
+    const text = (step.output as { confirmText?: unknown } | undefined)?.confirmText
+    if (typeof text === 'string' && text.trim()) return text
+  }
+  return null
+}
+
+function stepImages(snapshot: AgentRunSnapshot): AgentStepImage[] {  const images: AgentStepImage[] = []
   for (const step of snapshot.steps) {
     const list = (step.output as { images?: AgentStepImage[] } | undefined)?.images
     if (Array.isArray(list)) images.push(...list)
@@ -53,7 +68,7 @@ function stepImages(snapshot: AgentRunSnapshot): AgentStepImage[] {
 }
 
 /** 1070/1078：会话内智能体运行弹窗（多智能体：选择器按 agents.list 目录，历史按所选智能体重载）。 */
-export function AgentRunModal({ open, onClose }: AgentRunModalProps) {
+export function AgentRunModal({ open, onClose, initialAgentId }: AgentRunModalProps) {
   const { t } = useI18n()
   const runState = useAgentRunState()
   const promptPresets = usePromptPresets()
@@ -65,12 +80,15 @@ export function AgentRunModal({ open, onClose }: AgentRunModalProps) {
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [viewingHistory, setViewingHistory] = useState<AgentRunRecordSummary | null>(null)
+  /** 2026-12-02：本次提交进入队列时的提示（含位次） */
+  const [queueNotice, setQueueNotice] = useState('')
   const pollRef = useRef<number | null>(null)
   const noticedAttentionRunRef = useRef('')
   const agentIdRef = useRef('')
   const historyRequestRef = useRef(0)
 
   const active = runState.active
+  const queuedRuns = runState.queue
 
   useEffect(() => {
     const off = bindAgentStepEvents((agentRunId, step) => applyAgentStep(agentRunId, step))
@@ -92,7 +110,7 @@ export function AgentRunModal({ open, onClose }: AgentRunModalProps) {
     }).catch(() => undefined)
   }, [active?.agentRunId, active?.status])
 
-  // 打开弹窗：先加载智能体目录与启停设置，再按首个智能体载入历史（选择器默认首个）。
+  // 打开弹窗：先加载智能体目录与启停设置，再按预选（或首个）智能体载入历史。
   useEffect(() => {
     if (!open) return
     let cancelled = false
@@ -104,13 +122,13 @@ export function AgentRunModal({ open, onClose }: AgentRunModalProps) {
         const list = await loadAgentCatalog()
         if (cancelled) return
         setAgents(list)
-        const firstAgentId = list[0]?.presetId ?? ''
-        agentIdRef.current = firstAgentId
-        setAgentId(firstAgentId)
+        const selectedAgentId = pickInitialAgentId(list, initialAgentId)
+        agentIdRef.current = selectedAgentId
+        setAgentId(selectedAgentId)
         const userId = currentUserId()
         await loadAgentSettings(userId)
         if (cancelled) return
-        await reloadAgentHistory(firstAgentId, (cause) => {
+        await reloadAgentHistory(selectedAgentId, (cause) => {
           if (!cancelled) setError(cause instanceof Error ? cause.message : '智能体历史加载失败')
         })
       } catch (cause) {
@@ -120,7 +138,7 @@ export function AgentRunModal({ open, onClose }: AgentRunModalProps) {
     return () => {
       cancelled = true
     }
-  }, [open])
+  }, [open, initialAgentId])
 
   // 历史按所选智能体重载；快速切换时晚到的旧响应以最后一次选择为准再收敛一次，避免串历史。
   async function reloadAgentHistory(nextAgentId: string, onError: (cause: unknown) => void): Promise<void> {
@@ -159,7 +177,10 @@ export function AgentRunModal({ open, onClose }: AgentRunModalProps) {
         if (isTerminal(snapshot.status)) {
           if (pollRef.current) window.clearInterval(pollRef.current)
           // 按当前所选智能体重载历史；运行期选择器禁用，正常情况与 snapshot.presetId 一致。
-          void loadAgentHistory(currentUserId(), agentIdRef.current || snapshot.presetId)
+          void loadAgentHistory(currentUserId(), agentIdRef.current || snapshot.presetId).then(() => {
+            // 队列推进：当前运行结束后把第一个排队运行接上来
+            void promoteQueuedRun()
+          })
         }
       }).catch(() => undefined)
     }, 1200)
@@ -204,7 +225,7 @@ export function AgentRunModal({ open, onClose }: AgentRunModalProps) {
       return
     }
     if (mode === 'extract' && !chapterText.trim()) {
-      setError(t('agents.error.needChapter'))
+      setError(agent.inputHints?.extractEmptyError ?? t('agents.error.needChapter'))
       return
     }
     if (mode === 'create' && !instruction.trim() && !chapterText.trim()) {
@@ -223,11 +244,16 @@ export function AgentRunModal({ open, onClose }: AgentRunModalProps) {
             promptPresetIds: resolvedPromptPresets.presetIds,
           }
         : {}
-      await startAgentRun(agent.presetId, {
+      const snapshot = await startAgentRun(agent.presetId, {
         mode,
         ...(mode === 'extract' ? { chapterText } : { instruction: instruction || chapterText, ...(chapterText ? { chapterText } : {}) }),
         ...presetInput,
       })
+      setQueueNotice(
+        snapshot.status === 'queued' && snapshot.queuePosition
+          ? t('agents.queue.enqueued', { position: snapshot.queuePosition })
+          : '',
+      )
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : '运行发起失败')
     } finally {
@@ -244,6 +270,28 @@ export function AgentRunModal({ open, onClose }: AgentRunModalProps) {
     }
   }
 
+  /** 人工确认门：approve 继续出图，reject 终止运行 */
+  async function decide(decision: 'approve' | 'reject') {
+    if (!active) return
+    try {
+      setError('')
+      await confirmAgentRun(active.agentRunId, decision)
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : '确认失败')
+    }
+  }
+
+  /** 失败/中断后续跑：已完成步骤复用，从第一个未成功步骤继续 */
+  async function resume() {
+    if (!active) return
+    try {
+      setError('')
+      await resumeAgentRun(active.agentRunId)
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : '续跑失败')
+    }
+  }
+
   return (
     <UiModal
       open={open}
@@ -255,17 +303,33 @@ export function AgentRunModal({ open, onClose }: AgentRunModalProps) {
       size="large"
       footer={
         <>
-          {running ? (
+          {active?.status === 'awaiting-confirmation' ? (
+            <>
+              <UiButton variant="secondary" size="small" onClick={() => void decide('reject')}>
+                {t('agents.action.reject')}
+              </UiButton>
+              <UiButton size="small" onClick={() => void decide('approve')}>
+                {t('agents.action.confirm')}
+              </UiButton>
+            </>
+          ) : running ? (
             <UiButton variant="secondary" size="small" onClick={() => void cancel()}>
               {t('agents.action.cancel')}
             </UiButton>
           ) : (
-            <UiButton variant="secondary" size="small" onClick={onClose}>
-              {t('agents.action.close')}
-            </UiButton>
+            <>
+              {active && (active.status === 'failed' || active.status === 'interrupted') && (
+                <UiButton variant="secondary" size="small" disabled={submitting} onClick={() => void resume()}>
+                  {t('agents.action.resume')}
+                </UiButton>
+              )}
+              <UiButton variant="secondary" size="small" onClick={onClose}>
+                {t('agents.action.close')}
+              </UiButton>
+            </>
           )}
-          <UiButton size="small" disabled={running || submitting || !agent} loading={submitting} onClick={() => void submit()}>
-            {t('agents.action.run')}
+          <UiButton size="small" disabled={submitting || !agent} loading={submitting} onClick={() => void submit()}>
+            {running ? t('agents.action.enqueue') : t('agents.action.run')}
           </UiButton>
         </>
       }
@@ -289,7 +353,7 @@ export function AgentRunModal({ open, onClose }: AgentRunModalProps) {
               className={`agent-run-mode${mode === 'extract' ? ' is-active' : ''}`}
               onClick={() => setMode('extract')}
             >
-              {t('agents.mode.extract')}
+              {agent?.inputHints?.extractLabel ?? t('agents.mode.extract')}
             </button>
             <button
               type="button"
@@ -298,21 +362,21 @@ export function AgentRunModal({ open, onClose }: AgentRunModalProps) {
               className={`agent-run-mode${mode === 'create' ? ' is-active' : ''}`}
               onClick={() => setMode('create')}
             >
-              {t('agents.mode.create')}
+              {agent?.inputHints?.createLabel ?? t('agents.mode.create')}
             </button>
           </div>
           <textarea
             className="agent-run-input"
             rows={6}
             value={chapterText}
-            placeholder={t('agents.input.chapterPlaceholder')}
+            placeholder={agent?.inputHints?.extractPlaceholder ?? t('agents.input.chapterPlaceholder')}
             onChange={(event) => setChapterText(event.target.value)}
           />
           {mode === 'create' && (
             <input
               className="agent-run-input"
               value={instruction}
-              placeholder={t('agents.input.instructionPlaceholder')}
+              placeholder={agent?.inputHints?.instructionPlaceholder ?? t('agents.input.instructionPlaceholder')}
               onChange={(event) => setInstruction(event.target.value)}
             />
           )}
@@ -326,6 +390,11 @@ export function AgentRunModal({ open, onClose }: AgentRunModalProps) {
               </div>
             </div>
           )}
+          {queueNotice && (
+            <p className="agent-run-queue-notice" role="status">
+              {queueNotice}
+            </p>
+          )}
           {error && (
             <p className="agent-run-error" role="alert">
               {error}
@@ -337,18 +406,39 @@ export function AgentRunModal({ open, onClose }: AgentRunModalProps) {
           <div className="agent-run-progress">
             <div className="agent-run-progress-head">
               <span>{t('agents.progress.title')}</span>
+              {active.status === 'queued' && active.queuePosition ? (
+                <em className="agent-run-queue-position">
+                  {t('agents.queue.position', { position: active.queuePosition })}
+                </em>
+              ) : null}
+              {queuedRuns.length > 0 ? (
+                <em className="agent-run-queue-position">{t('agents.queue.pending', { count: queuedRuns.length })}</em>
+              ) : null}
               <b className={`agent-run-status is-${active.status}`}>{t(`agents.status.${active.status}`)}</b>
             </div>
+            {active.status === 'awaiting-confirmation' && (
+              <p className="agent-run-gate" role="status">
+                {gateHintOf(active) ?? t('agents.gate.hint')}
+              </p>
+            )}
             <ol className="agent-run-steps">
               {active.steps.map((step) => (
                 <li key={step.stepId} className={`agent-run-step is-${step.status}`}>
                   <span className="agent-run-step-kind">{t(`agents.kind.${step.kind}`)}</span>
                   <span className="agent-run-step-title">{step.title}</span>
                   <span className="agent-run-step-state">{t(`agents.status.${step.status}`)}</span>
+                  {typeof step.durationMs === 'number' && step.durationMs > 0 && (
+                    <span className="agent-run-step-duration">{(step.durationMs / 1000).toFixed(1)}s</span>
+                  )}
                   {step.error && <small className="agent-run-step-error">{step.error.message}</small>}
                 </li>
               ))}
             </ol>
+            {active.error && !running && (
+              <p className="agent-run-error" role="alert">
+                {active.error.message}
+              </p>
+            )}
           </div>
         )}
 

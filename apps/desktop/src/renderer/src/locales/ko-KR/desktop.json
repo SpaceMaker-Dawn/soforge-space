@@ -895,7 +895,11 @@
     "action": {
       "run": "실행",
       "cancel": "실행 취소",
-      "close": "닫기"
+      "confirm": "확인 후 계속",
+      "reject": "실행 중지",
+      "resume": "실패 단계부터 재개",
+      "close": "닫기",
+      "enqueue": "대기열에 추가"
     },
     "mode": {
       "extract": "챕터에서 추출",
@@ -914,6 +918,14 @@
     },
     "progress": {
       "title": "실행 진행"
+    },
+    "queue": {
+      "position": "대기 중 ({position}번째)",
+      "enqueued": "대기열에 추가됨 ({position}번째)",
+      "pending": "대기열에 {count}개 실행 대기 중"
+    },
+    "gate": {
+      "hint": "확인 대기: 설정과 프롬프트를 확인한 후 생성합니다"
     },
     "kind": {
       "llm": "창작",
@@ -953,7 +965,15 @@
       "environment": "환경",
       "abilities": "능력",
       "background": "배경",
-      "designNotes": "설정 메모"
+      "designNotes": "설정 메모",
+      "productName": "상품명",
+      "category": "카테고리",
+      "sellingPoints": "핵심 판매점",
+      "specs": "사양",
+      "audience": "타깃",
+      "platform": "게시 플랫폼",
+      "visualStyle": "비주얼 안",
+      "complianceNotes": "준수 사항"
     }
   }
 }

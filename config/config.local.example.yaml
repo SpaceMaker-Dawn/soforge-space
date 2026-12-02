@@ -5,9 +5,13 @@
 schema: 1
 
 backend:
-  # 开发机后端：本机 business 服务
-  apiBase: http://127.0.0.1:8080/api/v1
-  # siteUrl: https://spaceforge.krado.cn
+  # 默认与基线一致：开发态登录、工作台许可与同步统一走生产环境，
+  # 持有有效会员的账号可直接使用工作台。宿主未注入配置时渲染层才回落同源代理。
+  apiBase: https://api.krado.cn/api/v1
+  # 媒体基址：与 apiBase 同域；留空会让 /files/... 落到渲染层 dev 同源。
+  mediaBase: https://api.krado.cn
+  # 改为本机 business 调试（此时许可与同步也一并切到本地，需要有本地会员数据）：
+  # apiBase: http://127.0.0.1:8080/api/v1
   # mediaBase: ''
 
 # 模型网关三元组：本机开发用
@@ -22,7 +26,8 @@ comfy:
 
 dev:
   proxy:
-    # 开发三站上游（scripts/dev-proxy.mjs 消费；VITE_DEV_* 环境变量仍最优先）
+    # 仅浏览器直跑（无宿主注入、渲染层回落 /api/v1 同源）时由 Vite 代理分流；
+    # Electron 开发态命中注入的 apiBase 后这三项不参与请求。
     account: http://localhost:8081
     oauth2: http://localhost:8082
     business: http://localhost:8080

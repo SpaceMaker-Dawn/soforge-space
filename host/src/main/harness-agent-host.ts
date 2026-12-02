@@ -1,13 +1,14 @@
 import { BrowserWindow } from 'electron'
 import type { HarnessContext, HarnessPluginTable } from '@spaceforge/harness-core'
 import { AgentExecutor, AgentRegistry, type AgentGateway, type AgentPreset } from '@spaceforge/harness-agent'
-import { ipCharacterPreset } from '@spaceforge/harness-agent-ip-character'
-import {
-  monsterPreset,
-  scenePreset,
-  vehiclePreset,
-  weaponPreset,
-} from '@spaceforge/harness-agent-visual'
+import { characterPreset } from '@spaceforge/harness-agent-character'
+import { ecommercePreset } from '@spaceforge/harness-agent-ecommerce'
+import { foodPreset } from '@spaceforge/harness-agent-food'
+import { furniturePreset } from '@spaceforge/harness-agent-furniture'
+import { monsterPreset } from '@spaceforge/harness-agent-monster'
+import { scenePreset } from '@spaceforge/harness-agent-scene'
+import { vehiclePreset } from '@spaceforge/harness-agent-vehicle'
+import { weaponPreset } from '@spaceforge/harness-agent-weapon'
 import { AgentError } from '@spaceforge/harness-agent'
 import { IPC } from '@spaceforge/harness-protocol'
 import type { HarnessAuditEntry, HarnessRuntime } from '@spaceforge/harness-runtime'
@@ -212,7 +213,8 @@ function createAgentGateway(
 }
 
 function isActiveStatus(status: string): boolean {
-  return status === 'queued' || status === 'running'
+  // 等待人工确认仍属在途：不能提前判为 settled（否则步骤快照缓冲与通知都会提前结束）
+  return status === 'queued' || status === 'running' || status === 'awaiting-confirmation'
 }
 
 /** 预设来源包装：把常量预设暴露给注册表 */
@@ -222,11 +224,17 @@ function presetSource(presets: readonly AgentPreset[]): { list(): AgentPreset[] 
 
 /** 1078：内置智能体预设与插件 id 的编译期映射（一个智能体一个预设贡献插件）。 */
 const AGENT_PRESET_PLUGINS = [
-  ['agent-ip-character', ipCharacterPreset],
+  ['agent-character', characterPreset],
   ['agent-scene', scenePreset],
   ['agent-monster', monsterPreset],
   ['agent-weapon', weaponPreset],
   ['agent-vehicle', vehiclePreset],
+  // 1084：电商智能体（平台档案 × 类目范式，与视觉创作骨架不同）
+  ['agent-ecommerce', ecommercePreset],
+  // 1085：食品智能体（形态范式 × 风味区 × 点餐渠道，面向点餐系统配图）
+  ['agent-food', foodPreset],
+  // 1086：家具智能体（形态 × 空间 × 风格 × 材质 × 渠道，面向家具商品系统配图）
+  ['agent-furniture', furniturePreset],
 ] as const
 
 export function createAgentHostPlugins(deps: AgentHostDeps): HarnessPluginTable {

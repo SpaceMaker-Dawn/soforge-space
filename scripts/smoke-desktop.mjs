@@ -94,7 +94,7 @@ if (!log.includes('[smoke] bridge present')) failures.push('preload 桥接未注
 if (log.includes('[smoke] window did-fail-load')) failures.push('窗口加载失败')
 if (log.includes('[smoke] render-process-gone')) failures.push('渲染进程退出')
 if (log.includes('[console.error]')) failures.push('主进程出现 console.error')
-if (!log.includes('"active":22')) failures.push('内核活跃插件数不是 22（desktop 21 插件 + dev-hmr）')
+if (!log.includes('"active":25')) failures.push('内核活跃插件数不是 25（desktop 24 插件 + dev-hmr）')
 for (const service of ['store', 'auth', 'audit', 'confirm', 'skills', 'harness', 'tools', 'llm', 'comfy', 'engine', 'mcp', 'agents']) {
   if (!log.includes(`"${service}":true`)) failures.push(`服务 ${service} 不可用`)
 }

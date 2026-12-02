@@ -18,10 +18,13 @@ import { desktopBridge } from '@/runtime/adapters/electron/bridge'
  */
 
 export const agentSettingsStore = createStore<Record<string, boolean>>({})
+export const agentCatalogStore = createStore<AgentPresetDescriptor[]>([])
 export const agentRunStore = createStore<{
   active: AgentRunSnapshot | null
   history: AgentRunRecordSummary[]
-}>({ active: null, history: [] })
+  /** 2026-12-02：排队中的运行（同账号串行执行，前一个结束后自动推进） */
+  queue: AgentRunSnapshot[]
+}>({ active: null, history: [], queue: [] })
 
 /** 每次账号归属变化递增；异步响应必须同时匹配代次与账号。 */
 let agentGeneration = 0
@@ -44,7 +47,8 @@ function assertCurrent(scope: ReturnType<typeof accountScope>): void {
 authService.onSessionChange(() => {
   agentGeneration += 1
   agentSettingsStore.set({})
-  agentRunStore.set({ active: null, history: [] })
+  agentCatalogStore.set([])
+  agentRunStore.set({ active: null, history: [], queue: [] })
 })
 
 export class AgentRequestError extends Error {
@@ -68,6 +72,11 @@ export function useAgentSettings(): Record<string, boolean> {
   return useStore(agentSettingsStore)
 }
 
+/** 1082：斜杠面板与运行弹窗共享的智能体目录 */
+export function useAgentCatalog(): AgentPresetDescriptor[] {
+  return useStore(agentCatalogStore)
+}
+
 export function useAgentRunState() {
   return useStore(agentRunStore)
 }
@@ -87,11 +96,16 @@ export function unwrap<T>(result: {
 
 export async function loadAgentCatalog(): Promise<AgentPresetDescriptor[]> {
   const b = bridge()
-  if (!b) return []
+  if (!b) {
+    agentCatalogStore.set([])
+    return []
+  }
   const scope = accountScope()
   const result = unwrap<AgentListResult>(await b.agentsList())
   assertCurrent(scope)
-  return [...result.agents]
+  const agents = [...result.agents]
+  agentCatalogStore.set(agents)
+  return agents
 }
 
 export async function loadAgentSettings(userId: string): Promise<void> {
@@ -127,7 +141,13 @@ export async function startAgentRun(agentId: string, input: AgentRunInput): Prom
     }),
   )
   assertCurrent(scope)
-  agentRunStore.set({ ...agentRunStore.get(), active: snapshot })
+  const state = agentRunStore.get()
+  // 已有在途运行时，新提交进入队列；否则直接成为当前运行
+  if (snapshot.status === 'queued' && state.active) {
+    agentRunStore.set({ ...state, queue: [...state.queue, snapshot] })
+  } else {
+    agentRunStore.set({ ...state, active: snapshot })
+  }
   return snapshot
 }
 
@@ -147,11 +167,53 @@ export async function cancelAgentRun(agentRunId: string): Promise<void> {
   const scope = accountScope()
   const snapshot = unwrap<AgentRunSnapshot>(await b.agentsRunCancel(agentRunId))
   assertCurrent(scope)
-  agentRunStore.set({ ...agentRunStore.get(), active: snapshot })
+  const state = agentRunStore.get()
+  const queue = state.queue.filter((item) => item.agentRunId !== agentRunId)
+  agentRunStore.set({ ...state, queue, active: state.active?.agentRunId === agentRunId ? snapshot : state.active })
 }
 
-export async function loadAgentHistory(userId: string, agentId?: string): Promise<void> {
+/** 2026-12-02：当前运行结束后推进队列——取最新快照作为当前运行，其余保留排队 */
+export async function promoteQueuedRun(): Promise<AgentRunSnapshot | null> {
+  const state = agentRunStore.get()
+  const next = state.queue[0]
+  if (!next) return null
   const b = bridge()
+  if (!b) return null
+  const scope = accountScope()
+  const snapshot = unwrap<AgentRunSnapshot>(await b.agentsRunGet(next.agentRunId))
+  assertCurrent(scope)
+  const latest = agentRunStore.get()
+  agentRunStore.set({
+    ...latest,
+    active: snapshot,
+    queue: latest.queue.filter((item) => item.agentRunId !== next.agentRunId),
+  })
+  return snapshot
+}
+
+/** 2026-12-02：人工确认门裁决——approve 继续出图，reject 终止运行。 */
+export async function confirmAgentRun(agentRunId: string, decision: 'approve' | 'reject'): Promise<AgentRunSnapshot> {
+  const b = bridge()
+  if (!b) throw new Error('桌面桥接不可用')
+  const scope = accountScope()
+  const snapshot = unwrap<AgentRunSnapshot>(await b.agentsRunConfirm(agentRunId, decision))
+  assertCurrent(scope)
+  agentRunStore.set({ ...agentRunStore.get(), active: snapshot })
+  return snapshot
+}
+
+/** 2026-12-02：失败/中断运行从第一个未成功步骤续跑（已完成步骤输出直接复用）。 */
+export async function resumeAgentRun(agentRunId: string): Promise<AgentRunSnapshot> {
+  const b = bridge()
+  if (!b) throw new Error('桌面桥接不可用')
+  const scope = accountScope()
+  const snapshot = unwrap<AgentRunSnapshot>(await b.agentsRunResume(agentRunId))
+  assertCurrent(scope)
+  agentRunStore.set({ ...agentRunStore.get(), active: snapshot })
+  return snapshot
+}
+
+export async function loadAgentHistory(userId: string, agentId?: string): Promise<void> {  const b = bridge()
   if (!b || !userId) return
   const scope = accountScope()
   const runs = unwrap<AgentRunRecordSummary[]>(await b.agentRunsList(userId, agentId))
@@ -169,9 +231,19 @@ export function bindAgentStepEvents(onStep: (agentRunId: string, step: AgentStep
 export function applyAgentStep(agentRunId: string, step: AgentStepSnapshot): void {
   const state = agentRunStore.get()
   const active = state.active
-  if (!active || active.agentRunId !== agentRunId) return
-  const steps = active.steps.map((item) => (item.stepId === step.stepId ? step : item))
-  agentRunStore.set({ ...state, active: { ...active, steps } })
+  if (active && active.agentRunId === agentRunId) {
+    const steps = active.steps.map((item) => (item.stepId === step.stepId ? step : item))
+    agentRunStore.set({ ...state, active: { ...active, steps } })
+    return
+  }
+  // 排队运行在被推进为当前运行前也可能收到事件（竞态），就地更新队列里的快照
+  if (!state.queue.some((item) => item.agentRunId === agentRunId)) return
+  const queue = state.queue.map((item) => {
+    if (item.agentRunId !== agentRunId) return item
+    const steps = item.steps.map((entry) => (entry.stepId === step.stepId ? step : entry))
+    return { ...item, steps }
+  })
+  agentRunStore.set({ ...state, queue })
 }
 
 export function currentUserId(): string {

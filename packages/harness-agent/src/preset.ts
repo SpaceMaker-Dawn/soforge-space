@@ -30,6 +30,12 @@ export interface AgentLlmStep {
   when?: string
   /** 失败不中止运行（运行终态按 partial 计） */
   optional?: boolean
+  /** 失败重试次数（不含首次）；仅对可重试错误生效（超时/模型不可用/执行失败） */
+  retries?: number
+  /** 重试退避基数（毫秒，按已重试次数线性递增；默认 800） */
+  backoffMs?: number
+  /** 单步超时（毫秒）；超时按可重试失败处理 */
+  timeoutMs?: number
 }
 
 /** 技能步骤：经既有技能运行链（逐次确认 + 审计 + 账号归属）生成产物 */
@@ -44,10 +50,40 @@ export interface AgentSkillStep {
   negativeFrom?: string
   count?: number
   ratio?: string
+  /**
+   * 1084：运行期解析比例（如 `steps.analyze.heroRatio`）。
+   * 解析值必须在 `ratioOptions` 内才采用，否则回退 `ratio`——平台不同比例不同，
+   * 但步骤仍是编译期常量，不允许预设按分支改控制流。
+   */
+  ratioFrom?: string
+  /** 1084：`ratioFrom` 允许值白名单（由预设声明，避免执行器内置第二份比例表） */
+  ratioOptions?: readonly string[]
   /** 参考图来源：先前技能步骤产物图（如 steps.portrait.images[0]） */
   referenceFrom?: string
   when?: string
   optional?: boolean
+  /** 失败重试次数（不含首次）；仅对可重试错误生效（超时/引擎离线/执行失败） */
+  retries?: number
+  /** 重试退避基数（毫秒，按已重试次数线性递增；默认 800） */
+  backoffMs?: number
+  /** 单步超时（毫秒）；超时按可重试失败处理 */
+  timeoutMs?: number
+}
+
+/** 人工确认门：执行到此暂停（运行状态 awaiting-confirmation），用户确认后继续，拒绝则终止 */
+export interface AgentGateStep {
+  kind: 'gate'
+  key: string
+  title: string
+  /** 确认提示文案（运行弹窗展示，说明这一步在确认什么） */
+  confirmText?: string
+  /**
+   * 1084：运行期解析确认文案（如 `steps.analyze.summary`），用于把识别出的
+   * 平台/类目/图组方案带给用户；解析为空时回退 `confirmText`。
+   */
+  confirmTextFrom?: string
+  /** 路径真值才需要确认，否则步骤 skipped */
+  when?: string
 }
 
 /** 归档步骤：由执行器内置落地（运行与步骤快照落库），预设只声明时机 */
@@ -57,7 +93,7 @@ export interface AgentPersistStep {
   title: string
 }
 
-export type AgentPlanStep = AgentLlmStep | AgentSkillStep | AgentPersistStep
+export type AgentPlanStep = AgentLlmStep | AgentSkillStep | AgentGateStep | AgentPersistStep
 
 /** 智能体预设：智能体插件向注册表提供的编译期常量 */
 export interface AgentPreset {
@@ -99,6 +135,8 @@ export interface AgentRunRecord {
     steps: AgentStepSnapshot[]
     outputs?: Readonly<Record<string, unknown>>
     error?: { code: HarnessErrorCode; message: string }
+    /** 排队位次（1 起，仅 queued 时赋值） */
+    queuePosition?: number
   }
   userId: string
   client: string

@@ -14,6 +14,7 @@ import {
 } from '@core'
 import { createAuthStore } from '../adapters/electron/auth-store'
 import { createStore, type Store } from '../store'
+import { sfConfig } from './app-config'
 
 export { userFromProfile }
 
@@ -32,11 +33,13 @@ export interface AuthState {
 const DEFAULT_API_BASE = 'https://api.krado.cn/api/v1'
 
 function apiBase(): string {
-  // 开发态固定同源，由 Vite 代理分流到本机 8080/8081/8082；不受统一配置影响
-  if (import.meta.env.DEV) return '/api/v1'
-  // 统一配置注入值优先，VITE_* 构建期变量与既有常量依次兜底
-  const injected = window.sfConfig?.backend.apiBase?.trim()
+  // 统一配置注入值优先（开发态由 config.local.yaml 决定是否指向远端）；未注入时回落
+  // VITE_* 构建期变量、既有常量；开发态浏览器直跑（无宿主注入）再兜底同源代理。
+  const injected = sfConfig()?.backend.apiBase?.trim()
   const configured = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.trim()
+  if (import.meta.env.DEV) {
+    return (injected || '/api/v1').replace(/\/+$/, '')
+  }
   return (injected || configured || DEFAULT_API_BASE).replace(/\/+$/, '')
 }
 

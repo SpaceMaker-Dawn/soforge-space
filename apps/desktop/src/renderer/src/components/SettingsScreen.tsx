@@ -103,7 +103,7 @@ export function SettingsScreen({
           id: 'agents',
           icon: 'i-sparkles',
           label: t('settings.nav.agents'),
-          keywords: 'agents 智能体管理 智能体 agent 角色创作 启用 停用',
+          keywords: 'agents 智能体管理 智能体 agent 角色智能体 场景 怪物 武器 载具 电商 食品 家具 启用 停用',
         },
         {
           id: 'connection',

@@ -22,12 +22,18 @@ export const HARNESS_PLUGIN_IDS = [
   'tool-comfy-image',
   'tool-llm-text',
   'agent-runtime',
-  'agent-ip-character',
+  'agent-character',
   // 1078：场景/怪物/武器/载具四个内置视觉创作智能体预设插件
   'agent-scene',
   'agent-monster',
   'agent-weapon',
   'agent-vehicle',
+  // 1084：电商智能体预设插件（平台档案 × 类目范式）
+  'agent-ecommerce',
+  // 1085：食品智能体预设插件（形态范式 × 风味区 × 点餐渠道）
+  'agent-food',
+  // 1086：家具智能体预设插件（形态 × 空间 × 风格 × 材质 × 发布渠道）
+  'agent-furniture',
   'transport-mcp',
   'transport-ipc',
   'policy-approval',

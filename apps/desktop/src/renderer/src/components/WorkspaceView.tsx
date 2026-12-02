@@ -37,6 +37,7 @@ import {
   hasDesktopBridge,
   listWorkspaces,
   openWorkspaceFolder,
+  organizePromptDraft,
   putThumbnail,
   readWorkspaceEnv,
   reportRunningTasks,
@@ -88,6 +89,8 @@ import { WorkspaceLayout } from '@/layouts'
 import type {
   HarnessInvokeArguments,
   HarnessSkillDescriptor,
+  PromptIntent,
+  PromptOrganizeUsage,
   WorkspaceEnvInfo,
 } from '@desktop/shared/ipc'
 import { comfyViewUrl } from '@/workspace/data/comfyClient'
@@ -95,6 +98,19 @@ import { comfyEndpointValue } from '@/workspace/data/config'
 import { runSkillInvocation } from '@core/workspace/data/harnessRun'
 import { thumbnailUrl, workspaceFileUrl } from '@/workspace/data/media'
 import type { WorkspaceSessionStore } from '@/workspace/data/sessionStore'
+import {
+  draftGenerationRequest,
+  parsePromptDraftCommand,
+  PromptDraftStore,
+  type PendingPromptDraft,
+} from '@/workspace/promptDraft'
+import {
+  clearAllUsage,
+  clearSessionUsage,
+  recordAiUsage,
+  sessionContextUsage,
+} from '@/workspace/contextUsage'
+import { useModels } from '@/services/models'
 import type {
   ComfyInvocationMode,
   GenerationRequest,
@@ -231,6 +247,7 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
     const auth = useStore(authStore)
     useSkillSettings()
     useCustomSkills()
+    const models = useModels()
     const { avatarUrl: accountAvatar } = useAccountAvatar()
 
     const storeRef = useRef(store)
@@ -268,8 +285,9 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
     const [invocation] = useState<ComfyInvocationMode>('local')
     const [deleteTarget, setDeleteTarget, deleteTargetRef] = useLive<WorkspaceSession | null>(null)
     const [deleting, setDeleting, deletingRef] = useLive(false)
-    // 1070：会话内智能体运行（IP 角色创作）
+    // 1070：会话内智能体运行（角色智能体）；1082：面板选中时带预选打开
     const [agentRunOpen, setAgentRunOpen] = useState(false)
+    const [agentRunInitialId, setAgentRunInitialId] = useState<string | null>(null)
     const [uploadOpen, setUploadOpen] = useLive(false)
     const [uploadSources, setUploadSources] = useLive<UploadSource[]>([])
     const [lightboxIndex, setLightboxIndex, lightboxIndexRef] = useLive<number | null>(null)
@@ -298,6 +316,8 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
     const skillsRef = useRef<HarnessSkillDescriptor[]>([])
     const sessionMessagesRef = useRef(new Map<string, WorkspaceMessage[]>())
     const requestsRef = useRef(new Map<string, GenerationRequest>())
+    // 1080：按会话保存待确认提示词草稿（仅内存，不落库/不同步）
+    const draftsRef = useRef(new PromptDraftStore())
     const objectUrlsRef = useRef(new Set<string>())
     const sessionRevisionsRef = useRef(new Map<string, number>())
     const sessionSyncStatesRef = useRef(new Map<string, WorkspaceSyncState>())
@@ -312,6 +332,12 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
     const railRef = useRef<WorkspaceRailHandle | null>(null)
     const composerRef = useRef<WorkspaceComposerHandle | null>(null)
     const envRequestRef = useRef(0)
+
+    // 1082：无参（欢迎页）回落首个智能体；带参（斜杠面板）预选指定智能体。
+    function openAgentRun(presetId: string | null = null) {
+      setAgentRunInitialId(presetId)
+      setAgentRunOpen(true)
+    }
 
     // 若当前活动工作区因默认空工作区隐藏规则而不可见（例如刚删掉默认工作区最后一个会话），
     // 自动切到第一个可见工作区并收敛线程状态，避免停在被隐藏工作区的空壳里。
@@ -594,6 +620,7 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
     function toLiveRequest(doc: WorkspaceRequestDoc): GenerationRequest {
       return {
         ...doc,
+        seed: normalizeSeed(doc.seed),
         ratio: { ...doc.ratio },
         stagePrompts: doc.stagePrompts ? { ...doc.stagePrompts } : undefined,
         stageSampling: doc.stageSampling ? { ...doc.stageSampling } : undefined,
@@ -731,6 +758,8 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
       setSessions([])
       sessionMessagesRef.current.clear()
       requestsRef.current.clear()
+      draftsRef.current.clearAll()
+      clearAllUsage()
       sessionRevisionsRef.current.clear()
       sessionSyncStatesRef.current.clear()
       searchIndexRef.current = {}
@@ -1373,6 +1402,10 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
       return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`
     }
 
+    function normalizeSeed(seed: string): string {
+      return /^\d*$/.test(seed.trim()) ? seed.trim() : ''
+    }
+
     function createBatchId() {
       return `SF-${Date.now().toString(36).toUpperCase()}`
     }
@@ -1562,6 +1595,8 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
       sessionMessagesRef.current.delete(session.id)
       sessionRevisionsRef.current.delete(session.id)
       sessionSyncStatesRef.current.delete(session.id)
+      draftsRef.current.remove(session.id)
+      clearSessionUsage(session.id)
 
       if (activeSessionIdRef.current === session.id) {
         setActiveSessionId(null)
@@ -1689,6 +1724,9 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
         branch: workspaceEnv?.branch ?? null,
       }
     }, [activeWorkspaceId, workspaceEnv, workspaces])
+
+    // 1081：会话上下文用量按内存 Map 现算（随 bump 重渲染刷新，不做 memo）
+    const contextUsage = sessionContextUsage(activeSessionId, models.state.effective.model)
 
     function selectWorkspace(workspace: WorkspaceRecord) {
       if (workspace.archived) {
@@ -1945,7 +1983,14 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
       session.imageCount = images.length
     }
 
-    async function startGeneration(request: GenerationRequest, addUserMessage: boolean) {
+    async function startGeneration(
+      incomingRequest: GenerationRequest,
+      addUserMessage: boolean,
+      labelKeyOverride?: string,
+    ) {
+      // 1080：种子只接受非负整数字符串；展示值「自动」等不进入请求与 IPC
+      const seed = normalizeSeed(incomingRequest.seed)
+      const request = seed === incomingRequest.seed ? incomingRequest : { ...incomingRequest, seed }
       // 1069：登录后置后未登录可达工作台，发起生成前先于会员检查拦截
       if (!authStore.get().session) {
         onLoginRequired()
@@ -1983,9 +2028,9 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
 
       const session = ensureActiveSession(request, workspace.id)
       const generationId = createId()
-      const labelKey = addUserMessage
-        ? 'workspace.stageState.generating'
-        : 'workspace.stageState.regenerating'
+      const labelKey =
+        labelKeyOverride ??
+        (addUserMessage ? 'workspace.stageState.generating' : 'workspace.stageState.regenerating')
       const controller = new AbortController()
       const run: WorkspaceRun = {
         sessionId: session.id,
@@ -2255,8 +2300,170 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
       }
     }
 
+    /** 1080：确认/直接生成前的同步门禁；返回 false 时已提示且草稿保留 */
+    function canStartDraftGeneration(sessionId: string): boolean {
+      if (!authStore.get().session) {
+        onLoginRequired()
+        return false
+      }
+      if (!memberActiveRef.current) {
+        onMembershipRequired()
+        return false
+      }
+      reapDeadRuns()
+      const decision = checkRunStart(Boolean(liveRunOf(sessionId)), countLiveRuns())
+      if (decision === 'session-running') {
+        showToast(t('workspace.toasts.running'))
+        return false
+      }
+      if (decision === 'limit') {
+        showToast(t('workspace.toasts.runLimit', { max: MAX_CONCURRENT_RUNS }))
+        return false
+      }
+      if (!activeWorkspace()) {
+        showToast(t('workspace.toasts.needWorkspace'))
+        return false
+      }
+      return true
+    }
+
+    async function organizeIntoDraft(draft: PendingPromptDraft) {
+      const owner = userIdRef.current
+      let outcome:
+        | {
+            prompt: string
+            negative?: string
+            intent?: PromptIntent
+            model: string
+            usage?: PromptOrganizeUsage
+          }
+        | { error: { code: string; message: string } }
+      if (!desktopBridge()) {
+        outcome = {
+          error: { code: 'desktop_error', message: t('workspace.draft.bridgeUnavailable') },
+        }
+      } else {
+        try {
+          const result = await organizePromptDraft({
+            text: draft.request.prompt,
+            mode: draft.request.mode,
+            ...(draft.request.negative.trim() ? { negative: draft.request.negative } : {}),
+          })
+          outcome = result.ok
+            ? {
+                prompt: result.data.prompt,
+                ...(result.data.negative ? { negative: result.data.negative } : {}),
+                ...(result.data.intent ? { intent: result.data.intent } : {}),
+                model: result.data.model,
+                ...(result.data.usage ? { usage: result.data.usage } : {}),
+              }
+            : { error: result.error }
+        } catch (error) {
+          outcome = { error: { code: 'desktop_error', message: describeError(error) } }
+        }
+      }
+      if (disposedRef.current || owner !== userIdRef.current) return
+      const applied =
+        'error' in outcome
+          ? draftsRef.current.fail(draft.sessionId, draft.seq, outcome.error)
+          : draftsRef.current.succeed(draft.sessionId, draft.seq, outcome)
+      if (!applied) return
+      // 1081：被采纳的成功响应才累计会话 AI 用量；失败/过期响应不计
+      if (!('error' in outcome)) {
+        recordAiUsage(draft.sessionId, outcome.model, outcome.usage, draft.source, outcome.prompt)
+      }
+      bump()
+      if (activeSessionIdRef.current === draft.sessionId) scrollThreadToBottom()
+    }
+
+    async function beginPromptDraft(request: GenerationRequest) {
+      if (!canStartDraftGeneration(activeSessionIdRef.current ?? '')) return
+      const workspace = activeWorkspace()
+      if (!workspace) return
+      const session = ensureActiveSession(request, workspace.id)
+      const isCurrent = () => activeSessionIdRef.current === session.id
+      const referenceFiles = request.references?.length
+        ? request.references
+        : request.reference
+          ? [request.reference]
+          : []
+      const references = referenceFiles.length ? await createReferences(referenceFiles) : undefined
+      if (disposedRef.current) return
+      const thread = sessionMessagesRef.current.get(session.id) ?? messagesRef.current
+      thread.push({
+        kind: 'user',
+        id: createId(),
+        text: request.prompt,
+        time: timeLabel(),
+        references: references?.length ? references : undefined,
+      })
+      const draft = draftsRef.current.begin(session.id, request)
+      session.mode = request.mode
+      touchSession(session)
+      void queueSave(session.id)
+      if (isCurrent()) {
+        setView('thread')
+        setStageTitleText(session.title)
+        setPrompt('')
+        composerRef.current?.clearAfterSend()
+        scrollThreadToBottom()
+      }
+      bump()
+      void organizeIntoDraft(draft)
+    }
+
+    function settleDraftGeneration(draft: PendingPromptDraft, kind: 'organized' | 'source') {
+      if (!canStartDraftGeneration(draft.sessionId)) return
+      draftsRef.current.remove(draft.sessionId)
+      bump()
+      void startGeneration(
+        draftGenerationRequest(draft, kind),
+        false,
+        'workspace.stageState.generating',
+      )
+    }
+
+    function confirmDraft(draft: PendingPromptDraft) {
+      if (draft.status !== 'ready') {
+        showToast(
+          t(
+            draft.status === 'organizing'
+              ? 'workspace.draft.organizingBlocked'
+              : 'workspace.draft.failedBlocked',
+          ),
+        )
+        return
+      }
+      settleDraftGeneration(draft, 'organized')
+    }
+
+    function directGenerateDraft(draft: PendingPromptDraft) {
+      settleDraftGeneration(draft, 'source')
+    }
+
+    function retryDraft(draft: PendingPromptDraft) {
+      const next = draftsRef.current.begin(draft.sessionId, draft.request)
+      bump()
+      void organizeIntoDraft(next)
+    }
+
+    function cancelDraft(draft: PendingPromptDraft) {
+      if (!draftsRef.current.remove(draft.sessionId)) return
+      bump()
+      showToast(t('workspace.draft.discarded'))
+    }
+
     function handleSubmit(request: GenerationRequest) {
-      void startGeneration(request, true)
+      const draft = draftsRef.current.get(activeSessionIdRef.current)
+      const command = parsePromptDraftCommand(request.prompt)
+      if (draft && command) {
+        setPrompt('')
+        composerRef.current?.clearAfterSend()
+        if (command === 'cancel') cancelDraft(draft)
+        else confirmDraft(draft)
+        return
+      }
+      void beginPromptDraft(request)
     }
 
     function cancelGeneration() {
@@ -2285,7 +2492,8 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
         showToast(t('workspace.toasts.regenerateNeedsReference'))
         return
       }
-      void startGeneration({ ...request, prompt: message.prompt, seed: message.seed }, false)
+      // 1080：message.seed 为展示值（可能为「自动」），重试时沿用登记表中的请求种子
+      void startGeneration({ ...request, prompt: message.prompt }, false)
     }
 
     function zoomImage(image: WorkspaceImage) {
@@ -2525,7 +2733,7 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
               <WorkspaceWelcome
                 createSession={newSession}
                 openSettings={() => onOpenSettings('general')}
-                onAgentRun={() => setAgentRunOpen(true)}
+                onAgentRun={() => openAgentRun()}
               />
             ) : (
               <WorkspaceThread
@@ -2534,6 +2742,7 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
                 operator={operator}
                 avatarUrl={accountAvatar}
                 canUploadArchive={canUploadArchive}
+                draft={draftsRef.current.get(activeSessionId)}
                 onCopy={copyMessage}
                 onZoom={zoomImage}
                 onDownload={handleDownload}
@@ -2545,6 +2754,12 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
                 onRegenerate={regenerate}
                 onUpload={openUpload}
                 onSettings={() => onOpenSettings('connection')}
+                onDraftConfirm={confirmDraft}
+                onDraftCancel={cancelDraft}
+                onDraftRetry={retryDraft}
+                onDraftDirect={directGenerateDraft}
+                onDraftCopy={(draft) => void copyMessage(draft.prompt)}
+                onDraftCopyNegative={(draft) => void copyMessage(draft.negative)}
               />
             )}
           </div>
@@ -2563,13 +2778,18 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
             runArchive={runArchive}
             invocation={invocation}
             environment={composerEnvironment}
+            contextUsage={contextUsage}
             onChange={setPrompt}
             onModeChange={selectMode}
             onSubmit={handleSubmit}
+            onInvokeAgent={(presetId) => openAgentRun(presetId)}
             onCancel={cancelGeneration}
             onOpenFolder={() => void openActiveWorkspaceFolder()}
             onRefreshBranch={() => void refreshWorkspaceBranch()}
             onOpenModelSettings={() => onOpenSettings('model')}
+            isDraftCommand={(text) =>
+              Boolean(draftsRef.current.get(activeSessionId) && parsePromptDraftCommand(text))
+            }
           />
         }
         overlay={
@@ -2622,7 +2842,11 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
           onStep={stepLightbox}
         />
 
-        <AgentRunModal open={agentRunOpen} onClose={() => setAgentRunOpen(false)} />
+        <AgentRunModal
+          open={agentRunOpen}
+          initialAgentId={agentRunInitialId}
+          onClose={() => setAgentRunOpen(false)}
+        />
       </WorkspaceLayout>
     )
   },

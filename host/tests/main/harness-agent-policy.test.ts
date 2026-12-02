@@ -31,7 +31,7 @@ describe('智能体宿主策略', () => {
       broadcastStep: vi.fn(),
     })
     plugins['agent-runtime']!.component.apply(context as never)
-    plugins['agent-ip-character']!.component.apply(context as never)
+    plugins['agent-character']!.component.apply(context as never)
     const preset = executor!.list().agents[0]!
 
     expect(() => executor!.run({

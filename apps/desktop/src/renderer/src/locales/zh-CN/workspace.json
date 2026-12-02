@@ -152,20 +152,24 @@
       "megapixel": "1 MP 按比例换算，像素按 8 取整"
     },
     "palette": {
-      "title": "技能",
-      "hint": "输入以筛选技能，↑↓ 选择，Enter 确认，Esc 关闭",
-      "empty": "未找到匹配的技能"
+      "title": "智能体",
+      "hint": "输入以筛选智能体，↑↓ 选择，Enter 确认，Esc 关闭",
+      "empty": "未找到匹配的智能体",
+      "noAgents": "暂无可调用的智能体",
+      "loading": "正在加载智能体…"
     },
-    "skillChip": {
-      "clearAria": "恢复默认技能",
-      "openTitle": "点击选择技能（输入 / 也可唤出）",
-      "customFallback": "自定义技能"
+    "agentChip": {
+      "label": "智能体",
+      "openTitle": "点击选择智能体（输入 / 也可唤出）",
+      "resetMode": "恢复默认生成（文生图）"
     },
     "context": {
       "local": "本地",
       "openFolder": "打开工作区目录",
       "openFolderTitle": "打开目录：{path}",
-      "refreshBranchTitle": "刷新分支"
+      "refreshBranchTitle": "刷新分支",
+      "usageTitle": "AI 上下文 · 本会话已用 {percent}%（{used} / {window} tokens · {model}）",
+      "usageTitleEstimated": "AI 上下文 · 本会话已用约 {percent}%（约 {used} / {window} tokens · {model}）"
     },
     "model": {
       "label": "模型",
@@ -262,6 +266,43 @@
     "invalid": "地址无效，请填写 http(s):// 开头的地址或以 / 开头的路径",
     "cancel": "取消",
     "save": "保存并检测"
+  },
+  "draft": {
+    "statusOrganizing": "正在分析意图并整理提示词",
+    "statusReady": "待确认",
+    "statusFailed": "整理失败",
+    "organizing": "正在分析创作意图，整理正向 / 反向提示词…",
+    "organizingHint": "确认后才会调用 ComfyUI；整理期间仍可编辑输入框",
+    "intentLabel": "意图分析",
+    "intent": {
+      "subject": "主体",
+      "appearance": "外观",
+      "scene": "场景",
+      "composition": "构图",
+      "lighting": "光线",
+      "style": "风格",
+      "quality": "画质"
+    },
+    "promptLabel": "整理后的提示词",
+    "positiveLabel": "正向提示词",
+    "negativeLabel": "反向提示词",
+    "negativeHint": "确认后写入工作流负向输入，并与输入框已有反向要求合并",
+    "textCommandHint": "可发送「确认 / 继续 / 开始生成」或点击「开始生成」",
+    "model": "模型 {model}",
+    "failedDefault": "提示词整理失败，可使用原始提示词直接生成",
+    "notConfigured": "尚未配置文本模型：请在「模型」设置中完成配置后重试整理，或直接生成。",
+    "bridgeUnavailable": "当前环境不支持提示词整理，可直接使用原始提示词生成",
+    "pendingNote": "确认后写入工作流正向 / 反向输入并调用 ComfyUI 生成",
+    "start": "开始生成",
+    "cancel": "取消",
+    "retry": "重试整理",
+    "direct": "直接生成（原始提示词）",
+    "copy": "复制提示词",
+    "copyPositive": "复制正向",
+    "copyNegative": "复制反向",
+    "discarded": "已取消本次生成",
+    "organizingBlocked": "提示词仍在整理中，请稍候",
+    "failedBlocked": "提示词整理失败，请使用「重试整理」或「直接生成」"
   },
   "toasts": {
     "copied": "已复制到剪贴板",

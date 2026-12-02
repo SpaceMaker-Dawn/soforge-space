@@ -12,7 +12,7 @@ import type { AuthService, HarnessContext } from '@spaceforge/harness-core'
 import type { AgentExecutor } from '@spaceforge/harness-agent'
 import { AgentError } from '@spaceforge/harness-agent'
 import { HarnessToolError, type HarnessComfyGateway, type HarnessRuntime } from '@spaceforge/harness-runtime'
-import type { LlmService } from '@spaceforge/harness-llm'
+import { LlmError, type LlmService } from '@spaceforge/harness-llm'
 import type { AuthStore } from '../../auth-store'
 import type { HarnessEngineService } from '../../harness-plugins'
 import type { ModelConnectionService } from '../../model-connection-service'
@@ -147,7 +147,8 @@ export function createIpcTransportPlugin(bindings: IpcHostBindings, modules: rea
               const rawCode = error != null && typeof error === 'object' && 'code' in error
                 ? (error as { code?: unknown }).code
                 : undefined
-              const structured = error instanceof HarnessToolError || error instanceof AgentError
+              const structured =
+                error instanceof HarnessToolError || error instanceof AgentError || error instanceof LlmError
               return {
                 ok: false,
                 error: {

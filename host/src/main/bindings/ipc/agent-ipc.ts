@@ -29,6 +29,11 @@ export function registerAgentIpc(handle: IpcHandle, services: IpcServices): void
 
   handle(IPC.agentsRunGet, (_event, agentRunId) => services.agents().getRun(String(agentRunId)))
   handle(IPC.agentsRunCancel, (_event, agentRunId) => services.agents().cancelRun(String(agentRunId)))
+  handle(IPC.agentsRunConfirm, (_event, agentRunId, decision) => {
+    if (decision !== 'approve' && decision !== 'reject') throw new Error('确认决策不合法')
+    return services.agents().confirmGate(String(agentRunId), decision)
+  })
+  handle(IPC.agentsRunResume, (_event, agentRunId) => services.agents().resumeRun(String(agentRunId)))
 
   handle(IPC.agentSettingsList, (_event, userId) => db.listAgentSettings(workspaceUser(userId)))
   handle(IPC.agentSettingsPut, (_event, userId, agentId, enabled) => {

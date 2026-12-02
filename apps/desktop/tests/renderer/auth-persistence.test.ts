@@ -350,4 +350,14 @@ describe('AuthService 持久化与生产资料', () => {
     service.initApi()
     expect(getApiConfig().baseURL).toBe('/api/v1')
   })
+
+  test('开发态注入配置时业务 API 基址采用注入值', () => {
+    vi.stubGlobal('window', {
+      sfConfig: { backend: { apiBase: 'https://api.krado.cn/api/v1' } },
+    })
+    const service = new AuthService(secureStore)
+    service.initApi()
+    expect(getApiConfig().baseURL).toBe('https://api.krado.cn/api/v1')
+    vi.unstubAllGlobals()
+  })
 })

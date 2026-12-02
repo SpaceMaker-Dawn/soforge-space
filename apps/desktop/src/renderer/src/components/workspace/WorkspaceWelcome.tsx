@@ -6,7 +6,7 @@ export interface WorkspaceWelcomeProps {
   canCreateSession?: boolean
   openSettings?: () => void
   createSession?: () => void
-  /** 1070：打开智能体运行弹窗（IP 角色创作） */
+  /** 1070：打开智能体运行弹窗（角色智能体） */
   onAgentRun?: () => void
 }
 

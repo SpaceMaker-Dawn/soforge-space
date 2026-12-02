@@ -27,17 +27,42 @@
 全部产品能力以插件形式装配，注册走 `ctx.effect`/`ctx.on`，卸载自动撤销；依赖用 `inject` 声明，
 未就绪保持 `PENDING`，提供方消失时依赖方自动卸载、恢复后重载。
 
-- **插件清单（22 个实现 / 27 个编译期 id，1078 起）**：`store-workspace-db`、`auth-bridge`、`audit-jsonl`、
+- **插件清单（25 个实现 / 30 个编译期 id，1086 起）**：`store-workspace-db`、`auth-bridge`、`audit-jsonl`、
   `confirm-native`、`llm-gateway`、`comfy-gateway`、`engine-comfyui`、`tool-registry`、`skill-registry`、
   `skill-provider-builtin`、`skill-provider-custom`、`runtime-core`、`tool-comfy-image`、`agent-runtime`、
-  `agent-ip-character`、`agent-scene`、`agent-monster`、`agent-weapon`、`agent-vehicle`、`transport-mcp`、
-  `transport-ipc`、`dev-hmr`（仅未打包装配）。桌面 profile 21 个、dev profile 22 个。
+  `agent-character`、`agent-scene`、`agent-monster`、`agent-weapon`、`agent-vehicle`、`agent-ecommerce`、
+  `agent-food`、`agent-furniture`、`transport-mcp`、`transport-ipc`、`dev-hmr`（仅未打包装配）。
+  桌面 profile 24 个、dev profile 25 个。
   已声明未实现：`tool-llm-text`、`skill-provider-extension`、`policy-approval/quota/egress`
   （归属策略批次）。
 - **根服务（13）**：`store`、`auth`、`audit`、`confirm`、`skills`、`tools`、`harness`、`llm`、`models`、`comfy`、`engine`、
-  `mcp`、`agents`（1070：智能体注册表 + 计划执行器，落位 `packages/harness-agent`；预设插件
-  `packages/harness-agent-ip-character`（IP 角色创作）与 1078 新增的 `agent-scene`/`agent-monster`/`agent-weapon`/
-  `agent-vehicle`（内容资产 `packages/harness-agent-visual`，四预设统一五步计划、技能步骤受 `skillScope`（`t2i`/`edit`）约束并由执行器强制校验、提示词由 LLM 优化并与 1079 预设提示词注入协同；执行面经封闭 `AgentGateway` 访问宿主能力，单测断言无 llm/comfy/store/secrets 句柄）。
+  `mcp`、`agents`（1070：智能体注册表 + 计划执行器，落位 `packages/harness-agent`；五个内置预设各成一包
+  `packages/harness-agent-character`/`-scene`/`-monster`/`-weapon`/`-vehicle`（一个智能体一个包，与插件 id
+  `agent-character`/`agent-scene`/`agent-monster`/`agent-weapon`/`agent-vehicle` 一一对应）；五个共用
+  `packages/harness-agent` 内的五步骨架 `createVisualPreset`（章节提取→设定补全→主体生成 `t2i`→细节设定图 `edit`→
+  设定归档，技能步骤受 `skillScope`（`t2i`/`edit`）约束并由执行器强制校验、提示词由 LLM 优化并与 1079 预设提示词注入协同）；
+  1084 起新增 `packages/harness-agent-ecommerce`（插件 `agent-ecommerce`），骨架为同包的 `createCommercePreset`
+  （商品识别→方案确认→主图 `t2i`→场景图 `t2i`→卖点图 `edit`→归档），风格由包内两组编译期词表
+  「12 类目范式 × 10 平台档案」决定，主图/场景图比例经步骤 `ratioFrom` 在白名单内运行期解析（越界回退静态 `ratio`）；
+  1085 起新增 `packages/harness-agent-food`（插件 `agent-food`），骨架为同包的 `createMenuPreset`
+  （菜品识别→方案确认→菜品主图 `t2i`→质感特写 `edit`（参考主图）→套餐场景 `t2i`→归档），面向点餐系统配图；
+  分类用**正交矩阵**而非单树——形态 14（决定器皿/视角/质感事件/禁忌）× 风味 11（只注入点缀）× 点餐渠道 5
+  （决定三图比例/底色/构图/文案位），外加器皿/食材/烹饪/口味/上桌温度/份型六个属性轴；三组比例同样经
+  `ratioFrom` + 白名单解析；食材白名单进硬约束（提示词只能出现菜品卡声明的食材）；
+  1086 起新增 `packages/harness-agent-furniture`（插件 `agent-furniture`），骨架为同包的
+  `createFurniturePreset`（家具识别→方案确认→白底主图 `t2i`→空间场景 `t2i`→材质细节 `edit`（参考主图）→
+  成套系列 `t2i`→归档），面向家具商品系统配图；分类仍是**正交矩阵**——形态 14（结构聚类，决定拍法与结构核对项）×
+  空间 11（决定硬装、光位与尺度参照物），再由风格 12（造型语言与细节件）与材质 14（质感事件与崩坏表现）修饰，
+  发布渠道 6（电商/画册/3D 样板间/灯箱/工程/社媒）决定四图比例与合规口径，另挂尺寸/组合度/安装形态/人群/色系/
+  五金六个属性轴；**结构清单白名单**（腿数、门数、抽屉数、格数、扶手、五金只增不删）与**尺度锚**（门高 2.1m、
+  层高 2.8m、坐高 42cm）是家具区别于电商/食品的两条硬约束；
+  执行面经封闭 `AgentGateway` 访问宿主能力，单测断言无 llm/comfy/store/secrets 句柄）。
+- **工作流执行策略（2026-12-02）**：步骤级 `retries`/`backoffMs`/`timeoutMs`（仅对超时、模型/引擎不可用、
+  执行失败等可重试错误生效，参数非法/权限类不重试）；`gate` 步骤在执行器中暂停为
+  `awaiting-confirmation`，由 `confirmGate` 裁决（approve 继续 / reject 取消），取消、账号切换与退出都会解开
+  等待中的门；`resumeRun` 从第一个未成功步骤续跑并复用已完成步骤输出；失败运行同样写入 `outputs`
+  （保留已完成的结构化结果）。等待确认计入「在途」；同账号改为串行排队——1 个运行 + 最多 3 个等待（FIFO，
+  队列满才 `run_limit`），并发槽空出后由 `#pump` 自动拉起下一个，排队快照带 `queuePosition`。
   `KernelHostStatus.services` 布尔投影仍为 12 项——`models` 未进状态位，经内核根上下文 `ctx.models` 提供）。
 - **重载**：`reloadPlugin(id)` / `disposePlugin(id)`——内核 Promise 队列串行化 dispose/reload/stop，卸载触发
   cordis 原生依赖级联（依赖方自动 PENDING→重提供自动 ACTIVE）；停止后不得重载复活；
@@ -92,7 +117,7 @@
 npm run typecheck            # 10 workspace
 npm test                     # desktop/host/core/react-ui 四棵测试树
 npm run build                # 各 workspace 构建
-npm run smoke:desktop        # 桌面冒烟：dev profile 22 插件 ACTIVE（生产 desktop 21）、窗口加载、退出无残留
+npm run smoke:desktop        # 桌面冒烟：dev profile 25 插件 ACTIVE（生产 desktop 24）、窗口加载、退出无残留
 node scripts/check-package-boundaries.mjs   # 分层门禁（判据 1–5）
 node scripts/contract-snapshot.mjs          # MCP 契约快照比对（默认；--write 显式覆写基线）
 ```

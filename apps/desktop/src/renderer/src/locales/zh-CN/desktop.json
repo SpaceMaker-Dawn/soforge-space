@@ -895,7 +895,11 @@
     "action": {
       "run": "发起运行",
       "cancel": "取消运行",
-      "close": "关闭"
+      "confirm": "确认继续",
+      "reject": "终止运行",
+      "resume": "从失败步骤续跑",
+      "close": "关闭",
+      "enqueue": "加入队列"
     },
     "mode": {
       "extract": "从章节提取",
@@ -914,6 +918,14 @@
     },
     "progress": {
       "title": "运行进度"
+    },
+    "queue": {
+      "position": "排队中（第 {position} 位）",
+      "enqueued": "已加入队列（第 {position} 位）",
+      "pending": "队列中还有 {count} 个运行"
+    },
+    "gate": {
+      "hint": "等待确认：检查设定与提示词后继续出图"
     },
     "kind": {
       "llm": "创作",
@@ -953,7 +965,15 @@
       "environment": "环境",
       "abilities": "能力",
       "background": "背景",
-      "designNotes": "设定备注"
+      "designNotes": "设定备注",
+      "productName": "商品名称",
+      "category": "类目",
+      "sellingPoints": "核心卖点",
+      "specs": "规格参数",
+      "audience": "目标人群",
+      "platform": "投放平台",
+      "visualStyle": "视觉方案",
+      "complianceNotes": "合规提示"
     }
   }
 }

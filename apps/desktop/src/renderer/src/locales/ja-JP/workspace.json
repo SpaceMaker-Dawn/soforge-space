@@ -152,20 +152,24 @@
       "megapixel": "1 MP はアスペクト比に応じて換算し、ピクセルは 8 の倍数に丸めます"
     },
     "palette": {
-      "title": "スキル",
-      "hint": "入力してスキルを絞り込み、↑↓ で選択、Enter で確定、Esc で閉じる",
-      "empty": "一致するスキルがありません"
+      "title": "エージェント",
+      "hint": "入力してエージェントを絞り込み、↑↓ で選択、Enter で確定、Esc で閉じる",
+      "empty": "一致するエージェントがありません",
+      "noAgents": "利用可能なエージェントがありません",
+      "loading": "エージェントを読み込み中…"
     },
-    "skillChip": {
-      "clearAria": "デフォルトのスキルに戻す",
-      "openTitle": "クリックでスキルを選択（/ 入力でも開けます）",
-      "customFallback": "カスタムスキル"
+    "agentChip": {
+      "label": "エージェント",
+      "openTitle": "クリックでエージェントを選択（/ 入力でも開けます）",
+      "resetMode": "デフォルト生成に戻す（テキストから画像）"
     },
     "context": {
       "local": "ローカル",
       "openFolder": "ワークスペースフォルダーを開く",
       "openFolderTitle": "フォルダーを開く：{path}",
-      "refreshBranchTitle": "ブランチを更新"
+      "refreshBranchTitle": "ブランチを更新",
+      "usageTitle": "AI コンテキスト · このセッションで {percent}% 使用（{used} / {window} tokens · {model}）",
+      "usageTitleEstimated": "AI コンテキスト · このセッションで約 {percent}% 使用（約 {used} / {window} tokens · {model}）"
     },
     "model": {
       "label": "モデル",
@@ -262,6 +266,43 @@
     "invalid": "アドレスが無効です。http(s):// で始まる URL か / で始まるパスを入力してください。",
     "cancel": "キャンセル",
     "save": "保存して確認"
+  },
+  "draft": {
+    "statusOrganizing": "意図を分析してプロンプトを整理中",
+    "statusReady": "確認待ち",
+    "statusFailed": "整理に失敗",
+    "organizing": "創作意図を分析し、ポジティブ / ネガティブプロンプトを整理しています…",
+    "organizingHint": "確認後にのみ ComfyUI を呼び出します。整理中も入力欄は編集できます",
+    "intentLabel": "意図分析",
+    "intent": {
+      "subject": "主体",
+      "appearance": "外観",
+      "scene": "シーン",
+      "composition": "構図",
+      "lighting": "ライティング",
+      "style": "スタイル",
+      "quality": "画質"
+    },
+    "promptLabel": "整理後のプロンプト",
+    "positiveLabel": "ポジティブプロンプト",
+    "negativeLabel": "ネガティブプロンプト",
+    "negativeHint": "確認後に対応するワークフローのネガティブ入力へ書き込み、既存のネガティブ指定と結合します",
+    "textCommandHint": "「確認 / confirm / generate」を送信するか「生成開始」をクリック",
+    "model": "モデル {model}",
+    "failedDefault": "プロンプトの整理に失敗しました。元のプロンプトで直接生成できます",
+    "notConfigured": "テキストモデルが未設定です。「モデル」設定で構成してから再試行するか、直接生成してください。",
+    "bridgeUnavailable": "この環境はプロンプト整理に対応していません。元のプロンプトで直接生成できます",
+    "pendingNote": "確認後にポジティブ / ネガティブプロンプトをワークフローへ書き込み、ComfyUI を呼び出します",
+    "start": "生成開始",
+    "cancel": "キャンセル",
+    "retry": "整理を再試行",
+    "direct": "直接生成（元のプロンプト）",
+    "copy": "プロンプトをコピー",
+    "copyPositive": "ポジティブをコピー",
+    "copyNegative": "ネガティブをコピー",
+    "discarded": "今回の生成をキャンセルしました",
+    "organizingBlocked": "プロンプトを整理中です。しばらくお待ちください",
+    "failedBlocked": "整理に失敗しました。「整理を再試行」か「直接生成」を使用してください"
   },
   "toasts": {
     "copied": "クリップボードにコピーしました",

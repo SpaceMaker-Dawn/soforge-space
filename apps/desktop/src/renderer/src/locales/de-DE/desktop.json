@@ -895,7 +895,11 @@
     "action": {
       "run": "Lauf starten",
       "cancel": "Lauf abbrechen",
-      "close": "Schließen"
+      "confirm": "Bestätigen & weiter",
+      "reject": "Lauf stoppen",
+      "resume": "Ab fehlgeschlagenem Schritt fortsetzen",
+      "close": "Schließen",
+      "enqueue": "Zur Warteschlange"
     },
     "mode": {
       "extract": "Aus Kapitel",
@@ -914,6 +918,14 @@
     },
     "progress": {
       "title": "Lauf fortschritt"
+    },
+    "queue": {
+      "position": "In Warteschlange (Position {position})",
+      "enqueued": "Zur Warteschlange hinzugefügt (Position {position})",
+      "pending": "{count} Lauf/Läufe warten"
+    },
+    "gate": {
+      "hint": "Warte auf Bestätigung: Einstellungen und Prompts prüfen, dann generieren"
     },
     "kind": {
       "llm": "Text",
@@ -953,7 +965,15 @@
       "environment": "Umgebung",
       "abilities": "Fähigkeiten",
       "background": "Hintergrund",
-      "designNotes": "Designhinweise"
+      "designNotes": "Designhinweise",
+      "productName": "Produktname",
+      "category": "Kategorie",
+      "sellingPoints": "Verkaufsargumente",
+      "specs": "Technische Daten",
+      "audience": "Zielgruppe",
+      "platform": "Plattform",
+      "visualStyle": "Visuelles Konzept",
+      "complianceNotes": "Compliance-Hinweise"
     }
   }
 }

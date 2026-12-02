@@ -51,6 +51,19 @@ Origin/Host 校验）暴露且仅暴露四个工具；`skillId` 与逐次确认�
 受 `skillScope` 约束），执行器在步骤边界强制校验，不引入动态技能选择字段；宿主网关按技能类型归一参数
 （`archive` 不携带 `count`/`ratio` 等，1079 后为历史/内部调用防御）属宿主适配层实现，不改变技能参数契约。
 
+2026-12-02 智能体工作流强化（字段只增，方法不增不减）：
+- 桌面 IPC 新增两个通道 `agents:run-confirm`（参数 `agentRunId`, `'approve' | 'reject'`）与
+  `agents:run-resume`（参数 `agentRunId`），对应桥接方法 `agentsRunConfirm`/`agentsRunResume`；
+  MCP 暴露面不变（`agents.*` 仍不注册）。
+- `AgentRunStatus` 复用既有 `'awaiting-confirmation'`（此前仅声明，现由人工确认门步骤产生）；`AgentStepKind`
+  复用既有 `'gate'`（此前预留）。`AgentStepSnapshot` 只增可选 `startedAt`/`endedAt`/`durationMs`。
+- 预设层新增步骤级可选执行策略 `retries`/`backoffMs`/`timeoutMs`（llm 与 skill 步骤）与 `kind: 'gate'`
+  步骤（含可选 `confirmText`）；这些是编译期常量字段，不进线上 DTO。
+- 失败运行的 `snapshot.outputs` 现在也会写入（此前仅成功/部分完成时写），属只增行为。
+- 同账号并发改为排队：`agents.run` 在有在途运行时返回 `status: 'queued'` 的快照，快照只增 `queuePosition`；
+  队列上限 3（不含执行中的那个），**队列满**才返回 `run_limit`（错误码不变，触发条件由「已有在途」变为
+  「队列已满」）。排队运行可由 `agents:run-cancel` 取消且不产生任何技能/模型调用。
+
 ## IPC 投影（桌面）
 
 - channel 常量与桌面 DTO：`packages/harness-protocol/src/desktop-ipc.ts`（IPC channel、engine 配置与桌面类型同属协议包）；`apps/desktop/src/shared/{ipc,engine,config}.ts` 仅保留兼容 re-export；
@@ -77,8 +90,19 @@ Origin/Host 校验）暴露且仅暴露四个工具；`skillId` 与逐次确认�
   （`ask` / `minimize-to-tray` / `quit`，保留 `closeToTray` 兼容字段）；新增
   `notifications:prefs`、`notifications:set-prefs`、`notifications:capabilities`、`notifications:show`、
   `notifications:open-settings`，通知偏好独立落盘 `userData/notification-prefs.json`。
+- 1080 会话内提示词整理投影：`DesktopBridge.llmPromptOrganize`（channel `llm:prompt-organize`），
+  DTO `PromptOrganizeInput {text,mode,negative?}` / `PromptOrganizeResult {prompt,negative?,intent?,model,usage?}`
+  定义于 `packages/harness-protocol/src/desktop-ipc.ts`。宿主 `prompt-organize` 模块经内核 `llm` 服务执行
+  （系统提示与输出清洗在宿主，渲染层不持密钥）；错误透传 `LlmError` 的 code
+  （`not_configured`/`unauthorized`/`rate_limited`/`timeout`/`upstream_error`/`invalid_response`/`aborted`），
+  响应不含基址与密钥；草稿仅存在于渲染层内存，不改会话文档结构（v5）、云同步与 MCP 四工具快照。
+  2026-12-02 强化：宿主先做意图分析再产出正向/反向提示词（`intent` 仅用于确认前展示）；
+  `negative` 与输入框已有反向要求合并后返回，确认时分别写入工作流正向/负向输入；
+  模型输出优先按 JSON 解析，兼容仅返回一段正向文本的旧输出。
+  1081 只增可选 `usage?: {promptTokens?,completionTokens?}`（供应商 token 用量投影，缺失时消费方估算；
+  不进 MCP、不落库）。
 - `IpcResult` 信封与 channel 名不变；错误响应为 `{ok:false,error:{code,message}}`，`HarnessToolError`、
-  `AgentError` 的协议错误码透传，其他宿主异常归为 `desktop_error`。
+  `AgentError`、`LlmError` 的协议错误码透传，其他宿主异常归为 `desktop_error`。
 - 每次 invoke 有独立 AbortSignal，sender 销毁即触发；harness 调用将 signal 传入运行时，请求中止会
   取消对应 run。MCP `notifications/cancelled` 按 requestId 中止在途请求，四工具与逐次确认语义不变。
 

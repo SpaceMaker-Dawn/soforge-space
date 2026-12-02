@@ -23,7 +23,20 @@ export const HARNESS_BUNDLES: readonly HarnessBundle[] = [
   },
   { id: 'comfy', plugins: entries(['comfy-gateway', 'engine-comfyui', 'tool-comfy-image']) },
   { id: 'llm', plugins: entries(['llm-gateway']) },
-  { id: 'agents', plugins: entries(['agent-runtime', 'agent-ip-character', 'agent-scene', 'agent-monster', 'agent-weapon', 'agent-vehicle']) },
+  {
+    id: 'agents',
+    plugins: entries([
+      'agent-runtime',
+      'agent-character',
+      'agent-scene',
+      'agent-monster',
+      'agent-weapon',
+      'agent-vehicle',
+      'agent-ecommerce',
+      'agent-food',
+      'agent-furniture',
+    ]),
+  },
   // 桌面宿主同时提供 IPC 与 MCP 传输；保留既有 MCP 启动行为。
   { id: 'transport-desktop', plugins: entries(['transport-ipc', 'transport-mcp']) },
   { id: 'transport-mcp', plugins: entries(['transport-mcp']) },

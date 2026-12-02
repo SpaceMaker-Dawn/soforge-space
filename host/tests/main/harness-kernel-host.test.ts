@@ -41,7 +41,7 @@ describe('内核宿主生命周期', () => {
     )
     expect(desktopIds).toContain('transport-ipc')
     expect(desktopIds).toContain('transport-mcp')
-    expect(desktopIds).toContain('agent-ip-character')
+    expect(desktopIds).toContain('agent-character')
     expect(desktopIds).not.toContain('dev-hmr')
   })
   it('dev 与 mcp-only profile 只选择各自真实 bundle 成员', () => {
