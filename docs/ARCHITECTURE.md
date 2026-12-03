@@ -44,9 +44,10 @@
   已声明未实现：`tool-llm-text`、`skill-provider-extension`、`policy-approval/quota/egress`
   （归属策略批次）。
 - **根服务（13）**：`store`、`auth`、`audit`、`confirm`、`skills`、`tools`、`harness`、`llm`、`models`、`comfy`、`engine`、
-  `mcp`、`agents`（1070：智能体注册表 + 计划执行器，落位 `packages/harness-agent`；五个内置预设各成一包
-  `packages/harness-agent-character`/`-scene`/`-monster`/`-weapon`/`-vehicle`（一个智能体一个包，与插件 id
-  `agent-character`/`agent-scene`/`agent-monster`/`agent-weapon`/`agent-vehicle` 一一对应）；五个共用
+  `mcp`、`agents`（1070：智能体注册表 + 计划执行器，落位 `packages/harness-agent`；八个内置预设各成一包
+  `packages/harness-agent-character`/`-scene`/`-monster`/`-weapon`/`-vehicle`/`-ecommerce`/`-food`/`-furniture`
+  （一个智能体一个包，与插件 id `agent-character`/`agent-scene`/`agent-monster`/`agent-weapon`/`agent-vehicle`/
+  `agent-ecommerce`/`agent-food`/`agent-furniture` 一一对应）；视觉族五个共用
   `packages/harness-agent` 内的五步骨架 `createVisualPreset`（章节提取→设定补全→主体生成 `t2i`→细节设定图 `edit`→
   设定归档，技能步骤受 `skillScope`（`t2i`/`edit`）约束并由执行器强制校验、提示词由 LLM 优化并与 1079 预设提示词注入协同）；
   1084 起新增 `packages/harness-agent-ecommerce`（插件 `agent-ecommerce`），骨架为同包的 `createCommercePreset`
@@ -138,10 +139,11 @@
 
 ```bash
 npm run typecheck            # 16 workspace（desktop 含 web/node 双配置）
-npm test                     # desktop/host/core/react-ui 四棵测试树
+npm test                     # 五棵测试树：desktop（vitest，含 host/tests 与 core/tests）、harness-agent、harness-core、harness-llm、react-ui
 npm run build                # 各 workspace 构建
 npm run smoke:desktop        # 桌面冒烟：dev profile 25 插件 ACTIVE（生产 desktop 24）、窗口加载、退出无残留
 node scripts/check-package-boundaries.mjs   # 分层门禁（判据 1–6）
 npm run check:ai                            # AI 约束文档聚合门禁：各包 scripts/check.mjs（10 个入口：8 智能体 + 内置技能 + 分辨率词表），根脚本只做覆盖与聚合、不 import 产品包
+npm run check:docs                          # 五件套形式门禁：docs/02-需求/** 的命名/H1/文档头/章节序/五路互链/编号闭环/断链与历史规划引用溯源
 node scripts/contract-snapshot.mjs          # MCP 契约快照比对（四工具 + skills.list 返回体字段集；默认比对，--write 显式覆写基线）
 ```
