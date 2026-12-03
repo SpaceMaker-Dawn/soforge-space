@@ -3,9 +3,11 @@
  * 包边界检查（1068 I-02；B12 扩展客户端分层判据）。
  *
  * 规则：
- * 1. packages/* 不得 import electron；
- * 2. 包之间不得深路径引用（@soforge/<pkg>/<sub>，package.json 除外）；
- * 3. 每个包必须有 @soforge/ 前缀、private、type=module，且入口文件存在；
+ * 1. packages/* 与 ui/* 不得 import electron；
+ * 2. 包之间不得深路径引用（`@soforge/<pkg>/<sub>`，更名前的 `@spaceforge/<pkg>/<sub>` 同样计；
+ *    包在 exports 中公开的子路径如 styles.css 与 package.json 除外）；
+ * 3. 每个包必须有 @soforge/ 前缀与 `type: module`，且入口文件存在；`@soforge/harness-*` 另须
+ *    `private: true`（Q-01：`ui/react-ui` 是待发布组件库，不受私有约束）；
  * 4. core（客户端形态无关核心）不得引用 apps/*、host/* 或任何
  *    @desktop/* 别名——UI 形态层不得影响工程执行（DSH 原则，1068 B12）；
  * 5. host/src 不得引用 core 或渲染层（宿主与客户端只经协议交互）；
@@ -19,6 +21,7 @@ import { join, relative } from 'node:path'
 
 const ROOT = process.cwd()
 const PACKAGES_DIR = join(ROOT, 'packages')
+const UI_DIR = join(ROOT, 'ui')
 const CORE_DIR = join(ROOT, 'core')
 const HOST_SRC_DIR = join(ROOT, 'host', 'src')
 const SOURCE_EXT = /\.(ts|tsx|js|mjs|cjs)$/
@@ -39,17 +42,34 @@ function walk(dir, visitor) {
   }
 }
 
+/**
+ * 顶层包目录：`packages/*` 是能力包，`ui/*` 是跨形态复用的展示库；两者同样受 electron
+ * 与深路径判据约束。`packages/react-ui` 迁移到 `ui/react-ui` 后不再有分组空壳目录。
+ */
+function packageDirs(dir) {
+  const found = []
+  for (const name of readdirSync(dir)) {
+    if (SKIP_DIRS.has(name)) continue
+    const full = join(dir, name)
+    if (!statSync(full).isDirectory()) continue
+    found.push(full)
+  }
+  return found
+}
+
 function checkSource(file) {
   const text = readFileSync(file, 'utf8')
   const rel = relative(ROOT, file)
   if (/['"]electron['"]/.test(text)) {
     violations.push(`${rel}: 引用 electron（能力包必须经端口访问系统能力）`)
   }
-  const deep = /['"](@spaceforge\/[a-z0-9-]+)\/([^'"]+)['"]/g
+  // 允许包在 exports 里显式公开的子路径（样式入口与 manifest），其余子路径视为伸进内部。
+  const PUBLIC_SUBPATHS = new Set(['package.json', 'styles.css', 'theme.css'])
+  const deep = /['"]@(soforge|spaceforge)\/([a-z0-9-]+)\/([^'"]+)['"]/g
   let match
   while ((match = deep.exec(text)) !== null) {
-    if (match[2] === 'package.json') continue
-    violations.push(`${rel}: 深路径引用 ${match[1]}/${match[2]}（只允许包入口）`)
+    if (PUBLIC_SUBPATHS.has(match[3])) continue
+    violations.push(`${rel}: 深路径引用 @${match[1]}/${match[2]}/${match[3]}（只允许包入口）`)
   }
 }
 
@@ -84,12 +104,12 @@ function checkHostSource(file) {
 function checkProtocolSource(file) {
   const text = readFileSync(file, 'utf8')
   const rel = relative(ROOT, file)
-  const valueImport = /import\s+(?!type\b)[^'"]*?from\s+['"]@spaceforge\/harness-domain['"]/g
+  const valueImport = /import\s+(?!type\b)[^'"]*?from\s+['"]@(?:soforge|spaceforge)\/harness-domain['"]/g
   let match
   while ((match = valueImport.exec(text)) !== null) {
     violations.push(`${rel}: 从 harness-domain 值导入（协议对 domain 只允许 import type，1087 I-06）`)
   }
-  const valueExport = /export\s+(?!type\b)[^'"]*?from\s+['"]@spaceforge\/harness-domain['"]/g
+  const valueExport = /export\s+(?!type\b)[^'"]*?from\s+['"]@(?:soforge|spaceforge)\/harness-domain['"]/g
   while ((match = valueExport.exec(text)) !== null) {
     violations.push(`${rel}: 从 harness-domain 值再导出（协议对 domain 只允许 type-only，1087 I-06）`)
   }
@@ -124,11 +144,12 @@ if (!existsSync(PACKAGES_DIR)) {
   process.exit(2)
 }
 
-for (const name of readdirSync(PACKAGES_DIR)) {
-  const dir = join(PACKAGES_DIR, name)
-  if (!statSync(dir).isDirectory()) continue
-  checkPackage(dir)
-  walk(dir, checkSource)
+for (const dir of [PACKAGES_DIR, UI_DIR]) {
+  if (!existsSync(dir)) continue
+  for (const pkg of packageDirs(dir)) {
+    checkPackage(pkg)
+    walk(pkg, checkSource)
+  }
 }
 
 const PROTOCOL_SRC_DIR = join(ROOT, 'packages', 'harness-protocol', 'src')
@@ -150,4 +171,4 @@ if (violations.length > 0) {
   process.exit(1)
 }
 
-console.log('包边界检查通过：packages/* 无 electron 引用、无深路径引用；core 自包含；host 不引用客户端层；协议对 domain 零值导入。')
+console.log('包边界检查通过：packages/* 与 ui/* 无 electron 引用、无深路径引用；core 自包含；host 不引用客户端层；协议对 domain 零值导入。')
