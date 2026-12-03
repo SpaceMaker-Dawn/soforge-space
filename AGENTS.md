@@ -7,9 +7,9 @@
 + `host/` + `core/`），多形态客户端（桌面/Web/CLI/移动）即插即用，UI 交互层不影响工程执行——
 判据由 `scripts/check-package-boundaries.mjs` 复算（core 自包含、host 不引用客户端层）。
 桌面形态：`apps/desktop`（Electron 45.4.1 + React 19 + electron-vite，
-产品名 `SoForge Harness`，主进程入口 `out/main/index.js`）、`packages/react-ui`（展示组件）、`scripts/`（开发代理）、
+产品名 `SoForge Harness`，主进程入口 `out/main/index.js`）、`ui/react-ui`（展示组件库，唯一待发布包）、`scripts/`（开发代理）、
 `design/desktop` 与 `design/mobile`（静态设计稿）、`docs/`（README / ARCHITECTURE / CONTRACTS / REQUIREMENTS / DESIGN）。
-根 `package.json` 使用 npm workspaces（`apps/*`、`packages/*`）。`backend/` 与 `apps/mobile/` 是空目录。
+根 `package.json` 使用 npm workspaces（`apps/*`、`packages/*`、`ui/*`）。`backend/` 与 `apps/mobile/` 是空目录。
 
 【方向】能力已从「Electron 单体 + 附加 MCP 服务」迁到「Cordis 内核 + 能力包 + 宿主 + 瘦客户端」
 （1068 插件化重构，B0–B13 全量交付，历史五件套与 ARC 规划见 git 历史）。
@@ -24,7 +24,7 @@ Harness 已全面运行在 Cordis 之上：全部宿主能力（store/auth/audit
 
 1. **层次归属**：这是内核、能力包、宿主绑定还是客户端的事？内核管服务容器、生命周期与装配；能力包按 seam 提供模型、工具、技能、智能体、存储与传输；宿主实现系统能力并暴露协议；客户端只消费协议。包按 seam 拆，不按概念拆。
 2. **不变量**：这条规则由谁保证？运行状态、隔离、授权、取消必须落在内核服务或纯校验里，并能被测试或判据固定，不能只靠界面按钮或调用方自觉。
-3. **边界与依赖**：`packages/*` 不得 import `electron`；系统能力（用户目录、安全存储、原生对话框）由包定义端口、宿主实现；包之间只经内核服务交互，不互相 import；客户端不直连模型、引擎或数据库。
+3. **边界与依赖**：`packages/*` 与 `ui/*` 不得 import `electron`；系统能力（用户目录、安全存储、原生对话框）由包定义端口、宿主实现；包之间只经内核服务交互，不互相 import；客户端不直连模型、引擎或数据库。
 4. **契约**：改方法、字段或错误分类前，先对齐 [docs/CONTRACTS.md](docs/CONTRACTS.md) 的协议约定与 MCP 四工具契约；字段只增不删，枚举只增不改义。
 5. **证据收尾**：用可复算的证据（命令退出码、契约快照 diff、隔离断言、退出残留检查、浏览器实点）说明完成，而不是「应该没问题」。
 
@@ -44,7 +44,7 @@ Harness 已全面运行在 Cordis 之上：全部宿主能力（store/auth/audit
 
 ## 3. 红线（本仓通用纪律）
 
-- **包边界**：`packages/*` 不得出现 `from 'electron'` 或 `require('electron')`；Electron 实现只放 `host/src/main/bindings/`。禁止深路径 import 其他包内部文件；跨包协作新增服务或事件，不新增直接依赖。
+- **包边界**：`packages/*` 与 `ui/*` 不得出现 `from 'electron'` 或 `require('electron')`；Electron 实现只放 `host/src/main/bindings/`。禁止深路径 import 其他包内部文件（包在 exports 公开的子路径除外）；跨包协作新增服务或事件，不新增直接依赖。
 - **服务与隔离**：禁止为了省事把 `llm`、`comfy`、`store`、`secrets` 直接传给智能体或工具；禁止用全局单例绕过 `ctx`。`secrets` 只在模型网关的隔离子上下文创建。
 - **密钥**：API Key、令牌、JWT secret、字段加密密钥永不入库、不进文档、不进提交、不进协议消息、日志、审计或任务快照；本地密钥放 `config/config.local.yaml`（已忽略），测试密钥不写进命令与截图。发现疑似泄漏，报告并轮换，不自行改写历史。
 - **统一配置**：运行时配置收口在 `config/`——`config.yaml` 是基线/生产层（入库，随安装包 resources 携带，永不含密钥），`config.local.yaml` 是本地/开发覆盖层（已忽略，可含本机密钥）；加载优先级为内置默认 → config.yaml → config.local.yaml → 进程环境变量。改配置结构须同步 `apps/desktop/src/shared/config.ts` 的 schema（字段只增不改），新增解析依赖先按「插件与依赖」红线拍板。

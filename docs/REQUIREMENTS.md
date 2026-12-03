@@ -48,7 +48,7 @@
 
 | 需求 | 主题 | 交付物现状 |
 | --- | --- | --- |
-| 1063 | React 通用 UI 框架与 npm 发布 | `packages/react-ui`（46 组件 + 主题/overlay，含 playground） |
+| 1063 | React 通用 UI 框架与 npm 发布 | `ui/react-ui`（46 组件 + 主题/overlay，含 playground） |
 | 1064 | React 通用 UI 组件扩展 | react-ui 组件扩展（同上包） |
 | 1065 | 移动端主要界面改版 | `design/mobile` 静态设计稿；`apps/mobile` 待立项 |
 | 1066 | 桌面技能 MCP 调用 | MCP 四工具（`transport-mcp`）+ 契约快照基线 `gates/`；契约见 [CONTRACTS.md](CONTRACTS.md) |

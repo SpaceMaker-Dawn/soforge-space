@@ -10,6 +10,7 @@ SoForge Harness 是一套参照 DeepSeek Harness（DSH）架构范式构建的 A
 ```
 ┌───────────────────────── 形态层（UI 交互，互不影响执行） ─────────────────────────┐
 │  apps/desktop   桌面形态：Electron UI（renderer/preload）+ 产品装配与打包         │
+│  ui/react-ui           展示组件库（39 个 Ui* 组件 + 三主题令牌），只被形态层引用  │
 │  （未来）apps/web、apps/cli、apps/mobile —— 只自带 UI 交互层与适配装配           │
 ├───────────────────────── 客户端核心（形态无关，跨形态复用）──────────────────────┤
 │  core/   领域（domain）/ 端口（ports）/ 应用服务（application）/          │
@@ -24,7 +25,6 @@ SoForge Harness 是一套参照 DeepSeek Harness（DSH）架构范式构建的 A
 │  packages/harness-runtime   技能注册表+提供方、运行、MCP 传输                    │
 │  packages/harness-domain    可移植领域词表（单入口）                             │
 │  packages/harness-llm       模型网关与 OpenAI 兼容适配器                        │
-│  packages/react-ui          展示组件库                                          │
 └──────────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -33,7 +33,7 @@ SoForge Harness 是一套参照 DeepSeek Harness（DSH）架构范式构建的 A
 依赖单向：**形态层 → core → 协议栈；宿主 ↔ 形态层只经协议交互**。
 以下判据由 `node scripts/check-package-boundaries.mjs` 复算，任何违规都会让门禁变红：
 
-1. `packages/*` 零 electron 引用；包之间只经入口导入，无深路径；
+1. `packages/*` 与 `ui/*` 零 electron 引用；包之间只经入口导入，无深路径；
 2. `core/` 零 `@desktop/*`、零 `apps/*`、零 `host/*` 引用（自包含）；
 3. `host/src` 零 core、零渲染层引用（宿主与客户端只经协议交互）；
 4. `apps/desktop` 的 electron 代码只在产品装配与 `host/`；

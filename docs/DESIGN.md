@@ -5,12 +5,12 @@
 
 ## 主题
 
-`packages/react-ui` 内置**三主题**（按 ARC-06 规划落地）：深色（默认）、浅色、跟随系统。
+`ui/react-ui` 内置**三主题**（按 ARC-06 规划落地）：深色（默认）、浅色、跟随系统。
 主题经 CSS 语义令牌驱动，组件不写死颜色值；令牌覆盖背景/前景/主色/状态色/圆角/间距/字体。
 
 ## 组件与宿主
 
-- 展示组件库：`packages/react-ui`（46 组件，含 overlay 与选择导航；playground 在包内
+- 展示组件库：`ui/react-ui`（46 组件，含 overlay 与选择导航；playground 在包内
   `npm run dev --workspace=@soforge/react-ui` 可视化核对）。
 - 桌面壳：`apps/desktop/src/renderer/src/ui/` 插件贡献宿主（ShellHost/SlotHost/
   ContributionHost），业务组件挂载于 `components/`；窗口为无边框自绘标题栏
