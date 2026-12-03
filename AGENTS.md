@@ -53,7 +53,7 @@ Harness 已全面运行在 Cordis 之上：全部宿主能力（store/auth/audit
 - **插件与依赖**：不加载第三方可执行插件；Patch 只改已知插件配置；HMR 只在开发构建启用；引入 `cordis` 或其他新运行时依赖必须先说明理由、锁定版本并评估打包影响，不得静默添加。
 - **提交**：未经明确要求不提交、不推送；提交按职责拆分且各自可编译；`node_modules/`、`dist/`、`out/`、`logs/`、`*.db`、`.env*` 不入库（见 `.gitignore`）。
 - **范围**：只改被要求的部分；不顺手重构、不引入新中间件而不说明理由；需求未覆盖的改动先登记，不静默扩大范围。
-- **文档纪律**：不把计划写成实测；五件套的「实际结果」没有证据就写未执行；不引用本 checkout 不存在的文档（如 `docs/90-支撑/`、`ARC-00`–`ARC-05`、`STD-*`、`docs/01-流程`、`docs/03-功能`），需要时先确认它们是否真的存在。
+- **文档纪律**：不把计划写成实测；五件套的「实际结果」没有证据就写未执行；不引用本 checkout 不存在的文档（如 `docs/90-支撑/`、`docs/01-流程`、`docs/03-功能`、`docs/04-架构全景/ARC-*`、`STD-*`），需要时先确认它们是否真的存在。确需引用已清理的历史规划（`ARC-06`–`ARC-08`、1068 五件套）时写成纯文字溯源并给复算命令（如 `git show ceb3edb:"docs/04-架构全景/ARC-07-Harness技能与智能体架构.md"`），不要留成可读到的路径引用——`npm run check:docs` 会复算这一条。
 - **门禁**：包结构与运行时以 docs/ARCHITECTURE.md 为准；不得回退到双运行时或重新引入 legacy 分支。
 
 ## 4. 验收（最少这一组）
@@ -62,10 +62,11 @@ Harness 已全面运行在 Cordis 之上：全部宿主能力（store/auth/audit
 npm run typecheck                 # 各 workspace 的 tsc
 npm run build                     # 各 workspace 构建（桌面含 electron-vite）
 npm test --workspaces --if-present
-# 以下两项是 1068 引入的门禁脚本，已存在且每批必跑
+# 以下门禁脚本每批必跑
 node scripts/check-package-boundaries.mjs   # packages/* 的 electron 引用必须为 0
 node scripts/check-ai-constraints.mjs       # 智能体/技能约束文档（AGENT.md、SKILL.md）与代码一致
 node scripts/contract-snapshot.mjs --check  # MCP 四工具快照比对（不带 --check 会覆写基线）
+npm run check:docs                          # docs/02-需求/** 五件套结构、互链、编号闭环、断链与历史规划溯源复算
 ```
 
 补充口径：
@@ -74,6 +75,7 @@ node scripts/contract-snapshot.mjs --check  # MCP 四工具快照比对（不带
 - 验证桌面启动与退出：先 `npm run build -w @soforge/desktop`，再 `npm run smoke:desktop`。启动器使用临时用户目录并断言插件装配、窗口加载与退出顺序；不要在 `host/src/main` 里加冒烟开关或测试分支。
 - 本 checkout 没有 `go.work`、`go.mod`、`bun.lock`，不要执行 `go build`、`go test`、`bun run check:arch` 等命令；也不要引用其对应的部署与迁移文档。
 - UI 改动必须在浏览器里真实走一遍（建议 `1320×860` 与 `1024×700` 两个视口），类型检查通过不等于功能正确。
+- `npm run check:docs` 只复算 `docs/02-需求/**` 五件套的**形式**（命名、H1、文档头、章节序、五路互链、编号定义处、相对链接、`STD-*`/`ARC-*` 引用的溯源），格式通过不等于证据充分：判据是否真通过仍要看命令退出码与实点记录。跨需求引用编号请写成 `10xx D-01`；确需引用外部编号时登记进 `scripts/check-five-piece.mjs` 的 `EXTERNAL_IDS` 并附来源文件。
 - 契约变更要附 `tools/list` 与一次调用的前后快照 diff；只说「参数没变」不算证据。
 - 插件化改造每批都要验证：退出后无残留任务、卸载插件后注册数量回基线（含新增/卸载智能体预设插件后 `agents` 列表与注册数回基线）、智能体上下文读不到 `llm`/`comfy`/`secrets`。
 
@@ -89,6 +91,7 @@ node scripts/contract-snapshot.mjs --check  # MCP 四工具快照比对（不带
 | UI 设计规范要点 | [docs/DESIGN.md](docs/DESIGN.md) |
 | 桌面设计稿与状态 | `design/desktop/DESIGN.md`、`design/desktop/index.html` |
 | 新需求五件套工作流 | [新需求五件套交付](.agents/skills/new-requirement-five-piece/SKILL.md) |
+| 五件套形式复算 | `scripts/check-five-piece.mjs`（`npm run check:docs`） |
 | 五件套逐文档写作规范 | [五件套文档行文规范](.agents/skills/five-piece-writing-standard/SKILL.md) |
 | 智能体/技能的 AI 约束写法 | [AI 约束规范](docs/AI-CONSTRAINTS.md)（`AGENT.md` / `SKILL.md`，`npm run check:ai` 复算） |
 | 现有 Harness 实现 | `packages/harness-*`（内核/运行时/协议/领域）、`host/src/main/`（宿主：内核装配、系统绑定、`bindings/ipc/*` IPC 投影）、`core/`（客户端形态无关核心：领域/端口/应用服务/BFF API/协议数据层） |

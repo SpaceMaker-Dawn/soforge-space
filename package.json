@@ -18,7 +18,8 @@
     "typecheck": "npm run typecheck --workspaces --if-present --",
     "pretest": "node scripts/check-node.mjs",
     "smoke:desktop": "node scripts/smoke-desktop.mjs",
-    "check:ai": "node scripts/check-ai-constraints.mjs"
+    "check:ai": "node scripts/check-ai-constraints.mjs",
+    "check:docs": "node scripts/check-five-piece.mjs"
   },
   "engines": {
     "node": ">=24.16.0"
