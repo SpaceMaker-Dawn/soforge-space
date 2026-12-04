@@ -172,16 +172,17 @@ describe('1089 R-10：重放落卡不再提前写会话技能位', () => {
     expect(body).toContain('draftsRef.current.begin(session.id, request, chain)')
   })
 
-  test('写入点落在 startGeneration 的守卫之后（确认放行起 run 才改会话）', () => {
+  test('会话档位与技能位只在建会话时定格一次（1090 I-07 删掉原地改写）', () => {
     const body = codeOf(functionBody(VIEW, 'startGeneration'))
     const guard = body.indexOf('runStartBlocker(request)')
-    const write = body.indexOf('session.mode = request.mode')
-    expect(guard).toBeGreaterThanOrEqual(0)
-    expect(write, '会话技能位写入点丢失').toBeGreaterThan(guard)
+    expect(guard, '起 run 守卫被挪走，R-10 的顺序约束失效').toBeGreaterThanOrEqual(0)
+    expect(body).not.toMatch(/session\.(mode|productMode|agentPresetId) = /)
+    expect(body, '首条消息应沿用会话锁定值而不是输入框当前选中态').toContain('productMode: session.productMode, agentPresetId: session.agentPresetId')
   })
 
-  test('提交面保留原写入点（用户在输入框已做过该选择，不属于 R-10 的面）', () => {
-    expect(functionBody(VIEW, 'beginPromptDraft')).toContain('session.mode = request.mode')
+  test('提交面同样只定格不改写：落卡的消息带会话锁定值（1090 I-07 R-07）', () => {
+    const body = codeOf(functionBody(VIEW, 'beginPromptDraft'))
+    expect(body).not.toMatch(/session\.(mode|productMode|agentPresetId) = /)
   })
 })
 

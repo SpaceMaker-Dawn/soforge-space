@@ -365,7 +365,7 @@
     "syncNoChange": "Sessions are up to date",
     "syncBusy": "Sync in progress, try again shortly",
     "syncGenerating": "Generation in progress, sync after it finishes",
-    "syncConflict": "{count} local copy kept | {count} local copies kept",
+    "syncConflict": "Kept your local version; the other device's changes were saved as {count} copy | Kept your local version; the other device's changes were saved as {count} copies",
     "syncFailed": "Sync failed, please try again later",
     "syncQuotaSession": "Session limit reached, delete some sessions first",
     "syncQuotaMedia": "Cloud image storage is full",

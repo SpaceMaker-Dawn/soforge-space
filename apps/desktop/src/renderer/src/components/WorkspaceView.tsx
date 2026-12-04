@@ -87,7 +87,7 @@ import {
   useAgentSettings,
 } from '@/services/agents'
 import { loadPromptPresets } from '@/services/prompt-presets'
-import { resolvePromptPresets } from '@desktop/shared/workspace'
+import { deriveSessionTier, resolvePromptPresets, sessionLockCarrier } from '@desktop/shared/workspace'
 import { applyAgentSnapshot, beginAgentMessage, isTerminalAgentRun } from '@/workspace/agentCard'
 import {
   agentModeAfterPick,
@@ -147,6 +147,7 @@ import {
   recordAiUsage,
   sessionContextUsage,
 } from '@/workspace/contextUsage'
+import { resolveSyncConflictNotice } from '@/workspace/syncNotice'
 import { useModels } from '@/services/models'
 import type {
   ComfyInvocationMode,
@@ -381,6 +382,7 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
     const storageWarnedRef = useRef(false)
     const disposedRef = useRef(false)
     const syncEngineRef = useRef<ReturnType<typeof createWorkspaceSync> | null>(null)
+    const manualSyncRef = useRef(false) // 1090 I-07b：手动同步的提示走 reportSync 单出口，后台轮次不叠第二条 toast
     const initialSyncTimerRef = useRef<number | null>(null)
     const scrollListenElementRef = useRef<HTMLElement | null>(null)
     const stageBodyRef = useRef<HTMLDivElement | null>(null)
@@ -517,10 +519,11 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
         showToast(describeError(cause))
         return
       }
-      const session = ensureActiveSession({ mode: modeRef.current, prompt: input }, workspace.id)
+      const session = ensureActiveSession({ mode: modeRef.current, prompt: input }, workspace.id, { agentPresetId: descriptor.presetId })
       const thread = sessionMessagesRef.current.get(session.id) ?? messagesRef.current
       const time = timeLabel()
-      thread.push({ kind: 'user', id: createId(), text: input, time })
+      // 1090 I-07（N-01）：首条用户消息是锁定值的权威载体，沿用会话缓存而不是当时的输入框状态
+      thread.push({ kind: 'user', id: createId(), text: input, time, productMode: session.productMode, agentPresetId: session.agentPresetId })
       thread.push(
         beginAgentMessage(
           {
@@ -888,7 +891,7 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
         thumb: doc.cover ? imageSourceUrl(doc.cover) : '',
         imageCount: doc.imageCount,
         group: sessionGroup(doc.updatedAt),
-        mode: doc.skill,
+        mode: doc.skill, productMode: deriveSessionTier(doc) ?? undefined, agentPresetId: sessionLockCarrier(doc).agentPresetId,
         createdAt: doc.createdAt,
         updatedAt: doc.updatedAt,
       }
@@ -932,7 +935,7 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
             kind: 'user',
             id: doc.id,
             text: doc.text,
-            time: doc.time,
+            time: doc.time, productMode: doc.productMode, agentPresetId: doc.agentPresetId,
             references: references.length ? references : undefined,
           }
         }
@@ -1317,6 +1320,12 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
           if (disposedRef.current || targetStore !== storeRef.current) return
           setSyncing(false)
           void refreshAfterSync()
+          // 1090 I-07b（AC-30 ③）：后台自动同步同样会「本机覆盖对端」，副本出现在列表里不等于用户知道发生过冲突。
+          // 手动 / 后台两条出口的分配集中在 resolveSyncConflictNotice，避免一次冲突叠出两条 toast。
+          const conflict = resolveSyncConflictNotice(summary, manualSyncRef.current ? 'manual' : 'auto')
+          if (conflict?.exit === 'complete') {
+            showToast(t(conflict.key, conflict.params))
+          }
           if (summary.error && summary.error.reason !== 'generating') {
             console.warn('[workspace-sync]', summary.error.reason, summary.error.message)
           }
@@ -1331,6 +1340,12 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
     function reportSync(summary: WorkspaceSyncSummary) {
       if (summary.compatibility) showToast(t('workspace.toasts.syncAppUnavailable'))
       const reason = summary.error?.reason
+      // 1090 I-07b（AC-30 ③）：「本机覆盖了谁」放在所有早退之前说——手动轮即使后续报错，
+      // 已发生的本地优先覆盖也不能静默；后台轮由 onComplete 出口负责（分配见 resolveSyncConflictNotice）。
+      const conflictNotice = resolveSyncConflictNotice(summary, manualSyncRef.current ? 'manual' : 'auto')
+      if (conflictNotice?.exit === 'report') {
+        showToast(t(conflictNotice.key, conflictNotice.params))
+      }
       if (reason === 'generating') {
         showToast(t('workspace.toasts.syncGenerating'))
         return
@@ -1379,9 +1394,7 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
       } else if (workspaceChanges > 0) {
         showToast(t('workspace.toasts.syncMetaDone'))
       }
-      if (summary.conflicts > 0) {
-        showToast(t('workspace.toasts.syncConflict', { count: summary.conflicts }))
-      }
+      // 会话冲突提示已上移到 reportSync 开头（1090 I-07b：早退分支也不能静默覆盖）
       if (summary.workspaceConflicts > 0) {
         showToast(t('workspace.toasts.syncWorkspaceConflict', { count: summary.workspaceConflicts }))
       }
@@ -1419,6 +1432,7 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
       }
       await saveQueueRef.current
       if (disposedRef.current || engine !== syncEngineRef.current) return
+      manualSyncRef.current = manual // 后台轮次的冲突提示改由 onComplete 出口负责
       try {
         const summary = await engine.sync()
         if (
@@ -1428,6 +1442,7 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
           reportSync(summary)
         }
       } finally {
+        manualSyncRef.current = false
         if (engine === syncEngineRef.current) setSyncing(false)
       }
     }
@@ -1482,11 +1497,12 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
     function ensureActiveSession(
       request: Pick<GenerationRequest, 'mode' | 'prompt'>,
       workspaceId: string,
+      lock: Partial<Pick<WorkspaceSession, 'productMode' | 'agentPresetId'>> = {}, // I-07 R-07：新建时定格，缺省取当前 band 与已绑定智能体
     ) {
       const current = activeSessionIdRef.current
         ? sessionsRef.current.find((item) => item.id === activeSessionIdRef.current)
         : undefined
-      if (current) return current
+      if (current) return current // 1090 I-07（R-07）：会话一旦开始即锁定，本次请求的档位/智能体不参与改写
 
       const now = Date.now()
       const session: WorkspaceSession = {
@@ -1496,7 +1512,7 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
         thumb: '',
         imageCount: 0,
         group: sessionGroup(now),
-        mode: request.mode,
+        mode: request.mode, productMode: lock.productMode ?? composerModeRef.current, agentPresetId: lock.agentPresetId ?? activeAgentIdRef.current,
         createdAt: now,
         updatedAt: now,
       }
@@ -1626,7 +1642,7 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
           kind: 'user',
           id: message.id,
           text: message.text,
-          time: message.time,
+          time: message.time, productMode: message.productMode, agentPresetId: message.agentPresetId,
         }
         const references = referencesOfMessage(message)
         if (references.length === 1) {
@@ -1729,7 +1745,7 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
         id: session.id,
         userId: userIdRef.current,
         workspaceId,
-        skill: session.mode,
+        skill: session.mode, mode: session.productMode, // I-07 N-01：顶层档位只是派生缓存，权威在首条用户消息
         title: session.title,
         cover: findCover(sessionMessageList),
         imageCount: session.imageCount,
@@ -2504,7 +2520,7 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
             kind: 'user',
             id: createId(),
             text: request.prompt,
-            time: now,
+            time: now, productMode: session.productMode, agentPresetId: session.agentPresetId,
             references: references?.length ? references : undefined,
           })
           if (isCurrent()) {
@@ -2543,7 +2559,7 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
           setStageState({ labelKey, tone: 'run' })
           scrollThreadToBottom()
         }
-        session.mode = request.mode
+        // 1090 I-07（R-07）：档位与智能体在会话创建时定格进首条用户消息，此后任何路径不得改写
         touchSession(session)
         void queueSave(session.id)
         bump()
@@ -2826,13 +2842,13 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
         kind: 'user',
         id: createId(),
         text: request.prompt,
-        time: timeLabel(),
+        time: timeLabel(), productMode: session.productMode, agentPresetId: session.agentPresetId,
         references: references?.length ? references : undefined,
       })
       // 1089 第五批（R-11）：槽位已被整理中/已成型的卡占用时先提示再替换，不静默吞掉成果
       if (draftsRef.current.hasOccupiedSlot(session.id)) showToast(t('workspace.draft.replaced'))
       const draft = draftsRef.current.begin(session.id, request, chain)
-      session.mode = request.mode
+      // 1090 I-07（R-07）：落卡不再改写会话档位——首条消息已定格，会话复用期间保持不变
       touchSession(session)
       void queueSave(session.id)
       if (isCurrent()) {

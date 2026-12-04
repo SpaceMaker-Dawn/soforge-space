@@ -365,7 +365,7 @@
     "syncNoChange": "会话已是最新",
     "syncBusy": "正在同步，请稍后再试",
     "syncGenerating": "生成进行中，完成后再同步",
-    "syncConflict": "已保留 {count} 个本地副本",
+    "syncConflict": "本机版本已保留，对端改动另存为 {count} 个副本",
     "syncFailed": "同步失败，请稍后重试",
     "syncQuotaSession": "会话数已达上限，请先删除部分会话",
     "syncQuotaMedia": "云端图片空间已满",

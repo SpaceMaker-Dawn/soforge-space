@@ -365,7 +365,7 @@
     "syncNoChange": "セッションは最新です",
     "syncBusy": "同期中です。しばらくしてから再試行してください",
     "syncGenerating": "生成中です。完了後に同期してください",
-    "syncConflict": "ローカルコピーを {count} 件保持しました",
+    "syncConflict": "この端末の内容を保持し、他の端末の変更を {count} 件のコピーとして保存しました",
     "syncFailed": "同期に失敗しました。後でもう一度お試しください",
     "syncQuotaSession": "セッション数の上限に達しました。先に一部を削除してください",
     "syncQuotaMedia": "クラウド画像容量がいっぱいです",
