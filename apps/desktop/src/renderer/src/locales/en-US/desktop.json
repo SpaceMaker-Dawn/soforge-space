@@ -887,23 +887,27 @@
     "later": "Not now"
   },
   "agents": {
-    "modal": {
-      "title": "Agent run",
-      "descFallback": "Choose an input mode and start a run",
-      "agentLabel": "Select agent"
-    },
     "action": {
       "run": "Start run",
       "cancel": "Cancel run",
       "confirm": "Confirm & continue",
       "reject": "Stop run",
-      "resume": "Resume from failed step",
-      "close": "Close",
-      "enqueue": "Add to queue"
+      "resume": "Resume from failed step"
     },
     "mode": {
-      "extract": "From chapter",
-      "create": "Create from scratch"
+      "analyze": "Analysis mode",
+      "create": "Creation mode",
+      "minimal": "Minimal mode"
+    },
+    "modeHint": {
+      "analyze": "Paste material for the agent to analyze",
+      "create": "Write an instruction; the agent creates from scratch",
+      "minimal": "No agent; confirm, then call the tool directly"
+    },
+    "minimal": {
+      "organize": "LLM organize",
+      "organizeTitle": "Organize the prompt with an LLM before the confirmation draft",
+      "toolTitle": "Generation tool"
     },
     "input": {
       "chapterPlaceholder": "Paste or upload a novel chapter…",
@@ -912,20 +916,18 @@
     },
     "error": {
       "noAgent": "No agent available",
-      "loginRequired": "Sign in before running agents",
-      "needChapter": "Chapter extraction requires the chapter text",
-      "needInstruction": "Provide a creation instruction or chapter text"
-    },
-    "progress": {
-      "title": "Run progress"
-    },
-    "queue": {
-      "position": "Queued (position {position})",
-      "enqueued": "Added to queue (position {position})",
-      "pending": "{count} run(s) waiting in queue"
+      "needChapter": "Paste the chapter text before analysis can start",
+      "needInstruction": "Provide a creation instruction or chapter text",
+      "disabled": "This agent is disabled in Settings"
     },
     "gate": {
       "hint": "Waiting for confirmation: review the settings and prompts before generating"
+    },
+    "card": {
+      "stepsTitle": "Run steps",
+      "copyInput": "Copy input",
+      "imageMissing": "{filename} was not found in the current ComfyUI output folder",
+      "modeTitle": "Input mode"
     },
     "kind": {
       "llm": "Create",
@@ -947,9 +949,6 @@
     "result": {
       "structuredTitle": "Structured info",
       "imageAlt": "Generated image"
-    },
-    "history": {
-      "title": "Recent runs"
     },
     "fields": {
       "name": "Name",
@@ -974,6 +973,9 @@
       "platform": "Platform",
       "visualStyle": "Visual plan",
       "complianceNotes": "Compliance notes"
+    },
+    "queue": {
+      "enqueued": "Added to queue (position {position})"
     }
   }
 }

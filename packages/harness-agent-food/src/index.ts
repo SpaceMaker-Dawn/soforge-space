@@ -81,5 +81,11 @@ export const foodPreset = createMenuPreset({
       '粘贴菜单文本：菜名 + 简介 + 价格行都可以。例如：宫保鸡丁 38 元 鸡丁与花生米爆炒，干辣椒段与花椒提香，微辣…',
     instructionPlaceholder: '需求：菜名 水煮鱼；渠道 外卖平台；口味 中辣；份量 分享装（大盆）；器皿 深盘',
     extractEmptyError: '菜单提取需要先粘贴菜单文本',
+    // 1089 只增：分析形态别名与 extract* 同值（文案是预设自带的中文描述，不是模式名）
+    // 1089 第二批（O-C）：analyze* 新值不再出现退役的「提取」字样；extract* 旧值按只增红线原样保留
+    analyzeLabel: '粘贴菜单文本',
+    analyzePlaceholder:
+      '粘贴菜单文本：菜名 + 简介 + 价格行都可以。例如：宫保鸡丁 38 元 鸡丁与花生米爆炒，干辣椒段与花椒提香，微辣…',
+    analyzeEmptyError: '粘贴菜单文本后才能开始分析',
   },
 })

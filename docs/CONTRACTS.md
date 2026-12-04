@@ -44,7 +44,10 @@ Origin/Host 校验）暴露且仅暴露四个工具；`skillId` 与逐次确认�
 `agents.list/run/run.get/run.cancel` 与 `agent/step` 已由宿主实现（1070；桌面 IPC 投影
 `agents:list/run/run-get/run-cancel/step-event`，另有账号级 `agents:settings-list/put`、
 `agents:runs-list`）；`agents.*` 仍不对 MCP 暴露；`sessions.list` 保持类型级声明（对应会话批次）。
-运行输入 `AgentRunInput = { mode: 'extract' | 'create', chapterText?, instruction?, promptPresetText?, promptPresetNegative?, promptPresetIds? }`；1079 仅新增可选字段，旧调用方无需变更；
+运行输入 `AgentRunInput = { mode: 'analyze' | 'create' | 'extract', chapterText?, instruction?, promptPresetText?, promptPresetNegative?, promptPresetIds? }`；1079 仅新增可选字段，旧调用方无需变更；
+1089 形态改名只增：`'analyze'` 为新的常态值，`'extract'` 降为只读历史别名（白名单不删、历史快照不迁移不改写），
+宿主 `agents:run` 入口把 `extract` 归一为 `analyze` 后再交给执行器；界面的第三态「极简」只存在于渲染层运行上下文，
+不进协议、不进领域、不进宿主，也不会发往 `agents:run`。
 枚举 1070 只增：`RunStatus` 增 `'skipped'`（计划条件步骤跳过）、`AgentStepKind` 增 `'llm'`
 （计划内文本步骤，提示词模板内置于步骤定义）。
 1078 智能体预设扩展：新增 `agent-scene`/`agent-monster`/`agent-weapon`/`agent-vehicle` 4 个预设插件，
@@ -65,6 +68,13 @@ Origin/Host 校验）暴露且仅暴露四个工具；`skillId` 与逐次确认�
 - 同账号并发改为排队：`agents.run` 在有在途运行时返回 `status: 'queued'` 的快照，快照只增 `queuePosition`；
   队列上限 3（不含执行中的那个），**队列满**才返回 `run_limit`（错误码不变，触发条件由「已有在途」变为
   「队列已满」）。排队运行可由 `agents:run-cancel` 取消且不产生任何技能/模型调用。
+
+2026-12-04 智能体运行并入会话输入（1088，**零契约改动**）：`agents.*` 方法集、桌面 IPC 通道与 DTO 字段均未增删改，
+MCP 四工具快照 sha256 无 diff；变化只在消费侧——运行入口从弹窗移到底部输入框，`agent/step` 事件与 `agents.run.get`
+轮询由常驻生命周期桥持有。会话文档 `WorkspaceMessageDoc` 联合只增一种 `kind: 'agent'`（字段见
+[1088 前端对接文档](02-需求/1088-智能体运行并入会话输入/1088-智能体运行并入会话输入-前端对接文档.md) §3.2），
+`schemaVersion` 保持 `1`、工作台 `SCHEMA_VERSION` 保持 `5`；产物图存引用不存 URL，因此云端推送的媒体改写与
+缩略图清理不遍历 agent 消息。`agents:runs-list`（账号级历史）通道与 `AgentRunRecordSummary` 保留，UI 不再消费。
 
 ## 能力工具与技能绑定（内部契约，2026-12-02；2026-12-03 纠偏）
 
@@ -175,7 +185,7 @@ Origin/Host 校验）暴露且仅暴露四个工具；`skillId` 与逐次确认�
   访问宿主能力，不把 `llm`、`comfy`、`store`、`secrets` 传给智能体执行面；单测断言执行器公开面
   与上下文键集合。技能步骤沿用 `HarnessRuntime` 逐次确认与审计链；`ctx.isolate` 的等价语义
   即此封闭网关（偏差记录见 1070 方案评估 D-03）。
-- 1079 预设提示词注入：桌面设置页按账号保存预设片段，运行弹窗按触发词解析后写入
+- 1079 预设提示词注入：桌面设置页按账号保存预设片段，底部输入框（1088 起，此前为运行弹窗）按触发词解析后写入
   `promptPresetText/promptPresetNegative/promptPresetIds`；执行器在 skill 调用前原样追加正负片段，
   不改变 MCP 四工具、`agents.*` 暴露面或宿主数据库结构。
 - 智能体技能选择作用域（1078）：执行器强制技能步骤的 `skillId ∈ preset.descriptor.skillScope`

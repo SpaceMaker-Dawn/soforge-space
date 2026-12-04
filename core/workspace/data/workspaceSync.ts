@@ -361,7 +361,7 @@ async function prepareDocForPush(
   const next = cloneDoc(doc)
   if (ports.syncMedia === false) {
     for (const message of next.messages) {
-      if (message.kind === 'generation') continue
+      if (message.kind !== 'user') continue
       for (const reference of referenceDocsOfMessage(message)) {
         delete reference.thumbDataUrl
         delete reference.thumbRef
@@ -374,7 +374,7 @@ async function prepareDocForPush(
       for (const image of message.images) {
         image.source = await ensureImage(context, ports, image.source)
       }
-    } else {
+    } else if (message.kind === 'user') {
       for (const reference of referenceDocsOfMessage(message)) {
         if (!reference.thumbUrl) {
           try {

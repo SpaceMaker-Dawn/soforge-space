@@ -50,5 +50,11 @@ export const ecommercePreset = createCommercePreset({
       '粘贴商品资料：标题、参数、卖点、评价都可以。例如：ANC 主动降噪蓝牙耳机，40dB 深度降噪，单次续航 10 小时…',
     instructionPlaceholder: '需求：平台 京东；类目 蓝牙耳机；人群 通勤白领；卖点 降噪与续航',
     extractEmptyError: '商品资料提取需要先粘贴商品资料',
+    // 1089 只增：分析形态别名与 extract* 同值（文案是预设自带的中文描述，不是模式名）
+    // 1089 第二批（O-C）：analyze* 新值不再出现退役的「提取」字样；extract* 旧值按只增红线原样保留
+    analyzeLabel: '粘贴商品资料',
+    analyzePlaceholder:
+      '粘贴商品资料：标题、参数、卖点、评价都可以。例如：ANC 主动降噪蓝牙耳机，40dB 深度降噪，单次续航 10 小时…',
+    analyzeEmptyError: '粘贴商品资料后才能开始分析',
   },
 })

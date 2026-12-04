@@ -247,22 +247,43 @@ export interface AgentPresetDescriptor {
 /**
  * 1084：智能体运行输入位文案。提示词与预设内容本就是预设自带的中文常量，
  * 因此这里不做六语词条，界面仅在缺省时回退到 i18n。
+ *
+ * 1089 只增：模式更名「工作模式 → 分析模式」后新增三个 `analyze*` 字段。
+ * 旧 `extract*` 保留为历史书写面（字段只增不删），渲染层读取顺序
+ * `analyze* ?? extract* ?? 词条`，因此未升级的旧预设包仍能出文案。
+ * 1089 第五批（O-G）改准口径：这里的「等价」指**字段位的回退读取关系**，不是同文案——
+ * 现行文案以 `analyze*` 为准，`extract*` 原样冻结（三个 kit 的 `extractEmptyError` 仍含退役的
+ * 「提取」字样，与 `analyzeEmptyError` 不同字）；`*Label` 在 1089 第二批后渲染层零消费。
  */
 export interface AgentInputHints {
+  /** @deprecated 1089：历史书写面，与 `analyzeLabel` 同位；芯片文案改取六语词条后本字段渲染层零消费 */
   extractLabel?: string
   createLabel?: string
+  /** @deprecated 1089：历史书写面，仅在 `analyzePlaceholder` 缺省时回退读取（见 `composerModePlaceholder`） */
   extractPlaceholder?: string
   instructionPlaceholder?: string
-  /** 提取形态下未填写文本时的提示（电商为商品资料、小说为章节） */
+  /** @deprecated 1089：历史书写面，仅在 `analyzeEmptyError` 缺省时回退读取；存量值含退役的「提取」字样，与 `analyzeEmptyError` 不同字 */
   extractEmptyError?: string
+  /** 1089 只增：分析形态输入位标签（预设自带的中文描述，如「粘贴商品资料」） */
+  analyzeLabel?: string
+  /** 1089 只增：分析形态输入位占位符 */
+  analyzePlaceholder?: string
+  /** 1089 只增：分析形态下未填写资料时的提示 */
+  analyzeEmptyError?: string
 }
 
-/** 1070：智能体运行输入形态（章节提取 / 从零创作） */
-export type AgentRunInputMode = 'extract' | 'create'
+/**
+ * 1070：智能体运行输入形态（资料分析 / 从零创作）。
+ *
+ * 1089 只增：书写面统一用 `'analyze'`（界面称「分析模式」）；`'extract'` 降级为
+ * `@deprecated` 历史别名——枚举不改义、不删除，仍接受历史调用方与历史快照，
+ * 归一化收口在宿主 `agents:run` 边界与渲染层水合点两处（不迁移、不改写已存数据）。
+ */
+export type AgentRunInputMode = 'analyze' | 'create' | 'extract'
 
 export interface AgentRunInput {
   mode: AgentRunInputMode
-  /** extract 模式的小说章节文本 */
+  /** 分析形态（1089 前名 extract）粘贴的资料文本；字段名与语义按「只增」约定不动 */
   chapterText?: string
   /** create 模式的自由创作指令 */
   instruction?: string

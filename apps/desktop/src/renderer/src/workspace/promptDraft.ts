@@ -1,5 +1,6 @@
 import type { PromptIntent } from '@desktop/shared/ipc'
 import type { GenerationRequest } from '@/workspace/types'
+import type { ComposerDispatchFace, ComposerDispatchPlan, ComposerRunMode } from '@/workspace/composerMode'
 
 /** 1080：会话内待确认的提示词草稿；只存在于渲染层内存，不落库、不同步。 */
 export interface PendingPromptDraft {
@@ -19,9 +20,48 @@ export interface PendingPromptDraft {
   error?: { code: string; message: string }
   /** 提交时的参数快照；确认生成时不再读取输入框 */
   request: GenerationRequest
+  /**
+   * 1089 第二批（O-B）：提交时解析出的「模式 → 智能体 → 技能 → 工具」决策链快照（**必填**）。
+   * 确认放行只在这条链上把 `confirmed` 翻成 true 复算（见 `confirmComposerDispatch`）；
+   * 第三批（B1）取消缺省链：漏传链属于会放行未确认生成的错误。
+   * 第五批（R-09）改准口径：`tests/**` 不在 `tsconfig.web.json` 的 include 内，所以拦截是
+   * 「**生产调用点由类型层拦**」+「**未类型检查面由 `assertDraftChain` 运行期 fail closed**」两条，不是全仓编译期保证。
+   */
+  chain: ComposerDispatchPlan
+}
+
+/**
+ * 1089 第三批（B1）：链是草稿的必填组成——缺省链会让「未确认即放行」在类型层失去拦截。
+ * 1089 第五批（R-09）：**只校 `mayInvoke` 是 boolean 太弱**——一个缺 `face` 的对象能通过，
+ * 而 `confirmComposerDispatch` 会拿 `plan.face === undefined` 回落成**提交面**的环 3 极简白名单，
+ * 于是历史 `archive` / `custom-*` 的重放卡变成「点确认永远只提示链路已变化」的死卡。
+ * 因此这里逐字段断言（含 `face` 只能是 submit / replay），缺任何一项即抛错、不落卡。
+ */
+const CHAIN_FACES: readonly ComposerDispatchFace[] = ['submit', 'replay']
+
+function assertDraftChain(chain: ComposerDispatchPlan): ComposerDispatchPlan {
+  const missing: string[] = []
+  if (!chain || typeof chain !== 'object') {
+    missing.push('chain')
+  } else {
+    if (typeof chain.mayInvoke !== 'boolean') missing.push('mayInvoke')
+    if (!CHAIN_FACES.includes(chain.face)) missing.push('face')
+    if (!CHAIN_MODES.includes(chain.mode)) missing.push('mode')
+    if (chain.agentId !== null && typeof chain.agentId !== 'string') missing.push('agentId')
+    if (chain.skillId !== null && typeof chain.skillId !== 'string') missing.push('skillId')
+    if (chain.toolId !== null && typeof chain.toolId !== 'string') missing.push('toolId')
+  }
+  if (missing.length) {
+    // 未类型检查的调用面（测试、后续 JS 入口）漏传链或漏 face 时 fail closed，绝不静默降级成提交面
+    throw new Error(`PromptDraftStore.begin 的决策链不完整（缺 ${missing.join(' / ')}）：必须携带完整的「模式→智能体→技能→工具→入口面」链`)
+  }
+  return chain
 }
 
 export type PromptDraftCommand = 'confirm' | 'cancel'
+
+/** 链的形态字段取值域（与 `composerMode` 的 `ComposerRunMode` 对齐），供 `assertDraftChain` 运行期校。 */
+const CHAIN_MODES: readonly ComposerRunMode[] = ['analyze', 'create', 'minimal']
 
 const CONFIRM_WORDS: readonly string[] = [
   '确认',
@@ -86,7 +126,24 @@ export class PromptDraftStore {
   private drafts = new Map<string, PendingPromptDraft>()
   private seqs = new Map<string, number>()
 
-  begin(sessionId: string, request: GenerationRequest): PendingPromptDraft {
+  /**
+   * 1089 第五批（R-11）：同会话是否已有一张「还在用」的卡（整理中 / 已成型）。
+   * `begin` 一直无条件覆盖槽位，第四批后重放也会落卡，于是「点重新生成」会静默顶掉
+   * 一张刚整理好的提交卡（反之亦然）。调用方据此**先提示再替换**（已选口径：不拒绝，
+   * 拒绝会让用户以为按钮坏了；`failed` 态不提示——重算是它的正常出路）。
+   */
+  hasOccupiedSlot(sessionId: string): boolean {
+    const draft = this.drafts.get(sessionId)
+    return Boolean(draft && (draft.status === 'ready' || draft.status === 'organizing'))
+  }
+
+  begin(
+    sessionId: string,
+    request: GenerationRequest,
+    chain: ComposerDispatchPlan,
+  ): PendingPromptDraft {
+    // 先校链再动状态：坏链必须「无副作用地」被拒（不占序号、不顶掉当前卡）
+    const checked = assertDraftChain(chain)
     const seq = (this.seqs.get(sessionId) ?? 0) + 1
     this.seqs.set(sessionId, seq)
     const draft: PendingPromptDraft = {
@@ -97,6 +154,7 @@ export class PromptDraftStore {
       prompt: '',
       negative: request.negative,
       request,
+      chain: checked,
     }
     this.drafts.set(sessionId, draft)
     return draft

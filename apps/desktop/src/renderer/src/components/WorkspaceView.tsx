@@ -44,6 +44,7 @@ import {
   restoreWorkspace,
   saveImageUrls,
   saveWorkspaceOutput,
+  showSystemNotification,
   updateWorkspace,
 } from '@/services/desktop'
 import { engineStateStore, probeEngine } from '@/services/engine'
@@ -66,6 +67,42 @@ import {
   useSkillSettings,
 } from '@/services/skills'
 import { showToast } from '@/services/toast'
+import {
+  clearAgentContext,
+  pruneAgentContext,
+  readAgentContext,
+  readPromptOrganizeEnabled,
+  writeAgentContext,
+  writePromptOrganizeEnabled,
+} from '@/services/agent-context-prefs'
+import { startAgentRunBridge, stopAgentRunBridge } from '@/services/agent-run-bridge'
+import {
+  cancelAgentRun,
+  confirmAgentRun,
+  loadAgentCatalog,
+  resumeAgentRun,
+  startAgentRun,
+  useAgentCatalog,
+  useAgentRunState,
+  useAgentSettings,
+} from '@/services/agents'
+import { loadPromptPresets } from '@/services/prompt-presets'
+import { resolvePromptPresets } from '@desktop/shared/workspace'
+import { applyAgentSnapshot, beginAgentMessage, isTerminalAgentRun } from '@/workspace/agentCard'
+import {
+  agentModeAfterPick,
+  confirmComposerDispatch,
+  defaultComposerMode,
+  hydrateAgentMode,
+  isDispatchReleasable,
+  isMinimalSkillId,
+  planComposerMode,
+  resolveComposerDispatch,
+  resolveReplayDispatch,
+  type AgentFormMode,
+  type ComposerDispatchPlan,
+  type ComposerRunMode,
+} from '@/workspace/composerMode'
 import { ArchiveUploadModal } from '@/components/workspace/ArchiveUploadModal'
 import { DeleteSessionModal } from '@/components/workspace/DeleteSessionModal'
 import { ImageLightbox, type LightboxItem } from '@/components/workspace/ImageLightbox'
@@ -73,7 +110,6 @@ import { WorkspaceEditModal, type WorkspaceEditPatch } from '@/components/worksp
 import { WorkspaceStageHeader } from '@/components/workspace/WorkspaceStageHeader'
 import { WorkspaceThread } from '@/components/workspace/WorkspaceThread'
 import { WorkspaceWelcome } from '@/components/workspace/WorkspaceWelcome'
-import { AgentRunModal } from '@/components/workspace/AgentRunModal'
 import {
   WorkspaceContextMenus,
   type SessionMenuState,
@@ -87,6 +123,7 @@ import {
 import { WorkspaceRail, type WorkspaceRailHandle } from '@/components/WorkspaceRail'
 import { WorkspaceLayout } from '@/layouts'
 import type {
+  AgentRunSnapshot,
   HarnessInvokeArguments,
   HarnessSkillDescriptor,
   PromptIntent,
@@ -115,6 +152,7 @@ import type {
   ComfyInvocationMode,
   GenerationRequest,
   StageState,
+  WorkspaceAgentMessageDoc,
   WorkspaceFileSource,
   WorkspaceGenerationMessage,
   WorkspaceGenerationMessageDoc,
@@ -285,9 +323,24 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
     const [invocation] = useState<ComfyInvocationMode>('local')
     const [deleteTarget, setDeleteTarget, deleteTargetRef] = useLive<WorkspaceSession | null>(null)
     const [deleting, setDeleting, deletingRef] = useLive(false)
-    // 1070：会话内智能体运行（角色智能体）；1082：面板选中时带预选打开
-    const [agentRunOpen, setAgentRunOpen] = useState(false)
-    const [agentRunInitialId, setAgentRunInitialId] = useState<string | null>(null)
+    // 1088：智能体在输入框内选中并发起，运行过程与结果以卡片形式留在会话流里
+    const [activeAgentId, setActiveAgentId, activeAgentIdRef] = useLive<string | null>(null)
+    /**
+     * 1089：输入框三态模式（分析 / 创作 / 极简）。默认极简——未选智能体即可直接出图，
+     * 不再强制先挑智能体（Q-02=A，收口需求清单 B-19）。
+     */
+    const [composerMode, setComposerMode, composerModeRef] = useLive<ComposerRunMode>(
+      defaultComposerMode(false),
+    )
+    /** 1089 Q-04=A：选了分析/创作但还没有智能体时待落的形态，面板选定后生效（只读 ref） */
+    const [, setPendingAgentMode, pendingAgentModeRef] = useLive<AgentFormMode | null>(null)
+    /** 1089 Q-07：极简态是否用 LLM 整理——全局本机偏好，与按会话记忆的模式分开存 */
+    const [organizePrompt, setOrganizePrompt] = useLive<boolean>(
+      useMemo(readPromptOrganizeEnabled, []),
+    )
+    const agentCatalog = useAgentCatalog()
+    const agentSettings = useAgentSettings()
+    const agentRunState = useAgentRunState()
     const [uploadOpen, setUploadOpen] = useLive(false)
     const [uploadSources, setUploadSources] = useLive<UploadSource[]>([])
     const [lightboxIndex, setLightboxIndex, lightboxIndexRef] = useLive<number | null>(null)
@@ -315,6 +368,8 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
     const runsRef = useRef(new Map<string, WorkspaceRun>())
     const skillsRef = useRef<HarnessSkillDescriptor[]>([])
     const sessionMessagesRef = useRef(new Map<string, WorkspaceMessage[]>())
+    /** 1088：agentRunId → 卡片归属会话与消息；运行状态是账号级单槽，卡片按会话落地 */
+    const agentClaimsRef = useRef(new Map<string, { sessionId: string; messageId: string }>())
     const requestsRef = useRef(new Map<string, GenerationRequest>())
     // 1080：按会话保存待确认提示词草稿（仅内存，不落库/不同步）
     const draftsRef = useRef(new PromptDraftStore())
@@ -333,11 +388,232 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
     const composerRef = useRef<WorkspaceComposerHandle | null>(null)
     const envRequestRef = useRef(0)
 
-    // 1082：无参（欢迎页）回落首个智能体；带参（斜杠面板）预选指定智能体。
-    function openAgentRun(presetId: string | null = null) {
-      setAgentRunInitialId(presetId)
-      setAgentRunOpen(true)
+    /** 1088：选中/取消输入框的智能体——只切换本框归属，不弹窗、不立即运行 */
+    function selectAgent(presetId: string | null) {
+      setActiveAgentId(presetId)
+      const sessionId = activeSessionIdRef.current
+      if (!presetId) {
+        if (sessionId) clearAgentContext(sessionId)
+        // 1089：本框不再归属智能体，三态互斥下唯一合法态是极简
+        setComposerMode(defaultComposerMode(false))
+        setPendingAgentMode(null)
+        // Q-05：极简态只暴露 t2i/edit，归档与自定义技能会话回到文生图
+        if (!isMinimalSkillId(modeRef.current)) selectMode('t2i')
+        return
+      }
+      // 1089 Q-04=A：面板里选定智能体后，才落此前待选的形态
+      const mode = agentModeAfterPick(pendingAgentModeRef.current, composerModeRef.current)
+      setPendingAgentMode(null)
+      setComposerMode(mode)
+      if (sessionId) writeAgentContext(sessionId, { presetId, mode })
+      requestAnimationFrame(() => composerRef.current?.focusInput())
     }
+
+    /**
+     * 1089 Q-03/Q-04：模式芯片切换。三态互斥——分析/创作必须有智能体，
+     * 无智能体时先唤起既有 `/` 面板，选定后才生效；极简则解除归属。
+     */
+    function selectComposerMode(next: ComposerRunMode) {
+      const plan = planComposerMode(next, Boolean(activeAgentIdRef.current))
+      if (plan.openAgentPalette) {
+        setPendingAgentMode(plan.pendingAgentMode)
+        composerRef.current?.openAgentPalette()
+        return
+      }
+      if (plan.clearAgent) {
+        selectAgent(null)
+        return
+      }
+      if (!plan.mode || plan.mode === 'minimal') return
+      setComposerMode(plan.mode)
+      const sessionId = activeSessionIdRef.current
+      const presetId = activeAgentIdRef.current
+      if (sessionId && presetId) writeAgentContext(sessionId, { presetId, mode: plan.mode })
+      requestAnimationFrame(() => composerRef.current?.focusInput())
+    }
+
+    /** 1089 第三批（B2）：`/` 面板未选智能体就关闭（Esc / 再点芯片 / 删掉行首斜杠）时清掉待落形态 */
+    function cancelAgentPalette() {
+      setPendingAgentMode(null)
+    }
+
+    /** 1089 Q-07：极简态 LLM 整理开关——全局本机偏好，切会话/账号都不受影响 */
+    function toggleOrganizePrompt(enabled: boolean) {
+      setOrganizePrompt(enabled)
+      writePromptOrganizeEnabled(enabled)
+    }
+
+    /** 1088：把在途运行的快照并入所属会话的卡片 */
+    function syncAgentCard(snapshot: AgentRunSnapshot): void {
+      const claim = agentClaimsRef.current.get(snapshot.agentRunId)
+      if (!claim) return
+      const list = sessionMessagesRef.current.get(claim.sessionId)
+      if (!list) {
+        agentClaimsRef.current.delete(snapshot.agentRunId)
+        return
+      }
+      const index = list.findIndex((item) => item.id === claim.messageId)
+      const current = index >= 0 ? list[index] : undefined
+      if (!current || current.kind !== 'agent') return
+      const next = applyAgentSnapshot(current, snapshot)
+      if (next === current) return
+      list[index] = next
+      if (claim.sessionId === activeSessionIdRef.current) commitMessages()
+      if (isTerminalAgentRun(snapshot.status)) void queueSave(claim.sessionId)
+    }
+
+    /** 1088：从输入框发起智能体运行——用户气泡 + 运行卡片一起进入会话流 */
+    async function startAgentFromComposer(
+      presetId: string,
+      mode: AgentFormMode,
+      text: string,
+    ): Promise<void> {
+      if (!authStore.get().session) {
+        onLoginRequired()
+        return
+      }
+      if (!memberActiveRef.current) {
+        onMembershipRequired()
+        return
+      }
+      const workspace = activeWorkspace()
+      if (!workspace) {
+        showToast(t('workspace.toasts.needWorkspace'))
+        return
+      }
+      let descriptor = agentCatalog.find((item) => item.presetId === presetId) ?? null
+      if (!descriptor) {
+        descriptor = (await loadAgentCatalog().catch(() => [] as typeof agentCatalog)).find(
+          (item) => item.presetId === presetId,
+        ) ?? null
+      }
+      if (!descriptor) {
+        showToast(t('agents.error.noAgent'))
+        return
+      }
+      if (agentSettings[presetId] === false) {
+        showToast(t('agents.error.disabled'))
+        return
+      }
+      const input = text.trim()
+      if (!input) return
+      const resolved = resolvePromptPresets(input, loadPromptPresets(userIdRef.current))
+      const presetInput = resolved.prompt
+        ? {
+            promptPresetText: resolved.prompt,
+            ...(resolved.negativePrompt ? { promptPresetNegative: resolved.negativePrompt } : {}),
+            promptPresetIds: resolved.presetIds,
+          }
+        : {}
+      let snapshot: AgentRunSnapshot
+      try {
+        snapshot = await startAgentRun(descriptor.presetId, {
+          mode,
+          // 1089：书写面统一 analyze（历史 extract 别名已在宿主边界归一）
+          ...(mode === 'analyze' ? { chapterText: input } : { instruction: input }),
+          ...presetInput,
+        })
+      } catch (cause) {
+        showToast(describeError(cause))
+        return
+      }
+      const session = ensureActiveSession({ mode: modeRef.current, prompt: input }, workspace.id)
+      const thread = sessionMessagesRef.current.get(session.id) ?? messagesRef.current
+      const time = timeLabel()
+      thread.push({ kind: 'user', id: createId(), text: input, time })
+      thread.push(
+        beginAgentMessage(
+          {
+            id: createId(),
+            time,
+            presetId: descriptor.presetId,
+            agentName: descriptor.name,
+            mode,
+            input,
+            ...(resolved.presetIds.length ? { promptPresetIds: resolved.presetIds } : {}),
+          },
+          snapshot,
+        ),
+      )
+      agentClaimsRef.current.set(snapshot.agentRunId, {
+        sessionId: session.id,
+        messageId: thread[thread.length - 1]!.id,
+      })
+      touchSession(session)
+      setView('thread')
+      setStageTitleText(session.title)
+      setPrompt('')
+      composerRef.current?.clearAfterSend()
+      scrollThreadToBottom()
+      bump()
+      void queueSave(session.id)
+      if (snapshot.status === 'queued' && snapshot.queuePosition) {
+        showToast(t('agents.queue.enqueued', { position: snapshot.queuePosition }))
+      }
+    }
+
+    async function decideAgentRun(agentRunId: string, decision: 'approve' | 'reject'): Promise<void> {
+      try {
+        await confirmAgentRun(agentRunId, decision)
+      } catch (cause) {
+        showToast(describeError(cause))
+      }
+    }
+
+    async function cancelAgentRunById(agentRunId: string): Promise<void> {
+      try {
+        await cancelAgentRun(agentRunId)
+        showToast(t('workspace.toasts.aborted'))
+      } catch (cause) {
+        showToast(describeError(cause))
+      }
+    }
+
+    async function resumeAgentRunById(agentRunId: string): Promise<void> {
+      try {
+        const snapshot = await resumeAgentRun(agentRunId)
+        syncAgentCard(snapshot)
+        bump()
+      } catch (cause) {
+        showToast(describeError(cause))
+      }
+    }
+
+    // 1088：运行状态是账号级单槽（当前 + 队列），卡片按会话归属逐条回写
+    useEffect(() => {
+      for (const snapshot of [agentRunState.active, ...agentRunState.queue]) {
+        if (snapshot) syncAgentCard(snapshot)
+      }
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [agentRunState])
+
+    const attentionRef = useRef({ title: '', body: '' })
+    attentionRef.current = {
+      title: t('settings.general.permissionRequest'),
+      body: t('settings.general.permissionRequestDesc'),
+    }
+
+    // 1088：原先寄生在运行弹窗 effect 里的生命周期改由桥持有，弹窗删除后运行仍能收敛
+    useEffect(() => {
+      startAgentRunBridge({
+        onNeedsAttention: (snapshot) => {
+          const session = sessionMessagesRef.current.get(
+            agentClaimsRef.current.get(snapshot.agentRunId)?.sessionId ?? '',
+          )
+          if (!session) {
+            // 卡片不在当前工作台（会话已被移除），不再打扰用户
+            return
+          }
+          void showSystemNotification({
+            category: 'permission-request',
+            title: attentionRef.current.title,
+            body: attentionRef.current.body,
+          }).catch(() => undefined)
+        },
+      })
+      return () => stopAgentRunBridge()
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [])
 
     // 若当前活动工作区因默认空工作区隐藏规则而不可见（例如刚删掉默认工作区最后一个会话），
     // 自动切到第一个可见工作区并收敛线程状态，避免停在被隐藏工作区的空壳里。
@@ -494,6 +770,7 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
       const entries = enabledSkillEntries()
       if (!entries.length) return
       if (!entries.some((entry) => entry.id === modeRef.current)) {
+        // 1089 第三批（A2）：entries[0] 可能是 archive/custom-*，selectMode 内的夹取负责拉回 t2i
         selectMode(entries[0]!.id)
       }
       // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -660,6 +937,28 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
           }
         }
 
+        // 1088：智能体卡片按引用还原；产物图 URL 在渲染时用当前引擎端点重新解析
+        if (doc.kind === 'agent') {
+          return {
+            kind: 'agent',
+            id: doc.id,
+            time: doc.time,
+            agentRunId: doc.agentRunId,
+            presetId: doc.presetId,
+            agentName: doc.agentName,
+            // 1089：历史 `extract` 快照不改写、不迁移，只在水合内存态归一为 `analyze`
+            mode: hydrateAgentMode(doc.mode),
+            input: doc.input,
+            status: doc.status,
+            steps: doc.steps.map((step) => ({ ...step })),
+            images: doc.images.map((image) => ({ ...image })),
+            ...(doc.gateHint ? { gateHint: doc.gateHint } : {}),
+            ...(doc.structured ? { structured: { ...doc.structured } } : {}),
+            ...(doc.promptPresetIds?.length ? { promptPresetIds: [...doc.promptPresetIds] } : {}),
+            ...(doc.error ? { error: doc.error } : {}),
+          }
+        }
+
         if (doc.request) requestsRef.current.set(doc.id, toLiveRequest(doc.request))
         return {
           kind: 'generation',
@@ -703,6 +1002,7 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
       const parts = [session.title]
       for (const message of items) {
         if (message.kind === 'user') parts.push(message.text)
+        else if (message.kind === 'agent') parts.push(message.input)
         else parts.push(message.prompt)
       }
       searchIndexRef.current[sessionId] = parts.join(' ')
@@ -714,11 +1014,23 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
       return list
     }
 
+    /** 1088：仍有在途智能体运行的会话（卡片不能被存档回读覆盖或删掉） */
+    function liveAgentSessionIds(): string[] {
+      const ids: string[] = []
+      for (const snapshot of [agentRunState.active, ...agentRunState.queue]) {
+        if (!snapshot || isTerminalAgentRun(snapshot.status)) continue
+        const claim = agentClaimsRef.current.get(snapshot.agentRunId)
+        if (claim) ids.push(claim.sessionId)
+      }
+      return ids
+    }
+
     function applySessionDocs(docs: WorkspaceSessionDoc[]) {
       // 运行中的会话以内存消息为准：磁盘上那条生成还是 running，读回来会被归一为已取消
-      const live = new Set(
-        [...runsRef.current.values()].filter((run) => runIsLive(run)).map((run) => run.sessionId),
-      )
+      const live = new Set([
+        ...[...runsRef.current.values()].filter((run) => runIsLive(run)).map((run) => run.sessionId),
+        ...liveAgentSessionIds(),
+      ])
       const previous = new Map(sessionsRef.current.map((item) => [item.id, item]))
       setSessions(
         docs.map(
@@ -748,6 +1060,8 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
         }
       }
       reapDeadRuns()
+      // 1088：本机记忆只保留仍存在的会话（换账号后旧条目自然消失）
+      pruneAgentContext(docs.map((doc) => doc.id))
       bump()
     }
 
@@ -757,6 +1071,13 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
       setWorkspaceEnv(null)
       setSessions([])
       sessionMessagesRef.current.clear()
+      agentClaimsRef.current.clear()
+      setActiveAgentId(null)
+      setComposerMode(defaultComposerMode(false))
+      setPendingAgentMode(null)
+      // 1089 第三批（A2 自查）：解除智能体归属即落到极简，技能位也要经夹取，
+      // 否则「极简 + archive」会在环 3 断开，提交只会得到 draft.chainBlocked
+      applySkillSlot(modeRef.current)
       requestsRef.current.clear()
       draftsRef.current.clearAll()
       clearAllUsage()
@@ -941,7 +1262,8 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
       }
       setActiveSessionId(current.id)
       setMessages(sessionMessagesRef.current.get(current.id) ?? [])
-      setMode(current.mode)
+      // 1089 第三批（A2）：远端/会话刷新回来的技能位也要过夹取，越界即回文生图
+      applySkillSlot(current.mode)
       setStageTitleText(current.title)
       if (keepThread) setView('thread')
     }
@@ -1157,7 +1479,10 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
       commitSessions()
     }
 
-    function ensureActiveSession(request: GenerationRequest, workspaceId: string) {
+    function ensureActiveSession(
+      request: Pick<GenerationRequest, 'mode' | 'prompt'>,
+      workspaceId: string,
+    ) {
       const current = activeSessionIdRef.current
         ? sessionsRef.current.find((item) => item.id === activeSessionIdRef.current)
         : undefined
@@ -1324,6 +1649,28 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
             ...(source.thumbDataUrl ? { thumbDataUrl: source.thumbDataUrl } : {}),
             ...(source.thumbUrl ? { thumbUrl: source.thumbUrl } : {}),
           }))
+        }
+        return doc
+      }
+
+      // 1088：智能体卡片存档只写图引用，不写 URL 与端点
+      if (message.kind === 'agent') {
+        const doc: WorkspaceAgentMessageDoc = {
+          kind: 'agent',
+          id: message.id,
+          time: message.time,
+          agentRunId: message.agentRunId,
+          presetId: message.presetId,
+          agentName: message.agentName,
+          mode: message.mode,
+          input: message.input,
+          status: message.status,
+          steps: message.steps.map((step) => ({ ...step })),
+          images: message.images.map((image) => ({ ...image })),
+          ...(message.gateHint ? { gateHint: message.gateHint } : {}),
+          ...(message.structured ? { structured: { ...message.structured } } : {}),
+          ...(message.promptPresetIds?.length ? { promptPresetIds: [...message.promptPresetIds] } : {}),
+          ...(message.error ? { error: message.error } : {}),
         }
         return doc
       }
@@ -1597,6 +1944,11 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
       sessionSyncStatesRef.current.delete(session.id)
       draftsRef.current.remove(session.id)
       clearSessionUsage(session.id)
+      // 1088：会话没了，输入框的智能体记忆与卡片归属一起清掉
+      clearAgentContext(session.id)
+      for (const [agentRunId, claim] of [...agentClaimsRef.current]) {
+        if (claim.sessionId === session.id) agentClaimsRef.current.delete(agentRunId)
+      }
 
       if (activeSessionIdRef.current === session.id) {
         setActiveSessionId(null)
@@ -1617,7 +1969,7 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
     async function confirmDeleteSession() {
       const session = deleteTargetRef.current
       if (!session || deletingRef.current) return
-      if (hasLiveRun(session.id)) {
+      if (hasLiveRun(session.id) || liveAgentSessionIds().includes(session.id)) {
         setDeleteTarget(null)
         showToast(t('workspace.toasts.deleteRunningBlocked'))
         return
@@ -1656,6 +2008,12 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
       setActiveSessionId(null)
       setMessages([])
       setPrompt('')
+      setActiveAgentId(null)
+      setComposerMode(defaultComposerMode(false))
+      setPendingAgentMode(null)
+      // 1089 第三批（A2 自查）：清空线程回到欢迎页时形态变极简，技能位同步夹取一次，
+      // 让下面 applySkillDefaults 读到的就是落位的技能
+      applySkillSlot(modeRef.current)
       setView('welcome')
       setThreadDate(formatDate())
       setStageTitleText(null)
@@ -1934,7 +2292,24 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
       }
       setActiveSessionId(session.id)
       setMessages(sessionMessagesRef.current.get(session.id) ?? [])
-      setMode(session.mode)
+      // 1088：输入框的智能体选择按会话记忆，切回会话时恢复上次的选择
+      const remembered = readAgentContext(session.id)
+      setPendingAgentMode(null)
+      // 1089 第五批（R-08）：记着的 presetId 可能已被停用/删除。B6 只降级坏 mode、保留 presetId，
+      // 于是芯片会挂着一个不存在的智能体，确认时永远只剩「链路已变化」而无处兑底。目录已加载（非空）
+      // 时夹一次命中判断：未命中即回退默认极简态；目录还没回来时不动，避免首屏误清用户的选择。
+      const staleAgent = Boolean(remembered?.presetId)
+        && agentCatalog.length > 0
+        && !agentCatalog.some((item) => item.presetId === remembered?.presetId)
+      if (staleAgent) clearAgentContext(session.id)
+      setActiveAgentId(staleAgent ? null : remembered?.presetId ?? null)
+      // 1089：无记忆即默认态（未选智能体 ⇒ 极简）；历史 extract 已在读边界归一为 analyze
+      const restoredMode = staleAgent
+        ? defaultComposerMode(false)
+        : remembered?.mode ?? defaultComposerMode(Boolean(remembered?.presetId))
+      setComposerMode(restoredMode)
+      // Q-05 + 1089 第三批（A2）：极简报有历史越界技能的会话回到文生图，夹取只在 applySkillSlot 一处判
+      applySkillSlot(session.mode)
       setView('thread')
       setThreadDate(formatDate(new Date(session.createdAt)))
       setStageTitleText(session.title)
@@ -1966,21 +2341,79 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
       }
     }
 
+    /**
+     * 1089 第三批（A2）：极简态越界技能位的唯一判定处（Q-05 只开放 `t2i`/`edit`）。
+     * 不夹取会让芯片显示「文生图」而提交仍带 `archive`——环 3 断链后既出不了图也选不回来。
+     */
+    function clampSkillSlot(id: WorkspaceModeId): WorkspaceModeId {
+      return composerModeRef.current === 'minimal' && !isMinimalSkillId(id) ? 't2i' : id
+    }
+
+    /** 技能位的**唯一写入者**：会话复原、远端刷新、技能启停、工具下拉都必须经它。 */
+    function applySkillSlot(id: WorkspaceModeId): WorkspaceModeId {
+      const clamped = clampSkillSlot(id)
+      setMode(clamped)
+      return clamped
+    }
+
     function selectMode(id: WorkspaceModeId) {
-      if (id === modeRef.current) return
+      const clamped = clampSkillSlot(id)
+      if (clamped === modeRef.current) return
       const previous = modeRef.current
-      setMode(id)
+      applySkillSlot(clamped)
       setStageTitleText(null)
       setStageState(null)
       composerRef.current?.focusInput()
-      requestAnimationFrame(() => applySkillDefaults(id, previous))
-      showToast(t('workspace.toasts.modeSelected', { title: skillTitle(id) }))
+      requestAnimationFrame(() => applySkillDefaults(clamped, previous))
+      showToast(t('workspace.toasts.modeSelected', { title: skillTitle(clamped) }))
     }
 
     function updateSessionAfterSuccess(session: WorkspaceSession, images: WorkspaceImage[]) {
       const first = images[0]
       if (!session.thumb && first) session.thumb = first.src
       session.imageCount = images.length
+    }
+
+    /**
+     * 1089 第五批（R-12）：把「这次能不能起 run」的判据收成一个查询函数。
+     * 确认卡原先先 `drafts.remove` 再 `startGeneration`，而后者有多个**静默早退**
+     * （未登录 / 非会员 / 空提示词 / edit 无参考图 / 无工作台 / 运行中 / 并发上限）——
+     * 早退时卡已被吞，用户只能从历史卡重进，重放面还会因 paramsReleased 彻底失去入口。
+     * 返回 null 表示可以起；否则返回拦截类别，由 reportRunStartBlock 决定反馈形态。
+     */
+    function runStartBlocker(request: GenerationRequest): string | null {
+      if (!authStore.get().session) return 'login'
+      if (!memberActiveRef.current) return 'membership'
+      if (!request.prompt.trim()) return 'emptyPrompt'
+      const referenceFiles = request.references?.length
+        ? request.references
+        : request.reference
+          ? [request.reference]
+          : []
+      if (request.mode === 'edit' && referenceFiles.length === 0) return t('workspace.toasts.editNeedsReference')
+      if (!activeWorkspace()) return t('workspace.toasts.needWorkspace')
+      reapDeadRuns()
+      const decision = checkRunStart(Boolean(liveRunOf(activeSessionIdRef.current)), countLiveRuns())
+      if (decision === 'session-running') return t('workspace.toasts.running')
+      if (decision === 'limit') return t('workspace.toasts.runLimit', { max: MAX_CONCURRENT_RUNS })
+      return null
+    }
+
+    /** 拦截类别 → 用户可见反馈。提交面的空提示词原本静默（输入框空时不该弹提示），确认面必须说话。 */
+    function reportRunStartBlock(block: string, emptyAsSilent = false) {
+      if (block === 'login') {
+        onLoginRequired()
+        return
+      }
+      if (block === 'membership') {
+        onMembershipRequired()
+        return
+      }
+      if (block === 'emptyPrompt') {
+        if (!emptyAsSilent) showToast(t('workspace.draft.emptyBlocked'))
+        return
+      }
+      showToast(block)
     }
 
     async function startGeneration(
@@ -1991,40 +2424,20 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
       // 1080：种子只接受非负整数字符串；展示值「自动」等不进入请求与 IPC
       const seed = normalizeSeed(incomingRequest.seed)
       const request = seed === incomingRequest.seed ? incomingRequest : { ...incomingRequest, seed }
-      // 1069：登录后置后未登录可达工作台，发起生成前先于会员检查拦截
-      if (!authStore.get().session) {
-        onLoginRequired()
+      // 1069：登录后置后未登录可达工作台，发起生成前先于会员检查拦截（1089 第五批 R-12 收口为 runStartBlocker）
+      const blocker = runStartBlocker(request)
+      if (blocker) {
+        reportRunStartBlock(blocker, true)
         return
       }
-      if (!memberActiveRef.current) {
-        onMembershipRequired()
-        return
-      }
-      if (!request.prompt.trim()) return
+      const workspace = activeWorkspace()
+      if (!workspace) return
+      // 1089 第五批（R-12）：参考图列表既供守卫判 edit，也供下面的消息落库取用，故在守卫之后再算一次同源值
       const referenceFiles = request.references?.length
         ? request.references
         : request.reference
           ? [request.reference]
           : []
-      if (request.mode === 'edit' && referenceFiles.length === 0) {
-        showToast(t('workspace.toasts.editNeedsReference'))
-        return
-      }
-      const workspace = activeWorkspace()
-      if (!workspace) {
-        showToast(t('workspace.toasts.needWorkspace'))
-        return
-      }
-      reapDeadRuns()
-      const decision = checkRunStart(Boolean(liveRunOf(activeSessionIdRef.current)), countLiveRuns())
-      if (decision === 'session-running') {
-        showToast(t('workspace.toasts.running'))
-        return
-      }
-      if (decision === 'limit') {
-        showToast(t('workspace.toasts.runLimit', { max: MAX_CONCURRENT_RUNS }))
-        return
-      }
 
       const session = ensureActiveSession(request, workspace.id)
       const generationId = createId()
@@ -2376,7 +2789,26 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
       if (activeSessionIdRef.current === draft.sessionId) scrollThreadToBottom()
     }
 
-    async function beginPromptDraft(request: GenerationRequest) {
+    /**
+     * 1089 Q-06：未开启 LLM 时也要过确认门——草稿由用户原文与命中的现成预设直接成型。
+     * `model: ''` 让确认卡不显示模型行；未调用 LLM，因此不计会话 AI 用量。
+     */
+    function seedDraftFromSource(draft: PendingPromptDraft) {
+      const applied = draftsRef.current.succeed(draft.sessionId, draft.seq, {
+        prompt: draft.request.prompt,
+        negative: draft.request.negative,
+        model: '',
+      })
+      if (!applied) return
+      bump()
+      if (activeSessionIdRef.current === draft.sessionId) scrollThreadToBottom()
+    }
+
+    async function beginPromptDraft(
+      request: GenerationRequest,
+      organize: boolean,
+      chain: ComposerDispatchPlan,
+    ) {
       if (!canStartDraftGeneration(activeSessionIdRef.current ?? '')) return
       const workspace = activeWorkspace()
       if (!workspace) return
@@ -2397,7 +2829,9 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
         time: timeLabel(),
         references: references?.length ? references : undefined,
       })
-      const draft = draftsRef.current.begin(session.id, request)
+      // 1089 第五批（R-11）：槽位已被整理中/已成型的卡占用时先提示再替换，不静默吞掉成果
+      if (draftsRef.current.hasOccupiedSlot(session.id)) showToast(t('workspace.draft.replaced'))
+      const draft = draftsRef.current.begin(session.id, request, chain)
       session.mode = request.mode
       touchSession(session)
       void queueSave(session.id)
@@ -2409,17 +2843,66 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
         scrollThreadToBottom()
       }
       bump()
-      void organizeIntoDraft(draft)
+      // 1089 Q-07：是否先经 LLM 整理由全局开关决定；两种路径都停在同一张确认卡上
+      if (organize) void organizeIntoDraft(draft)
+      else seedDraftFromSource(draft)
+    }
+
+    /**
+     * 1089 第四批（O-P，用户拍板「重生成也过确认卡」）：卡片「重新生成」不再一次点击直调工具，
+     * 改为把**原始请求回放**装进同一张确认卡，放行统一走 `settleDraftGeneration`。
+     * 与提交面 `beginPromptDraft` 的三处刻意差异：
+     * ① 不重拼 1079 预设——请求取自 `requestsRef` 登记表、提示词取自 `message.prompt`，
+     *    绕开输入框（预设拼接只发生在 `WorkspaceComposer` 组请求时），故回放不会漂移；
+     * ② 不开 LLM 整理——恒走 `seedDraftFromSource`，不新增 AI 用量、不计会话用量（D-16 口径）；
+     * ③ 不追加用户气泡、不清空输入框——重放是对既有结果的再执行，不是新一轮用户输入。
+     */
+    function beginReplayDraft(request: GenerationRequest, chain: ComposerDispatchPlan) {
+      if (!canStartDraftGeneration(activeSessionIdRef.current ?? '')) return
+      const workspace = activeWorkspace()
+      if (!workspace) return
+      const session = ensureActiveSession(request, workspace.id)
+      // 1089 第五批（R-11）：重放同样会顶掉当前卡，先提示再替换
+      if (draftsRef.current.hasOccupiedSlot(session.id)) showToast(t('workspace.draft.replaced'))
+      const draft = draftsRef.current.begin(session.id, request, chain)
+      // 1089 第五批（R-10）：**不在落卡时写会话技能位**——「确认后才是用户的选择」。
+      // 原先这里就 `session.mode = request.mode` + 落盘，用户随后点取消会把会话留在
+      // 历史请求的技能位上（`archive`/custom 值）。写入点后移到 startGeneration 的守卫之后，
+      // 取消即无残值；芯片与工具下拉仍按 draft.request 呈现，不受影响。
+      if (activeSessionIdRef.current === session.id) {
+        setView('thread')
+        setStageTitleText(session.title)
+        scrollThreadToBottom()
+      }
+      bump()
+      seedDraftFromSource(draft)
     }
 
     function settleDraftGeneration(draft: PendingPromptDraft, kind: 'organized' | 'source') {
       if (!canStartDraftGeneration(draft.sessionId)) return
+      // 1089 第二批（O-B）：确认卡放行是链上唯一的 confirmed 事件；harness:invoke 的放行依据
+      // 只有这条链复算出的 mayInvoke——断过环（无智能体 / 越界技能 / 未注册技能）的草稿不放行。
+      // 第四批（O-P）后，`face` 随草稿一起复算：提交链仍受极简白名单约束，重放链按已注册技能放宽。
+      if (!confirmComposerDispatch(draft.chain).mayInvoke) {
+        showToast(t('workspace.draft.chainBlocked'))
+        return
+      }
+      // 1089 第五批（R-12）：先问守卫再收卡——被拦时卡留在原位、按钮仍可再点，不再出现「卡没了、图也没起」
+      const request = draftGenerationRequest(draft, kind)
+      const blocked = runStartBlocker(request)
+      if (blocked) {
+        reportRunStartBlock(blocked)
+        return
+      }
       draftsRef.current.remove(draft.sessionId)
       bump()
       void startGeneration(
-        draftGenerationRequest(draft, kind),
+        request,
         false,
-        'workspace.stageState.generating',
+        // 1089 第四批（O-P）：阶段文案跟着入口面走——重放仍显示「重新生成中」，不因改走确认卡而改口
+        draft.chain.face === 'replay'
+          ? 'workspace.stageState.regenerating'
+          : 'workspace.stageState.generating',
       )
     }
 
@@ -2442,9 +2925,12 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
     }
 
     function retryDraft(draft: PendingPromptDraft) {
-      const next = draftsRef.current.begin(draft.sessionId, draft.request)
+      // 1089 第二批（O-B）：重试沿用同一条决策链，不按当前输入框状态重解析
+      const next = draftsRef.current.begin(draft.sessionId, draft.request, draft.chain)
       bump()
-      void organizeIntoDraft(next)
+      // 1089：重试沿用的若是已关掉的 LLM 整理，则直接按原文重新成型，避免卡在失败态
+      if (organizePrompt) void organizeIntoDraft(next)
+      else seedDraftFromSource(next)
     }
 
     function cancelDraft(draft: PendingPromptDraft) {
@@ -2463,7 +2949,16 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
         else confirmDraft(draft)
         return
       }
-      void beginPromptDraft(request)
+      // 1089 第二批（O-B）：提交即解析唯一决策链「模式 → 智能体 → 技能 → 工具」，快照随草稿走。
+      // 此刻尚未确认 ⇒ chain.mayInvoke 必为 false ⇒ 本次提交只能落确认卡，不会触达 harness:invoke；
+      // 放行只发生在 settleDraftGeneration 用同一条链复算出的 mayInvoke（智能体归属由 onRunAgent 另走 agents:run）。
+      const chain = resolveComposerDispatch({
+        mode: composerModeRef.current,
+        agentId: activeAgentIdRef.current,
+        skillId: request.mode,
+        confirmed: false,
+      })
+      void beginPromptDraft(request, organizePrompt, chain)
     }
 
     function cancelGeneration() {
@@ -2493,11 +2988,26 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
         return
       }
       // 1080：message.seed 为展示值（可能为「自动」），重试时沿用登记表中的请求种子
-      void startGeneration({ ...request, prompt: message.prompt }, false)
+      // 1089 第四批（O-P）：重放改走「解析链 → 落确认卡 → 确认后放行」，与提交面共用
+      // settleDraftGeneration 这唯一的 harness:invoke 放行点；链形状仍由 resolveReplayDispatch
+      // 决定（环 3 放宽到「技能已注册」，历史 archive / custom-* 仍可重放）。
+      // 这里只自检「确认后放不放得行」——此刻尚未确认，mayInvoke 恒为 false，不能拿来拦死卡。
+      const chain = resolveReplayDispatch({ skillId: request.mode })
+      if (!isDispatchReleasable(chain)) {
+        showToast(t('workspace.draft.chainBlocked'))
+        return
+      }
+      beginReplayDraft({ ...request, prompt: message.prompt }, chain)
     }
 
     function zoomImage(image: WorkspaceImage) {
       const index = buildGallery(messagesRef.current).findIndex((item) => item.src === image.src)
+      setLightboxIndex(index >= 0 ? index : 0)
+    }
+
+    /** 1088：智能体卡片只存图引用，看图时按引用解析出的 src 定位 */
+    function zoomAgentImage(src: string) {
+      const index = buildGallery(messagesRef.current).findIndex((item) => item.src === src)
       setLightboxIndex(index >= 0 ? index : 0)
     }
 
@@ -2733,7 +3243,7 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
               <WorkspaceWelcome
                 createSession={newSession}
                 openSettings={() => onOpenSettings('general')}
-                onAgentRun={() => openAgentRun()}
+                onAgentRun={() => composerRef.current?.openAgentPalette()}
               />
             ) : (
               <WorkspaceThread
@@ -2743,6 +3253,11 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
                 avatarUrl={accountAvatar}
                 canUploadArchive={canUploadArchive}
                 draft={draftsRef.current.get(activeSessionId)}
+                liveAgentRunId={
+                  agentRunState.active && !isTerminalAgentRun(agentRunState.active.status)
+                    ? agentRunState.active.agentRunId
+                    : null
+                }
                 onCopy={copyMessage}
                 onZoom={zoomImage}
                 onDownload={handleDownload}
@@ -2754,6 +3269,11 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
                 onRegenerate={regenerate}
                 onUpload={openUpload}
                 onSettings={() => onOpenSettings('connection')}
+                onAgentConfirm={(agentRunId) => void decideAgentRun(agentRunId, 'approve')}
+                onAgentReject={(agentRunId) => void decideAgentRun(agentRunId, 'reject')}
+                onAgentCancel={(agentRunId) => void cancelAgentRunById(agentRunId)}
+                onAgentResume={(agentRunId) => void resumeAgentRunById(agentRunId)}
+                onAgentZoom={zoomAgentImage}
                 onDraftConfirm={confirmDraft}
                 onDraftCancel={cancelDraft}
                 onDraftRetry={retryDraft}
@@ -2782,7 +3302,14 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
             onChange={setPrompt}
             onModeChange={selectMode}
             onSubmit={handleSubmit}
-            onInvokeAgent={(presetId) => openAgentRun(presetId)}
+            activeAgentId={activeAgentId}
+            agentMode={composerMode}
+            onSelectAgent={selectAgent}
+            onAgentModeChange={selectComposerMode}
+            onAgentPaletteCancel={cancelAgentPalette}
+            organizePrompt={organizePrompt}
+            onOrganizePromptChange={toggleOrganizePrompt}
+            onRunAgent={(input) => void startAgentFromComposer(input.presetId, input.mode, input.text)}
             onCancel={cancelGeneration}
             onOpenFolder={() => void openActiveWorkspaceFolder()}
             onRefreshBranch={() => void refreshWorkspaceBranch()}
@@ -2841,25 +3368,33 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
           onClose={() => setLightboxIndex(null)}
           onStep={stepLightbox}
         />
-
-        <AgentRunModal
-          open={agentRunOpen}
-          initialAgentId={agentRunInitialId}
-          onClose={() => setAgentRunOpen(false)}
-        />
       </WorkspaceLayout>
     )
   },
 )
 
 function buildGallery(messages: WorkspaceMessage[]): LightboxItem[] {
-  return messages.flatMap((message) =>
-    message.kind === 'generation'
-      ? message.images.map((image) => ({
-          src: image.src,
-          caption: imageLabelText(image.label),
-          alt: imageAltText(image.label),
-        }))
-      : [],
-  )
+  return messages.flatMap((message) => {
+    if (message.kind === 'generation') {
+      return message.images.map((image) => ({
+        src: image.src,
+        caption: imageLabelText(image.label),
+        alt: imageAltText(image.label),
+      }))
+    }
+    // 1088：智能体产物图与生成图共用看图器，标题用文件名（卡片只存引用）
+    if (message.kind !== 'agent') return []
+    return message.images.map((image) => {
+      const src = comfyViewUrl({
+        filename: image.filename,
+        subfolder: image.subfolder,
+        type: image.type,
+      })
+      return {
+        src,
+        caption: `${message.agentName} · ${String(image.index + 1).padStart(2, '0')}`,
+        alt: image.filename,
+      }
+    })
+  })
 }

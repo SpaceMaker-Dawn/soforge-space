@@ -150,7 +150,11 @@ export function same(checker, file, label, actual, expected) {
 
 /** 智能体职责词表（协议 `AgentSkillResponsibility` 的枚举值） */
 const RESPONSIBILITIES = ['main-visual', 'detail', 'scene', 'variant', 'proof']
-const INPUT_MODES = ['extract', 'create']
+/**
+ * 1089 只增：`analyze`（界面「分析模式」）加入受控枚举，`extract` 保留为历史别名——
+ * 8 份 `AGENT.md` 的 frontmatter 与 `descriptor.inputModes` 仍逐值相等，未知值照旧失败。
+ */
+const INPUT_MODES = ['extract', 'create', 'analyze']
 
 /**
  * 校验单个智能体包的 `AGENT.md`。

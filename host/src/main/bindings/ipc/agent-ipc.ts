@@ -2,7 +2,18 @@ import type { AgentRunInput } from '@soforge/harness-protocol'
 import { IPC } from '@soforge/harness-protocol'
 import { createAuthGuards, type IpcHandle, type IpcServices } from './transport'
 
-const VALID_MODES = new Set(['extract', 'create'])
+/** 1089：`extract` 保留为只读历史别名，白名单不删旧值；未知值仍拒绝。 */
+const VALID_MODES = new Set(['analyze', 'create', 'extract'])
+
+/**
+ * 1089 别名归一化的两处收口之一（另一处是渲染层水合点）：
+ * 历史调用方传来的 `extract` 在这里改写为 `analyze`，执行器与预设只见新值。
+ * 不迁移、不改写已存快照——只在入参边界做一次内存态归一。
+ */
+function normalizeRunInput(input: Partial<AgentRunInput>): AgentRunInput {
+  if (input.mode === 'extract') return { ...input, mode: 'analyze' } as AgentRunInput
+  return input as AgentRunInput
+}
 
 export function registerAgentIpc(handle: IpcHandle, services: IpcServices): void {
   const { workspaceUser } = createAuthGuards(services)
@@ -20,7 +31,7 @@ export function registerAgentIpc(handle: IpcHandle, services: IpcServices): void
     const snapshot = services.agents().run(
       {
         presetId: candidate.presetId,
-        input: input as AgentRunInput,
+        input: normalizeRunInput(input),
       },
       'desktop',
     )

@@ -163,6 +163,7 @@
     },
     "agentChip": {
       "label": "智能体",
+      "clear": "移除智能体，恢复默认生成",
       "openTitle": "点击选择智能体（输入 / 也可唤出）",
       "resetMode": "恢复默认生成（文生图）"
     },
@@ -224,7 +225,9 @@
   "userMessage": {
     "copy": "复制",
     "edit": "编辑",
-    "editToast": "提示词编辑将在数据接入后开放"
+    "editToast": "提示词编辑将在数据接入后开放",
+    "expand": "展开全文",
+    "collapse": "收起"
   },
   "stageState": {
     "generating": "生成中",
@@ -271,6 +274,7 @@
     "save": "保存并检测"
   },
   "draft": {
+    "title": "提示词草稿",
     "statusOrganizing": "正在分析意图并整理提示词",
     "statusReady": "待确认",
     "statusFailed": "整理失败",
@@ -305,7 +309,11 @@
     "copyNegative": "复制反向",
     "discarded": "已取消本次生成",
     "organizingBlocked": "提示词仍在整理中，请稍候",
-    "failedBlocked": "提示词整理失败，请使用「重试整理」或「直接生成」"
+    "failedBlocked": "提示词整理失败，请使用「重试整理」或「直接生成」",
+    "chainBlocked": "生成链路已变化，请重新提交",
+    "titleFailed": "提示词整理失败",
+    "replaced": "已有草稿被新请求替换，未确认的整理结果不再保留",
+    "emptyBlocked": "提示词为空，无法开始生成"
   },
   "toasts": {
     "copied": "已复制到剪贴板",
@@ -363,6 +371,7 @@
     "syncQuotaMedia": "云端图片空间已满",
     "syncMediaTooLarge": "单张图片超过 20 MiB",
     "syncDocTooLarge": "会话内容超过 2 MiB",
+    "syncUnavailable": "会话同步暂不可用",
     "syncMetaDone": "工作区信息已同步",
     "syncAppUnavailable": "服务端尚未支持多工作区同步，仅同步默认工作区",
     "syncWorkspaceUnknown": "会话所属工作区不存在，已跳过同步",

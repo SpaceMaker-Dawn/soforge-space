@@ -887,23 +887,27 @@
     "later": "暂不登录"
   },
   "agents": {
-    "modal": {
-      "title": "智能体运行",
-      "descFallback": "选择输入形态并发起运行",
-      "agentLabel": "选择智能体"
-    },
     "action": {
       "run": "发起运行",
       "cancel": "取消运行",
       "confirm": "确认继续",
       "reject": "终止运行",
-      "resume": "从失败步骤续跑",
-      "close": "关闭",
-      "enqueue": "加入队列"
+      "resume": "从失败步骤续跑"
     },
     "mode": {
-      "extract": "从章节提取",
-      "create": "从零创作"
+      "analyze": "分析模式",
+      "create": "创作模式",
+      "minimal": "极简模式"
+    },
+    "modeHint": {
+      "analyze": "粘贴资料，智能体分析后出图",
+      "create": "写创作指令，智能体从零生成",
+      "minimal": "不经智能体，确认后直接调用工具"
+    },
+    "minimal": {
+      "organize": "LLM 整理",
+      "organizeTitle": "极简模式先用 LLM 整理提示词，再进入确认草稿",
+      "toolTitle": "出图工具"
     },
     "input": {
       "chapterPlaceholder": "粘贴或上传小说章节文本…",
@@ -912,20 +916,18 @@
     },
     "error": {
       "noAgent": "当前没有可用的智能体",
-      "loginRequired": "请先登录后再运行智能体",
-      "needChapter": "章节提取需要提供小说章节文本",
-      "needInstruction": "请填写创作指令或章节文本"
-    },
-    "progress": {
-      "title": "运行进度"
-    },
-    "queue": {
-      "position": "排队中（第 {position} 位）",
-      "enqueued": "已加入队列（第 {position} 位）",
-      "pending": "队列中还有 {count} 个运行"
+      "needChapter": "粘贴小说章节文本后才能开始分析",
+      "needInstruction": "请填写创作指令或章节文本",
+      "disabled": "该智能体已在设置中停用"
     },
     "gate": {
       "hint": "等待确认：检查设定与提示词后继续出图"
+    },
+    "card": {
+      "stepsTitle": "运行步骤",
+      "copyInput": "复制输入内容",
+      "imageMissing": "未在当前 ComfyUI 输出目录找到 {filename}",
+      "modeTitle": "输入形态"
     },
     "kind": {
       "llm": "创作",
@@ -947,9 +949,6 @@
     "result": {
       "structuredTitle": "结构化信息",
       "imageAlt": "生成图像"
-    },
-    "history": {
-      "title": "历史运行"
     },
     "fields": {
       "name": "姓名",
@@ -974,6 +973,9 @@
       "platform": "投放平台",
       "visualStyle": "视觉方案",
       "complianceNotes": "合规提示"
+    },
+    "queue": {
+      "enqueued": "已加入队列（第 {position} 位）"
     }
   }
 }

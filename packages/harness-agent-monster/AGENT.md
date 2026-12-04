@@ -8,6 +8,7 @@ version: 1.0.0
 inputModes:
   - extract
   - create
+  - analyze
 skills:
   - t2i
   - edit

@@ -1001,6 +1001,13 @@ body.rail-resizing {
   font-size: var(--ws-body-font-size, 13px);
   line-height: 1.9;
 }
+/* 1088：长文本（整章粘贴）默认折叠，展开控件在下方操作行 */
+.ws-page .msg-bubble p.is-clamped {
+  display: -webkit-box;
+  -webkit-line-clamp: 12;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
 .ws-page .msg-refs {
   display: grid;
   gap: 8px;
@@ -1151,6 +1158,280 @@ body.rail-resizing {
 .ws-page .forge-head .icon-btn .icon {
   width: 14px;
   height: 14px;
+}
+
+/* ---------- 1088：会话流内的智能体运行卡片 ---------- */
+.ws-page .agent-card {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 12px 14px 13px;
+  border: 1px solid var(--line-soft);
+  border-left: 2px solid rgba(var(--cyan-rgb), 0.42);
+  border-radius: var(--radius-md);
+  background: rgba(var(--surface-rgb), 0.5);
+}
+.ws-page .agent-card.is-failed,
+.ws-page .agent-card.is-interrupted {
+  border-left-color: rgba(239, 107, 94, 0.62);
+}
+.ws-page .agent-card.is-cancelled {
+  border-left-color: var(--line);
+  opacity: 0.82;
+}
+.ws-page .agent-card-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.ws-page .agent-card-head > .icon {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  color: var(--cyan);
+}
+.ws-page .agent-card-name {
+  overflow: hidden;
+  color: var(--fg);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.ws-page .agent-card-mode,
+.ws-page .agent-card-status,
+.ws-page .agent-card-time {
+  flex: none;
+  padding: 1px 7px;
+  border: 1px solid var(--line-soft);
+  border-radius: 2px;
+  color: var(--muted-2);
+  font-family: var(--font-mono);
+  font-size: 7.5px;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+.ws-page .agent-card-status.is-succeeded,
+.ws-page .agent-card-status.is-partial {
+  border-color: rgba(var(--green-rgb), 0.4);
+  color: var(--green);
+}
+.ws-page .agent-card-status.is-failed,
+.ws-page .agent-card-status.is-interrupted {
+  border-color: rgba(239, 107, 94, 0.42);
+  color: var(--ws-danger);
+}
+.ws-page .agent-card-status.is-awaiting-confirmation,
+.ws-page .agent-card-status.is-running {
+  border-color: rgba(var(--cyan-rgb), 0.42);
+  color: var(--cyan);
+}
+.ws-page .agent-card-copy {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  background: none;
+  color: var(--muted-2);
+  cursor: pointer;
+}
+.ws-page .agent-card-copy:hover {
+  color: var(--cyan);
+  background: rgba(var(--cyan-rgb), 0.07);
+}
+.ws-page .agent-card-copy .icon {
+  width: 12px;
+  height: 12px;
+}
+.ws-page .agent-card-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ws-page .agent-card-step {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--fg);
+  font-size: 11.5px;
+}
+.ws-page .agent-card-step-kind {
+  flex: none;
+  padding: 1px 6px;
+  border: 1px solid var(--line-soft);
+  border-radius: 2px;
+  color: var(--muted-2);
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 0.06em;
+}
+.ws-page .agent-card-step-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.ws-page .agent-card-step-state {
+  flex: none;
+  color: var(--muted-2);
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 0.05em;
+}
+.ws-page .agent-card-step.is-running .agent-card-step-state,
+.ws-page .agent-card-step.is-succeeded .agent-card-step-state {
+  color: var(--cyan);
+}
+.ws-page .agent-card-step.is-failed .agent-card-step-state,
+.ws-page .agent-card-step.is-interrupted .agent-card-step-state {
+  color: var(--ws-danger);
+}
+.ws-page .agent-card-step-duration {
+  flex: none;
+  color: var(--muted-2);
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+}
+.ws-page .agent-card-step-error {
+  flex-basis: 100%;
+  color: var(--ws-danger);
+  font-size: 10.5px;
+  line-height: 1.6;
+}
+.ws-page .agent-card-gate {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 9px 11px;
+  border: 1px dashed rgba(var(--cyan-rgb), 0.34);
+  border-radius: var(--radius-sm, 8px);
+  background: rgba(var(--cyan-rgb), 0.05);
+}
+.ws-page .agent-card-gate p {
+  margin: 0;
+  color: var(--fg);
+  font-size: 11.5px;
+  line-height: 1.7;
+}
+.ws-page .agent-card-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 7px;
+}
+.ws-page .agent-card-btn {
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  padding: 0 12px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-sm, 8px);
+  background: none;
+  color: var(--muted);
+  font-family: var(--font-body);
+  font-size: 11.5px;
+  cursor: pointer;
+  transition: color 0.16s, border-color 0.16s, background 0.16s;
+}
+.ws-page .agent-card-btn:hover {
+  border-color: rgba(var(--cyan-rgb), 0.45);
+  color: var(--fg);
+}
+.ws-page .agent-card-btn.is-primary {
+  border-color: rgba(var(--cyan-rgb), 0.5);
+  background: rgba(var(--cyan-rgb), 0.14);
+  color: var(--cyan);
+}
+.ws-page .agent-card-images {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ws-page .agent-card-image {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+}
+.ws-page .agent-card-image img {
+  display: block;
+  width: 156px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-sm, 8px);
+}
+.ws-page .agent-card-image:hover img {
+  border-color: rgba(var(--cyan-rgb), 0.5);
+}
+.ws-page .agent-card-image-missing {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 156px;
+  padding: 12px;
+  border: 1px dashed var(--line-soft);
+  border-radius: var(--radius-sm, 8px);
+  color: var(--muted-2);
+  font-size: 10px;
+  line-height: 1.6;
+}
+.ws-page .agent-card-image-missing .icon {
+  flex: none;
+  width: 13px;
+  height: 13px;
+}
+.ws-page .agent-card-fields {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding-top: 9px;
+  border-top: 1px dashed var(--line-soft);
+}
+.ws-page .agent-card-fields-title {
+  margin-bottom: 6px;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.ws-page .agent-card-field {
+  display: flex;
+  gap: 12px;
+  padding: 4px 0;
+  border-bottom: 1px dashed rgba(var(--line-3-rgb), 0.12);
+  font-size: 11.5px;
+  line-height: 1.7;
+}
+.ws-page .agent-card-field:last-child {
+  border-bottom: 0;
+}
+.ws-page .agent-card-field dt {
+  flex: none;
+  width: 76px;
+  color: var(--muted);
+}
+.ws-page .agent-card-field dd {
+  flex: 1;
+  margin: 0;
+  color: var(--fg);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.ws-page .agent-card-error {
+  margin: 0;
+  color: var(--ws-danger);
+  font-size: 11.5px;
+  line-height: 1.7;
 }
 
 .ws-page .shot-grid {
@@ -2063,6 +2344,83 @@ body.rail-resizing {
   width: 10px;
   height: 10px;
   opacity: 0.7;
+}
+/* ---------- 1089 Q-03：模式芯片（分析/创作/极简）与极简工具芯片 ----------
+   沿用 .composer-skill-chip 的语义令牌与 .ctl 的芯片尺寸，复用 UiSelect 触发器，
+   不新增颜色或字号 */
+.ws-page .composer-skill-row .composer-mode-shell {
+  display: inline-flex;
+  flex: none;
+  min-width: 0;
+  max-width: 150px;
+}
+.ws-page .composer-skill-row .ui-select {
+  width: auto;
+  flex: none;
+  min-width: 0;
+  font-size: 11px;
+}
+.ws-page .composer-skill-row .ui-select__trigger {
+  height: 24px;
+  gap: 5px;
+  padding: 0 8px;
+  border: 1px solid rgba(var(--cyan-rgb), 0.4);
+  border-radius: 999px;
+  background: rgba(var(--cyan-rgb), 0.1);
+  color: var(--cyan);
+  font: inherit;
+  transition: color 0.16s, border-color 0.16s, background 0.16s;
+}
+.ws-page .composer-skill-row .ui-select__trigger:hover:not(:disabled),
+.ws-page .composer-skill-row .ui-select__trigger.is-open {
+  border-color: rgba(var(--cyan-rgb), 0.55);
+  background: rgba(var(--cyan-rgb), 0.16);
+  color: var(--cyan);
+  box-shadow: none;
+}
+.ws-page .composer-skill-row .ui-select__trigger:focus-visible {
+  outline: none;
+  border-color: rgba(var(--cyan-rgb), 0.5);
+  color: var(--cyan);
+}
+.ws-page .composer-skill-row .ui-select__value {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  overflow: hidden;
+}
+.ws-page .composer-skill-row .ui-select__value .icon {
+  width: 12px;
+  height: 12px;
+  flex: none;
+}
+.ws-page .composer-skill-row .ui-select__value b {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ws-page .composer-skill-row .ui-select__caret {
+  width: 11px;
+  height: 11px;
+  flex: none;
+  opacity: 0.7;
+}
+/* 工具芯片与模式芯片同形，但取 .ctl 的中性底色，避免两枚都压主色 */
+.ws-page .composer-skill-row .composer-tool-select .ui-select__trigger {
+  border-color: var(--line-soft);
+  background: rgba(var(--surface-rgb), 0.35);
+  color: var(--muted);
+}
+.ws-page .composer-skill-row .composer-tool-select .ui-select__trigger:hover:not(:disabled),
+.ws-page .composer-skill-row .composer-tool-select .ui-select__trigger.is-open {
+  border-color: rgba(var(--cyan-rgb), 0.35);
+  background: rgba(var(--cyan-rgb), 0.05);
+  color: var(--cyan);
+}
+.ws-page .composer-skill-row .composer-tool-select .ui-select__value .icon {
+  color: var(--muted-2);
 }
 /* 尺寸下拉 teleport 到 body，需在 popper 上自带主题色；
    默认值回落到 --brand-*，未单独列出的主题不会因变量未定义而失去底色 */
@@ -3186,9 +3544,17 @@ body:has(.ui-drawer.ws-advanced-drawer) .ui-select__menu {
 }
 
 /* ---------- 响应式 ---------- */
+/* 1089 Q-04：窄宽度让位顺序＝高级文案 → 附件；模式芯片、工具芯片与发送/模型下拉不折叠 */
 @media (max-width: 1180px) {
   .ws-page .console-frame {
     grid-template-columns: min(var(--rail-w, 264px), 42vw) minmax(0, 1fr);
+  }
+  .ws-page .composer-advanced-label {
+    display: none;
+  }
+  .ws-page .composer-tools .ctl {
+    padding-left: 7px;
+    padding-right: 7px;
   }
 }
 
@@ -3233,6 +3599,10 @@ body:has(.ui-drawer.ws-advanced-drawer) .ui-select__menu {
 .ws-page .welcome {
     padding-left: clamp(14px, 3.4vw, 40px);
     padding-right: clamp(14px, 3.4vw, 40px);
+  }
+  /* 1089 Q-04：窄宽度让位第二步——附件按钮收起（仍可拖拽，缺参考图时提交会自动打开选择器） */
+  .ws-page .attach-btn {
+    display: none;
   }
 }
 

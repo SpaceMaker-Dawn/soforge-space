@@ -887,23 +887,27 @@
     "later": "後で"
   },
   "agents": {
-    "modal": {
-      "title": "エージェント実行",
-      "descFallback": "入力形式を選んで実行します",
-      "agentLabel": "エージェントを選択"
-    },
     "action": {
       "run": "実行",
       "cancel": "実行をキャンセル",
       "confirm": "確認して続行",
       "reject": "実行を中止",
-      "resume": "失敗ステップから再開",
-      "close": "閉じる",
-      "enqueue": "キューに追加"
+      "resume": "失敗ステップから再開"
     },
     "mode": {
-      "extract": "章から抽出",
-      "create": "ゼロから創作"
+      "analyze": "分析モード",
+      "create": "創作モード",
+      "minimal": "ミニマルモード"
+    },
+    "modeHint": {
+      "analyze": "資料を貼り付けてエージェントが分析",
+      "create": "創作指示を書き、エージェントがゼロから生成",
+      "minimal": "エージェント経由せず、確認後に直接生成"
+    },
+    "minimal": {
+      "organize": "LLM 整理",
+      "organizeTitle": "ミニマルモードで確認前にLLMがプロンプトを整理",
+      "toolTitle": "生成ツール"
     },
     "input": {
       "chapterPlaceholder": "小説の章テキストを貼り付け…",
@@ -912,20 +916,18 @@
     },
     "error": {
       "noAgent": "利用可能なエージェントがありません",
-      "loginRequired": "先にログインしてください",
-      "needChapter": "章抽出には章テキストが必要です",
-      "needInstruction": "創作指示または章テキストを入力してください"
-    },
-    "progress": {
-      "title": "実行状況"
-    },
-    "queue": {
-      "position": "待機中（{position} 番目）",
-      "enqueued": "キューに追加しました（{position} 番目）",
-      "pending": "キューに {count} 件待機中"
+      "needChapter": "章テキストを貼り付けてから分析を開始できます",
+      "needInstruction": "創作指示または章テキストを入力してください",
+      "disabled": "このエージェントは設定で無効になっています"
     },
     "gate": {
       "hint": "確認待ち：設定とプロンプトを確認してから生成します"
+    },
+    "card": {
+      "stepsTitle": "実行ステップ",
+      "copyInput": "入力内容をコピー",
+      "imageMissing": "現在の ComfyUI 出力フォルダーに {filename} が見つかりません",
+      "modeTitle": "入力モード"
     },
     "kind": {
       "llm": "創作",
@@ -947,9 +949,6 @@
     "result": {
       "structuredTitle": "構造化情報",
       "imageAlt": "生成画像"
-    },
-    "history": {
-      "title": "実行履歴"
     },
     "fields": {
       "name": "名前",
@@ -974,6 +973,9 @@
       "platform": "掲載先",
       "visualStyle": "ビジュアル案",
       "complianceNotes": "順守事項"
+    },
+    "queue": {
+      "enqueued": "キューに追加しました（{position} 番目）"
     }
   }
 }

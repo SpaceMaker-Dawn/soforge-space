@@ -210,7 +210,81 @@ export interface WorkspaceGenerationMessageDoc {
   request?: WorkspaceRequestDoc
 }
 
-export type WorkspaceMessageDoc = WorkspaceUserMessageDoc | WorkspaceGenerationMessageDoc
+/**
+ * 1088：会话流里的智能体运行态。与协议 `AgentRunStatus` 同词表——
+ * `harness-domain` 不依赖 `harness-protocol`，故在此独立声明，枚举只增不改义。
+ */
+export type WorkspaceAgentRunStatus =
+  | 'queued'
+  | 'running'
+  | 'awaiting-confirmation'
+  | 'succeeded'
+  | 'partial'
+  | 'failed'
+  | 'cancelled'
+  | 'interrupted'
+
+/** 1088：步骤态，与协议 `RunStatus` 同词表（'skipped' 供条件步骤使用）。 */
+export type WorkspaceAgentStepStatus =
+  | 'queued'
+  | 'running'
+  | 'succeeded'
+  | 'failed'
+  | 'cancelled'
+  | 'interrupted'
+  | 'skipped'
+
+/** 1088：智能体步骤在会话卡片里的展示形状。 */
+export interface WorkspaceAgentStepDoc {
+  key: string
+  kind: 'skill' | 'gate' | 'persist' | 'llm'
+  title: string
+  status: WorkspaceAgentStepStatus
+  durationMs?: number
+  error?: string
+}
+
+/**
+ * 1088：智能体产物图只存 ComfyUI 引用，不存 URL——
+ * 模型/引擎端点可变，展示时按当前端点重新解析，历史文档因此不含本机地址。
+ */
+export interface WorkspaceAgentImageRefDoc {
+  index: number
+  filename: string
+  subfolder?: string
+  type?: string
+}
+
+/** 1088：智能体运行并入会话后，一次运行在会话文档里的完整形状。 */
+export interface WorkspaceAgentMessageDoc {
+  kind: 'agent'
+  id: string
+  time: string
+  agentRunId: string
+  presetId: string
+  agentName: string
+  /**
+   * 1089 只增：书写面统一为 `'analyze' | 'create'`；`'extract'` 是 1088 及更早写入的
+   * 历史别名，仍出现在已存快照里——不迁移、不改写，读边界（水合点）归一为 `'analyze'`。
+   */
+  mode: 'analyze' | 'create' | 'extract'
+  /** 用户当次提交的原文（章节文本或创作指令），供会话搜索与重跑复用 */
+  input: string
+  status: WorkspaceAgentRunStatus
+  steps: WorkspaceAgentStepDoc[]
+  images: WorkspaceAgentImageRefDoc[]
+  /** 确认门提示（gate 步骤自带的 confirmText），缺省时界面回落词条 */
+  gateHint?: string
+  /** 智能体结构化产物（产品卡/设定卡），按预设各自形状存储 */
+  structured?: Record<string, unknown>
+  promptPresetIds?: readonly string[]
+  error?: string
+}
+
+export type WorkspaceMessageDoc =
+  | WorkspaceUserMessageDoc
+  | WorkspaceGenerationMessageDoc
+  | WorkspaceAgentMessageDoc
 
 export type WorkspaceSyncStatus = 'local' | 'pending' | 'synced'
 

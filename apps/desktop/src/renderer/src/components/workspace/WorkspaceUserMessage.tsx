@@ -10,9 +10,13 @@ export interface WorkspaceUserMessageProps {
   onCopy: (text: string) => void
 }
 
+/** 1088：智能体章节文本可以整篇粘贴，超过该长度先折叠，避免一条气泡占满会话区 */
+const COLLAPSE_AT = 600
+
 export function WorkspaceUserMessage({ message, operator, avatarUrl, onCopy }: WorkspaceUserMessageProps) {
   const { t } = useI18n()
   const [avatarBroken, setAvatarBroken] = useState(false)
+  const [expanded, setExpanded] = useState(false)
 
   useEffect(() => {
     setAvatarBroken(false)
@@ -20,6 +24,8 @@ export function WorkspaceUserMessage({ message, operator, avatarUrl, onCopy }: W
 
   const showAvatarImage = Boolean(avatarUrl) && !avatarBroken
   const avatarLetter = operator.charAt(0).toUpperCase() || 'S'
+  const long = message.text.length > COLLAPSE_AT
+  const clamped = long && !expanded
   const references = message.references?.length
     ? message.references
     : message.reference
@@ -42,7 +48,7 @@ export function WorkspaceUserMessage({ message, operator, avatarUrl, onCopy }: W
         </span>
       </div>
       <div className="msg-bubble">
-        <p>{message.text}</p>
+        <p className={clamped ? 'is-clamped' : undefined}>{message.text}</p>
         {references.length > 0 ? (
           <div className="msg-refs">
             {references.map((reference, index) => (
@@ -59,6 +65,11 @@ export function WorkspaceUserMessage({ message, operator, avatarUrl, onCopy }: W
           </div>
         ) : null}
         <div className="msg-actions">
+          {long ? (
+            <button type="button" onClick={() => setExpanded((value) => !value)}>
+              {expanded ? t('workspace.userMessage.collapse') : t('workspace.userMessage.expand')}
+            </button>
+          ) : null}
           <button type="button" onClick={() => onCopy(message.text)}>
             <svg className="icon" aria-hidden="true">
               <use href="#i-copy" />

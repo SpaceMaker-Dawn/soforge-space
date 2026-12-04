@@ -3,6 +3,7 @@ import { isActiveMembership } from '../types'
 import type {
   CustomSkillRecord,
   SkillConfig,
+  WorkspaceAgentMessageDoc,
   WorkspaceGenerationMessageDoc,
   WorkspaceRecord,
   WorkspaceSessionDoc,
@@ -153,6 +154,76 @@ describe('会话分组与列表', () => {
 
     const untouched = reconcileInterruptedMessages(sessionDoc({ revision: 2 }))
     expect(untouched).toEqual({ messages: untouched.messages, revision: 2, interrupted: false })
+  })
+
+  test('读档时未收敛的智能体运行改判为 interrupted，终态与用户消息不动', () => {
+    const agentDoc = (status: WorkspaceAgentMessageDoc['status']): WorkspaceAgentMessageDoc => ({
+      kind: 'agent',
+      id: `agent-${status}`,
+      time: '12:00',
+      agentRunId: `run-${status}`,
+      presetId: 'agent-a',
+      agentName: '角色智能体',
+      mode: 'extract',
+      input: '章节正文',
+      status,
+      steps: [],
+      images: [],
+    })
+    const doc = sessionDoc({
+      revision: 3,
+      messages: [
+        agentDoc('queued'),
+        agentDoc('awaiting-confirmation'),
+        agentDoc('succeeded'),
+        { kind: 'user', id: 'u', text: 'hi', time: '12:00' },
+      ],
+    })
+    const reconciled = reconcileInterruptedMessages(doc)
+    expect(reconciled.revision).toBe(4)
+    expect(reconciled.messages.map((message) => message.kind === 'agent' && message.status)).toEqual([
+      'interrupted',
+      'interrupted',
+      'succeeded',
+      false,
+    ])
+    // 入参不被改写
+    expect(doc.messages.map((message) => message.kind === 'agent' && message.status)).toEqual([
+      'queued',
+      'awaiting-confirmation',
+      'succeeded',
+      false,
+    ])
+    // 1089：历史快照的 mode 原样保留（别名归一只在宿主入口与渲染层展示面），不迁移数据
+    const legacyModes = (messages: typeof doc.messages) =>
+      messages.filter((message) => message.kind === 'agent').map((message) => message.kind === 'agent' && message.mode)
+    expect(legacyModes(doc.messages)).toEqual(['extract', 'extract', 'extract'])
+    expect(legacyModes(reconciled.messages)).toEqual(['extract', 'extract', 'extract'])
+  })
+
+  test('智能体卡片全部为终态时不触发修订递增', () => {
+    const doc = sessionDoc({
+      revision: 7,
+      messages: [
+        {
+          kind: 'agent',
+          id: 'agent-1',
+          time: '12:00',
+          agentRunId: 'run-1',
+          presetId: 'agent-a',
+          agentName: '角色智能体',
+          mode: 'create',
+          input: '指令',
+          status: 'cancelled',
+          steps: [],
+          images: [],
+        },
+      ],
+    })
+    const reconciled = reconcileInterruptedMessages(doc)
+    expect(reconciled.interrupted).toBe(false)
+    expect(reconciled.revision).toBe(7)
+    expect(reconciled.messages[0]).toBe(doc.messages[0])
   })
 
   test('会话标题折叠空白并在超长时截断', () => {

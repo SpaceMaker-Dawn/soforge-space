@@ -80,5 +80,11 @@ export const furniturePreset = createFurniturePreset({
       '粘贴家具商品资料：型号 + 名称 + 尺寸 + 材质 + 卖点。例如：SF-2203 三人位布艺沙发 2200×950×820mm 白蜡木框架 + 棉麻面料，可拆洗…',
     instructionPlaceholder: '需求：L 型转角真皮沙发；空间 客厅；风格 意式极简；材质 头层牛皮+黑钛；渠道 电商主图',
     extractEmptyError: '商品提取需要先粘贴商品资料',
+    // 1089 只增：分析形态别名与 extract* 同值（文案是预设自带的中文描述，不是模式名）
+    // 1089 第二批（O-C）：analyze* 新值不再出现退役的「提取」字样；extract* 旧值按只增红线原样保留
+    analyzeLabel: '粘贴商品资料',
+    analyzePlaceholder:
+      '粘贴家具商品资料：型号 + 名称 + 尺寸 + 材质 + 卖点。例如：SF-2203 三人位布艺沙发 2200×950×820mm 白蜡木框架 + 棉麻面料，可拆洗…',
+    analyzeEmptyError: '粘贴家具商品资料后才能开始分析',
   },
 })

@@ -4,6 +4,7 @@ import type {
   SkillGenerationConfig,
   ArchiveStageSamplingMap,
   RatioOption,
+  WorkspaceAgentMessageDoc,
   WorkspaceGenerationStatus,
   WorkspaceSyncState,
   WorkspaceImageLabel,
@@ -33,6 +34,11 @@ export type {
   ArchiveStageSamplingMap,
   RatioOption,
   WorkspaceChangePage,
+  WorkspaceAgentImageRefDoc,
+  WorkspaceAgentMessageDoc,
+  WorkspaceAgentRunStatus,
+  WorkspaceAgentStepDoc,
+  WorkspaceAgentStepStatus,
   WorkspaceDoc,
   WorkspaceGenerationMessageDoc,
   WorkspaceGenerationStatus,
@@ -140,7 +146,16 @@ export interface WorkspaceGenerationMessage {
   images: WorkspaceImage[]
 }
 
-export type WorkspaceMessage = WorkspaceUserMessage | WorkspaceGenerationMessage
+/**
+ * 1088：会话流里的智能体运行消息。形状与存档一致——产物图只带引用、
+ * URL 在渲染时按当前引擎端点解析，因此不再维护第二份运行时形状。
+ */
+export type WorkspaceAgentMessage = WorkspaceAgentMessageDoc
+
+export type WorkspaceMessage =
+  | WorkspaceUserMessage
+  | WorkspaceGenerationMessage
+  | WorkspaceAgentMessage
 
 export type WorkspaceSessionGroup = 'today' | 'week' | 'earlier'
 

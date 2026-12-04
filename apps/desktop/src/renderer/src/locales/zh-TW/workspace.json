@@ -163,6 +163,7 @@
     },
     "agentChip": {
       "label": "智能體",
+      "clear": "移除智能體，恢復預設生成",
       "openTitle": "點擊選擇智能體（輸入 / 也可喚出）",
       "resetMode": "恢復預設生成（文生圖）"
     },
@@ -224,7 +225,9 @@
   "userMessage": {
     "copy": "複製",
     "edit": "編輯",
-    "editToast": "提示詞編輯將在資料接入後開放"
+    "editToast": "提示詞編輯將在資料接入後開放",
+    "expand": "展开全文",
+    "collapse": "收起"
   },
   "stageState": {
     "generating": "生成中",
@@ -271,6 +274,7 @@
     "save": "儲存並檢測"
   },
   "draft": {
+    "title": "提示詞草稿",
     "statusOrganizing": "正在分析意圖並整理提示詞",
     "statusReady": "待確認",
     "statusFailed": "整理失敗",
@@ -305,7 +309,11 @@
     "copyNegative": "複製反向",
     "discarded": "已取消本次產生",
     "organizingBlocked": "提示詞仍在整理中，請稍候",
-    "failedBlocked": "提示詞整理失敗，請使用「重試整理」或「直接產生」"
+    "failedBlocked": "提示詞整理失敗，請使用「重試整理」或「直接產生」",
+    "chainBlocked": "生成鏈路已變化，請重新提交",
+    "titleFailed": "提示詞整理失敗",
+    "replaced": "已有草稿被新請求取代，未確認的整理結果不再保留",
+    "emptyBlocked": "提示詞為空，無法開始產生"
   },
   "toasts": {
     "copied": "已複製到剪貼簿",
@@ -363,6 +371,7 @@
     "syncQuotaMedia": "雲端圖片空間已滿",
     "syncMediaTooLarge": "單張圖片超過 20 MiB",
     "syncDocTooLarge": "會話內容超過 2 MiB",
+    "syncUnavailable": "工作階段同步暫不可用",
     "syncMetaDone": "工作區資訊已同步",
     "syncAppUnavailable": "伺服器尚未支援多工作區同步，僅同步預設工作區",
     "syncWorkspaceUnknown": "工作階段所屬工作區不存在，已略過同步",

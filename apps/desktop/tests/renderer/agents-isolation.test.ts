@@ -53,7 +53,7 @@ function deferred<T>() {
 
 beforeEach(() => {
   mocks.setOwner('user-a')
-  agentRunStore.set({ active: null, history: [] })
+  agentRunStore.set({ active: null, history: [], queue: [] })
   agentSettingsStore.set({})
   vi.clearAllMocks()
 })

@@ -175,6 +175,26 @@ describe('component interactions', () => {
     expect(onValueChange).toHaveBeenCalledWith('character');
   });
 
+  it('forwards an explicit aria-label to the select trigger', () => {
+    const options = [
+      { label: '分析模式', value: 'analyze' },
+      { label: '创作模式', value: 'create' }
+    ];
+    const { unmount } = render(
+      <UiSelect value="analyze" options={options} aria-label="输入形态 · 分析模式" />
+    );
+    const trigger = screen.getByRole('combobox', { name: '输入形态 · 分析模式' });
+    expect(trigger).toHaveAttribute('aria-label', '输入形态 · 分析模式');
+    // 标签只落在触发器上，不扩散到表单隐藏域
+    expect(document.querySelector('input[type="hidden"]')).not.toHaveAttribute('aria-label');
+    // 1089 第四批（B3）：不传时行为与此前一致——可访问名仍由可见值文本推导，不留空属性
+    unmount();
+    render(<UiSelect value="create" options={options} />);
+    const plain = screen.getByRole('combobox');
+    expect(plain).not.toHaveAttribute('aria-label');
+    expect(plain).toHaveTextContent('创作模式');
+  });
+
   it('moves calendar focus with arrow keys and selects the focused day', async () => {
     const onValueChange = vi.fn();
     render(

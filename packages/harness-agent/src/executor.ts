@@ -638,9 +638,10 @@ function validateInput(preset: AgentPreset, input: AgentRunInput): void {
   if (!modes.includes(input.mode)) {
     throw new AgentError('invalid_arguments', `智能体不支持该输入形态: ${input.mode}`)
   }
-  if (input.mode === 'extract' && !String(input.chapterText ?? '').trim()) {
-    // 1084：提取形态已不限于小说章节（电商智能体提取商品资料），措辞保持形态中立
-    throw new AgentError('invalid_arguments', '提取模式需要提供待提取的文本内容')
+  if (input.mode === 'analyze' && !String(input.chapterText ?? '').trim()) {
+    // 1084：分析形态已不限于小说章节（电商智能体分析商品资料），措辞保持形态中立
+    // 1089：历史别名 extract 已在宿主 `agents:run` 边界归一，执行器只认新值
+    throw new AgentError('invalid_arguments', '分析模式需要提供待分析的文本内容')
   }
 }
 

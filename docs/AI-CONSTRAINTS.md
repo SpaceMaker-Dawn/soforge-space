@@ -92,7 +92,7 @@
 | `package` | string | 是 | 包名 `@soforge/harness-agent-*` | 所在目录 |
 | `plugin` | string | 是 | Cordis 插件 id | `descriptor.presetId` |
 | `version` | string | 是 | 预设版本 | `descriptor.version` |
-| `inputModes` | string[] | 是 | `extract` / `create` | `descriptor.inputModes` |
+| `inputModes` | string[] | 是 | `analyze` / `create`（`extract` 为 1089 后的只读历史别名） | `descriptor.inputModes` |
 | `skills` | string[] | 是 | 可调用的技能 | `descriptor.skillScope` |
 | `tools` | string[] | 是 | 可使用的工具 | `descriptor.toolWhitelist` |
 | `responsibilities` | string[] | 是 | 技能职责集合 | `skillBindings[].responsibilities` 去重排序 |

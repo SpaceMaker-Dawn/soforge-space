@@ -89,7 +89,8 @@
 
 - 技能作用域固定为 `['t2i','edit']`，不含 `archive` 与 `custom-*`；
 - 不含任何工具调用，`toolWhitelist` 恒为空数组；
-- 输入形态只有 `extract` / `create` 两种，`extract` 必须提供文本（电商/食品/家具是「资料」而不是「章节」）；
+- 输入形态只有 `analyze` / `create` 两种，`analyze` 必须提供文本（电商/食品/家具是「资料」而不是「章节」）；
+  1089 起 `analyze` 为常态值，`extract` 保留为只读历史别名（描述符仍声明、宿主入口归一），步骤 key 不改名；
 - 运行产出统一为 `{ images, structured, input }`，`structured` 优先取某一步的 `info` 子对象；
 - 失败语义只有三档：必做步骤失败 → 运行 `failed`；可选步骤失败 → 运行 `partial`；条件不满足 → 步骤 `skipped`；
 - 每个技能步骤都声明 `responsibility`，并在描述符 `skillBindings` 里汇总为「技能 → 工具 → 职责」；
@@ -98,7 +99,7 @@
 ### 5.2 角色智能体（`agent-character`）
 
 - **目标**：从小说章节或创作指令产出一份角色设定 + 一张角色主图，需要时补一张局部细节图。
-- **计划**：`extract`（llm，仅 extract 形态）→ `create`（llm，JSON）→ `confirm`（gate）→
+- **计划**：`extract`（llm 步骤 key，仅 analyze 形态命中）→ `create`（llm，JSON）→ `confirm`（gate）→
   `generate`（`t2i`，3:4）→ `detail`（`edit`，参考主图，无 `detailPrompt` 时跳过）→ `archive`。
 - **产出**：`info{name,type,appearance,clothing,weapons,abilities,background,worldview}` +
   `mainPrompt`/`detailPrompt`/`negativePrompt`。

@@ -33,8 +33,17 @@ export interface UiSelectOption {
   disabled?: boolean;
 }
 
+/**
+ * 1089 第四批（B3，已授权跨包修）：白名单里补 `aria-label`，透传到下拉触发器
+ * （`role="combobox"` 的按钮）。可选 prop、只增不改既有语义：不传时行为与此前完全一致，
+ * 可访问名仍由可见值文本推导；传了则由调用方命名（芯片类控件的可见文本只有当前值，
+ * 缺少「这是什么」）。其余未列出的 aria/原生属性仍不透传，避免把根节点结构变成隐式契约。
+ */
 export interface UiSelectProps
-  extends Pick<AriaAttributes, 'aria-describedby' | 'aria-invalid'> {
+  extends Pick<
+    AriaAttributes,
+    'aria-describedby' | 'aria-invalid' | 'aria-label'
+  > {
   options: UiSelectOption[];
   value?: UiSelectValue;
   defaultValue?: UiSelectValue;
@@ -114,7 +123,8 @@ export function UiSelect({
   renderValue,
   onChange,
   'aria-describedby': ariaDescribedBy,
-  'aria-invalid': ariaInvalid
+  'aria-invalid': ariaInvalid,
+  'aria-label': ariaLabel
 }: UiSelectProps) {
   const autoId = useId();
   const selectId = id ?? `ui-select-${autoId}`;
@@ -423,6 +433,7 @@ export function UiSelect({
         aria-activedescendant={activeDescendant}
         aria-invalid={hasError || undefined}
         aria-describedby={describedBy}
+        aria-label={ariaLabel}
         disabled={disabled}
         className={cx(
           'ui-control',

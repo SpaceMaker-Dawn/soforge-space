@@ -167,7 +167,7 @@ describe('内置视觉智能体预设结构', () => {
         { skillId: 't2i', toolId: 'image.t2i', responsibilities: ['main-visual'] },
         { skillId: 'edit', toolId: 'image.edit', responsibilities: ['detail'] },
       ])
-      expect(descriptor.inputModes).toEqual(['extract', 'create'])
+      expect(descriptor.inputModes).toEqual(['extract', 'create', 'analyze'])
       expect(descriptor.plan?.length).toBe(6)
     }
   })

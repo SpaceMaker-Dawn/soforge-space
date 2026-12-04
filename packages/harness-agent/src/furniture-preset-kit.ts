@@ -126,11 +126,27 @@ export interface FurniturePresetSpec {
   heroPromptFallback: string
   /** 输入位文案（预设自带，不走六语词条） */
   inputHints: {
+    /**
+     * @deprecated 1089：历史书写面，与 analyzeLabel 同位。1089 第二批（O-B）后芯片文案一律取六语词条，
+     * 该字段在渲染层**零消费者**（见 composerMode.composerModeName），保留只为「字段只增不删」。
+     */
     extractLabel: string
     createLabel: string
+    /** @deprecated 1089：历史书写面，仅在 analyzePlaceholder 缺省时回退读取（composerModePlaceholder） */
     extractPlaceholder: string
     instructionPlaceholder: string
+    /**
+     * @deprecated 1089：历史书写面，仅在 analyzeEmptyError 缺省时回退读取（composerModeEmptyError）。
+     * 第五批（O-H）改准口径：两者**不同字**——存量值仍含退役的「提取」字样，本字段不再随 analyze* 更新文案。
+     */
     extractEmptyError: string
+    /**
+     * 1089 只增：分析形态（1089 前称「工作模式」）输入位文案的**现行书写面**。
+     * 第五批（O-H）：与 extract* 的「等价」只指同一输入位的回退读取关系，不是同文案——现行以本组为准。
+     */
+    analyzeLabel?: string
+    analyzePlaceholder?: string
+    analyzeEmptyError?: string
   }
 }
 
@@ -364,7 +380,7 @@ export function createFurniturePreset(spec: FurniturePresetSpec): AgentPreset {
       skillScope: skillScopeOf(steps),
       toolWhitelist: [...FURNITURE_TOOL_WHITELIST],
       skillBindings: skillBindingsOf(steps),
-      inputModes: ['extract', 'create'],
+      inputModes: ['extract', 'create', 'analyze'],
       inputHints: spec.inputHints,
       plan: planSummaries(steps),
     },

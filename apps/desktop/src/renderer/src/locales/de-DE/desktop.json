@@ -887,23 +887,27 @@
     "later": "Später"
   },
   "agents": {
-    "modal": {
-      "title": "Agentenlauf",
-      "descFallback": "Eingabeform wählen und Lauf starten",
-      "agentLabel": "Agent auswählen"
-    },
     "action": {
       "run": "Lauf starten",
       "cancel": "Lauf abbrechen",
       "confirm": "Bestätigen & weiter",
       "reject": "Lauf stoppen",
-      "resume": "Ab fehlgeschlagenem Schritt fortsetzen",
-      "close": "Schließen",
-      "enqueue": "Zur Warteschlange"
+      "resume": "Ab fehlgeschlagenem Schritt fortsetzen"
     },
     "mode": {
-      "extract": "Aus Kapitel",
-      "create": "Frei erstellen"
+      "analyze": "Analysemodus",
+      "create": "Kreativmodus",
+      "minimal": "Minimalmodus"
+    },
+    "modeHint": {
+      "analyze": "Material einfügen, der Agent analysiert es",
+      "create": "Auftrag formulieren, der Agent erstellt neu",
+      "minimal": "Ohne Agent; nach Bestätigung direkt generieren"
+    },
+    "minimal": {
+      "organize": "LLM-Organizer",
+      "organizeTitle": "Prompt vor der Bestätigung im Minimalmodus per LLM aufbereiten",
+      "toolTitle": "Generationstool"
     },
     "input": {
       "chapterPlaceholder": "Romankapitel einfügen oder hochladen…",
@@ -912,20 +916,18 @@
     },
     "error": {
       "noAgent": "Kein Agent verfügbar",
-      "loginRequired": "Bitte zuerst anmelden",
-      "needChapter": "Kapitelextraktion benötigt Kapiteltext",
-      "needInstruction": "Bitte Gestaltungsauftrag oder Kapiteltext angeben"
-    },
-    "progress": {
-      "title": "Lauf fortschritt"
-    },
-    "queue": {
-      "position": "In Warteschlange (Position {position})",
-      "enqueued": "Zur Warteschlange hinzugefügt (Position {position})",
-      "pending": "{count} Lauf/Läufe warten"
+      "needChapter": "Bitte Kapiteltext einfügen, bevor die Analyse starten kann",
+      "needInstruction": "Bitte Gestaltungsauftrag oder Kapiteltext angeben",
+      "disabled": "Dieser Agent ist in den Einstellungen deaktiviert"
     },
     "gate": {
       "hint": "Warte auf Bestätigung: Einstellungen und Prompts prüfen, dann generieren"
+    },
+    "card": {
+      "stepsTitle": "Ablaufschritte",
+      "copyInput": "Eingabe kopieren",
+      "imageMissing": "{filename} wurde im aktuellen ComfyUI-Ausgabeordner nicht gefunden",
+      "modeTitle": "Eingabemodus"
     },
     "kind": {
       "llm": "Text",
@@ -947,9 +949,6 @@
     "result": {
       "structuredTitle": "Strukturierte Informationen",
       "imageAlt": "Generiertes Bild"
-    },
-    "history": {
-      "title": "Letzte Läufe"
     },
     "fields": {
       "name": "Name",
@@ -974,6 +973,9 @@
       "platform": "Plattform",
       "visualStyle": "Visuelles Konzept",
       "complianceNotes": "Compliance-Hinweise"
+    },
+    "queue": {
+      "enqueued": "Zur Warteschlange hinzugefügt (Position {position})"
     }
   }
 }

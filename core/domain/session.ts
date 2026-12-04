@@ -37,18 +37,38 @@ export interface ReconciledSessionMessages {
   interrupted: boolean
 }
 
-/** 读取存档时把上次异常退出的 running 生成改判为 cancelled，并按需递增 revision */
+/** 1088：读档时仍处非终态的智能体运行——宿主已不在，改判为 interrupted */
+const AGENT_ACTIVE_STATUSES: ReadonlySet<string> = new Set([
+  'queued',
+  'running',
+  'awaiting-confirmation',
+])
+
+function isAgentMessage(message: WorkspaceSessionDoc['messages'][number]): message is Extract<
+  WorkspaceSessionDoc['messages'][number],
+  { kind: 'agent' }
+> {
+  return message.kind === 'agent'
+}
+
+/** 读取存档时把上次异常退出未收敛的运行改判：生成→cancelled、智能体→interrupted，并按需递增 revision */
 export function reconcileInterruptedMessages(doc: WorkspaceSessionDoc): ReconciledSessionMessages {
   const interrupted = doc.messages.some(
-    (message) => message.kind === 'generation' && message.status === 'running',
+    (message) =>
+      (message.kind === 'generation' && message.status === 'running') ||
+      (isAgentMessage(message) && AGENT_ACTIVE_STATUSES.has(message.status)),
   )
   if (!interrupted) return { messages: doc.messages, revision: doc.revision, interrupted: false }
   return {
-    messages: doc.messages.map((message) =>
-      message.kind === 'generation' && message.status === 'running'
-        ? { ...message, status: 'cancelled' as const }
-        : message,
-    ),
+    messages: doc.messages.map((message) => {
+      if (message.kind === 'generation' && message.status === 'running') {
+        return { ...message, status: 'cancelled' as const }
+      }
+      if (isAgentMessage(message) && AGENT_ACTIVE_STATUSES.has(message.status)) {
+        return { ...message, status: 'interrupted' as const }
+      }
+      return message
+    }),
     revision: doc.revision + 1,
     interrupted: true,
   }

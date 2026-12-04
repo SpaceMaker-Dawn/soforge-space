@@ -887,23 +887,27 @@
     "later": "暫不登入"
   },
   "agents": {
-    "modal": {
-      "title": "智慧代理執行",
-      "descFallback": "選擇輸入形態並發起執行",
-      "agentLabel": "選擇智慧體"
-    },
     "action": {
       "run": "發起執行",
       "cancel": "取消執行",
       "confirm": "確認繼續",
       "reject": "終止執行",
-      "resume": "從失敗步驟續跑",
-      "close": "關閉",
-      "enqueue": "加入佇列"
+      "resume": "從失敗步驟續跑"
     },
     "mode": {
-      "extract": "從章節擷取",
-      "create": "從零創作"
+      "analyze": "分析模式",
+      "create": "創作模式",
+      "minimal": "極簡模式"
+    },
+    "modeHint": {
+      "analyze": "貼上資料，智慧代理分析後出圖",
+      "create": "填寫創作指令，智慧代理從零生成",
+      "minimal": "未經智慧代理，確認後直接呼叫工具"
+    },
+    "minimal": {
+      "organize": "LLM 整理",
+      "organizeTitle": "極簡模式先用 LLM 整理提示詞，再進入確認草稿",
+      "toolTitle": "出圖工具"
     },
     "input": {
       "chapterPlaceholder": "貼上或上傳小說章節文字…",
@@ -912,20 +916,18 @@
     },
     "error": {
       "noAgent": "目前沒有可用的智慧代理",
-      "loginRequired": "請先登入後再執行智慧代理",
-      "needChapter": "章節擷取需要提供小說章節文字",
-      "needInstruction": "請填寫創作指令或章節文字"
-    },
-    "progress": {
-      "title": "執行進度"
-    },
-    "queue": {
-      "position": "排隊中（第 {position} 位）",
-      "enqueued": "已加入佇列（第 {position} 位）",
-      "pending": "佇列中還有 {count} 個執行"
+      "needChapter": "貼上小說章節文字後才能開始分析",
+      "needInstruction": "請填寫創作指令或章節文字",
+      "disabled": "該智能體已在設定中停用"
     },
     "gate": {
       "hint": "等待確認：檢查設定與提示詞後繼續出圖"
+    },
+    "card": {
+      "stepsTitle": "執行步驟",
+      "copyInput": "複製輸入內容",
+      "imageMissing": "未在當前 ComfyUI 輸出目錄找到 {filename}",
+      "modeTitle": "輸入形態"
     },
     "kind": {
       "llm": "創作",
@@ -947,9 +949,6 @@
     "result": {
       "structuredTitle": "結構化資訊",
       "imageAlt": "生成圖像"
-    },
-    "history": {
-      "title": "歷史執行"
     },
     "fields": {
       "name": "姓名",
@@ -974,6 +973,9 @@
       "platform": "投放平台",
       "visualStyle": "視覺方案",
       "complianceNotes": "合規提示"
+    },
+    "queue": {
+      "enqueued": "已加入佇列（第 {position} 位）"
     }
   }
 }

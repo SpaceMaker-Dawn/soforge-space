@@ -1,10 +1,24 @@
 import { describe, expect, test } from 'vitest'
 import type { GenerationRequest } from '@desktop/shared/workspace'
+import { resolveComposerDispatch, type ComposerDispatchPlan } from '@/workspace/composerMode'
 import {
   draftGenerationRequest,
   parsePromptDraftCommand,
   PromptDraftStore,
 } from '@/workspace/promptDraft'
+
+/**
+ * 1089 第三批（B1）：`PromptDraftStore.begin` 的决策链改为**必填**（缺省链会默认「确认即放行」，
+ * 属 fail-open）。测试显式复刻提交面的未确认解析，不再依赖生产代码的缺省值。
+ */
+function unconfirmedChain(req: GenerationRequest): ComposerDispatchPlan {
+  return resolveComposerDispatch({
+    mode: 'minimal',
+    agentId: null,
+    skillId: req.mode,
+    confirmed: false,
+  })
+}
 
 function request(prompt = '银发少女，汉服，庭院逆光'): GenerationRequest {
   return {
@@ -67,7 +81,7 @@ describe('1080 确认文字指令解析', () => {
 describe('1080 草稿状态机', () => {
   test('开始整理后返回 organizing 草稿并记录原文快照', () => {
     const store = new PromptDraftStore()
-    const draft = store.begin('s1', request())
+    const draft = store.begin('s1', request(), unconfirmedChain(request()))
     expect(draft.status).toBe('organizing')
     expect(draft.source).toBe('银发少女，汉服，庭院逆光')
     expect(draft.seq).toBe(1)
@@ -78,7 +92,7 @@ describe('1080 草稿状态机', () => {
 
   test('整理成功进入 ready 并携带意图、正/反向文本与模型名', () => {
     const store = new PromptDraftStore()
-    const draft = store.begin('s1', request())
+    const draft = store.begin('s1', request(), unconfirmedChain(request()))
     const intent = { subject: '银发少女', scene: '庭院', lighting: '逆光' }
     expect(
       store.succeed('s1', draft.seq, {
@@ -99,14 +113,14 @@ describe('1080 草稿状态机', () => {
 
   test('模型未返回反向提示词时保留输入框已有值', () => {
     const store = new PromptDraftStore()
-    const draft = store.begin('s1', { ...request(), negative: '畸形手' })
+    const draft = store.begin('s1', { ...request(), negative: '畸形手' }, unconfirmedChain({ ...request(), negative: '畸形手' }))
     store.succeed('s1', draft.seq, { prompt: 'p', model: 'm' })
     expect(store.get('s1')?.negative).toBe('畸形手')
   })
 
   test('整理失败进入 failed 并保留错误码，可直接生成', () => {
     const store = new PromptDraftStore()
-    const draft = store.begin('s1', request())
+    const draft = store.begin('s1', request(), unconfirmedChain(request()))
     expect(
       store.fail('s1', draft.seq, { code: 'not_configured', message: '模型未配置' }),
     ).toBe(true)
@@ -119,8 +133,8 @@ describe('1080 草稿状态机', () => {
 
   test('再次提交替换旧草稿，过期响应按序号丢弃', () => {
     const store = new PromptDraftStore()
-    const first = store.begin('s1', request('第一版'))
-    const second = store.begin('s1', request('第二版'))
+    const first = store.begin('s1', request('第一版'), unconfirmedChain(request('第一版')))
+    const second = store.begin('s1', request('第二版'), unconfirmedChain(request('第二版')))
     expect(second.seq).toBe(first.seq + 1)
     expect(store.succeed('s1', first.seq, { prompt: '旧结果', model: 'm' })).toBe(false)
     expect(store.fail('s1', first.seq, { code: 'timeout', message: '超时' })).toBe(false)
@@ -134,9 +148,9 @@ describe('1080 草稿状态机', () => {
 
   test('重试整理重新进入 organizing 并递增序号', () => {
     const store = new PromptDraftStore()
-    const first = store.begin('s1', request())
+    const first = store.begin('s1', request(), unconfirmedChain(request()))
     store.fail('s1', first.seq, { code: 'timeout', message: '超时' })
-    const retry = store.begin('s1', store.get('s1')!.request)
+    const retry = store.begin('s1', store.get('s1')!.request, unconfirmedChain(store.get('s1')!.request))
     expect(retry.seq).toBe(first.seq + 1)
     expect(retry.status).toBe('organizing')
     expect(store.succeed('s1', first.seq, { prompt: '旧', model: 'm' })).toBe(false)
@@ -145,7 +159,7 @@ describe('1080 草稿状态机', () => {
 
   test('取消移除草稿，不产生任何生成请求', () => {
     const store = new PromptDraftStore()
-    store.begin('s1', request())
+    store.begin('s1', request(), unconfirmedChain(request()))
     expect(store.remove('s1')?.status).toBe('organizing')
     expect(store.get('s1')).toBeUndefined()
     expect(store.remove('s1')).toBeUndefined()
@@ -154,18 +168,18 @@ describe('1080 草稿状态机', () => {
 
   test('清空全部草稿（账号切换/登出）', () => {
     const store = new PromptDraftStore()
-    store.begin('s1', request())
-    store.begin('s2', request())
+    store.begin('s1', request(), unconfirmedChain(request()))
+    store.begin('s2', request(), unconfirmedChain(request()))
     store.clearAll()
     expect(store.get('s1')).toBeUndefined()
     expect(store.get('s2')).toBeUndefined()
-    const fresh = store.begin('s1', request())
+    const fresh = store.begin('s1', request(), unconfirmedChain(request()))
     expect(fresh.seq).toBe(1)
   })
 
   test('确认把整理后的正向/反向写入请求，直接生成保留用户原文与负向', () => {
     const store = new PromptDraftStore()
-    const draft = store.begin('s1', { ...request('原始创作要求'), negative: '畸形手' })
+    const draft = store.begin('s1', { ...request('原始创作要求'), negative: '畸形手' }, unconfirmedChain({ ...request('原始创作要求'), negative: '畸形手' }))
     store.succeed('s1', draft.seq, {
       prompt: 'organized prompt',
       negative: 'low quality, blurry',

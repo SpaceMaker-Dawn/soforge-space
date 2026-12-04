@@ -163,6 +163,7 @@
     },
     "agentChip": {
       "label": "エージェント",
+      "clear": "エージェントを外して既定の生成に戻す",
       "openTitle": "クリックでエージェントを選択（/ 入力でも開けます）",
       "resetMode": "デフォルト生成に戻す（テキストから画像）"
     },
@@ -224,7 +225,9 @@
   "userMessage": {
     "copy": "コピー",
     "edit": "編集",
-    "editToast": "プロンプト編集はデータ連携後に利用できます"
+    "editToast": "プロンプト編集はデータ連携後に利用できます",
+    "expand": "全文を表示",
+    "collapse": "折りたたむ"
   },
   "stageState": {
     "generating": "生成中",
@@ -271,6 +274,7 @@
     "save": "保存して確認"
   },
   "draft": {
+    "title": "プロンプト草稿",
     "statusOrganizing": "意図を分析してプロンプトを整理中",
     "statusReady": "確認待ち",
     "statusFailed": "整理に失敗",
@@ -305,7 +309,11 @@
     "copyNegative": "ネガティブをコピー",
     "discarded": "今回の生成をキャンセルしました",
     "organizingBlocked": "プロンプトを整理中です。しばらくお待ちください",
-    "failedBlocked": "整理に失敗しました。「整理を再試行」か「直接生成」を使用してください"
+    "failedBlocked": "整理に失敗しました。「整理を再試行」か「直接生成」を使用してください",
+    "chainBlocked": "生成チェーンが変わりました。再度送信してください",
+    "titleFailed": "プロンプト整理に失敗",
+    "replaced": "既存の草稿は新しい要求に置き換わりました（未確認の整理結果は破棄）",
+    "emptyBlocked": "プロンプトが空のため生成を開始できません"
   },
   "toasts": {
     "copied": "クリップボードにコピーしました",

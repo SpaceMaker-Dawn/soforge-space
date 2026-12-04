@@ -122,6 +122,11 @@
   工程执行层一行不改（门禁判据 2/3 保证）。
 - `apps/desktop`：renderer（components/ui/layouts/locales/styles）、preload（桌面桥）、
   `src/shared` 作为协议类型/配置的兼容 re-export 垫片；IPC channel 与 DTO 事实源在协议包。
+- 会话消息只有三种 `kind`：`user`、`generation`、`agent`（1088）。`agent` 卡片承载智能体运行的步骤、状态、产物图引用
+  （`{index, filename, subfolder?, type?}`，不含 URL，按当前端点现拼）与结构化信息，历史呈现即会话流卡片，
+  没有独立的运行弹窗或历史列表；运行生命周期（步骤事件绑定、1200ms 轮询兜底、终态后队列推进、等待确认通知）
+  由常驻 `services/agent-run-bridge.ts` 持有，不挂在任何组件的 effect 上。所选智能体与输入形态按会话记忆在渲染层偏好
+  的 `spaceforge.agentRunContext` 命名空间，不进会话文档、不参与云端同步。
 
 ## 数据与引擎
 

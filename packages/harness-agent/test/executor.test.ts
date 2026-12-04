@@ -15,7 +15,8 @@ function makePreset(overrides: Partial<AgentPreset> = {}): AgentPreset {
       version: '1.0.0',
       capabilities: ['skills.invoke'],
       available: true,
-      inputModes: ['extract', 'create'],
+      // 1089：只增别名——extract 仍是历史书写面，analyze 是新常态
+      inputModes: ['extract', 'create', 'analyze'],
     },
     steps: [
       { kind: 'llm', key: 'extract', title: '提取', expect: 'json', instruction: '从 {{input.chapterText}} 提取', when: 'input.chapterText' },
@@ -108,7 +109,7 @@ test('计划顺序执行：llm 解析→技能→归档，终态 succeeded，输
   const { gateway, calls } = makeGateway()
   const executor = new AgentExecutor({ gateway, registry, policy: allowPolicy })
 
-  const queued = executor.run({ presetId: 'agent-test', input: { mode: 'extract', chapterText: '少年握刀' } }, 'desktop')
+  const queued = executor.run({ presetId: 'agent-test', input: { mode: 'analyze', chapterText: '少年握刀' } }, 'desktop')
   assert.equal(queued.status, 'queued')
   await flush()
   const final = executor.getRun(queued.agentRunId)
@@ -308,6 +309,24 @@ test('非法输入：不支持的模式与空章节文本被拒绝', () => {
     () => executor.run({ presetId: 'agent-test', input: { mode: 'extract', chapterText: 'x' } }, 'desktop'),
     (e: AgentError) => e.code === 'invalid_arguments',
   )
+})
+
+test('1089 改名深度：analyze 空文本被拒；历史别名 extract 仍可执行', async () => {
+  const registry = new AgentRegistry()
+  registry.registerSource({ list: () => [makePreset()] })
+  const { gateway, calls } = makeGateway()
+  const executor = new AgentExecutor({ gateway, registry, policy: allowPolicy })
+  // 新值 analyze 沿用「必须有待分析文本」守卫
+  assert.throws(
+    () => executor.run({ presetId: 'agent-test', input: { mode: 'analyze', chapterText: '   ' } }, 'desktop'),
+    (e: AgentError) => e.code === 'invalid_arguments',
+  )
+  // 只增别名：未迁移的历史快照/调用方仍可用 extract 跑完计划
+  const legacy = executor.run({ presetId: 'agent-test', input: { mode: 'extract', chapterText: '少年握刀' } }, 'desktop')
+  assert.equal(legacy.status, 'queued')
+  await flush()
+  assert.equal(executor.getRun(legacy.agentRunId).status, 'succeeded')
+  assert.ok(calls.skills.includes('t2i'))
 })
 
 test('LLM 非 JSON 输出 → 必选 llm 步骤失败 → 运行 failed', async () => {

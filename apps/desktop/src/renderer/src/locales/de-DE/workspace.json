@@ -163,6 +163,7 @@
     },
     "agentChip": {
       "label": "Agenten",
+      "clear": "Agent entfernen und zur Standardgenerierung zurückkehren",
       "openTitle": "Klicken, um einen Agenten zu wählen ( / öffnet ebenfalls)",
       "resetMode": "Standardgenerierung wiederherstellen (Text zu Bild)"
     },
@@ -224,7 +225,9 @@
   "userMessage": {
     "copy": "Kopieren",
     "edit": "Bearbeiten",
-    "editToast": "Prompt-Bearbeitung öffnet, sobald Daten angebunden sind"
+    "editToast": "Prompt-Bearbeitung öffnet, sobald Daten angebunden sind",
+    "expand": "Volltext anzeigen",
+    "collapse": "Einklappen"
   },
   "stageState": {
     "generating": "Wird generiert",
@@ -271,6 +274,7 @@
     "save": "Speichern & prüfen"
   },
   "draft": {
+    "title": "Prompt-Entwurf",
     "statusOrganizing": "Absicht wird analysiert, Prompts werden aufbereitet",
     "statusReady": "Warte auf Bestätigung",
     "statusFailed": "Aufbereitung fehlgeschlagen",
@@ -305,7 +309,11 @@
     "copyNegative": "Negativen kopieren",
     "discarded": "Diese Generierung wurde abgebrochen",
     "organizingBlocked": "Der Prompt wird noch aufbereitet, bitte warten",
-    "failedBlocked": "Aufbereitung fehlgeschlagen – nutze „Aufbereitung erneut versuchen“ oder „Direkt generieren“"
+    "failedBlocked": "Aufbereitung fehlgeschlagen – nutze „Aufbereitung erneut versuchen“ oder „Direkt generieren“",
+    "chainBlocked": "Generierungskette geändert, bitte erneut senden",
+    "titleFailed": "Prompt-Organizer fehlgeschlagen",
+    "replaced": "Der vorhandene Entwurf wurde ersetzt; das unbestätigte Ergebnis verworfen",
+    "emptyBlocked": "Der Prompt ist leer, Generierung nicht möglich"
   },
   "toasts": {
     "copied": "In die Zwischenablage kopiert",

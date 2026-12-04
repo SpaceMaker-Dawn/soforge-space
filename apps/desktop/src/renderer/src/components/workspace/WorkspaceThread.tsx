@@ -4,6 +4,7 @@ import type {
   WorkspaceMessage,
 } from '@/workspace/types'
 import type { PendingPromptDraft } from '@/workspace/promptDraft'
+import { WorkspaceAgentCard } from './WorkspaceAgentCard'
 import { WorkspaceGenerationCard } from './WorkspaceGenerationCard'
 import { WorkspacePromptDraftCard } from './WorkspacePromptDraftCard'
 import { WorkspaceUserMessage } from './WorkspaceUserMessage'
@@ -16,6 +17,8 @@ export interface WorkspaceThreadProps {
   canUploadArchive: boolean
   /** 1080：当前会话的待确认提示词草稿（仅内存） */
   draft?: PendingPromptDraft
+  /** 1088：当前在途的智能体运行；只有它可取消/确认/续跑，历史卡片只读 */
+  liveAgentRunId?: string | null
   onCopy: (text: string) => void
   onZoom: (image: WorkspaceImage) => void
   onDownload: (image: WorkspaceImage) => void
@@ -27,6 +30,12 @@ export interface WorkspaceThreadProps {
   onRegenerate: (message: WorkspaceGenerationMessage) => void
   onUpload: (message: WorkspaceGenerationMessage) => void
   onSettings: () => void
+  /** 1088：智能体卡片的确认门、取消、续跑与看图 */
+  onAgentConfirm: (agentRunId: string) => void
+  onAgentReject: (agentRunId: string) => void
+  onAgentCancel: (agentRunId: string) => void
+  onAgentResume: (agentRunId: string) => void
+  onAgentZoom: (src: string) => void
   onDraftConfirm: (draft: PendingPromptDraft) => void
   onDraftCancel: (draft: PendingPromptDraft) => void
   onDraftRetry: (draft: PendingPromptDraft) => void
@@ -42,6 +51,7 @@ export function WorkspaceThread({
   avatarUrl,
   canUploadArchive,
   draft,
+  liveAgentRunId = null,
   onCopy,
   onZoom,
   onDownload,
@@ -53,6 +63,11 @@ export function WorkspaceThread({
   onRegenerate,
   onUpload,
   onSettings,
+  onAgentConfirm,
+  onAgentReject,
+  onAgentCancel,
+  onAgentResume,
+  onAgentZoom,
   onDraftConfirm,
   onDraftCancel,
   onDraftRetry,
@@ -67,16 +82,34 @@ export function WorkspaceThread({
         <em>SESSION START</em>
       </div>
 
-      {messages.map((message) =>
-        message.kind === 'user' ? (
-          <WorkspaceUserMessage
-            key={message.id}
-            message={message}
-            operator={operator}
-            avatarUrl={avatarUrl}
-            onCopy={onCopy}
-          />
-        ) : (
+      {messages.map((message) => {
+        if (message.kind === 'user') {
+          return (
+            <WorkspaceUserMessage
+              key={message.id}
+              message={message}
+              operator={operator}
+              avatarUrl={avatarUrl}
+              onCopy={onCopy}
+            />
+          )
+        }
+        if (message.kind === 'agent') {
+          return (
+            <WorkspaceAgentCard
+              key={message.id}
+              message={message}
+              live={message.agentRunId === liveAgentRunId}
+              onConfirm={onAgentConfirm}
+              onReject={onAgentReject}
+              onCancel={onAgentCancel}
+              onResume={onAgentResume}
+              onZoomImage={onAgentZoom}
+              onCopyInput={onCopy}
+            />
+          )
+        }
+        return (
           <WorkspaceGenerationCard
             key={message.id}
             message={message}
@@ -92,8 +125,8 @@ export function WorkspaceThread({
             onUpload={() => onUpload(message)}
             onSettings={onSettings}
           />
-        ),
-      )}
+        )
+      })}
 
       {draft ? (
         <WorkspacePromptDraftCard

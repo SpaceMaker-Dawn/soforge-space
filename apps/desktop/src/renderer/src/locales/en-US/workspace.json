@@ -163,6 +163,7 @@
     },
     "agentChip": {
       "label": "Agents",
+      "clear": "Remove agent and return to default generation",
       "openTitle": "Click to pick an agent (type / to open)",
       "resetMode": "Restore default generation (text-to-image)"
     },
@@ -224,7 +225,9 @@
   "userMessage": {
     "copy": "Copy",
     "edit": "Edit",
-    "editToast": "Prompt editing will open once data is connected"
+    "editToast": "Prompt editing will open once data is connected",
+    "expand": "Expand full text",
+    "collapse": "Collapse"
   },
   "stageState": {
     "generating": "Generating",
@@ -271,6 +274,7 @@
     "save": "Save & probe"
   },
   "draft": {
+    "title": "Prompt draft",
     "statusOrganizing": "Analyzing intent and building prompts",
     "statusReady": "Awaiting confirmation",
     "statusFailed": "Organize failed",
@@ -305,7 +309,11 @@
     "copyNegative": "Copy negative",
     "discarded": "Generation cancelled",
     "organizingBlocked": "The prompt is still being organized, please wait",
-    "failedBlocked": "Organization failed – use Retry organization or Generate directly"
+    "failedBlocked": "Organization failed – use Retry organization or Generate directly",
+    "chainBlocked": "Generation chain changed, please submit again",
+    "titleFailed": "Prompt organizer failed",
+    "replaced": "The existing draft was replaced; the unconfirmed result is discarded",
+    "emptyBlocked": "The prompt is empty, so generation cannot start"
   },
   "toasts": {
     "copied": "Copied to clipboard",

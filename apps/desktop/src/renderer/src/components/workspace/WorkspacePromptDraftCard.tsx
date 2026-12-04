@@ -58,7 +58,7 @@ export function WorkspacePromptDraftCard({
         </span>
         <div className="forge-id">
           <b>
-            PROMPT ORGANIZER · {skillTitle(draft.request.mode)}
+            {t('workspace.draft.title')} · {skillTitle(draft.request.mode)}
           </b>
           <span>{statusLine}</span>
         </div>
@@ -135,7 +135,7 @@ export function WorkspacePromptDraftCard({
 
       {failed ? (
         <div className="gen-error" role="alert">
-          <b>ORGANIZER FAILED</b>
+          <b>{t('workspace.draft.titleFailed')}</b>
           <p>{draft.error?.message || t('workspace.draft.failedDefault')}</p>
           {notConfigured ? <p className="draft-note">{t('workspace.draft.notConfigured')}</p> : null}
         </div>

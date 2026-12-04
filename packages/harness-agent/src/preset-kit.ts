@@ -173,7 +173,7 @@ export function createVisualPreset(spec: VisualPresetSpec): AgentPreset {
       skillScope: skillScopeOf(steps),
       toolWhitelist: [...VISUAL_TOOL_WHITELIST],
       skillBindings: skillBindingsOf(steps),
-      inputModes: ['extract', 'create'],
+      inputModes: ['extract', 'create', 'analyze'],
       // 计划摘要由步骤派生（含 optional 与技能职责），不再手写第二份，避免与执行语义漂移。
       plan: planSummaries(steps),
     },
