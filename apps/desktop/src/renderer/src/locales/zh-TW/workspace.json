@@ -1,5 +1,5 @@
 {
-  "modes": {
+  "skills": {
     "t2i": {
       "title": "文生圖",
       "desc": "從提示詞直接生成概念立繪",
@@ -165,7 +165,7 @@
       "label": "智能體",
       "clear": "移除智能體，恢復預設生成",
       "openTitle": "點擊選擇智能體（輸入 / 也可喚出）",
-      "resetMode": "恢復預設生成（文生圖）"
+      "resetSkill": "恢復預設生成（文生圖）"
     },
     "context": {
       "local": "本機",
@@ -326,7 +326,7 @@
     "runLimit": "同時最多執行 {max} 個鑄造任務，請等待其中一個完成或先停止",
     "newSession": "已切換到新的鑄造會話",
     "sessionLoaded": "已載入會話「{title}」",
-    "modeSelected": "已選擇「{title}」工作流",
+    "skillSelected": "已選擇「{title}」工作流",
     "editNeedsReference": "參考圖編輯需要先掛載參考圖",
     "done": "生成完成 · {n} 張 · {duration}",
     "doneBackground": "「{title}」生成完成 · {count} 張 · {duration}",

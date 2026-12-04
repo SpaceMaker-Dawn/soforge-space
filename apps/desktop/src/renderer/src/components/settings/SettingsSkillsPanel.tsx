@@ -306,12 +306,12 @@ export function SettingsSkillsPanel({ style }: SettingsSkillsPanelProps) {
   ])
 
   function skillEntryName(entry: SkillEntry) {
-    if (entry.kind === 'builtin') return t(`workspace.modes.${entry.id}.title`)
+    if (entry.kind === 'builtin') return t(`workspace.skills.${entry.id}.title`)
     return entry.record?.name || skillTitle(entry.id)
   }
 
   function skillEntryDesc(entry: SkillEntry) {
-    if (entry.kind === 'builtin') return t(`workspace.modes.${entry.id}.desc`)
+    if (entry.kind === 'builtin') return t(`workspace.skills.${entry.id}.desc`)
     return entry.record?.description || t('settings.skills.noDescription')
   }
 

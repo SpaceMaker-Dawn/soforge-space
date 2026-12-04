@@ -1,5 +1,5 @@
 {
-  "modes": {
+  "skills": {
     "t2i": {
       "title": "文生图",
       "desc": "从提示词直接生成概念立绘",
@@ -165,7 +165,7 @@
       "label": "智能体",
       "clear": "移除智能体，恢复默认生成",
       "openTitle": "点击选择智能体（输入 / 也可唤出）",
-      "resetMode": "恢复默认生成（文生图）"
+      "resetSkill": "恢复默认生成（文生图）"
     },
     "context": {
       "local": "本地",
@@ -326,7 +326,7 @@
     "runLimit": "同时最多运行 {max} 个铸造任务，请等待其中一个完成或先停止",
     "newSession": "已切换到新的铸造会话",
     "sessionLoaded": "已载入会话「{title}」",
-    "modeSelected": "已选择「{title}」工作流",
+    "skillSelected": "已选择「{title}」工作流",
     "editNeedsReference": "参考图编辑需要先挂载参考图",
     "done": "生成完成 · {n} 张 · {duration}",
     "doneBackground": "「{title}」生成完成 · {count} 张 · {duration}",

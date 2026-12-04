@@ -2365,7 +2365,7 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
       setStageState(null)
       composerRef.current?.focusInput()
       requestAnimationFrame(() => applySkillDefaults(clamped, previous))
-      showToast(t('workspace.toasts.modeSelected', { title: skillTitle(clamped) }))
+      showToast(t('workspace.toasts.skillSelected', { title: skillTitle(clamped) }))
     }
 
     function updateSessionAfterSuccess(session: WorkspaceSession, images: WorkspaceImage[]) {

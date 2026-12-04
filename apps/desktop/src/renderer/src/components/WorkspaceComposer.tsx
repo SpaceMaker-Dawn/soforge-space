@@ -417,7 +417,7 @@ export const WorkspaceComposer = forwardRef<WorkspaceComposerHandle, WorkspaceCo
               <b>{skillTitle(id)}</b>
             </span>
           ),
-          description: t(`modes.${id}.desc`),
+          description: t(`skills.${id}.desc`),
         })),
       [t],
     )
@@ -459,7 +459,7 @@ export const WorkspaceComposer = forwardRef<WorkspaceComposerHandle, WorkspaceCo
       ? composerModePlaceholder(agentMode, activeAgent.inputHints, t)
       : customSkill
         ? t('composer.customPlaceholder', { name: customSkill.name })
-        : t(`modes.${mode}.placeholder`)
+        : t(`skills.${mode}.placeholder`)
     const progressStyle: CSSProperties = {
       width: `${Math.min(100, Math.max(0, runProgress))}%`,
     }
@@ -835,8 +835,8 @@ export const WorkspaceComposer = forwardRef<WorkspaceComposerHandle, WorkspaceCo
               <button
                 type="button"
                 className="composer-skill-clear"
-                aria-label={t('composer.agentChip.resetMode')}
-                title={t('composer.agentChip.resetMode')}
+                aria-label={t('composer.agentChip.resetSkill')}
+                title={t('composer.agentChip.resetSkill')}
                 onClick={() => {
                   setPaletteForceOpen(false)
                   onModeChange('t2i')

@@ -135,7 +135,7 @@ export function customSkillById(id: WorkspaceModeId): CustomSkillRecord | null {
 export function skillTitle(id: WorkspaceModeId): string {
   const custom = customSkillById(id)
   if (custom) return custom.name
-  if (isBuiltinSkillId(id)) return translate(`workspace.modes.${id}.title`)
+  if (isBuiltinSkillId(id)) return translate(`workspace.skills.${id}.title`)
   return id
 }
 

@@ -1,5 +1,5 @@
 {
-  "modes": {
+  "skills": {
     "t2i": {
       "title": "Text to Image",
       "desc": "Generate concept art straight from a prompt",
@@ -165,7 +165,7 @@
       "label": "Agents",
       "clear": "Remove agent and return to default generation",
       "openTitle": "Click to pick an agent (type / to open)",
-      "resetMode": "Restore default generation (text-to-image)"
+      "resetSkill": "Restore default generation (text-to-image)"
     },
     "context": {
       "local": "Local",
@@ -326,7 +326,7 @@
     "runLimit": "Up to {max} forge tasks can run at once. Wait for one to finish or stop it first.",
     "newSession": "Switched to a new forge session",
     "sessionLoaded": "Session “{title}” loaded",
-    "modeSelected": "“{title}” workflow selected",
+    "skillSelected": "“{title}” workflow selected",
     "editNeedsReference": "Reference edit needs a reference attached first",
     "done": "Generation complete · {n} image · {duration} | Generation complete · {n} images · {duration}",
     "doneBackground": "{title} finished · {count} image(s) · {duration}",

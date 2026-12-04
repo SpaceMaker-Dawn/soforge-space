@@ -1,5 +1,5 @@
 {
-  "modes": {
+  "skills": {
     "t2i": {
       "title": "Text zu Bild",
       "desc": "Konzept-Art direkt aus einem Prompt erzeugen",
@@ -165,7 +165,7 @@
       "label": "Agenten",
       "clear": "Agent entfernen und zur Standardgenerierung zurückkehren",
       "openTitle": "Klicken, um einen Agenten zu wählen ( / öffnet ebenfalls)",
-      "resetMode": "Standardgenerierung wiederherstellen (Text zu Bild)"
+      "resetSkill": "Standardgenerierung wiederherstellen (Text zu Bild)"
     },
     "context": {
       "local": "Lokal",
@@ -326,7 +326,7 @@
     "runLimit": "Es können höchstens {max} Generierungsaufgaben gleichzeitig laufen. Warten Sie auf eine oder stoppen Sie sie.",
     "newSession": "Zu einer neuen Generierungssitzung gewechselt",
     "sessionLoaded": "Sitzung „{title}“ geladen",
-    "modeSelected": "Workflow „{title}“ ausgewählt",
+    "skillSelected": "Workflow „{title}“ ausgewählt",
     "editNeedsReference": "Referenzbearbeitung benötigt zuerst eine angehängte Referenz",
     "done": "Generierung abgeschlossen · {n} Bild · {duration}",
     "doneBackground": "„{title}“ fertig · {count} Bild(er) · {duration}",

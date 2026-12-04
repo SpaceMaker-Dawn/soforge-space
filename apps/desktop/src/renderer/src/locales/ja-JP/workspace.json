@@ -1,5 +1,5 @@
 {
-  "modes": {
+  "skills": {
     "t2i": {
       "title": "テキストから画像",
       "desc": "プロンプトから直接コンセプトアートを生成",
@@ -165,7 +165,7 @@
       "label": "エージェント",
       "clear": "エージェントを外して既定の生成に戻す",
       "openTitle": "クリックでエージェントを選択（/ 入力でも開けます）",
-      "resetMode": "デフォルト生成に戻す（テキストから画像）"
+      "resetSkill": "デフォルト生成に戻す（テキストから画像）"
     },
     "context": {
       "local": "ローカル",
@@ -326,7 +326,7 @@
     "runLimit": "同時に実行できる生成タスクは最大 {max} 件です。1 件の完了を待つか停止してください。",
     "newSession": "新しい生成セッションに切り替えました",
     "sessionLoaded": "セッション「{title}」を読み込みました",
-    "modeSelected": "ワークフロー「{title}」を選択しました",
+    "skillSelected": "ワークフロー「{title}」を選択しました",
     "editNeedsReference": "参照画像編集には参照画像の添付が必要です",
     "done": "生成完了 · {n} 枚 · {duration}",
     "doneBackground": "「{title}」が完了しました · {count} 枚 · {duration}",
