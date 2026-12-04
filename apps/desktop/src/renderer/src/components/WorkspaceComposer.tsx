@@ -800,7 +800,7 @@ export const WorkspaceComposer = forwardRef<WorkspaceComposerHandle, WorkspaceCo
                  * 故这里把当前值一起写进名字（否则只念「输入形态」，听不出现在是哪个模式）。「 · 」沿用本需求
                  * 既有分隔风格（确认卡标题同款），六语词条自身已本地化。
                  */
-                aria-label={`${t('agents.card.modeTitle')} · ${composerModeName(agentMode, t)}`}
+                aria-label={`${t('agents.card.formTitle')} · ${composerModeName(agentMode, t)}`}
                 renderValue={() => (
                   <>
                     <svg className="icon" aria-hidden="true">

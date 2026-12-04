@@ -894,12 +894,12 @@
       "reject": "終止執行",
       "resume": "從失敗步驟續跑"
     },
-    "mode": {
+    "form": {
       "analyze": "分析模式",
       "create": "創作模式",
       "minimal": "極簡模式"
     },
-    "modeHint": {
+    "formHint": {
       "analyze": "貼上資料，智慧代理分析後出圖",
       "create": "填寫創作指令，智慧代理從零生成",
       "minimal": "未經智慧代理，確認後直接呼叫工具"
@@ -927,7 +927,7 @@
       "stepsTitle": "執行步驟",
       "copyInput": "複製輸入內容",
       "imageMissing": "未在當前 ComfyUI 輸出目錄找到 {filename}",
-      "modeTitle": "輸入形態"
+      "formTitle": "輸入形態"
     },
     "kind": {
       "llm": "創作",

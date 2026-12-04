@@ -894,12 +894,12 @@
       "reject": "Lauf stoppen",
       "resume": "Ab fehlgeschlagenem Schritt fortsetzen"
     },
-    "mode": {
+    "form": {
       "analyze": "Analysemodus",
       "create": "Kreativmodus",
       "minimal": "Minimalmodus"
     },
-    "modeHint": {
+    "formHint": {
       "analyze": "Material einfügen, der Agent analysiert es",
       "create": "Auftrag formulieren, der Agent erstellt neu",
       "minimal": "Ohne Agent; nach Bestätigung direkt generieren"
@@ -927,7 +927,7 @@
       "stepsTitle": "Ablaufschritte",
       "copyInput": "Eingabe kopieren",
       "imageMissing": "{filename} wurde im aktuellen ComfyUI-Ausgabeordner nicht gefunden",
-      "modeTitle": "Eingabemodus"
+      "formTitle": "Eingabemodus"
     },
     "kind": {
       "llm": "Text",

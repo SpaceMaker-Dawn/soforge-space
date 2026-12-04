@@ -894,12 +894,12 @@
       "reject": "Stop run",
       "resume": "Resume from failed step"
     },
-    "mode": {
+    "form": {
       "analyze": "Analysis mode",
       "create": "Creation mode",
       "minimal": "Minimal mode"
     },
-    "modeHint": {
+    "formHint": {
       "analyze": "Paste material for the agent to analyze",
       "create": "Write an instruction; the agent creates from scratch",
       "minimal": "No agent; confirm, then call the tool directly"
@@ -927,7 +927,7 @@
       "stepsTitle": "Run steps",
       "copyInput": "Copy input",
       "imageMissing": "{filename} was not found in the current ComfyUI output folder",
-      "modeTitle": "Input mode"
+      "formTitle": "Input mode"
     },
     "kind": {
       "llm": "Create",

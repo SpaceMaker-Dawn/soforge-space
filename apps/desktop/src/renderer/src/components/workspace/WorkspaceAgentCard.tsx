@@ -48,7 +48,7 @@ export function WorkspaceAgentCard({
           <use href="#i-sparkles" />
         </svg>
         <b className="agent-card-name">{message.agentName}</b>
-        <span className="agent-card-mode">{t(`agents.mode.${message.mode}`)}</span>
+        <span className="agent-card-mode">{t(`agents.form.${message.mode}`)}</span>
         <span className={`agent-card-status is-${message.status}`}>
           {t(`agents.status.${message.status}`)}
         </span>

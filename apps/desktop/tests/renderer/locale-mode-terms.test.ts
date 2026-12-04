@@ -5,7 +5,7 @@ import { describe, expect, test } from 'vitest'
 
 /**
  * 1089 Q-02：界面术语全量改口的词条门禁——六语必须同键同数，
- * 且「分析模式 / 极简模式」两枚新词条齐备、历史 `agents.mode.extract` 退出界面。
+ * 且「分析模式 / 极简模式」两枚新词条齐备、历史 `agents.form.extract` 退出界面。
  */
 
 const LOCALES = ['zh-CN', 'zh-TW', 'en-US', 'ja-JP', 'ko-KR', 'de-DE'] as const
@@ -46,12 +46,12 @@ describe('1089 模式词条六语齐备', () => {
 
   test('模式名与分析/创作/极简三态说明齐全且非空', () => {
     for (const locale of LOCALES) {
-      for (const key of ['agents.mode.analyze', 'agents.mode.create', 'agents.mode.minimal']) {
+      for (const key of ['agents.form.analyze', 'agents.form.create', 'agents.form.minimal']) {
         const text = dig(files.get(locale)!, key)
         expect(typeof text, `${locale} 缺 ${key}`).toBe('string')
         expect((text as string).trim(), `${locale} 的 ${key} 为空`).not.toBe('')
       }
-      for (const key of ['agents.modeHint.analyze', 'agents.modeHint.create', 'agents.modeHint.minimal']) {
+      for (const key of ['agents.formHint.analyze', 'agents.formHint.create', 'agents.formHint.minimal']) {
         const text = dig(files.get(locale)!, key)
         expect(typeof text, `${locale} 缺 ${key}`).toBe('string')
         expect((text as string).trim(), `${locale} 的 ${key} 为空`).not.toBe('')
@@ -63,16 +63,16 @@ describe('1089 模式词条六语齐备', () => {
   })
 
   test('Q-02 口径：zh-CN 叫「分析模式」，en 叫 Analysis mode，历史 extract 退出界面', () => {
-    expect(dig(files.get('zh-CN')!, 'agents.mode.analyze')).toBe('分析模式')
-    expect(dig(files.get('zh-CN')!, 'agents.mode.minimal')).toBe('极简模式')
-    expect(dig(files.get('zh-TW')!, 'agents.mode.analyze')).toBe('分析模式')
-    expect(dig(files.get('en-US')!, 'agents.mode.analyze')).toBe('Analysis mode')
-    expect(dig(files.get('en-US')!, 'agents.mode.minimal')).toBe('Minimal mode')
-    expect(dig(files.get('ja-JP')!, 'agents.mode.analyze')).toBe('分析モード')
-    expect(dig(files.get('ko-KR')!, 'agents.mode.analyze')).toBe('분석 모드')
-    expect(dig(files.get('de-DE')!, 'agents.mode.analyze')).toBe('Analysemodus')
+    expect(dig(files.get('zh-CN')!, 'agents.form.analyze')).toBe('分析模式')
+    expect(dig(files.get('zh-CN')!, 'agents.form.minimal')).toBe('极简模式')
+    expect(dig(files.get('zh-TW')!, 'agents.form.analyze')).toBe('分析模式')
+    expect(dig(files.get('en-US')!, 'agents.form.analyze')).toBe('Analysis mode')
+    expect(dig(files.get('en-US')!, 'agents.form.minimal')).toBe('Minimal mode')
+    expect(dig(files.get('ja-JP')!, 'agents.form.analyze')).toBe('分析モード')
+    expect(dig(files.get('ko-KR')!, 'agents.form.analyze')).toBe('분석 모드')
+    expect(dig(files.get('de-DE')!, 'agents.form.analyze')).toBe('Analysemodus')
     for (const locale of LOCALES) {
-      expect(dig(files.get(locale)!, 'agents.mode.extract'), `${locale} 仍在用 extract 词条`).toBeUndefined()
+      expect(dig(files.get(locale)!, 'agents.form.extract'), `${locale} 仍在用 extract 词条`).toBeUndefined()
     }
   })
 })
@@ -99,8 +99,8 @@ describe('1089 B4：zh-TW 模式区不混入简体字形', () => {
   const desktop = readJson(join(localeDir('zh-TW'), 'desktop.json'))
   const workspace = readJson(join(localeDir('zh-TW'), 'workspace.json'))
   const areas: Array<[string, unknown]> = [
-    ['agents.mode', dig(desktop, 'agents.mode')],
-    ['agents.modeHint', dig(desktop, 'agents.modeHint')],
+    ['agents.form', dig(desktop, 'agents.form')],
+    ['agents.formHint', dig(desktop, 'agents.formHint')],
     ['agents.minimal', dig(desktop, 'agents.minimal')],
     ['workspace.draft', dig(workspace, 'draft')],
   ]
@@ -121,7 +121,7 @@ describe('1089 B4：zh-TW 模式区不混入简体字形', () => {
   })
 
   test('原报的那一条固定为繁体「未經」', () => {
-    expect(dig(desktop, 'agents.modeHint.minimal')).toBe('未經智慧代理，確認後直接呼叫工具')
+    expect(dig(desktop, 'agents.formHint.minimal')).toBe('未經智慧代理，確認後直接呼叫工具')
   })
 })
 /**

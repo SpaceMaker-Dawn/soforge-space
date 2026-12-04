@@ -26,13 +26,13 @@ export const COMPOSER_RUN_MODE_ICONS: Record<ComposerRunMode, string> = {
   minimal: 'i-ws-minus',
 }
 
-/** 词条键：`agents.mode.*` 是模式名，`agents.modeHint.*` 是下拉里的一行说明 */
+/** 词条键：`agents.form.*` 是输入形态名，`agents.formHint.*` 是下拉里的一行说明（1090 I-01 族 B 正名） */
 export function composerModeLabelKey(mode: ComposerRunMode): string {
-  return `agents.mode.${mode}`
+  return `agents.form.${mode}`
 }
 
 export function composerModeHintKey(mode: ComposerRunMode): string {
-  return `agents.modeHint.${mode}`
+  return `agents.formHint.${mode}`
 }
 
 /**

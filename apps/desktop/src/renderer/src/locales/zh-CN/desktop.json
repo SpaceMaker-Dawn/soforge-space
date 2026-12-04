@@ -894,12 +894,12 @@
       "reject": "终止运行",
       "resume": "从失败步骤续跑"
     },
-    "mode": {
+    "form": {
       "analyze": "分析模式",
       "create": "创作模式",
       "minimal": "极简模式"
     },
-    "modeHint": {
+    "formHint": {
       "analyze": "粘贴资料，智能体分析后出图",
       "create": "写创作指令，智能体从零生成",
       "minimal": "不经智能体，确认后直接调用工具"
@@ -927,7 +927,7 @@
       "stepsTitle": "运行步骤",
       "copyInput": "复制输入内容",
       "imageMissing": "未在当前 ComfyUI 输出目录找到 {filename}",
-      "modeTitle": "输入形态"
+      "formTitle": "输入形态"
     },
     "kind": {
       "llm": "创作",

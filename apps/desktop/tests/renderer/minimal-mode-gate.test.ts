@@ -215,7 +215,7 @@ describe('1089 Q-03：模式选择器是一枚芯片', () => {
     expect(select).not.toMatch(/\{\s*\.\.\.(rest|props)\s*\}/)
     // ③ 三处调用方：模式芯片 / 工具位 / 模型芯片，均带「词条 · 当前值」
     const modeChip = composer.slice(composer.indexOf('composer-mode-select'), composer.indexOf('composer-tool-select'))
-    expect(modeChip).toContain("aria-label={`${t('agents.card.modeTitle')} · ${composerModeName(agentMode, t)}`}")
+    expect(modeChip).toContain("aria-label={`${t('agents.card.formTitle')} · ${composerModeName(agentMode, t)}`}")
     const toolChip = composer.slice(composer.indexOf('composer-tool-select'), composer.indexOf('composer-model-select'))
     expect(toolChip).toContain("aria-label={`${t('agents.minimal.toolTitle')} · ${skillTitle(minimalTool)}`}")
     expect(composer).toContain("aria-label={`${t('composer.model.label')} · ${")

@@ -34,12 +34,12 @@ function unconfirmedChain(req: GenerationRequest): ComposerDispatchPlan {
 
 /** 词条桩：缺词条时按 key 回落，便于断言读取顺序 */
 const dict: Record<string, string> = {
-  'agents.mode.analyze': '分析模式',
-  'agents.mode.create': '创作模式',
-  'agents.mode.minimal': '极简模式',
-  'agents.modeHint.analyze': '粘贴资料，智能体分析后出图',
-  'agents.modeHint.create': '写创作指令，智能体从零生成',
-  'agents.modeHint.minimal': '不经智能体，确认后直接调用工具',
+  'agents.form.analyze': '分析模式',
+  'agents.form.create': '创作模式',
+  'agents.form.minimal': '极简模式',
+  'agents.formHint.analyze': '粘贴资料，智能体分析后出图',
+  'agents.formHint.create': '写创作指令，智能体从零生成',
+  'agents.formHint.minimal': '不经智能体，确认后直接调用工具',
   'agents.input.chapterPlaceholder': '粘贴待分析内容',
   'agents.input.instructionPlaceholder': '写下创作指令',
   'agents.error.needChapter': '请先粘贴内容',
@@ -122,8 +122,8 @@ describe('1089 三态模式模型', () => {
   })
 
   test('芯片文案取六语词条，不取预设自带的输入位描述', () => {
-    expect(composerModeLabelKey('minimal')).toBe('agents.mode.minimal')
-    expect(composerModeHintKey('analyze')).toBe('agents.modeHint.analyze')
+    expect(composerModeLabelKey('minimal')).toBe('agents.form.minimal')
+    expect(composerModeHintKey('analyze')).toBe('agents.formHint.analyze')
     expect(composerModeName('analyze', t)).toBe('分析模式')
     expect(composerModeName('minimal', t)).toBe('极简模式')
   })

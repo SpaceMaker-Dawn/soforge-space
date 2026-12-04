@@ -894,12 +894,12 @@
       "reject": "実行を中止",
       "resume": "失敗ステップから再開"
     },
-    "mode": {
+    "form": {
       "analyze": "分析モード",
       "create": "創作モード",
       "minimal": "ミニマルモード"
     },
-    "modeHint": {
+    "formHint": {
       "analyze": "資料を貼り付けてエージェントが分析",
       "create": "創作指示を書き、エージェントがゼロから生成",
       "minimal": "エージェント経由せず、確認後に直接生成"
@@ -927,7 +927,7 @@
       "stepsTitle": "実行ステップ",
       "copyInput": "入力内容をコピー",
       "imageMissing": "現在の ComfyUI 出力フォルダーに {filename} が見つかりません",
-      "modeTitle": "入力モード"
+      "formTitle": "入力モード"
     },
     "kind": {
       "llm": "創作",
