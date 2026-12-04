@@ -8,7 +8,7 @@ import {
   type CustomSkillRecord,
   type SkillParamField,
   type SkillPromptSlot,
-  type WorkspaceModeId,
+  type SkillId,
 } from '@desktop/shared/workspace'
 import { useI18n } from '@/i18n'
 import { authStore, useStore } from '@/runtime'
@@ -74,7 +74,7 @@ function savedArchiveDraft(
 /** 文生图 / 参考图编辑只有一个阶段，默认值同样读模板 */
 type SingleStageId = 't2i' | 'edit'
 
-function singleStageDefaults(id: WorkspaceModeId): SkillSamplingDefaults {
+function singleStageDefaults(id: SkillId): SkillSamplingDefaults {
   return skillSamplingDefaults(id === 'edit' ? 'edit' : 't2i')
 }
 
@@ -109,7 +109,7 @@ export function SettingsSkillsPanel({ style }: SettingsSkillsPanelProps) {
   const customSkills = useCustomSkills()
 
   const [skillsQuery, setSkillsQuery] = useState('')
-  const [selectedSkillId, setSelectedSkillId] = useState<WorkspaceModeId>('t2i')
+  const [selectedSkillId, setSelectedSkillId] = useState<SkillId>('t2i')
   const [customDraft, setCustomDraft] = useState<CustomSkillRecord | null>(null)
   const [isNewSkill, setIsNewSkill] = useState(false)
   const [workflowReplaced, setWorkflowReplaced] = useState(false)

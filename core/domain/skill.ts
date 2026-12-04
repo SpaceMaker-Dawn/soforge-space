@@ -1,10 +1,10 @@
 import type {
   CustomSkillRecord,
   SkillConfig,
-  WorkspaceModeId,
+  SkillId,
 } from '@soforge/harness-domain'
 import { isBuiltinSkillId } from '@soforge/harness-domain'
-import { modeConfig } from './config'
+import { skillDefaultsOf } from './config'
 
 export interface SkillSettings {
   enabled: boolean
@@ -16,7 +16,7 @@ export interface SkillSettings {
 }
 
 export interface SkillEntry {
-  id: WorkspaceModeId
+  id: SkillId
   kind: 'builtin' | 'custom'
   icon: string
   enabled: boolean
@@ -51,7 +51,7 @@ export function mergeBuiltinSkillRows(rows: SkillConfig[]): Record<string, Skill
 export function composeSkillEntries(
   settings: Record<string, SkillSettings>,
   customSkills: CustomSkillRecord[],
-  iconOf: (id: WorkspaceModeId) => string = (id) => modeConfig(id).icon,
+  iconOf: (id: SkillId) => string = (id) => skillDefaultsOf(id).icon,
 ): SkillEntry[] {
   const builtins = builtinSkillIds.map<SkillEntry>((id) => ({
     id,
@@ -78,7 +78,7 @@ export function enabledEntriesWithFallback(entries: SkillEntry[]): SkillEntry[] 
 
 export function customSkillById(
   customSkills: CustomSkillRecord[],
-  id: WorkspaceModeId,
+  id: SkillId,
 ): CustomSkillRecord | null {
   return customSkills.find((skill) => skill.skillId === id) ?? null
 }

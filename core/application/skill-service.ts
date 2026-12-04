@@ -1,7 +1,7 @@
 import type {
   CustomSkillRecord,
   SkillConfig,
-  WorkspaceModeId,
+  SkillId,
 } from '@soforge/harness-domain'
 import { DesktopError } from '../errors'
 import {
@@ -95,7 +95,7 @@ export class SkillService {
     }
   }
 
-  settingOf(id: WorkspaceModeId): SkillSettings | null {
+  settingOf(id: SkillId): SkillSettings | null {
     return this.settings[id] ?? null
   }
 
@@ -107,13 +107,13 @@ export class SkillService {
     return enabledEntriesWithFallback(this.entries())
   }
 
-  customById(id: WorkspaceModeId): CustomSkillRecord | null {
+  customById(id: SkillId): CustomSkillRecord | null {
     return customSkillById(this.customs, id)
   }
 
   async saveSettings(
     userId: string,
-    id: WorkspaceModeId,
+    id: SkillId,
     patch: Partial<SkillSettings>,
   ): Promise<void> {
     this.assertOwner(userId)
@@ -141,7 +141,7 @@ export class SkillService {
     return next
   }
 
-  async removeCustom(userId: string, skillId: WorkspaceModeId): Promise<void> {
+  async removeCustom(userId: string, skillId: SkillId): Promise<void> {
     this.assertOwner(userId)
     await this.deps.repo.deleteCustomSkill(userId, skillId)
     this.customs = this.customs.filter((item) => item.skillId !== skillId)

@@ -2,7 +2,7 @@ import archiveTemplate from './qwen-image-2.1-character.json' with { type: 'json
 import editTemplate from './qwen-image-2.1-edit.json' with { type: 'json' }
 import t2iTemplate from './qwen-image-2.1-t2i.json' with { type: 'json' }
 import { clampCount, clampNumber, resolveSeed } from './generation.ts'
-import { archiveImageRatios, modeConfig, ratioOptionOf, resolutionSize } from './config.ts'
+import { archiveImageRatios, skillDefaultsOf, ratioOptionOf, resolutionSize } from './config.ts'
 import { archiveStageSeeds, composeArchiveStagePrompt, normalizeSkillSampling } from './archive.ts'
 import type {
   ArchiveSheetStage,
@@ -16,7 +16,7 @@ import type {
   SkillParamField,
   WorkflowStage,
   WorkspaceImageLabel,
-  WorkspaceModeId,
+  SkillId,
 } from '../workspace.ts'
 import { isBuiltinSkillId } from '../workspace.ts'
 
@@ -76,13 +76,13 @@ export interface PreparedWorkflow {
   build: (referenceNames?: string[], runId?: string) => ComfyWorkflow
 }
 
-const templates: Record<WorkspaceModeId, ComfyWorkflow> = {
+const templates: Record<SkillId, ComfyWorkflow> = {
   t2i: t2iTemplate as unknown as ComfyWorkflow,
   edit: editTemplate as unknown as ComfyWorkflow,
   archive: archiveTemplate as unknown as ComfyWorkflow,
 }
 
-function cloneWorkflow(mode: WorkspaceModeId): ComfyWorkflow {
+function cloneWorkflow(mode: SkillId): ComfyWorkflow {
   return JSON.parse(JSON.stringify(templates[mode])) as ComfyWorkflow
 }
 
@@ -460,7 +460,7 @@ function buildCustomGraph(
 }
 
 function resolveMeta(request: GenerationRequest): WorkflowMeta {
-  const config = modeConfig(request.mode)
+  const config = skillDefaultsOf(request.mode)
   const ratio = ratioOption(request)
   const seed = resolveSeed(request.seed)
 

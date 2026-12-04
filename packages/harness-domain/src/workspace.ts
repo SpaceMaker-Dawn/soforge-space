@@ -9,7 +9,7 @@ import type {
   WorkspaceSyncState,
   WorkspaceImageLabel,
   WorkspaceImageSource,
-  WorkspaceModeId,
+  SkillId,
 } from './types/workspace.ts'
 
 export {
@@ -71,7 +71,7 @@ export {
 export type BuiltinSkillId = 't2i' | 'edit' | 'archive'
 
 /** 内置技能沿用固定 id，自定义技能使用 `custom-` 前缀的运行时 id */
-export type { WorkspaceModeId }
+export type { SkillId }
 
 export function isBuiltinSkillId(id: string): id is BuiltinSkillId {
   return id === 't2i' || id === 'edit' || id === 'archive'
@@ -126,7 +126,7 @@ export interface WorkspaceGenerationMessage {
   kind: 'generation'
   id: string
   batch: string
-  mode: WorkspaceModeId
+  mode: SkillId
   prompt: string
   status: WorkspaceGenerationStatus
   time: string
@@ -231,13 +231,13 @@ export interface WorkspaceSession {
   thumb: string
   imageCount: number
   group: WorkspaceSessionGroup
-  mode: WorkspaceModeId
+  mode: SkillId
   createdAt: number
   updatedAt: number
 }
 
-export interface WorkspaceMode {
-  id: WorkspaceModeId
+export interface SkillGenerationDefaults {
+  id: SkillId
   index: string
   icon: string
   defaultRatio: string
@@ -248,7 +248,7 @@ export interface WorkspaceMode {
 
 /** 技能的启用状态与默认提示词，按账号保存在主进程 SQLite */
 export interface SkillConfig {
-  skillId: WorkspaceModeId
+  skillId: SkillId
   enabled: boolean
   prompt: string
   negativePrompt: string
@@ -352,7 +352,7 @@ export interface WorkspaceFileSource {
 }
 
 export interface GenerationRequest {
-  mode: WorkspaceModeId
+  mode: SkillId
   prompt: string
   count: number
   ratio: RatioOption

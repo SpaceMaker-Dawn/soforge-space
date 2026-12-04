@@ -1,4 +1,4 @@
-import type { RatioOption, WorkspaceMode, WorkspaceModeId } from '../workspace.ts'
+import type { RatioOption, SkillGenerationDefaults, SkillId } from '../workspace.ts'
 
 /** 归一化用户填写的 ComfyUI 地址；空串表示恢复默认，非法地址返回 null。
  * 核心不依赖 DOM/Node 的 URL 实现，这里只接受 http(s) 的 origin + path。 */
@@ -53,7 +53,7 @@ export const ratioOptions: RatioOption[] = [
 
 export const archiveImageRatios = ['9 / 16', '16 / 9', '16 / 9']
 
-export const workspaceModes: WorkspaceMode[] = [
+export const workspaceModes: SkillGenerationDefaults[] = [
   {
     id: 't2i',
     index: '01',
@@ -83,7 +83,7 @@ export const workspaceModes: WorkspaceMode[] = [
   },
 ]
 
-export function modeConfig(mode: WorkspaceModeId): WorkspaceMode {
+export function skillDefaultsOf(mode: SkillId): SkillGenerationDefaults {
   return workspaceModes.find((item) => item.id === mode) ?? workspaceModes[0]!
 }
 

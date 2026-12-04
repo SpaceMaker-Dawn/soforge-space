@@ -160,7 +160,7 @@ import type {
   WorkspaceImageDoc,
   WorkspaceMessage,
   WorkspaceMessageDoc,
-  WorkspaceModeId,
+  SkillId,
   WorkspaceRecord,
   WorkspaceReference,
   WorkspaceRequestDoc,
@@ -319,7 +319,7 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
     const [stageTitleText, setStageTitleText] = useLive<string | null>(null)
     const [stageState, setStageState] = useLive<StageState | null>(null)
     const [prompt, setPrompt, promptRef] = useLive('')
-    const [mode, setMode, modeRef] = useLive<WorkspaceModeId>('t2i')
+    const [mode, setMode, modeRef] = useLive<SkillId>('t2i')
     const [invocation] = useState<ComfyInvocationMode>('local')
     const [deleteTarget, setDeleteTarget, deleteTargetRef] = useLive<WorkspaceSession | null>(null)
     const [deleting, setDeleting, deletingRef] = useLive(false)
@@ -1757,7 +1757,7 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
       return `SF-${Date.now().toString(36).toUpperCase()}`
     }
 
-    function modeTag(id: WorkspaceModeId) {
+    function modeTag(id: SkillId) {
       if (id === 't2i') return 'T2I'
       if (id === 'edit') return 'REFERENCE EDIT'
       if (id === 'archive') return 'CHARACTER SHEET'
@@ -2321,7 +2321,7 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
       if (!silent) showToast(t('workspace.toasts.sessionLoaded', { title: session.title }))
     }
 
-    function applySkillDefaults(id: WorkspaceModeId, previous?: WorkspaceModeId) {
+    function applySkillDefaults(id: SkillId, previous?: SkillId) {
       const settings = skillSettingsStore.get()
       const setting = settings[id]
       const previousDefaults = previous ? settings[previous] : null
@@ -2345,18 +2345,18 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
      * 1089 第三批（A2）：极简态越界技能位的唯一判定处（Q-05 只开放 `t2i`/`edit`）。
      * 不夹取会让芯片显示「文生图」而提交仍带 `archive`——环 3 断链后既出不了图也选不回来。
      */
-    function clampSkillSlot(id: WorkspaceModeId): WorkspaceModeId {
+    function clampSkillSlot(id: SkillId): SkillId {
       return composerModeRef.current === 'minimal' && !isMinimalSkillId(id) ? 't2i' : id
     }
 
     /** 技能位的**唯一写入者**：会话复原、远端刷新、技能启停、工具下拉都必须经它。 */
-    function applySkillSlot(id: WorkspaceModeId): WorkspaceModeId {
+    function applySkillSlot(id: SkillId): SkillId {
       const clamped = clampSkillSlot(id)
       setMode(clamped)
       return clamped
     }
 
-    function selectMode(id: WorkspaceModeId) {
+    function selectMode(id: SkillId) {
       const clamped = clampSkillSlot(id)
       if (clamped === modeRef.current) return
       const previous = modeRef.current

@@ -14,7 +14,7 @@ import type {
   SkillConfig,
   WorkflowFilePick,
   WorkspaceDoc,
-  WorkspaceModeId,
+  SkillId,
   WorkspacePatch,
   WorkspaceRecord,
   WorkspaceSessionDoc,
@@ -309,7 +309,7 @@ export interface PromptOrganizeInput {
   /** 用户原始创作要求，1–100000 字符 */
   text: string
   /** 当前技能，仅用于整理口径提示 */
-  mode: WorkspaceModeId
+  mode: SkillId
   /** 2026-12-02：输入区已有的反向提示词；整理时保留并与模型结果合并 */
   negative?: string
 }

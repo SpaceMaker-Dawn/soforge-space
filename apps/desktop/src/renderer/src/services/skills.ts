@@ -1,4 +1,4 @@
-import type { CustomSkillRecord, SkillConfig, WorkspaceModeId } from '@desktop/shared/workspace'
+import type { CustomSkillRecord, SkillConfig, SkillId } from '@desktop/shared/workspace'
 import { isBuiltinSkillId } from '@desktop/shared/workspace'
 import { translate } from '@/runtime/services/i18n'
 import {
@@ -15,7 +15,7 @@ import {
   customSkillById as findCustomSkill,
   enabledEntriesWithFallback,
   mergeBuiltinSkillRows,
-  modeConfig,
+  skillDefaultsOf,
   parseSkillWorkflow,
   upsertCustomSkill,
 } from '@core'
@@ -89,7 +89,7 @@ export function loadSkillSettings(userId: string): Promise<void> {
 
 export async function saveSkillSettings(
   userId: string,
-  id: WorkspaceModeId,
+  id: SkillId,
   patch: Partial<SkillSettings>,
 ): Promise<void> {
   const current = skillSettingsStore.get()
@@ -128,21 +128,21 @@ export function enabledSkillEntries(): SkillEntry[] {
   return enabledEntriesWithFallback(skillEntries())
 }
 
-export function customSkillById(id: WorkspaceModeId): CustomSkillRecord | null {
+export function customSkillById(id: SkillId): CustomSkillRecord | null {
   return findCustomSkill(customSkillsStore.get(), id)
 }
 
-export function skillTitle(id: WorkspaceModeId): string {
+export function skillTitle(id: SkillId): string {
   const custom = customSkillById(id)
   if (custom) return custom.name
   if (isBuiltinSkillId(id)) return translate(`workspace.skills.${id}.title`)
   return id
 }
 
-export function skillIcon(id: WorkspaceModeId): string {
+export function skillIcon(id: SkillId): string {
   const custom = customSkillById(id)
   if (custom) return custom.icon
-  return modeConfig(id).icon
+  return skillDefaultsOf(id).icon
 }
 
 export async function saveCustomSkillRecord(
@@ -162,7 +162,7 @@ export async function saveCustomSkillRecord(
   return next
 }
 
-export async function removeCustomSkillRecord(userId: string, skillId: WorkspaceModeId): Promise<void> {
+export async function removeCustomSkillRecord(userId: string, skillId: SkillId): Promise<void> {
   if (hasDesktopBridge()) {
     await deleteCustomSkillRow(userId, skillId)
   }

@@ -16,7 +16,7 @@ import {
   type SkillParamField,
   type WorkspaceFileSource,
 } from '@soforge/harness-domain'
-import { archiveImageRatios, MAX_EDIT_REFERENCE_IMAGES, modeConfig, ratioOptionOf, ratioOptions } from '@soforge/harness-domain'
+import { archiveImageRatios, MAX_EDIT_REFERENCE_IMAGES, skillDefaultsOf, ratioOptionOf, ratioOptions } from '@soforge/harness-domain'
 import { archiveSamplingDefaults } from '@soforge/harness-domain'
 
 const MAX_REFERENCE_BYTES = 50 * 1024 * 1024
@@ -179,7 +179,7 @@ export class BuiltinSkillSource implements HarnessSkillSource {
     if (setting && !setting.enabled) throw new HarnessToolError('skill_disabled', '该技能已停用')
     if (args.params !== undefined) invalid('内置技能不接受 params 参数')
 
-    const defaults = modeConfig(skillId)
+    const defaults = skillDefaultsOf(skillId)
     const prompt = requiredPrompt(args.prompt)
     const negative = optionalText(args.negativePrompt, 'negativePrompt') ?? setting?.negativePrompt.trim() ?? ''
     let ratio: RatioOption

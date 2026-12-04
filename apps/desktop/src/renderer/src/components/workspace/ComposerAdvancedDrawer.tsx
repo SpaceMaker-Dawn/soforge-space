@@ -24,7 +24,7 @@ import type {
   RatioOption,
   SkillGenerationConfig,
   SkillParamField,
-  WorkspaceMode,
+  SkillGenerationDefaults,
 } from '@/workspace/types'
 import { useI18n } from '@/i18n'
 
@@ -42,7 +42,7 @@ export interface ComposerAdvancedDrawerHandle {
 }
 
 export interface ComposerAdvancedDrawerProps {
-  mode: WorkspaceMode['id']
+  mode: SkillGenerationDefaults['id']
   open: boolean
   onOpenChange: (open: boolean) => void
   /** 比例、尺寸、张数与负向提示词由输入区持有状态，这里只做控件渲染与回写 */

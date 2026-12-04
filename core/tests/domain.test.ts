@@ -24,7 +24,7 @@ import {
   isRunLive,
   MAX_CONCURRENT_RUNS,
   mergeBuiltinSkillRows,
-  modeConfig,
+  skillDefaultsOf,
   normalizeSkillSampling,
   normalizeComfyEndpoint,
   normalizePrefs,
@@ -471,7 +471,7 @@ describe('设置与启动计划', () => {
   test('未知比例与技能回落到第一项', () => {
     expect(ratioOptionOf('nope').ratio).toBe('1:1')
     expect(ratioOptionOf('16:9').res).toBe('1368 × 768')
-    expect(modeConfig('nope').id).toBe('t2i')
+    expect(skillDefaultsOf('nope').id).toBe('t2i')
   })
 
   test('偏好归一化补默认值并去重', () => {

@@ -61,8 +61,8 @@ import type {
   GenerationRequest,
   RatioOption,
   SkillGenerationConfig,
-  WorkspaceMode,
-  WorkspaceModeId,
+  SkillGenerationDefaults,
+  SkillId,
 } from '@/workspace/types'
 import { SlotHost } from '@/ui'
 import { useI18n } from '@/i18n'
@@ -88,7 +88,7 @@ export interface ComposerEnvironment {
 
 interface WorkspaceComposerProps {
   value: string
-  mode: WorkspaceMode['id']
+  mode: SkillGenerationDefaults['id']
   running: boolean
   runProgress: number
   runStep: number
@@ -101,7 +101,7 @@ interface WorkspaceComposerProps {
   /** 1081：本会话 AI 上下文用量快照；由 WorkspaceView 组装，组件只做展示 */
   contextUsage: AiContextUsage
   onChange: (value: string) => void
-  onModeChange: (mode: WorkspaceModeId) => void
+  onModeChange: (mode: SkillId) => void
   onSubmit: (request: GenerationRequest) => void
   /** 1088：输入框内选中的智能体（空表示本框不归属智能体） */
   activeAgentId: string | null

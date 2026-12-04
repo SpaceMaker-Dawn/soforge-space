@@ -27,7 +27,7 @@ export const WORKSPACE_MEDIA_ACCOUNT_LIMIT_BYTES = 2 * 1024 * 1024 * 1024
 export const WORKSPACE_PULL_PAGE_LIMIT = 20
 export const WORKSPACE_PULL_PAGE_MAX = 50
 
-export type WorkspaceModeId = string
+export type SkillId = string
 
 export type ArchiveStage = 'main' | 'turnaround' | 'breakdown'
 
@@ -124,7 +124,7 @@ export type ArchiveStageSamplingMap = Partial<Record<ArchiveStage, ArchiveStageS
 
 /** 图片名签存结构而非成品文案，切换语言后仍能按当前语言重算 */
 export type WorkspaceImageLabel =
-  | { kind: 'mode'; mode: WorkspaceModeId; index: number }
+  | { kind: 'mode'; mode: SkillId; index: number }
   | { kind: 'stage'; stage: ArchiveStage }
 
 export type WorkspaceImageSource =
@@ -150,7 +150,7 @@ export interface WorkspaceImageDoc {
 }
 
 export interface WorkspaceRequestDoc {
-  mode: WorkspaceModeId
+  mode: SkillId
   prompt: string
   count: number
   ratio: RatioOption
@@ -193,7 +193,7 @@ export interface WorkspaceGenerationMessageDoc {
   kind: 'generation'
   id: string
   batch: string
-  mode: WorkspaceModeId
+  mode: SkillId
   prompt: string
   status: WorkspaceGenerationStatus
   time: string
@@ -333,7 +333,7 @@ export interface WorkspaceSessionDoc {
   userId: string
   /** 工作区 ID：默认工作区为 cloud，其他为账号内的工作区标识。 */
   workspaceId: string
-  skill: WorkspaceModeId
+  skill: SkillId
   title: string
   cover: WorkspaceImageDoc | null
   imageCount: number
