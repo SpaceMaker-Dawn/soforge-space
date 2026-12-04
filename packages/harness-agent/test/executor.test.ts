@@ -8,7 +8,7 @@ const USER = 'user-1'
 const allowPolicy = { assertCanRun() {} }
 
 function makePreset(overrides: Partial<AgentPreset> = {}): AgentPreset {
-  return {
+  return tiered({
     descriptor: {
       presetId: 'agent-test',
       name: '测试智能体',
@@ -25,7 +25,15 @@ function makePreset(overrides: Partial<AgentPreset> = {}): AgentPreset {
       { kind: 'persist', key: 'archive', title: '归档' },
     ],
     ...overrides,
-  }
+  })
+}
+
+/**
+ * 1090 I-03：`AgentPreset` 自本批起必带三套计划。执行器只读当前档（`preset.steps`），
+ * 故夹具按「三档同集」装配；档位本身的不变量由 `AGENT_PRESET_MANIFEST` 用例与 `check:ai` 把住。
+ */
+function tiered(preset: Omit<AgentPreset, 'stepsByMode'>): AgentPreset {
+  return { ...preset, stepsByMode: { analyze: preset.steps, create: preset.steps, minimal: preset.steps } }
 }
 
 /** 受控网关：记录调用面，llm/skill 行为可注入 */

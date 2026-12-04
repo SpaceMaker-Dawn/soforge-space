@@ -1,5 +1,5 @@
 import { IMAGE_TOOL_IDS } from '@soforge/harness-domain'
-import { planSummaries, skillBindingsOf, skillScopeOf, type AgentPlanStep, type AgentPreset } from './preset.ts'
+import { composeTieredPreset, createMinimalPlan, planSummaries, type AgentPlanStep, type AgentPreset } from './preset.ts'
 import type { FieldSpec } from './preset-kit.ts'
 
 /**
@@ -369,7 +369,9 @@ export function createFurniturePreset(spec: FurniturePresetSpec): AgentPreset {
     { kind: 'persist', key: 'archive', title: '产品卡归档' },
   ]
 
-  return {
+  // 1090 I-03：四档图组的长任务计划本批仍是一份常量（逐档文案差异属 I-15），由 `composeTieredPreset`
+  // 装配成三套计划；极简档是单生成步短计划（N-08），条件步 `when` 不等于档位（B-20）。
+  return composeTieredPreset({
     descriptor: {
       presetId: spec.presetId,
       name: spec.name,
@@ -377,13 +379,12 @@ export function createFurniturePreset(spec: FurniturePresetSpec): AgentPreset {
       capabilities: ['skills.invoke', 'llm.complete'],
       available: true,
       description: spec.description,
-      skillScope: skillScopeOf(steps),
       toolWhitelist: [...FURNITURE_TOOL_WHITELIST],
-      skillBindings: skillBindingsOf(steps),
       inputModes: ['extract', 'create', 'analyze'],
       inputHints: spec.inputHints,
       plan: planSummaries(steps),
     },
-    steps,
-  }
+    longPlan: steps,
+    minimalPlan: createMinimalPlan({ title: '极简主图', ratio: spec.heroRatio, promptFallback: spec.heroPromptFallback }),
+  })
 }

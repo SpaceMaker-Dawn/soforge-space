@@ -1,5 +1,5 @@
 import { IMAGE_TOOL_IDS } from '@soforge/harness-domain'
-import { planSummaries, skillBindingsOf, skillScopeOf, type AgentPlanStep, type AgentPreset } from './preset.ts'
+import { composeTieredPreset, createMinimalPlan, planSummaries, type AgentPlanStep, type AgentPreset } from './preset.ts'
 import type { FieldSpec } from './preset-kit.ts'
 
 /**
@@ -283,7 +283,9 @@ export function createMenuPreset(spec: MenuPresetSpec): AgentPreset {
     { kind: 'persist', key: 'archive', title: '菜品卡归档' },
   ]
 
-  return {
+  // 1090 I-03：三档计划由 `composeTieredPreset` 装配——analyze/create 本批共用上面这份长任务计划常量
+  // （逐档文案差异属 I-15），极简档是单生成步短计划（N-08）；条件步 `when` 不等于档位（B-20）。
+  return composeTieredPreset({
     descriptor: {
       presetId: spec.presetId,
       name: spec.name,
@@ -291,13 +293,12 @@ export function createMenuPreset(spec: MenuPresetSpec): AgentPreset {
       capabilities: ['skills.invoke', 'llm.complete'],
       available: true,
       description: spec.description,
-      skillScope: skillScopeOf(steps),
       toolWhitelist: [...MENU_TOOL_WHITELIST],
-      skillBindings: skillBindingsOf(steps),
       inputModes: ['extract', 'create', 'analyze'],
       inputHints: spec.inputHints,
       plan: planSummaries(steps),
     },
-    steps,
-  }
+    longPlan: steps,
+    minimalPlan: createMinimalPlan({ title: '极简菜品图', ratio: spec.heroRatio, promptFallback: spec.heroPromptFallback }),
+  })
 }

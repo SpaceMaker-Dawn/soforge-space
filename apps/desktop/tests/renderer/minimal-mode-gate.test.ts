@@ -78,8 +78,8 @@ describe('1089 AC-11：minimal 只存在于渲染层运行上下文', () => {
   test('协议/领域/宿主/核心/UI 的非测试 TS 源没有 minimal 标识符或契约值', () => {
     const hits: string[] = []
     for (const dir of NON_RENDERER_TREES) {
-      // 1090 I-02 唯一豁免：packages/harness-domain/src/product-mode.ts 是「档位轴」（Q-10=A 取值含 minimal），与 1089 的输入形态轴同名不同义；正式改判在 I-06，本批只落数据未接线，扫描面与两条正则未动。
-      for (const file of tsFiles(join(ROOT, dir)).filter((item) => !item.endsWith('product-mode.ts'))) {
+      // 1090 档位轴豁免（I-02 的 product-mode.ts + I-03 的 harness-agent 档位计划面）：`minimal` 在这里是**档位**（Q-10=A 取值），与 1089 的输入形态轴同名不同义；逐文件点名、新增档位文件必须显式登记，正式改判在 I-06，扫描面与两条正则未动。
+      for (const file of tsFiles(join(ROOT, dir)).filter((item) => !isTierAxisFace(item))) {
         const text = readFileSync(file, 'utf8')
         const identifier = IDENTIFIER.exec(codeOnly(text))?.[0]
         const contractValue = CONTRACT_VALUE.exec(withoutComments(text))?.[0]
@@ -332,3 +332,27 @@ describe('1089 第三批 B2：`/` 面板取消要清掉待落形态', () => {
     expect(functionBody(view, 'selectComposerMode')).toContain('setPendingAgentMode(plan.pendingAgentMode)')
   })
 })
+
+/**
+ * 1090 档位轴白名单（上一条 AC-11 用例的豁免面，逐文件点名）：
+ * - `harness-domain/src/product-mode.ts`：I-02 落「档位」词表（Q-10=A 的取值含 `minimal`）；
+ * - `harness-agent/src/preset.ts` 与四份 preset kit：I-03 落 `stepsByMode: Record<ProductModeId, …>`，
+ *   计划表按档位轴取键，故这里必然出现 `minimal` 标识符（N-08：极简档同样经智能体、含 1 个生成步）；
+ *   `harness-agent/src/index.ts` 是同面的 barrel（只转发 `createMinimalPlan` / `MINIMAL_TOOL_REF` 两个名字）。
+ * 白名单只放「声明档位轴」的文件，不含 executor / 协议 / 宿主 / 渲染层之外任何一处；
+ * 1089 的输入形态轴（`AgentRunInputMode`）依旧不得出现 `minimal`（见同文件协议侧用例）。
+ */
+const TIER_AXIS_FACES = [
+  'packages/harness-domain/src/product-mode.ts',
+  'packages/harness-agent/src/preset.ts',
+  'packages/harness-agent/src/index.ts',
+  'packages/harness-agent/src/preset-kit.ts',
+  'packages/harness-agent/src/commerce-preset-kit.ts',
+  'packages/harness-agent/src/menu-preset-kit.ts',
+  'packages/harness-agent/src/furniture-preset-kit.ts',
+]
+
+function isTierAxisFace(absolutePath: string): boolean {
+  const rel = absolutePath.slice(ROOT.length + 1).split(sep).join('/')
+  return TIER_AXIS_FACES.includes(rel)
+}

@@ -38,10 +38,15 @@ export {
 } from './furniture-preset-kit.ts'
 export {
   AgentError,
+  composeTieredPreset,
+  createMinimalPlan,
+  currentTierSteps,
+  MINIMAL_TOOL_REF,
   planSummaries,
   skillBindingsOf,
   skillScopeOf,
   skillToolId,
+  stepsAcrossTiers,
   type AgentGateway,
   type AgentGateStep,
   type AgentLlmStep,
@@ -51,6 +56,7 @@ export {
   type AgentPreset,
   type AgentRunRecord,
   type AgentSkillStep,
+  type AgentStepsByMode,
   type AgentStepContext,
   type AgentStepImage,
 } from './preset.ts'

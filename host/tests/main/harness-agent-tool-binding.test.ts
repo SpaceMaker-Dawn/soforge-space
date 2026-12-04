@@ -188,7 +188,7 @@ describe('执行器按工具白名单强制', () => {
     responsibility?: AgentSkillResponsibility
   }): AgentPreset {
     const skillId = options.skillId ?? 't2i'
-    return {
+    return tiered({
       descriptor: {
         presetId: 'agent-test',
         name: '测试智能体',
@@ -210,7 +210,12 @@ describe('执行器按工具白名单强制', () => {
           promptFallback: 'p',
         },
       ],
-    }
+    })
+  }
+
+  /** 1090 I-03：`AgentPreset` 自本批起必带三档计划。夹具按「三档同集」装配——档位分叉由 manifest 用例把住。 */
+  function tiered(preset: { descriptor: AgentPreset['descriptor']; steps: readonly AgentPlanStep[] }): AgentPreset {
+    return { ...preset, stepsByMode: { analyze: preset.steps, create: preset.steps, minimal: preset.steps } }
   }
 
   async function runAndSettle(preset: AgentPreset) {

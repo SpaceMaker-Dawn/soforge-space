@@ -1,4 +1,4 @@
-import { skillToolId } from '@soforge/harness-domain'
+import { PRODUCT_MODES, skillToolId, type ProductModeId } from '@soforge/harness-domain'
 import type {
   AgentPlanStepSummary,
   AgentPresetDescriptor,
@@ -103,10 +103,124 @@ export interface AgentPersistStep {
 
 export type AgentPlanStep = AgentLlmStep | AgentSkillStep | AgentGateStep | AgentPersistStep
 
+/**
+ * 1090 I-03：档位 → 步骤计划（三套编译期计划，不是「只换 system 提示词」，N-05）。
+ *
+ * 键轴是**产品档位** `ProductModeId`（`analyze | create | minimal`，定义在
+ * `packages/harness-domain/src/product-mode.ts:21`），**不是**运行入参的输入形态轴
+ * `AgentRunInputMode`（`analyze | create | extract`，`packages/harness-protocol/src/index.ts:282`）：
+ * 两条轴字面量重叠但不同义，禁止退化为 `string` 或 `AgentRunInputMode` 键（B-19）。
+ *
+ * 与条件步的区分（B-20 现状）：计划里的 `when`（如 `preset-kit.ts` 的
+ * `when: 'input.chapterText'`）表达「这一步本次是否执行」，**不等于档位**；
+ * 三档各自的提示词与字段内容属 I-15，本批只落形状与参数化。
+ */
+export type AgentStepsByMode = Record<ProductModeId, readonly AgentPlanStep[]>
+
+/**
+ * 本批「当前档」的取法：运行档位还未接入执行面（`AgentRunInput.mode` 的档位化属 I-06/I-14），
+ * 故恒取长任务档，使 `preset.steps` 与 I-03 之前逐格同值——宿主、执行器与各包 AGENT.md
+ * 比对（`scripts/lib/ai-doc-checks.mjs`）都不必改写。
+ */
+const RESOLVED_TIER: ProductModeId = 'analyze'
+
 /** 智能体预设：智能体插件向注册表提供的编译期常量 */
 export interface AgentPreset {
   descriptor: AgentPresetDescriptor
+  /** 三套计划（I-03）。某档计划为空即该档不挂本智能体（AC-31 的等式右端）。 */
+  stepsByMode: AgentStepsByMode
+  /**
+   * 「当前档解析结果」的只读派生量（见 `RESOLVED_TIER`）：既有消费方
+   * （`executor.ts` 逐格取步、`planSummaries`、宿主快照）继续读它，不因档位维度重写。
+   */
   steps: readonly AgentPlanStep[]
+}
+
+/** 当前档计划（本批恒为长任务档）。各骨架据此填充 `AgentPreset.steps`。 */
+export function currentTierSteps(stepsByMode: AgentStepsByMode): readonly AgentPlanStep[] {
+  return stepsByMode[RESOLVED_TIER]
+}
+
+/**
+ * 三套计划的并集：`descriptor.skillScope` 与 `descriptor.skillBindings` 的唯一取数口径
+ * （能力工具白名单 `toolWhitelist` 仍是一份，由各骨架声明，不按档位分裂）。
+ */
+export function stepsAcrossTiers(stepsByMode: AgentStepsByMode): readonly AgentPlanStep[] {
+  return PRODUCT_MODES.flatMap((mode) => stepsByMode[mode.id])
+}
+
+/**
+ * 三档预设装配（各骨架的唯一出口）：长任务档（analyze/create）本批共用同一份计划常量，
+ * 极简档传 `createMinimalPlan()` 的单生成步短计划。
+ *
+ * 装配在这里而不是四份骨架里各写一遍，是为了让「作用域取三档并集、`steps` 是当前档派生量」
+ * 这两条不变量只有一处实现——内容包只声明字段词表、提示词与比例。
+ */
+export function composeTieredPreset(input: {
+  descriptor: AgentPresetDescriptor
+  longPlan: readonly AgentPlanStep[]
+  minimalPlan: readonly AgentPlanStep[]
+}): AgentPreset {
+  const stepsByMode: AgentStepsByMode = {
+    analyze: input.longPlan,
+    create: input.longPlan,
+    minimal: input.minimalPlan,
+  }
+  const tierSteps = stepsAcrossTiers(stepsByMode)
+  return {
+    descriptor: {
+      ...input.descriptor,
+      skillScope: skillScopeOf(tierSteps),
+      skillBindings: skillBindingsOf(tierSteps),
+    },
+    stepsByMode,
+    steps: currentTierSteps(stepsByMode),
+  }
+}
+
+/**
+ * 1090 I-03（N-08）：极简档唯一生成步的技能引用**占位**。
+ *
+ * 出图工具不写在计划常量里，而由运行入参决定——引用形状沿用既有模板占位语法，
+ * 由执行器在运行期解析（`AgentRunInput.toolId` 字段的新增属 I-06，本批不改协议）。
+ */
+export const MINIMAL_TOOL_REF = '{{input.toolId}}'
+
+/** 模板占位引用（`{{...}}`）：值在运行期解析，编译期不得当作枚举成员收集。 */
+function isRuntimeRef(value: string): boolean {
+  return /^\{\{[^}]+\}\}$/.test(value)
+}
+
+/** 极简档技能步的出图时限（与各内容包的 `SKILL_TIMEOUT_MS` 同值；I-09 五包合并后收敛为一份）。 */
+const MINIMAL_SKILL_TIMEOUT_MS = 20 * 60 * 1000
+
+/**
+ * 极简短任务计划（N-08 反转口径）：**含且仅含 1 个生成步、不含 gate 步**——
+ * 「选工具那一次点击就是确认，不能再套一道门」（Q-13=A 的 approve/reject 清单门只属长任务档）。
+ *
+ * 提示词取用户输入原文，工具经 `MINIMAL_TOOL_REF` 占位；比例沿用本预设的主图比例常量。
+ * 一条计划而不是八条：8 个 preset 共用本工厂，差异只在入参（不是 8×3=24 个预设）。
+ */
+export function createMinimalPlan(input: {
+  title: string
+  ratio: string
+  promptFallback: string
+}): readonly AgentPlanStep[] {
+  return [
+    {
+      kind: 'skill',
+      key: 'minimal',
+      title: input.title,
+      skillId: MINIMAL_TOOL_REF,
+      promptFrom: 'input.instruction',
+      promptFallback: input.promptFallback,
+      ratio: input.ratio,
+      count: 1,
+      retries: 1,
+      backoffMs: 2000,
+      timeoutMs: MINIMAL_SKILL_TIMEOUT_MS,
+    },
+  ]
 }
 
 export function planSummaries(steps: readonly AgentPlanStep[]): AgentPlanStepSummary[] {
@@ -135,7 +249,9 @@ export { skillToolId }
 export function skillScopeOf(steps: readonly AgentPlanStep[]): string[] {
   const scope: string[] = []
   for (const step of steps) {
-    if (step.kind !== 'skill' || scope.includes(step.skillId)) continue
+    // 极简档的 `{{input.toolId}}` 是运行期占位、不是编译期技能 id：不进静态作用域，
+    // 否则描述符会把模板串当技能广播给注册表与界面（作用域校验改由 I-06 按解析值做）。
+    if (step.kind !== 'skill' || isRuntimeRef(step.skillId) || scope.includes(step.skillId)) continue
     scope.push(step.skillId)
   }
   return scope

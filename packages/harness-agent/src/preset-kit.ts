@@ -1,5 +1,5 @@
 import { IMAGE_TOOL_IDS } from '@soforge/harness-domain'
-import { skillBindingsOf, skillScopeOf, planSummaries, type AgentPlanStep, type AgentPreset } from './preset.ts'
+import { composeTieredPreset, createMinimalPlan, planSummaries, type AgentPlanStep, type AgentPreset } from './preset.ts'
 
 /**
  * 预设骨架：五步视觉创作契约（1078 定式，2026-12-02 起由本包统一提供）。
@@ -162,7 +162,9 @@ export function createVisualPreset(spec: VisualPresetSpec): AgentPreset {
     { kind: 'persist', key: 'archive', title: '设定归档' },
   ]
 
-  return {
+  // 1090 I-03：三档计划由 `composeTieredPreset` 装配——analyze/create 本批共用上面这份长任务计划常量
+  // （逐档文案差异属 I-15），极简档是单生成步短计划（N-08）；条件步 `when` 不等于档位（B-20）。
+  return composeTieredPreset({
     descriptor: {
       presetId: spec.presetId,
       name: spec.name,
@@ -170,13 +172,12 @@ export function createVisualPreset(spec: VisualPresetSpec): AgentPreset {
       capabilities: ['skills.invoke', 'llm.complete'],
       available: true,
       description: spec.description,
-      skillScope: skillScopeOf(steps),
       toolWhitelist: [...VISUAL_TOOL_WHITELIST],
-      skillBindings: skillBindingsOf(steps),
       inputModes: ['extract', 'create', 'analyze'],
       // 计划摘要由步骤派生（含 optional 与技能职责），不再手写第二份，避免与执行语义漂移。
       plan: planSummaries(steps),
     },
-    steps,
-  }
+    longPlan: steps,
+    minimalPlan: createMinimalPlan({ title: '极简出图', ratio: spec.ratio, promptFallback: spec.promptFallback }),
+  })
 }

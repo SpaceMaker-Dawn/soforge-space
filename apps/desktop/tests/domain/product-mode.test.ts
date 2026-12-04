@@ -21,7 +21,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..')
 const MODULE = 'packages/harness-domain/src/product-mode.ts'
 const LOCALES = ['zh-CN', 'zh-TW', 'en-US', 'ja-JP', 'ko-KR', 'de-DE'] as const
 const TIERS: readonly ProductModeId[] = ['analyze', 'create', 'minimal']
-/** 宿主内置预设表的 8 条智能体 id（host/src/main/harness-agent-host.ts:226-237，Q-11=A） */
+/** 内置智能体的 8 条 id（I-03 起由 `packages/harness-agent/src/presets/index.ts` 的清单展开宿主表，Q-11=A） */
 const HOST_AGENT_IDS = [
   'agent-character',
   'agent-scene',
@@ -168,18 +168,31 @@ describe('1090 I-02 AC-09/AC-24：resolveLlmSlot 纯函数矩阵', () => {
   })
 })
 
-describe('1090 I-02 边界：无消费方、未新建包、未碰装配清单', () => {
-  test('除本模块外全仓源码未引用新符号（本批不接 UI、不接执行）', () => {
+describe('1090 I-02 边界：只作类型面消费、未新建包、未碰装配清单', () => {
+  test('除本模块外，新符号只被 harness-agent 的档位计划声明面引用（仍不接 UI、不接执行）', () => {
     const NAMES = /\b(PRODUCT_MODES|MODE_AGENT_IDS|resolveLlmSlot|ProductModeId|ProductModeLlm|ModelSlot)\b/
+    // I-03 把 `stepsByMode: Record<ProductModeId, readonly AgentPlanStep[]>` 落进计划契约，故档位轴类型
+    // 与 PRODUCT_MODES 成了 harness-agent 的**编译期键轴**（B-19 的反向保险：改档位取值会被 typecheck 拦）。
+    // 新增消费方必须在这里显式登记，否则本用例转红；「不接执行」由同用例的 runtimeHits 把住。
+    const KNOWN_CONSUMERS = ['packages/harness-agent/src/preset.ts', 'packages/harness-agent/src/presets/index.ts']
+    const RUNTIME = /\b(resolveLlmSlot|MODE_AGENT_IDS)\b/
     const hits: string[] = []
+    const runtimeHits: string[] = []
     for (const dir of ['packages', 'core', 'host/src', 'apps', 'ui']) {
       for (const file of tsFiles(join(ROOT, dir))) {
         const path = rel(file)
         if (path === MODULE) continue
-        if (NAMES.test(codeOnly(readFileSync(file, 'utf8')))) hits.push(path)
+        const code = codeOnly(readFileSync(file, 'utf8'))
+        if (KNOWN_CONSUMERS.includes(path)) {
+          if (RUNTIME.test(code)) runtimeHits.push(path)
+          continue
+        }
+        if (NAMES.test(code)) hits.push(path)
       }
     }
     expect(hits).toEqual([])
+    // 两条**运行期**入口零消费：档位→模型槽位的解析（I-06）与档位→智能体集的界面接线（I-08）都还没接。
+    expect(runtimeHits, `档位运行期符号提前接线：${runtimeHits.join(', ')}`).toEqual([])
   })
 
   test('未预建 harness-mode 包，未把档位写进装配与 bundles 清单', () => {
