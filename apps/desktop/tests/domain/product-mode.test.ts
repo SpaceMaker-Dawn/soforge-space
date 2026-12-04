@@ -173,8 +173,8 @@ describe('1090 I-02 边界：只作类型面消费、未新建包、未碰装配
     const NAMES = /\b(PRODUCT_MODES|MODE_AGENT_IDS|resolveLlmSlot|ProductModeId|ProductModeLlm|ModelSlot)\b/
     // I-03 把 `stepsByMode: Record<ProductModeId, readonly AgentPlanStep[]>` 落进计划契约，I-06 再把执行面接上档位：
     // 取档、取该档计划、按档解析模型槽位都发生在执行器，宿主只把槽位引用翻成 model 覆盖位（D-06 不内联密钥）。
-    // 新增消费方必须在这里显式登记，否则本用例转红；「不接 UI」仍由 runtimeHits + 下面的集合断言把住。
-    const KNOWN_CONSUMERS = ['packages/harness-agent/src/preset.ts', 'packages/harness-agent/src/presets/index.ts', 'packages/harness-agent/src/executor.ts', 'host/src/main/harness-agent-host.ts']
+    // 新增消费方必须在这里显式登记，否则本用例转红；「不接 UI」仍由 runtimeHits + 下面的集合断言把住。I-07 追加的三个 domain 文件只作类型面消费（会话文档与锁定载体的字段形状），运行期取档仍为零。
+    const KNOWN_CONSUMERS = ['packages/harness-agent/src/preset.ts', 'packages/harness-agent/src/presets/index.ts', 'packages/harness-agent/src/executor.ts', 'host/src/main/harness-agent-host.ts', 'packages/harness-domain/src/types/workspace.ts', 'packages/harness-domain/src/workspace.ts', 'packages/harness-domain/src/session-lock.ts']
     const RUNTIME = /\b(resolveLlmSlot|MODE_AGENT_IDS)\b/
     const hits: string[] = []
     const runtimeHits: string[] = []

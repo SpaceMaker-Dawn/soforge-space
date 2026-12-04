@@ -9,13 +9,13 @@ import {
   WORKSPACE_DOC_MAX_BYTES,
   WORKSPACE_ICONS,
   WORKSPACE_ID_MAX_CHARS,
-  WORKSPACE_NAME_MAX_CHARS,
+  WORKSPACE_NAME_MAX_CHARS, assertSessionLock, // 与下一项并行走：SCHEMA_VERSION 的行号（:100）被 1089 文档与 AC-22 按行引用
   type ArchiveStageConfigMap,
   type CustomSkillRecord,
   type SkillConfig,
   type SkillGenerationConfig,
   type SkillWorkflowAnalysis,
-  type WorkspaceDoc,
+  type WorkspaceDoc, type WorkspaceMessageDoc,
   type WorkspacePatch,
   type WorkspaceRecord,
   type WorkspaceSessionDoc,
@@ -1140,6 +1140,12 @@ export class WorkspaceDb {
       | undefined
     if (previous && previous.user_id !== userId) {
       throw new Error('会话标识已被其他账号占用')
+    }
+    // 1090 I-07（R-07 / N-01）：锁定字段拒改写。断言只落这一处——`session-ipc.ts:15-21` 的 IPC 写入口
+    // 与同步引擎的 store.put 都收敛到本函数，拦下的既是本机改写，也是其他设备推来的脏文档（fail closed，不静默采纳）。
+    const storedMessages = parseJson<WorkspaceMessageDoc[]>(previous?.messages_json ?? null, [])
+    if (assertSessionLock({ messages: storedMessages }, doc)) {
+      throw new Error(tNative('workspace.sessionLocked'))
     }
     const columns = [
       'id',

@@ -11,6 +11,7 @@ import type {
   WorkspaceImageSource,
   SkillId,
 } from './types/workspace.ts'
+import type { ProductModeId } from './product-mode.ts'
 
 export {
   WORKSPACE_DEFAULT_ID,
@@ -379,4 +380,26 @@ export interface GenerationRequest {
 export interface StageState {
   labelKey: string
   tone: 'run' | 'done'
+}
+
+/**
+ * 1090 I-07（R-07 / N-01）：渲染层会话模型的锁定字段。
+ *
+ * 与 `types/workspace.ts` 末尾同理——用同文件接口合并追加，避免把 1089 文档按行引用的
+ * 本文件声明（`:71` 的内置技能 id 注释、`:153` 的 `WorkspaceAgentMessage` 别名）整体推下去。
+ * `mode` 仍是技能位（`SkillId`），本批不改名（改名与四环链一起属 I-08a）；档位另起字段，
+ * 两条轴不在同一列里混写（B-19）。
+ */
+export interface WorkspaceUserMessage {
+  /** 随消息定格的档位；读侧权威见 `deriveSessionTier` */
+  productMode?: ProductModeId
+  /** 随消息定格的首个可用智能体；无归属时为 `null` */
+  agentPresetId?: string | null
+}
+
+export interface WorkspaceSession {
+  /** 档位缓存：新建时由提交面写入，回读时由 `deriveSessionTier(doc)` 派生（读路径唯一） */
+  productMode?: ProductModeId
+  /** 智能体位缓存：与 `productMode` 同批定格，后续消息沿用首值而不是当时的选中态 */
+  agentPresetId?: string | null
 }

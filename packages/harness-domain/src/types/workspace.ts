@@ -4,6 +4,8 @@
 // 字段只增不删，枚举只增不改义。服务端 payload 与本地存档使用同一形状，
 // 差异只体现在服务端会覆盖 id/userId/workspaceId/updatedAt/revision 与 sync。
 
+import type { ProductModeId } from '../product-mode.ts'
+
 /** 账号默认工作区；所有账号都有，且不可归档。 */
 export const WORKSPACE_DEFAULT_ID = 'cloud'
 /** @deprecated 使用 WORKSPACE_DEFAULT_ID；保留别名避免一次性改完调用方 */
@@ -395,4 +397,29 @@ export interface WorkspaceSyncErrorData {
   limit?: number
   /** 字节上限（媒体或文档） */
   limitBytes?: number
+}
+
+/**
+ * 1090 I-07（R-07 / N-01）：会话锁定字段。
+ *
+ * 写成**同文件接口合并**（declaration merging）追加在文件末尾，是为了守住一条本批硬约束：
+ * 1089 文档正按行引用本文件（`:260/:267/:268-271/:302/:341` 等 14 处锚点），新增字段若插进
+ * 声明体内部会把它们整体推下去。字段本身仍是普通只增字段，位置不影响序列化与校验。
+ *
+ * 权威载体是**首条用户消息**的内嵌值：定格后任何路径不得改写（判定与拒绝见 `./session-lock.ts`）。
+ * 顶层 `mode` 是读时派生缓存——由 `deriveSessionTier(doc)` 算出后单向回填，仅供展示性预取，
+ * 不参与判定：服务端会按字段重建文档、宿主按白名单列落库（顶层 `mode` 不入列），两者都可能让它缺失或滞后。
+ * 两处不一致时以消息派生值为准，「数据不一致」的审计与提示属 I-08c。
+ * `schemaVersion` 不递增（仍为 1）：字段只增不删，旧客户端读未知字段即忽略（AC-22 / AC-28）。
+ */
+export interface WorkspaceUserMessageDoc {
+  /** 首条用户消息落库时定格的档位；此后不得换值、不得抹掉 */
+  productMode?: ProductModeId
+  /** 定格的首个可用智能体（`presetId`）；无智能体归属时为 `null`（只增，不改语义） */
+  agentPresetId?: string | null
+}
+
+export interface WorkspaceSessionDoc {
+  /** 档位派生缓存（只写不读作权威，见上方说明） */
+  mode?: ProductModeId
 }

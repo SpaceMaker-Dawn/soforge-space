@@ -1,4 +1,4 @@
-import { PRODUCT_MODES, skillToolId, type ModelSlot, type ProductModeId } from '@soforge/harness-domain'
+import { PRODUCT_MODES, skillToolId, tierOfInputForm, type ModelSlot, type ProductModeId } from '@soforge/harness-domain'
 import type {
   AgentPlanStepSummary,
   AgentPresetDescriptor,
@@ -134,7 +134,7 @@ export type AgentStepsByMode = Record<ProductModeId, readonly AgentPlanStep[]>
  * `AgentRunInput.mode` 的合法取值，它是形态轴上唯一携带档位语义的值（N-04 推翻 1089 的
  * 「minimal 不进协议/领域/宿主」）；其余形态（含历史别名 `extract`）走长任务档，
  * 与 I-03 末态逐格同值——`analyze` / `create` 两个重叠字面量**不**在这里当档位读（B-19）。
- * I-07 把档位落到会话文档后，本函数改为优先取会话档位、回落本口径。
+ * I-07 已把档位落进会话文档（`deriveSessionTier`）；执行面改读会话档位需 `AgentRunInput` 先带 sessionId（协议与宿主 IPC 行位本批冻结），换算表已先合并到 domain 的 `INPUT_FORM_TIERS`。
  */
 export const DEFAULT_RUN_TIER: ProductModeId = 'analyze'
 
@@ -149,9 +149,9 @@ export function isMinimalForm(input: Pick<AgentRunInput, 'mode'>): boolean {
   return input.mode === MINIMAL_FORM
 }
 
-/** 运行上下文 → 档位（全仓唯一的「形态轴 → 档位轴」映射点，见 `DEFAULT_RUN_TIER` 注释）。 */
+/** 运行上下文 → 档位：换算表在 domain 的 `INPUT_FORM_TIERS`，与 I-07 的会话档位共用同一张表（B-19 两条轴、一处换算）。 */
 export function resolveRunTier(input: Pick<AgentRunInput, 'mode'>): ProductModeId {
-  return isMinimalForm(input) ? MINIMAL_TIER : DEFAULT_RUN_TIER
+  return tierOfInputForm(input.mode)
 }
 
 /**

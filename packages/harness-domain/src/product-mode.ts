@@ -159,3 +159,41 @@ export function resolveLlmSlot(modeId: ProductModeId, presetId?: string | null):
   if (!mode.llm.allow.includes(mode.llm.default)) return null
   return mode.llm.default
 }
+
+/** 档位值域的**运行期**判定：编译期联合挡不住脏值，`'extract'` 误当档位传进来即在此拦下（B-19）。 */
+export function isProductModeId(value: unknown): value is ProductModeId {
+  return PRODUCT_MODES.some((mode) => mode.id === value)
+}
+
+/**
+ * 输入形态轴的取值域（1090 I-07）。
+ *
+ * 与 `packages/harness-protocol/src/index.ts` 的 `AgentRunInputMode` **同词表独立声明**——
+ * domain 不依赖 protocol（既有先例见 `types/workspace.ts` 的 `WorkspaceAgentRunStatus`），
+ * 枚举只增不改义；两处词表若漂移，由 `tierOfInputForm` 的用例与 I-06 的 Q-12 同步面拦住。
+ */
+export type AgentInputFormId = 'analyze' | 'create' | 'extract' | 'minimal'
+
+/**
+ * 形态轴 → 档位轴的**唯一换算表**（1090 I-07，Q-12=A / N-04）。
+ *
+ * I-06 把这条映射落在 `packages/harness-agent/src/preset.ts` 的 `resolveRunTier` 里，
+ * 本批会话文档也要读档位，若再抄一遍就会出现「按入参定档」与「按会话定档」两套换算。
+ * 所以表在这里，两侧只剩**取数点**不同（B-19 的两条轴不是同一层）：
+ * - `resolveRunTier(运行入参)`：本次调用的形态（I-06 的口径，执行面至今唯一可读的载体）；
+ * - `deriveSessionTier(会话文档)`：会话首条用户消息定格的档位（I-07 的权威，锁定后不随入参变）。
+ *
+ * `analyze` / `create` 两个重叠字面量**不**当档位读（B-19）：形态轴上它们是输入形态，
+ * 只有极简态携带档位语义，其余形态一律落长任务档。
+ */
+export const INPUT_FORM_TIERS: Record<AgentInputFormId, ProductModeId> = {
+  analyze: 'analyze',
+  create: 'analyze',
+  extract: 'analyze',
+  minimal: 'minimal',
+}
+
+/** 形态轴值换算为档位轴；未知形态（含空值与服务端脏值）回落长任务档，不抛错。 */
+export function tierOfInputForm(form: AgentInputFormId): ProductModeId {
+  return INPUT_FORM_TIERS[form] ?? 'analyze'
+}
