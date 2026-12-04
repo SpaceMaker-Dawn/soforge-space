@@ -11,6 +11,10 @@
       "types": "./src/index.ts",
       "import": "./src/index.ts"
     },
+    "./presets": {
+      "types": "./src/presets/index.ts",
+      "import": "./src/presets/index.ts"
+    },
     "./package.json": "./package.json"
   },
   "files": [
@@ -19,7 +23,8 @@
   ],
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "node --test test/*.test.ts"
+    "test": "node --test test/*.test.ts",
+    "check:ai": "node ./scripts/check.mjs"
   },
   "engines": {
     "node": ">=24"

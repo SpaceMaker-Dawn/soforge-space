@@ -2,7 +2,9 @@
  * 1090 I-02（因 N-05 修订，2026-12-05 细化轮）：产品档位（模式）词表与纯解析。
  *
  * 五环链路「档位 → 智能体 → 技能 → 工具 → 工作流」的第一环在这里落**数据面**。
- * 本模块只有编译期常量与纯函数：**不接 UI、不接执行、没有消费方**——回退等于单提交退且退后零影响。
+ * 本模块只有编译期常量与纯函数：**不接 UI、不接执行**——`MODE_AGENT_IDS` / `resolveLlmSlot` 到 I-06/I-08
+ * 才接线，运行链路零影响。I-03 起本模块的 `ProductModeId` 成为 `harness-agent` 计划表的键轴，
+ * 那是**类型面**消费（改档位轴取值会同时被 `check:ai` 与本模块用例拦下），不是执行面。
  * 临时落点：I-09 会把本文件 `git mv` 到 `packages/harness-mode/`。
  *
  * **键义（必须与仓内另一条同名轴分开读）**：`ProductModeId` 是**档位**轴，取值
@@ -11,9 +13,10 @@
  * 描述符字段 `inputModes?` 在 `packages/harness-protocol/src/index.ts:235`），它描述的是**输入框提交形态**，
  * 与档位字面量重叠 `analyze`/`create` 两个值但语义不同（需求清单 B-19）。所以：
  * - 本模块的类型与表键一律用 `ProductModeId`，**禁止**退化成 `string`，也**禁止**借用 `AgentRunInputMode`；
- * - I-03 的智能体步骤计划表以本轴为键，形状写作
- *   `stepsByMode: Record<ProductModeId, readonly AgentPlanStep[]>`（数据面在 I-03、执行面在 I-06/I-14）。
- *   `AgentPlanStep` 属 `harness-agent`，domain 不反向依赖它，故本批**只声明键轴**、不出该字段——
+ * - I-03 已把智能体步骤计划表按本轴落地：`packages/harness-agent/src/preset.ts` 的
+ *   `AgentPreset.stepsByMode: Record<ProductModeId, readonly AgentPlanStep[]>`（执行面即「按会话档位取
+ *   一套计划」属 I-06/I-14，本批 `preset.steps` 仍恒取长任务档）。
+ *   `AgentPlanStep` 属 `harness-agent`，domain 不反向依赖它，故本模块**只声明键轴**、不出该字段——
  *   下面 `MODE_AGENT_IDS` 的 `Record<ProductModeId, …>` 就是这条轴在可执行代码里的形状证明。
  */
 
@@ -66,9 +69,10 @@ export interface ProductMode {
 }
 
 /**
- * 八个内置智能体预设 id，与宿主预设表 `host/src/main/harness-agent-host.ts:226-237` 同序同集
- * （Q-11=A 的 8 条）。只作模块内常量：预设的权威定义仍在 harness-agent，I-03 起本表改由
- * `AGENT_PRESET_MANIFEST` 按等式派生（见 `MODE_AGENT_IDS`）。
+ * 八个内置智能体预设 id，与内置智能体清单 `packages/harness-agent/src/presets/index.ts`
+ * 的 `AGENT_PRESET_MANIFEST` 同序同集（Q-11=A 的 8 条；宿主内置表自 I-03 起也由该清单展开）。
+ * 只作模块内常量：预设的权威定义在 harness-agent，domain 不得反向依赖它，故本表**不能被清单派生**——
+ * 两侧的一致性由等式断言把住（`packages/harness-agent/scripts/check.mjs`，判据 3）。
  */
 const BUILTIN_AGENT_PRESET_IDS = [
   'agent-character',
@@ -84,11 +88,14 @@ const BUILTIN_AGENT_PRESET_IDS = [
 /**
  * 档位 → 可用智能体集（**全仓唯一定义处**，AC-31 的「表定义处 = 1」）。
  *
- * N-04 修正 Q-01=A 的「极简 = 空集」：**三档都非空**——极简档同样可以挂智能体出提示词，
- * 只是不出图；「集合为空则不出现智能体选择」自本批起只描述档位表配置错误的兜底态（R-02）。
+ * N-04 修正 Q-01=A 的「极简 = 空集」：**三档都非空**——极简档同样经智能体。
+ * 「集合为空则不出现智能体选择」自本批起只描述档位表配置错误的兜底态（R-02）。
  * Q-14=A：电商智能体 `agent-ecommerce` 在三档都可见，故三档取同一集合（含 7 个视觉/品类智能体）。
- * I-03 落 `AGENT_PRESET_MANIFEST` 后，本表改为按等式派生而非手写字面量：
- * `preset ∈ MODE_AGENT_IDS[tier] ⟺ 该 preset 声明了非空的 stepsByMode[tier]`。
+ * N-08（2026-12-05 反转，取代 I-02 当时的「极简只出提示词、不出图」）：极简档**全部经智能体**，
+ * 输入框直调路径在极简档禁用；`stepsByMode.minimal` 含且仅含 1 个生成步（一次点击出一张图），
+ * 且不含确认门——选工具那一次点击就是确认。
+ * I-03 的等式「preset ∈ MODE_AGENT_IDS[tier] ⟺ 该 preset 的 stepsByMode[tier] 非空」
+ * 由 AGENT_PRESET_MANIFEST 侧的 `check:ai` 判据 3 复算，本表仍写字面量集合（domain 不能 import agent）。
  */
 export const MODE_AGENT_IDS: Record<ProductModeId, readonly string[]> = {
   analyze: BUILTIN_AGENT_PRESET_IDS,

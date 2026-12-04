@@ -1,14 +1,7 @@
 import { BrowserWindow } from 'electron'
 import type { HarnessContext, HarnessPluginTable } from '@soforge/harness-core'
 import { AgentExecutor, AgentRegistry, type AgentGateway, type AgentPreset } from '@soforge/harness-agent'
-import { characterPreset } from '@soforge/harness-agent-character'
-import { ecommercePreset } from '@soforge/harness-agent-ecommerce'
-import { foodPreset } from '@soforge/harness-agent-food'
-import { furniturePreset } from '@soforge/harness-agent-furniture'
-import { monsterPreset } from '@soforge/harness-agent-monster'
-import { scenePreset } from '@soforge/harness-agent-scene'
-import { vehiclePreset } from '@soforge/harness-agent-vehicle'
-import { weaponPreset } from '@soforge/harness-agent-weapon'
+import { AGENT_PRESET_MANIFEST } from '@soforge/harness-agent/presets'
 import { AgentError } from '@soforge/harness-agent'
 import { IPC } from '@soforge/harness-protocol'
 import type { HarnessAuditEntry, HarnessRuntime } from '@soforge/harness-runtime'
@@ -222,20 +215,12 @@ function presetSource(presets: readonly AgentPreset[]): { list(): AgentPreset[] 
   return { list: () => [...presets] }
 }
 
-/** 1078：内置智能体预设与插件 id 的编译期映射（一个智能体一个预设贡献插件）。 */
-const AGENT_PRESET_PLUGINS = [
-  ['agent-character', characterPreset],
-  ['agent-scene', scenePreset],
-  ['agent-monster', monsterPreset],
-  ['agent-weapon', weaponPreset],
-  ['agent-vehicle', vehiclePreset],
-  // 1084：电商智能体（平台档案 × 类目范式，与视觉创作骨架不同）
-  ['agent-ecommerce', ecommercePreset],
-  // 1085：食品智能体（形态范式 × 风味区 × 点餐渠道，面向点餐系统配图）
-  ['agent-food', foodPreset],
-  // 1086：家具智能体（形态 × 空间 × 风格 × 材质 × 渠道，面向家具商品系统配图）
-  ['agent-furniture', furniturePreset],
-] as const
+/**
+ * 1090 I-03：内置智能体表不再逐条手写「表键 → 预设」的八行映射，改由编译期清单
+ * `AGENT_PRESET_MANIFEST`（`@soforge/harness-agent/presets`）展开——一个智能体一个预设贡献插件，
+ * 表键即 `pluginId`（与 `descriptor.presetId` 同值，等式由 `npm run check:ai` 断言）。
+ * 新增智能体只改清单；`agent-runtime` 表键是运行时插件、不属这 8 条，保持手写。
+ */
 
 export function createAgentHostPlugins(deps: AgentHostDeps): HarnessPluginTable {
   const registry = new AgentRegistry()
@@ -276,10 +261,10 @@ export function createAgentHostPlugins(deps: AgentHostDeps): HarnessPluginTable 
       },
     },
   }
-  for (const [id, preset] of AGENT_PRESET_PLUGINS) {
-    table[id] = {
+  for (const { pluginId, preset } of AGENT_PRESET_MANIFEST) {
+    table[pluginId] = {
       component: {
-        name: id,
+        name: pluginId,
         inject: ['agents'],
         apply(ctx: HarnessContext) {
           // 卸载本插件即撤销预设来源；注册表在本文件插件表闭包内共享
