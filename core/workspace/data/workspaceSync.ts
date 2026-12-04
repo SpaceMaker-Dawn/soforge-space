@@ -3,6 +3,7 @@ import {
   WORKSPACE_MEDIA_MAX_BYTES,
   WORKSPACE_PULL_PAGE_LIMIT,
   WORKSPACE_PUSH_BATCH_LIMIT,
+  assertSessionLock,
   type WorkspaceChangePage,
   type WorkspaceDoc,
   type WorkspaceImageSource,
@@ -473,26 +474,55 @@ async function pushLocal(
   }
 }
 
+/**
+ * 副本落位的工作区（1090 I-07b）。
+ *
+ * 对端文档的 `workspaceId` 与本机同一套 ID 命名空间，但**不保证在本机可展示**：另一台设备
+ * 自建的目录可能尚未同步到（或本轮是旧后端拿不到列表），也可能在本机已被归档——照抄就会得到
+ * 一条「留了但看不见」的副本，正好抵消护栏 ②。因此只在本机认得且未归档时沿用，否则落默认工作区。
+ */
+async function copyWorkspaceId(ports: WorkspaceSyncPorts, preferred: string): Promise<string> {
+  if (preferred === WORKSPACE_DEFAULT_ID) return WORKSPACE_DEFAULT_ID
+  let workspaces: WorkspaceDoc[]
+  try {
+    workspaces = await ports.store.listWorkspaces()
+  } catch {
+    return WORKSPACE_DEFAULT_ID
+  }
+  return workspaces.some((doc) => doc.id === preferred && !doc.archived) ? preferred : WORKSPACE_DEFAULT_ID
+}
+
 async function resolveConflict(
   context: RunContext,
   ports: WorkspaceSyncPorts,
   local: WorkspaceSessionDoc,
   current: WorkspaceSessionDoc | null,
-): Promise<void> {
+): Promise<WorkspaceSessionDoc> {
   context.conflicts += 1
   await checkpoint(ports.signal)
   const now = Date.now()
 
-  // 冲突时本地版本另存为副本；删除墓碑没有可保留的内容，直接采用云端版本
-  if (!local.deletedAt) {
+  // 1090 I-07b（N-02，用户口径「多设备冲突一律本地优先」）：副本是留给**败方**的。
+  // 有对端文档时败方是对端——采纳前先把它整篇另存，本机原 ID 保留本机内容；
+  // 旧实现在这里 fork `local`，那是「云端胜」时代的产物，本地胜后照抄会留下两份本机内容、
+  // 并让对端改动静默丢失，恰好与护栏相反。云端查不到该文档时（ID 归属其他账号或云端已重置）
+  // 原 ID 必须摘除，此时本机内容才是败方。墓碑没有可保留的内容，一律不另存。
+  const loser = current ? (current.deletedAt ? null : current) : local.deletedAt ? null : local
+  if (loser) {
     let copyId = (ports.createId ?? createUlid)(now)
     while (context.ids.has(copyId) || copyId === local.id) copyId = (ports.createId ?? createUlid)(now)
     context.ids.add(copyId)
     await checkpoint(ports.signal)
+    // 内容整篇照搬（只增字段随 JSON 往返保留，AC-29 的往返断言据此成立），身份字段全部重挂本机：
+    // 新 `id`、本机 `userId`、本机可展示的 `workspaceId`——副本是「本机另存的一份对端内容」，
+    // 不是对端账号/设备目录在本机的影子，否则它既不属于本机列表也推不回云端。
     await ports.store.put({
-      ...cloneDoc(local),
+      ...cloneDoc(loser),
       id: copyId,
-      title: copyTitle(local.title, ports.copySuffix(local.title)),
+      userId: ports.userId,
+      workspaceId: await copyWorkspaceId(ports, loser.workspaceId),
+      title: copyTitle(loser.title, ports.copySuffix(loser.title)),
+      createdAt: Math.min(loser.createdAt, now),
       updatedAt: now,
       revision: 0,
       deletedAt: null,
@@ -501,14 +531,20 @@ async function resolveConflict(
   }
 
   if (current) {
+    // 本地胜：本机内容与修订原样保留，只把基线推到对端修订号，下一轮由本地覆盖云端。
+    // 对端改动已进副本（待推送态），冲突计数同时驱动界面提示——不存在静默覆盖路径。
+    const retained: WorkspaceSessionDoc = {
+      ...cloneDoc(local),
+      sync: { state: 'pending', lastSyncedAt: local.sync.lastSyncedAt, remoteRevision: current.revision },
+    }
     await checkpoint(ports.signal)
-    await ports.store.put(current)
-    return
+    await ports.store.put(retained)
+    return retained
   }
 
-  // 云端没有可见文档（ID 归属其他账号或云端已重置）：保留副本后把原 ID 从待推送队列摘除
+  // 云端没有可见文档：内容已由上面的副本保留，原 ID 摘除出待推送队列
   await checkpoint(ports.signal)
-  await ports.store.put({
+  const tombstoned: WorkspaceSessionDoc = {
     ...cloneDoc(local),
     updatedAt: now,
     deletedAt: local.deletedAt ?? now,
@@ -517,7 +553,9 @@ async function resolveConflict(
       lastSyncedAt: local.sync.lastSyncedAt,
       remoteRevision: null,
     },
-  })
+  }
+  await ports.store.put(tombstoned)
+  return tombstoned
 }
 
 async function pullRemote(
@@ -543,6 +581,15 @@ async function pullRemote(
       const existing = local.get(remote.id)
       // 本地还有待推送改动时不让远端覆盖；下一轮推送会走冲突流程
       if (existing && existing.sync.state !== 'synced') {
+        ports.onProgress?.({ phase: 'pull', completed: context.pulled, total: context.pulled, sessionId: remote.id })
+        continue
+      }
+      // 1090 I-07b：对端把已锁定的档位/智能体改成别的取值（另一台设备上的原地改写）时，
+      // 本机不按本地优先整篇采纳——交给与会话冲突同一个解算器：对端整篇另存为副本，原 ID 留本机内容。
+      // 不拦这一处，宿主 `putSession` 的锁定门禁会在这条路径上拒写，整轮同步报错且游标无法推进。
+      if (existing && assertSessionLock(existing, remote)) {
+        const retained = await resolveConflict(context, ports, existing, remote)
+        local.set(remote.id, retained)
         ports.onProgress?.({ phase: 'pull', completed: context.pulled, total: context.pulled, sessionId: remote.id })
         continue
       }
