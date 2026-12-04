@@ -4,10 +4,12 @@ import { IMAGE_TOOL_IDS, skillToolId, type ImageToolId } from '@soforge/harness-
  * 能力工具目录（2026-12-02，AI 三件套的 tool 层；2026-12-03 正名，1087 I-05）。
  *
  * 三个概念各管一段，避免把「能力」埋进任何一个技能的分支里：
- * - **工具**：**能力标签 / 权限与观测单元**。它声明能力边界与绑定关系（id、名称、描述），
- *   不编译工作流——「请求 → ComfyUI 工作流」的唯一编译入口是 `harness-domain` 的
- *   `prepareWorkflow`（运行时分派按 `plan.toolId` 校验工具已登记，再直接调用该入口）。
- *   工具不碰账号、不做确认、不写审计、不决定步骤顺序。
+ * - **工具**：**能力标签 / 权限与观测单元**，同时是**工作流模板的绑定键**。它声明能力边界与绑定关系
+ *   （id、名称、描述），并声明自己走哪张静态图——该绑定只在 `harness-domain` 的 `TOOL_WORKFLOW_TEMPLATES`
+ *   定义一次（1090 I-05 第五环；`image.custom` 显式为 `null` = 无静态模板，它的图由技能自身的
+ *   `analysis` 节点表生成）。**工具声明用哪个工作流，但不持有编译器**：「请求 → ComfyUI 工作流」的
+ *   唯一编译入口仍是 `harness-domain` 的 `prepareWorkflow`（运行时分派按 `plan.toolId` 校验工具已登记，
+ *   再直接调用该入口）。工具不碰账号、不做确认、不写审计、不决定步骤顺序。
  * - **技能**：调用契约与治理。参数校验、默认值、逐次确认、并发限额、审计、运行快照都归技能；
  *   参考图要求、产出上限、智能体可调用性与 skill→tool 映射在 `harness-domain` 的
  *   `BUILTIN_SKILL_SPECS` / `skillToolId` 中定义一次。

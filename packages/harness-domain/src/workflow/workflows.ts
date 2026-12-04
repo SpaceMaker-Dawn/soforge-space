@@ -2,6 +2,8 @@ import archiveTemplate from './qwen-image-2.1-character.json' with { type: 'json
 import editTemplate from './qwen-image-2.1-edit.json' with { type: 'json' }
 import t2iTemplate from './qwen-image-2.1-t2i.json' with { type: 'json' }
 import { clampCount, clampNumber, resolveSeed } from './generation.ts'
+import { IMAGE_TOOL_IDS, type ImageToolId } from '../tool-ids.ts'
+import { skillToolId } from '../skill-specs.ts'
 import { archiveImageRatios, skillDefaultsOf, ratioOptionOf, resolutionSize } from './config.ts'
 import { archiveStageSeeds, composeArchiveStagePrompt, normalizeSkillSampling } from './archive.ts'
 import type {
@@ -76,14 +78,101 @@ export interface PreparedWorkflow {
   build: (referenceNames?: string[], runId?: string) => ComfyWorkflow
 }
 
-const templates: Record<SkillId, ComfyWorkflow> = {
+/**
+ * 静态工作流模板标识（1090 I-05 第五环的取值轴）。
+ *
+ * 字面量与内置技能 id 重叠，但**不同义**：`SkillId` 是「用户调了哪个技能」（= `string`，含
+ * `custom-*`），`WorkflowTemplateId` 是「本地图编译到哪张 ComfyUI 图」。现状把两者当一根轴用
+ * （拿 `request.mode` 直接索引模板表），键之所以查得到全靠 skillId 与模板名恰好同字面量（方案评估 §5.3
+ * 判定的伪实现）。自本批起取键链固定为：技能 → 工具（`skillToolId`，唯一映射）→ 模板（下表）。
+ */
+export type WorkflowTemplateId = 't2i' | 'edit' | 'archive'
+
+/** 单段模板（无三阶段编排）；`archive` 的采样器/隐层节点另有 `archiveStages` 一张表，不在单段取键域内。 */
+type SingleStageTemplateId = Exclude<WorkflowTemplateId, 'archive'>
+
+/** 单段模板对应的能力工具：`skillSamplingDefaults` / `applySingleStageConfig` 的对外取键域。 */
+export type SingleStageToolId = typeof IMAGE_TOOL_IDS.t2i | typeof IMAGE_TOOL_IDS.edit
+
+/**
+ * 工具 → 静态工作流模板（AC-21：**全仓唯一定义处**，四条键必须齐备、不允许缺键）。
+ *
+ * `image.custom` 的值是 `null`，含义是**显式「无静态模板」**——自定义技能的图由它自己的
+ * `analysis` 节点表决定（`buildCustomGraph`），不是「没写」。工具层在此只**声明**用哪张图，
+ * 不持有编译器：把声明变成图仍然只有 `prepareWorkflow` 一个入口（1087 I-05 不变量）。
+ */
+export const TOOL_WORKFLOW_TEMPLATES: Record<ImageToolId, WorkflowTemplateId | null> = {
+  [IMAGE_TOOL_IDS.t2i]: 't2i',
+  [IMAGE_TOOL_IDS.edit]: 'edit',
+  [IMAGE_TOOL_IDS.archive]: 'archive',
+  [IMAGE_TOOL_IDS.custom]: null,
+}
+
+/**
+ * 第五环取键（纯函数）：能力工具 + 变体键 → 静态模板标识，`null` = 该工具无静态模板。
+ *
+ * `variantKey` 是**技能身份**：内置工具传 `null`，自定义技能传它自己的 `skillId`（实施方案 §5.3
+ * 风险条）。本批一工具一份静态模板，变体不参与选表，只用于把「无静态模板」归因到具体技能；
+ * 按变体分叉取模板属批次 5 的入参化（方案 1）。
+ *
+ * 三条 fail closed（都不静默回落——回落正是本批要拆掉的「靠字面量巧合对齐」）：
+ * ① 工具 id 不在表里（编译期联合挡不住运行期脏值，`noUncheckedIndexedAccess` 未开）；
+ * ② 无静态模板的工具却没带技能身份；③ 有静态模板的工具却带了变体键。
+ */
+export function resolveWorkflowTemplate(toolId: ImageToolId, variantKey: string | null): WorkflowTemplateId | null {
+  if (!Object.hasOwn(TOOL_WORKFLOW_TEMPLATES, toolId)) {
+    throw new Error(`能力工具 ${toolId} 未在 TOOL_WORKFLOW_TEMPLATES 登记（AC-21 不允许缺键）`)
+  }
+  const template = TOOL_WORKFLOW_TEMPLATES[toolId]
+  if (template === null) {
+    if (variantKey === null) throw new Error(`工具 ${toolId} 无静态模板，取键必须带技能身份 variantKey`)
+    return null
+  }
+  if (variantKey !== null) throw new Error(`工具 ${toolId} 的静态模板 ${template} 不接受变体键 ${variantKey}`)
+  return template
+}
+
+/** 静态分支的严格取键：拿到 `null`（无静态模板）说明调用方走错了分支，不替它猜一张图。 */
+function requireStaticTemplate(toolId: ImageToolId, variantKey: string | null): WorkflowTemplateId {
+  const template = resolveWorkflowTemplate(toolId, variantKey)
+  if (template === null) throw new Error(`工具 ${toolId} 没有静态工作流模板，不能走模板构造分支`)
+  return template
+}
+
+/** 单段工具的模板标识：`image.t2i` / `image.edit` 之外的工具一律 fail closed。 */
+function singleStageTemplateOf(toolId: SingleStageToolId): SingleStageTemplateId {
+  const template = resolveWorkflowTemplate(toolId, null)
+  if (template !== 't2i' && template !== 'edit') {
+    throw new Error(`工具 ${toolId} 的模板 ${template} 不是单段模板，取不到单段采样默认值`)
+  }
+  return template
+}
+
+const templates: Record<WorkflowTemplateId, ComfyWorkflow> = {
   t2i: t2iTemplate as unknown as ComfyWorkflow,
   edit: editTemplate as unknown as ComfyWorkflow,
   archive: archiveTemplate as unknown as ComfyWorkflow,
 }
 
-function cloneWorkflow(mode: SkillId): ComfyWorkflow {
-  return JSON.parse(JSON.stringify(templates[mode])) as ComfyWorkflow
+/** 模板对象读取：`templates` 的索引**只在此处**出现，其余取键点一律先过 `resolveWorkflowTemplate`。 */
+function staticWorkflowOf(toolId: ImageToolId, variantKey: string | null): ComfyWorkflow {
+  return templates[requireStaticTemplate(toolId, variantKey)]
+}
+
+function cloneWorkflow(toolId: ImageToolId, variantKey: string | null): ComfyWorkflow {
+  return JSON.parse(JSON.stringify(staticWorkflowOf(toolId, variantKey))) as ComfyWorkflow
+}
+
+/**
+ * 技能 → 工具 → 静态模板的桥（技能→工具的唯一映射在 `skillToolId`，这里不重抄一份）。
+ *
+ * 未知技能与 `image.custom` 都 fail closed：自定义技能没有静态模板，它的图由自己的
+ * `analysis` 节点表生成（`buildCustomGraph`），`prepareWorkflow` 在进到这里之前就已分流。
+ */
+function templateOfSkill(skillId: SkillId): WorkflowTemplateId {
+  const toolId = skillToolId(skillId)
+  if (!toolId) throw new Error(`技能 ${skillId} 未绑定能力工具，第五环取不到工作流模板`)
+  return requireStaticTemplate(toolId, isBuiltinSkillId(skillId) ? null : skillId)
 }
 
 function getNode(workflow: ComfyWorkflow, id: string): ComfyNode {
@@ -182,8 +271,9 @@ export function archiveSamplingDefaults(): Record<ArchiveStage, SkillSamplingDef
   }
 }
 
-// 单段内置技能的采样器与空 Latent：分辨率与采样参数写在这两个节点上。
-const singleStageNodes: Record<'t2i' | 'edit', { sampler: string; latent: string }> = {
+// 单段模板的采样器与空 Latent：分辨率与采样参数写在这两个节点上。
+// 1090 I-05：键轴换成模板轴（`SingleStageTemplateId` 自派生，不再重抄字面量）。
+const singleStageNodes: Record<SingleStageTemplateId, { sampler: string; latent: string }> = {
   t2i: { sampler: '459:458', latent: '459:456' },
   edit: { sampler: '459:458', latent: '459:456' },
 }
@@ -235,10 +325,10 @@ function applyEditReferenceImages(workflow: ComfyWorkflow, referenceNames: strin
   }
 }
 
-/** 文生图 / 参考图编辑的默认采样参数（与角色档案同一形状，设置页共用一套控件） */
-export function skillSamplingDefaults(mode: 't2i' | 'edit'): SkillSamplingDefaults {
-  const nodes = singleStageNodes[mode]
-  return samplerDefaults(templates[mode], nodes.sampler, nodes.latent)
+/** 单段工具（文生图 / 参考图编辑）的默认采样参数，从它绑定的模板读出（与角色档案同一形状，设置页共用一套控件） */
+export function skillSamplingDefaults(toolId: SingleStageToolId): SkillSamplingDefaults {
+  const nodes = singleStageNodes[singleStageTemplateOf(toolId)]
+  return samplerDefaults(staticWorkflowOf(toolId, null), nodes.sampler, nodes.latent)
 }
 
 function applyStageSampling(
@@ -269,11 +359,11 @@ function applyStageSampling(
  */
 function applySingleStageConfig(
   workflow: ComfyWorkflow,
-  mode: 't2i' | 'edit',
+  toolId: SingleStageToolId,
   config: SkillGenerationConfig | undefined,
 ) {
-  const nodes = singleStageNodes[mode]
-  const defaults = skillSamplingDefaults(mode)
+  const nodes = singleStageNodes[singleStageTemplateOf(toolId)]
+  const defaults = skillSamplingDefaults(toolId)
   const plan = normalizeSkillSampling(config)
   setInput(workflow, nodes.sampler, 'sampler_name', plan.sampler ?? defaults.sampler)
   setInput(workflow, nodes.sampler, 'scheduler', plan.scheduler ?? defaults.scheduler)
@@ -460,11 +550,14 @@ function buildCustomGraph(
 }
 
 function resolveMeta(request: GenerationRequest): WorkflowMeta {
-  const config = skillDefaultsOf(request.mode)
+  // 1090 I-05 第五环：默认值与三段分支都按「技能 → 工具 → 静态模板」取键，不再把 request.mode
+  // 当模板键（现状那两条词表靠同字面量巧合对齐，见 `TOOL_WORKFLOW_TEMPLATES`）。
+  const template = templateOfSkill(request.mode)
+  const config = skillDefaultsOf(template)
   const ratio = ratioOption(request)
   const seed = resolveSeed(request.seed)
 
-  if (request.mode === 'archive') {
+  if (template === 'archive') {
     const labels: WorkspaceImageLabel[] = [
       { kind: 'stage', stage: 'main' },
       { kind: 'stage', stage: 'turnaround' },
@@ -554,7 +647,7 @@ function resolveMeta(request: GenerationRequest): WorkflowMeta {
 
 function buildGraph(request: GenerationRequest, meta: WorkflowMeta, referenceNames: string[] = []) {
   if (request.mode === 't2i') {
-    const workflow = cloneWorkflow('t2i')
+    const workflow = cloneWorkflow(IMAGE_TOOL_IDS.t2i, null)
     setInput(workflow, '459:474', 'switch', false)
     setInput(workflow, '459:474', 'on_false', request.prompt)
     setInput(workflow, '13', 'aspect_ratio', ratioOption(request).aspect)
@@ -562,13 +655,13 @@ function buildGraph(request: GenerationRequest, meta: WorkflowMeta, referenceNam
     setInput(workflow, '459:458', 'seed', meta.seed)
     setInput(workflow, '459:458', 'steps', meta.steps)
     setInput(workflow, '459:458', 'cfg', Number(meta.cfg))
-    applySingleStageConfig(workflow, 't2i', request.skillConfig)
+    applySingleStageConfig(workflow, IMAGE_TOOL_IDS.t2i, request.skillConfig)
     appendNegative(workflow, '459:452', request.negative)
     return workflow
   }
 
   if (request.mode === 'edit') {
-    const workflow = cloneWorkflow('edit')
+    const workflow = cloneWorkflow(IMAGE_TOOL_IDS.edit, null)
     applyEditReferenceImages(workflow, referenceNames)
     setInput(workflow, '459:484', 'switch', false)
     setInput(workflow, '459:484', 'on_false', request.prompt)
@@ -580,13 +673,13 @@ function buildGraph(request: GenerationRequest, meta: WorkflowMeta, referenceNam
     setInput(workflow, '459:458', 'seed', meta.seed)
     setInput(workflow, '459:458', 'steps', meta.steps)
     setInput(workflow, '459:458', 'cfg', Number(meta.cfg))
-    applySingleStageConfig(workflow, 'edit', request.skillConfig)
+    applySingleStageConfig(workflow, IMAGE_TOOL_IDS.edit, request.skillConfig)
     appendNegative(workflow, '459:474', request.negative)
     return workflow
   }
 
   // 第一段主视觉固定用输入框提示词；第二、三段默认用内置模板，可被 stagePrompts 覆盖。
-  const workflow = cloneWorkflow('archive')
+  const workflow = cloneWorkflow(IMAGE_TOOL_IDS.archive, null)
   const seeds = archiveStageSeeds(meta.seed)
   setInput(workflow, '566:562', 'switch', false)
   setInput(workflow, '566:562', 'on_false', request.prompt)

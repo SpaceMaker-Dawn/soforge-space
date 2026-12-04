@@ -1,12 +1,17 @@
 import { describe, expect, test } from 'vitest'
 import {
+  IMAGE_TOOL_IDS,
   archiveSamplingDefaults,
   prepareWorkflow,
+  resolveWorkflowTemplate,
   skillSamplingDefaults,
+  skillToolId,
+  TOOL_WORKFLOW_TEMPLATES,
 } from '@/workspace/data/workflows'
 import type {
   ArchiveStageSamplingMap,
   GenerationRequest,
+  ImageToolId,
   RatioOption,
   SkillGenerationConfig,
 } from '@/workspace/types'
@@ -163,8 +168,8 @@ function singleStageRequest(
 }
 
 describe('单段内置技能的分段配置（与角色档案同一套字段）', () => {
-  test('默认值读模板：文生图与参考图编辑各有自己的采样器与空 Latent', () => {
-    expect(skillSamplingDefaults('t2i')).toMatchObject({
+  test('默认值读模板：单段默认值改由**能力工具**取键（1090 I-05 第五环），文生图与参考图编辑各有自己的采样器与空 Latent', () => {
+    expect(skillSamplingDefaults(IMAGE_TOOL_IDS.t2i)).toMatchObject({
       steps: 50,
       cfg: 5,
       denoise: 1,
@@ -173,7 +178,7 @@ describe('单段内置技能的分段配置（与角色档案同一套字段）'
       width: 840,
       height: 1256,
     })
-    expect(skillSamplingDefaults('edit')).toMatchObject({
+    expect(skillSamplingDefaults(IMAGE_TOOL_IDS.edit)).toMatchObject({
       steps: 40,
       cfg: 4,
       sampler: 'euler',
@@ -267,4 +272,48 @@ describe('单段内置技能的分段配置（与角色档案同一套字段）'
     expect(graph['459:485']!.inputs).not.toHaveProperty('images.image3')
   })
 
+})
+
+/**
+ * 1090 I-05（第五环）门禁用例：工具 → 静态工作流模板的绑定表与取键。
+ *
+ * 覆盖 AC-07（三根轴不同名）、AC-08（取键收口在 `resolveWorkflowTemplate`）、AC-21（表定义处唯一、
+ * 四条键齐备、`image.custom` 显式 null）。「表真的在选图」由同目录 `workflow-template-binding.test.ts`
+ * 从编译结果侧证明；反证方式是把 `TOOL_WORKFLOW_TEMPLATES.image.t2i` 指错模板。
+ */
+describe('1090 I-05 第五环：工具 → 静态工作流模板', () => {
+  test('三条轴不同名：技能 id ≠ 工具 id ≠ 模板 id，链路靠表而非字面量巧合（AC-07）', () => {
+    const picked: string[] = []
+    for (const skillId of ['t2i', 'edit', 'archive'] as const) {
+      const toolId = skillToolId(skillId)
+      expect(toolId, `技能 ${skillId} 未绑定能力工具`).toBe(`image.${skillId}`)
+      const template = resolveWorkflowTemplate(toolId as ImageToolId, null)
+      expect(template, `工具 ${toolId} 取不到静态模板`).not.toBeNull()
+      // 工具轴与另两根轴不同名（P-2 的根因）：靠 `image.` 前缀这一步就再也对不上键
+      expect(toolId).not.toBe(skillId)
+      expect(template).not.toBe(toolId)
+      // 模板轴与技能轴字面量恰好相同——本批不靠这层巧合，只把它当声明结果校验一遍
+      expect(template).toBe(skillId)
+      picked.push(template as string)
+    }
+    // 一工具一模板：三个内置工具不会撞到同一张图
+    expect([...new Set(picked)].sort()).toEqual(['archive', 'edit', 't2i'])
+  })
+
+  test('绑定表四条键齐备，image.custom 显式为 null（AC-21、AC-08）', () => {
+    expect(Object.keys(TOOL_WORKFLOW_TEMPLATES).sort()).toEqual([...Object.values(IMAGE_TOOL_IDS)].sort())
+    expect(TOOL_WORKFLOW_TEMPLATES[IMAGE_TOOL_IDS.t2i]).toBe('t2i')
+    expect(TOOL_WORKFLOW_TEMPLATES[IMAGE_TOOL_IDS.edit]).toBe('edit')
+    expect(TOOL_WORKFLOW_TEMPLATES[IMAGE_TOOL_IDS.archive]).toBe('archive')
+    // 「无静态模板」是写出来的 null，不是漏键：自定义技能的图来自它自己的 analysis 节点表
+    expect(Object.hasOwn(TOOL_WORKFLOW_TEMPLATES, IMAGE_TOOL_IDS.custom)).toBe(true)
+    expect(TOOL_WORKFLOW_TEMPLATES[IMAGE_TOOL_IDS.custom]).toBeNull()
+    expect(resolveWorkflowTemplate(IMAGE_TOOL_IDS.custom, 'custom-recipe')).toBeNull()
+  })
+
+  test('取键三条 fail closed：未登记工具、缺技能身份、有静态模板却带变体键', () => {
+    expect(() => resolveWorkflowTemplate('image.nope' as ImageToolId, null)).toThrow(/未在 TOOL_WORKFLOW_TEMPLATES 登记/)
+    expect(() => resolveWorkflowTemplate(IMAGE_TOOL_IDS.custom, null)).toThrow(/必须带技能身份/)
+    expect(() => resolveWorkflowTemplate(IMAGE_TOOL_IDS.t2i, 'custom-recipe')).toThrow(/不接受变体键/)
+  })
 })

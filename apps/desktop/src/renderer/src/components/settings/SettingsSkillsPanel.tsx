@@ -29,6 +29,7 @@ import {
 } from '@/services/skills'
 import { showToast } from '@/services/toast'
 import {
+  IMAGE_TOOL_IDS,
   archiveSamplingDefaults,
   archiveStageDefaults,
   skillSamplingDefaults,
@@ -71,11 +72,11 @@ function savedArchiveDraft(
   }
 }
 
-/** 文生图 / 参考图编辑只有一个阶段，默认值同样读模板 */
+/** 单段技能（文生图 / 参考图编辑）只有一个阶段，默认值同样经「技能 → 工具」读它绑定的模板 */
 type SingleStageId = 't2i' | 'edit'
 
 function singleStageDefaults(id: SkillId): SkillSamplingDefaults {
-  return skillSamplingDefaults(id === 'edit' ? 'edit' : 't2i')
+  return skillSamplingDefaults(id === 'edit' ? IMAGE_TOOL_IDS.edit : IMAGE_TOOL_IDS.t2i)
 }
 
 function isSingleStageBuiltin(entry: SkillEntry | null): entry is SkillEntry & { id: SingleStageId } {

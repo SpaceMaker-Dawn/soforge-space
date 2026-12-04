@@ -1,4 +1,4 @@
-import { IMAGE_TOOL_IDS } from './tool-ids.ts'
+import { IMAGE_TOOL_IDS, type ImageToolId } from './tool-ids.ts'
 
 /**
  * 内置技能声明（2026-12-03 由协议包迁入 domain，1087 I-06）。
@@ -11,7 +11,8 @@ export interface BuiltinSkillSpec {
   skillId: 't2i' | 'edit' | 'archive'
   name: string
   description: string
-  toolId: string
+  /** 绑定的能力工具（1090 I-05：值域收成 `ImageToolId`，第五环的「工具→模板」表据此建键）。 */
+  toolId: ImageToolId
   acceptsReference: boolean
   /** 单次调用最多产出张数；archive 固定 3 */
   maxCount: number
@@ -58,8 +59,10 @@ export function builtinSkillSpecOf(skillId: string): BuiltinSkillSpec | undefine
  *
  * 内置技能查声明表；`custom-*` 统一落到自定义工作流工具；未知技能返回 undefined
  * ——调用方在白名单存在时按失败处理（fail closed）。
+ * 1090 I-05：返回类型由 `string` 收紧为 `ImageToolId`——第五环的 `TOOL_WORKFLOW_TEMPLATES`
+ * 以工具 id 为键，调用方不再需要自己把字符串当工具身份校验一遍。
  */
-export function skillToolId(skillId: string): string | undefined {
+export function skillToolId(skillId: string): ImageToolId | undefined {
   const spec = builtinSkillSpecOf(skillId)
   if (spec) return spec.toolId
   return skillId.startsWith('custom-') ? IMAGE_TOOL_IDS.custom : undefined
