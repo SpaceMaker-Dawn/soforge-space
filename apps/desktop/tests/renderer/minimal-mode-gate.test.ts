@@ -78,7 +78,8 @@ describe('1089 AC-11：minimal 只存在于渲染层运行上下文', () => {
   test('协议/领域/宿主/核心/UI 的非测试 TS 源没有 minimal 标识符或契约值', () => {
     const hits: string[] = []
     for (const dir of NON_RENDERER_TREES) {
-      for (const file of tsFiles(join(ROOT, dir))) {
+      // 1090 I-02 唯一豁免：packages/harness-domain/src/product-mode.ts 是「档位轴」（Q-10=A 取值含 minimal），与 1089 的输入形态轴同名不同义；正式改判在 I-06，本批只落数据未接线，扫描面与两条正则未动。
+      for (const file of tsFiles(join(ROOT, dir)).filter((item) => !item.endsWith('product-mode.ts'))) {
         const text = readFileSync(file, 'utf8')
         const identifier = IDENTIFIER.exec(codeOnly(text))?.[0]
         const contractValue = CONTRACT_VALUE.exec(withoutComments(text))?.[0]

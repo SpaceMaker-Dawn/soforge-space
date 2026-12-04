@@ -1,0 +1,193 @@
+import { readFileSync, readdirSync } from 'node:fs'
+import { dirname, join, resolve, sep } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { describe, expect, test } from 'vitest'
+import {
+  MODE_AGENT_IDS,
+  PRODUCT_MODES,
+  resolveLlmSlot,
+  type ProductModeId,
+} from '@soforge/harness-domain'
+
+/**
+ * 1090 I-02 门禁用例：档位表（PRODUCT_MODES / MODE_AGENT_IDS）与纯解析 resolveLlmSlot。
+ *
+ * 覆盖 AC-03（三档集合非空、恰好等于档位声明的集合）、AC-09（解析矩阵 + 越界 fail closed）、
+ * AC-24（档位→模型槽位只存引用）、AC-31（表定义处唯一 + 表键是档位专有类型）。
+ * 本批「只加数据与纯函数，不接 UI、不接执行」，所以 AC-03 的界面走查半段不在这里（属 I-08）。
+ */
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..')
+const MODULE = 'packages/harness-domain/src/product-mode.ts'
+const LOCALES = ['zh-CN', 'zh-TW', 'en-US', 'ja-JP', 'ko-KR', 'de-DE'] as const
+const TIERS: readonly ProductModeId[] = ['analyze', 'create', 'minimal']
+/** 宿主内置预设表的 8 条智能体 id（host/src/main/harness-agent-host.ts:226-237，Q-11=A） */
+const HOST_AGENT_IDS = [
+  'agent-character',
+  'agent-scene',
+  'agent-monster',
+  'agent-weapon',
+  'agent-vehicle',
+  'agent-ecommerce',
+  'agent-food',
+  'agent-furniture',
+] as const
+
+function source(relativePath: string): string {
+  return readFileSync(join(ROOT, relativePath), 'utf8')
+}
+
+/** 剥掉块注释与行注释：判「代码里到底写了什么」时用，别把文档口径当成命中 */
+function codeOnly(text: string): string {
+  return text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '')
+}
+
+const SKIP_DIRS = new Set(['node_modules', 'dist', 'out', 'coverage', '.vite', 'test', 'tests'])
+
+function tsFiles(dir: string, out: string[] = []): string[] {
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    if (SKIP_DIRS.has(entry.name)) continue
+    const full = join(dir, entry.name)
+    if (entry.isDirectory()) tsFiles(full, out)
+    else if (/\.(ts|tsx)$/.test(entry.name)) out.push(full)
+  }
+  return out
+}
+
+function rel(file: string): string {
+  return file.slice(ROOT.length + 1).split(sep).join('/')
+}
+
+describe('1090 I-02 档位轴：三条档位与键类型声明', () => {
+  test('PRODUCT_MODES 恰好三条，顺序为 analyze/create/minimal（Q-10=A）', () => {
+    expect(PRODUCT_MODES.map((item) => item.id)).toEqual(['analyze', 'create', 'minimal'])
+    expect(PRODUCT_MODES.map((item) => item.id)).toEqual(TIERS)
+    for (const mode of PRODUCT_MODES) {
+      expect(mode.index).toMatch(/^0[123]$/)
+      expect(mode.labelKey).toBe(`agents.form.${mode.id}`)
+    }
+  })
+
+  test('档位轴不与输入形态轴混用：extract 不是档位，表键不用 string/AgentRunInputMode（B-19）', () => {
+    expect(PRODUCT_MODES.some((item) => item.id === ('extract' as ProductModeId))).toBe(false)
+    const code = codeOnly(source(MODULE))
+    expect(code).toContain('export const MODE_AGENT_IDS: Record<ProductModeId, readonly string[]>')
+    expect(code).not.toMatch(/MODE_AGENT_IDS:\s*Record<\s*(string|AgentRunInputMode)\s*,/)
+    expect(code).not.toMatch(/Record<\s*AgentRunInputMode\s*,/)
+    // 键轴声明：I-03 的 stepsByMode 必须以档位轴为键（数据面在 I-03、执行面在 I-06/I-14）
+    expect(source(MODULE)).toContain('stepsByMode: Record<ProductModeId, readonly AgentPlanStep[]>')
+  })
+
+  test('labelKey 六语齐备，界面取词不悬空', () => {
+    for (const locale of LOCALES) {
+      const desktop = JSON.parse(source(`apps/desktop/src/renderer/src/locales/${locale}/desktop.json`))
+      for (const mode of PRODUCT_MODES) {
+        const leaf = mode.labelKey.split('.').pop()!
+        expect(typeof desktop.agents?.form?.[leaf], `${locale} 缺 ${mode.labelKey}`).toBe('string')
+      }
+    }
+  })
+
+  test('icon 沿用输入框芯片既有 sprite，不新增图标资源', () => {
+    const composer = source('apps/desktop/src/renderer/src/workspace/composerMode.ts')
+    for (const mode of PRODUCT_MODES) {
+      expect(mode.icon).toMatch(/^i-[a-z0-9-]+$/)
+      expect(composer, `图标 ${mode.icon} 不在既有芯片表里`).toContain(mode.icon)
+    }
+    expect(new Set(PRODUCT_MODES.map((item) => item.icon)).size).toBe(PRODUCT_MODES.length)
+  })
+})
+
+describe('1090 I-02 AC-03/AC-31：MODE_AGENT_IDS 唯一且三档非空', () => {
+  test('表定义处 = 1（packages 内只有 product-mode.ts 导出该表）', () => {
+    const definitions: string[] = []
+    for (const file of tsFiles(join(ROOT, 'packages'))) {
+      if (/export const MODE_AGENT_IDS\b/.test(codeOnly(readFileSync(file, 'utf8')))) definitions.push(rel(file))
+    }
+    expect(definitions).toEqual([MODULE])
+  })
+
+  test('三档取值都非空（N-04 修正 Q-01=A 的「极简 = 空集」）', () => {
+    for (const tier of TIERS) {
+      expect(MODE_AGENT_IDS[tier].length, `${tier} 档智能体集为空`).toBeGreaterThan(0)
+    }
+  })
+
+  test('三档集合恰好等于宿主预设表的 8 条，且电商智能体三档都可见（Q-14=A）', () => {
+    for (const tier of TIERS) {
+      expect([...MODE_AGENT_IDS[tier]].sort()).toEqual([...HOST_AGENT_IDS].sort())
+      expect(MODE_AGENT_IDS[tier]).toContain('agent-ecommerce')
+    }
+    // ProductMode.agentIds 取同一份引用：档位表里不存在第二份智能体清单
+    for (const mode of PRODUCT_MODES) expect(mode.agentIds).toBe(MODE_AGENT_IDS[mode.id])
+  })
+})
+
+describe('1090 I-02 AC-09/AC-24：resolveLlmSlot 纯函数矩阵', () => {
+  test('resolveLlmSlot 三档 × 无 presetId：取该档默认槽位', () => {
+    for (const tier of TIERS) {
+      expect(resolveLlmSlot(tier), `${tier} 档缺省解析失败`).toBe('user.active')
+      expect(resolveLlmSlot(tier, null)).toBe('user.active')
+      expect(resolveLlmSlot(tier, '   ')).toBe('user.active')
+    }
+  })
+
+  test('resolveLlmSlot 三档 × 允许集内 presetId：仍由档位定值，不因智能体换模型', () => {
+    for (const tier of TIERS) {
+      for (const presetId of MODE_AGENT_IDS[tier]) {
+        expect(resolveLlmSlot(tier, presetId), `${tier}/${presetId} 解析失败`).toBe('user.active')
+      }
+    }
+  })
+
+  test('resolveLlmSlot 越界一律 fail closed：未知档位与不在档的智能体返回 null', () => {
+    // 真实风险形状：把输入形态轴的 'extract' 当档位传进来（B-19）
+    expect(resolveLlmSlot('extract' as ProductModeId, 'agent-character')).toBeNull()
+    expect(resolveLlmSlot('' as ProductModeId)).toBeNull()
+    expect(resolveLlmSlot('ANALYZE' as ProductModeId)).toBeNull()
+    // 智能体不在该档可用集：不放行，也不静默改用别的槽位
+    expect(resolveLlmSlot('minimal', 'agent-not-exist')).toBeNull()
+    expect(resolveLlmSlot('analyze', '  agent-not-exist  ')).toBeNull()
+  })
+
+  test('档位→模型只存引用：default ∈ allow，且不含密钥/端点形状；none 不是槽位（D-06）', () => {
+    for (const mode of PRODUCT_MODES) {
+      expect(mode.llm.allow.length).toBeGreaterThan(0)
+      expect(mode.llm.allow, `${mode.id} 档 default 不在 allow 内`).toContain(mode.llm.default)
+      expect(mode.llm.allow).not.toContain('none')
+      for (const slot of [...mode.llm.allow, mode.llm.default]) {
+        expect(slot).toMatch(/^[a-z][a-z0-9]*(?:\.[a-z][a-z0-9]*)?$/)
+        expect(slot.toLowerCase()).not.toMatch(/(\/\/|key|token|secret|passwd|password|url|endpoint|host|port)/)
+      }
+    }
+  })
+
+  test('模块可执行文本不含密钥面字样与端点字面量', () => {
+    const code = codeOnly(source(MODULE))
+    expect(code).not.toMatch(/apiKey|baseUrl|access[_-]?token|sk-[A-Za-z0-9]{6,}|https?:\/\//i)
+  })
+})
+
+describe('1090 I-02 边界：无消费方、未新建包、未碰装配清单', () => {
+  test('除本模块外全仓源码未引用新符号（本批不接 UI、不接执行）', () => {
+    const NAMES = /\b(PRODUCT_MODES|MODE_AGENT_IDS|resolveLlmSlot|ProductModeId|ProductModeLlm|ModelSlot)\b/
+    const hits: string[] = []
+    for (const dir of ['packages', 'core', 'host/src', 'apps', 'ui']) {
+      for (const file of tsFiles(join(ROOT, dir))) {
+        const path = rel(file)
+        if (path === MODULE) continue
+        if (NAMES.test(codeOnly(readFileSync(file, 'utf8')))) hits.push(path)
+      }
+    }
+    expect(hits).toEqual([])
+  })
+
+  test('未预建 harness-mode 包，未把档位写进装配与 bundles 清单', () => {
+    expect(readdirSync(join(ROOT, 'packages'))).not.toContain('harness-mode')
+    expect(codeOnly(source('packages/harness-core/src/assembly.ts'))).not.toMatch(/product-mode|PRODUCT_MODES/)
+    // 编译期插件表仍是基线 30 条（I-02 不加插件）
+    const ids = /export const HARNESS_PLUGIN_IDS[^=]*=\s*\[([\s\S]*?)\]/.exec(source('packages/harness-core/src/assembly.ts'))
+    expect((ids?.[1].match(/'[^']+'/g) ?? []).length).toBe(30)
+    expect(codeOnly(source('host/src/main/harness-bundles.ts'))).not.toMatch(/product-mode|PRODUCT_MODES/)
+  })
+})
