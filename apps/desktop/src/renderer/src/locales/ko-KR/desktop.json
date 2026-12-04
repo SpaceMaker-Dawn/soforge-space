@@ -525,12 +525,12 @@
       "cloudDesc": "입구만 유지합니다. 개방되면 여기에서 전환합니다.",
       "cloudMuted": "미개방",
       "cloudToast": "클라우드 ComfyUI 채널은 아직 개방되지 않았습니다",
-      "mode": "모드",
-      "modeMono": "MODE",
-      "modeAttach": "연결 모드(로컬)",
-      "modeAttachDesc": "직접 실행한 ComfyUI에 연결합니다. Forge는 상태 확인과 API 호출만 하며 시작/중지하지 않습니다.",
-      "modeManaged": "관리 모드(로컬)",
-      "modeManagedDesc": "Forge가 설치된 ComfyUI를 독립 실행 폴더로 시작하고 필요 시 중지합니다.",
+      "engineFormTitle": "모드",
+      "engineFormMono": "MODE",
+      "attach": "연결 모드(로컬)",
+      "attachDesc": "직접 실행한 ComfyUI에 연결합니다. Forge는 상태 확인과 API 호출만 하며 시작/중지하지 않습니다.",
+      "managed": "관리 모드(로컬)",
+      "managedDesc": "Forge가 설치된 ComfyUI를 독립 실행 폴더로 시작하고 필요 시 중지합니다.",
       "managedTitle": "관리 구성",
       "managedMono": "MANAGED ENGINE",
       "installPath": "ComfyUI 설치 폴더",
@@ -590,7 +590,7 @@
         "stopping": "중지 중",
         "error": "오류"
       },
-      "modeApi": "API 모드(클라우드)"
+      "api": "API 모드(클라우드)"
     },
     "model": {
       "aria": "모델 설정",

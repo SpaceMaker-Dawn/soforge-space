@@ -525,12 +525,12 @@
       "cloudDesc": "入口保留，开放后在这里切换；当前不可选。",
       "cloudMuted": "暂未开放",
       "cloudToast": "云端 ComfyUI 通道暂未开放",
-      "mode": "模式",
-      "modeMono": "MODE",
-      "modeAttach": "附着模式（本地）",
-      "modeAttachDesc": "连接你自己启动的 ComfyUI；SoForge Harness 只探活和调用，不启动也不停止它。",
-      "modeManaged": "托管模式（本地）",
-      "modeManagedDesc": "由 SoForge Harness 启动本机已安装的 ComfyUI，并使用独立运行目录；可随时停止。",
+      "engineFormTitle": "模式",
+      "engineFormMono": "MODE",
+      "attach": "附着模式（本地）",
+      "attachDesc": "连接你自己启动的 ComfyUI；SoForge Harness 只探活和调用，不启动也不停止它。",
+      "managed": "托管模式（本地）",
+      "managedDesc": "由 SoForge Harness 启动本机已安装的 ComfyUI，并使用独立运行目录；可随时停止。",
       "managedTitle": "托管配置",
       "managedMono": "MANAGED ENGINE",
       "installPath": "ComfyUI 安装目录",
@@ -590,7 +590,7 @@
         "stopping": "停止中",
         "error": "错误"
       },
-      "modeApi": "API模式（云端）"
+      "api": "API模式（云端）"
     },
     "model": {
       "aria": "模型设置",

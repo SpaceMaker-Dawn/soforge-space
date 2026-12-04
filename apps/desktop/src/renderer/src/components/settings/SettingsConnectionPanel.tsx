@@ -268,13 +268,13 @@ export function SettingsConnectionPanel({ style }: SettingsConnectionPanelProps)
       </header>
 
       <UiTabs
-        className="settings-engine-mode-tabs"
+        className="settings-engine-form-tabs"
         items={[
-          { key: 'attach', title: t('settings.connection.modeAttach') },
-          { key: 'managed', title: t('settings.connection.modeManaged') },
+          { key: 'attach', title: t('settings.connection.attach') },
+          { key: 'managed', title: t('settings.connection.managed') },
           {
             key: 'api',
-            title: t('settings.connection.modeApi'),
+            title: t('settings.connection.api'),
             disabled: true,
             badge: t('settings.connection.cloudMuted'),
           },
@@ -283,10 +283,10 @@ export function SettingsConnectionPanel({ style }: SettingsConnectionPanelProps)
         stretch
         onValueChange={chooseModeTab}
       >
-        <p className="settings-engine-mode-desc">
+        <p className="settings-engine-form-desc">
           {isManaged
-            ? t('settings.connection.modeManagedDesc')
-            : t('settings.connection.modeAttachDesc')}
+            ? t('settings.connection.managedDesc')
+            : t('settings.connection.attachDesc')}
         </p>
       </UiTabs>
 
