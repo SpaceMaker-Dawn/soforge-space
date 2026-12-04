@@ -13,7 +13,7 @@ import { UiSelect } from '@soforge/react-ui'
 import type { UiSelectOption, UiSelectValue } from '@soforge/react-ui'
 import { pickImageFiles } from '@/services/desktop'
 import {
-  COMPOSER_RUN_MODES,
+  COMPOSER_INPUT_FORMS,
   COMPOSER_RUN_MODE_ICONS,
   MINIMAL_SKILL_IDS,
   agentFormOf,
@@ -23,7 +23,7 @@ import {
   composerModePlaceholder,
   composeMinimalNegative,
   composeMinimalPrompt,
-  type ComposerRunMode,
+  type ComposerInputForm,
   type MinimalSkillId,
 } from '@/workspace/composerMode'
 import {
@@ -106,11 +106,11 @@ interface WorkspaceComposerProps {
   /** 1088：输入框内选中的智能体（空表示本框不归属智能体） */
   activeAgentId: string | null
   /** 1089：输入框三态模式（分析 / 创作 / 极简）——极简态不归属智能体 */
-  agentMode: ComposerRunMode
+  agentMode: ComposerInputForm
   /** 1088：选中/取消智能体（不弹窗，只切换输入框归属） */
   onSelectAgent: (presetId: string | null) => void
   /** 1089：切换三态模式 */
-  onAgentModeChange: (mode: ComposerRunMode) => void
+  onAgentModeChange: (mode: ComposerInputForm) => void
   /** 1089 第三批（B2）：`/` 面板未选智能体即关闭时通知视图清掉待落形态 */
   onAgentPaletteCancel?: () => void
   /** 1089 Q-06/Q-07：极简态是否用 LLM 整理提示词（全局本机偏好，由 WorkspaceView 读写） */
@@ -381,7 +381,7 @@ export const WorkspaceComposer = forwardRef<WorkspaceComposerHandle, WorkspaceCo
     /** 1089 Q-03：模式下拉三行——图标 / 名称 / 一行说明；键盘与 ARIA 契约由 UiSelect 提供 */
     const modeSelectOptions: UiSelectOption[] = useMemo(
       () =>
-        COMPOSER_RUN_MODES.map((item) => ({
+        COMPOSER_INPUT_FORMS.map((item) => ({
           value: item,
           label: (
             <span className="composer-mode-option">
@@ -398,7 +398,7 @@ export const WorkspaceComposer = forwardRef<WorkspaceComposerHandle, WorkspaceCo
 
     /** 1089 Q-04=A：分析/创作且未选智能体时，由 WorkspaceView 唤起 `/` 面板，选择后才落形态 */
     function onModeSelect(next: UiSelectValue) {
-      const target = COMPOSER_RUN_MODES.find((item) => item === next)
+      const target = COMPOSER_INPUT_FORMS.find((item) => item === next)
       if (!target) return
       onAgentModeChange(target)
     }

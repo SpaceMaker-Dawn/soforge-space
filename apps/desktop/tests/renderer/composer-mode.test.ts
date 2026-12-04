@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import {
-  COMPOSER_RUN_MODES,
+  COMPOSER_INPUT_FORMS,
   MINIMAL_SKILL_IDS,
   agentFormOf,
   agentModeAfterPick,
@@ -14,7 +14,7 @@ import {
   defaultComposerMode,
   hydrateAgentMode,
   isMinimalSkillId,
-  normalizeRunMode,
+  normalizeInputForm,
   planComposerMode,
   resolveComposerDispatch,
   type ComposerDispatchPlan,
@@ -67,7 +67,7 @@ function request(overrides: Partial<GenerationRequest> = {}): GenerationRequest 
 
 describe('1089 三态模式模型', () => {
   test('顺序固定为分析 / 创作 / 极简', () => {
-    expect(COMPOSER_RUN_MODES).toEqual(['analyze', 'create', 'minimal'])
+    expect(COMPOSER_INPUT_FORMS).toEqual(['analyze', 'create', 'minimal'])
     expect(MINIMAL_SKILL_IDS).toEqual(['t2i', 'edit'])
   })
 
@@ -77,12 +77,12 @@ describe('1089 三态模式模型', () => {
   })
 
   test('Q-01：extract 读回归一为 analyze，未知值不认领', () => {
-    expect(normalizeRunMode('extract')).toBe('analyze')
-    expect(normalizeRunMode('analyze')).toBe('analyze')
-    expect(normalizeRunMode('create')).toBe('create')
-    expect(normalizeRunMode('minimal')).toBeNull()
-    expect(normalizeRunMode(undefined)).toBeNull()
-    expect(normalizeRunMode('EXTRACT')).toBeNull()
+    expect(normalizeInputForm('extract')).toBe('analyze')
+    expect(normalizeInputForm('analyze')).toBe('analyze')
+    expect(normalizeInputForm('create')).toBe('create')
+    expect(normalizeInputForm('minimal')).toBeNull()
+    expect(normalizeInputForm(undefined)).toBeNull()
+    expect(normalizeInputForm('EXTRACT')).toBeNull()
     // 水合面兜底：历史未知值按分析形态展示，不出现空模式
     expect(hydrateAgentMode('extract')).toBe('analyze')
     expect(hydrateAgentMode('create')).toBe('create')

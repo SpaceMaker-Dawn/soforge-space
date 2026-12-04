@@ -101,7 +101,7 @@ import {
   resolveReplayDispatch,
   type AgentFormMode,
   type ComposerDispatchPlan,
-  type ComposerRunMode,
+  type ComposerInputForm,
 } from '@/workspace/composerMode'
 import { ArchiveUploadModal } from '@/components/workspace/ArchiveUploadModal'
 import { DeleteSessionModal } from '@/components/workspace/DeleteSessionModal'
@@ -329,7 +329,7 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
      * 1089：输入框三态模式（分析 / 创作 / 极简）。默认极简——未选智能体即可直接出图，
      * 不再强制先挑智能体（Q-02=A，收口需求清单 B-19）。
      */
-    const [composerMode, setComposerMode, composerModeRef] = useLive<ComposerRunMode>(
+    const [composerMode, setComposerMode, composerModeRef] = useLive<ComposerInputForm>(
       defaultComposerMode(false),
     )
     /** 1089 Q-04=A：选了分析/创作但还没有智能体时待落的形态，面板选定后生效（只读 ref） */
@@ -413,7 +413,7 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
      * 1089 Q-03/Q-04：模式芯片切换。三态互斥——分析/创作必须有智能体，
      * 无智能体时先唤起既有 `/` 面板，选定后才生效；极简则解除归属。
      */
-    function selectComposerMode(next: ComposerRunMode) {
+    function selectComposerMode(next: ComposerInputForm) {
       const plan = planComposerMode(next, Boolean(activeAgentIdRef.current))
       if (plan.openAgentPalette) {
         setPendingAgentMode(plan.pendingAgentMode)

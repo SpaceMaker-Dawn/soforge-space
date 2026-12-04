@@ -1,6 +1,6 @@
 import { prefsService } from '@/services/prefs'
-import { normalizeRunMode } from '@/workspace/composerMode'
-import type { ComposerRunMode } from '@/workspace/composerMode'
+import { normalizeInputForm } from '@/workspace/composerMode'
+import type { ComposerInputForm } from '@/workspace/composerMode'
 
 /**
  * 1088：输入框当前选中的智能体与输入形态按会话记忆。
@@ -21,7 +21,7 @@ const ORGANIZE_KEY = 'promptOrganize'
 
 export interface AgentContextChoice {
   presetId: string
-  mode: ComposerRunMode
+  mode: ComposerInputForm
 }
 
 function keyOf(sessionId: string): string {
@@ -37,14 +37,14 @@ export function readAgentContext(sessionId: string | null | undefined): AgentCon
   // 1089：白名单只增不删——extract 归一为 analyze
   // 第三批（B6）：mode 非法只丢 mode（按分析形态降级，与水合面 hydrateAgentMode 同口径），
   // 不能把用户记的 presetId 一并丢掉——那会让「记得的智能体」因一个坏字段凭空消失。
-  const mode = normalizeRunMode(entry.mode) ?? 'analyze'
+  const mode = normalizeInputForm(entry.mode) ?? 'analyze'
   return { presetId: entry.presetId, mode }
 }
 
 export function writeAgentContext(sessionId: string, choice: AgentContextChoice): void {
   // 极简态没有智能体：清掉记忆即可回到默认，不写「无智能体」的行
   if (!sessionId || !choice.presetId) return
-  const mode = normalizeRunMode(choice.mode)
+  const mode = normalizeInputForm(choice.mode)
   if (!mode) return
   const current = readAgentContext(sessionId)
   if (current && current.presetId === choice.presetId && current.mode === mode) return

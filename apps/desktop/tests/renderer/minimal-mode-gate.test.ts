@@ -193,7 +193,7 @@ describe('1089 Q-03：模式选择器是一枚芯片', () => {
   })
 
   test('下拉三行含图标、名称与一行说明', () => {
-    expect(composer).toContain('COMPOSER_RUN_MODES.map')
+    expect(composer).toContain('COMPOSER_INPUT_FORMS.map')
     expect(composer).toContain('COMPOSER_RUN_MODE_ICONS[item]')
     expect(composer).toContain('description: t(composerModeHintKey(item))')
   })

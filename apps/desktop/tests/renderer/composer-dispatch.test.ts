@@ -5,7 +5,7 @@ import { describe, expect, test } from 'vitest'
 import { BUILTIN_SKILL_SPECS, IMAGE_TOOL_IDS, skillToolId } from '@soforge/harness-domain'
 import type { GenerationRequest } from '@desktop/shared/workspace'
 import {
-  COMPOSER_RUN_MODES,
+  COMPOSER_INPUT_FORMS,
   MINIMAL_SKILL_IDS,
   confirmComposerDispatch,
   isDispatchReleasable,
@@ -65,7 +65,7 @@ const AGENT_SKILLS = ['t2i', 'edit', 'archive', 'custom-xxx', 'nope-skill', '', 
 describe('1089 O-B：未确认一律不得放行 harness:invoke', () => {
   test('三态 × 有无智能体 × 全部技能位，confirmed 缺省/false 时 mayInvoke 恒为 false', () => {
     const seen = new Set<string>()
-    for (const mode of COMPOSER_RUN_MODES) {
+    for (const mode of COMPOSER_INPUT_FORMS) {
       for (const agentId of [null, 'agent-ecommerce']) {
         for (const skillId of AGENT_SKILLS) {
           for (const confirmed of [undefined, false]) {
@@ -78,7 +78,7 @@ describe('1089 O-B：未确认一律不得放行 harness:invoke', () => {
       }
     }
     // 组合数由用例自己复算（3 形态 × 2 归属 × 8 技能位 × 2 未确认写法 = 96），防"矩阵缩水式"通过
-    expect(seen.size).toBe(COMPOSER_RUN_MODES.length * 2 * AGENT_SKILLS.length * 2)
+    expect(seen.size).toBe(COMPOSER_INPUT_FORMS.length * 2 * AGENT_SKILLS.length * 2)
     expect(seen.size).toBe(96)
   })
 
