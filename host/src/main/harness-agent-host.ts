@@ -1,5 +1,6 @@
 import { BrowserWindow } from 'electron'
 import type { HarnessContext, HarnessPluginTable } from '@soforge/harness-core'
+import type { ModelSlot } from '@soforge/harness-domain'
 import { AgentExecutor, AgentRegistry, type AgentGateway, type AgentPreset } from '@soforge/harness-agent'
 import { AGENT_PRESET_MANIFEST } from '@soforge/harness-agent/presets'
 import { AgentError } from '@soforge/harness-agent'
@@ -14,6 +15,8 @@ import type { WorkspaceDb } from './workspace-db'
  *
  * 隔离红线：执行器只经 AgentGateway 访问宿主能力，ctx 的 llm/comfy/store/secrets
  * 不进入执行面；技能步骤沿用 HarnessRuntime 既有确认与审计链。
+ * 1090 I-06：执行面交回来的只是档位解析出的**模型槽位引用名**（D-06 的 `user.active` 之类），
+ * 具体模型名仍由宿主在这里取数后传给 `llm.complete` 的覆盖位——槽位不承载端点与密钥。
  */
 
 export interface AgentHostDeps {
@@ -66,6 +69,24 @@ export function normalizeAgentSkillArguments(
   }
 }
 
+/**
+ * 1090 I-06：档位模型槽位（引用名）→ `llm.complete` 的 model 覆盖位。
+ *
+ * 槽位来自执行器的 `resolveLlmSlot(档位, 预设)`（`packages/harness-domain/src/product-mode.ts:154`），
+ * 档位表里只写引用名、永不内联端点与密钥（D-06）。宿主 `ctx.llm` 本身就是「激活连接优先、
+ * config 兜底」的委托路由（`model-connection-service.ts:151-165`），`user.active` 即该链的第一优先级，
+ * 因此这里把生效模型名**显式**传下去——同值覆盖，不改既有行为，但「档位 → 模型」这条链在运行期成立。
+ * 其它槽位名（`config.fallback` 与未登记名）本批没有按槽位取数的能力面，**不静默换个模型继续跑**：
+ * 就地失败（方案评估 §5.5）。不传槽位（非智能体调用面）时保持原样，走 llm 既有生效链。
+ */
+function resolveSlotModel(llm: LlmService, slot?: ModelSlot): string {
+  if (!slot) return ''
+  if (slot !== 'user.active') {
+    throw new AgentError('service_unavailable', `智能体暂不支持该模型槽位：${slot}`)
+  }
+  return llm.model ?? ''
+}
+
 function createAgentGateway(
   runtime: HarnessRuntime,
   llm: LlmService,
@@ -79,9 +100,10 @@ function createAgentGateway(
   return {
     currentUser: () => auth.currentUserId() ?? '',
 
-    async completeText(messages, signal) {
+    async completeText(messages, signal, options) {
       try {
-        const result = await llm.complete({ messages, signal })
+        const model = resolveSlotModel(llm, options?.slot)
+        const result = await llm.complete({ messages, signal, ...(model ? { model } : {}) })
         return result.text
       } catch (error) {
         const llmError = error as LlmError

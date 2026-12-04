@@ -16,7 +16,7 @@ function makePreset(overrides: Partial<AgentPreset> = {}): AgentPreset {
       capabilities: ['skills.invoke'],
       available: true,
       // 1089：只增别名——extract 仍是历史书写面，analyze 是新常态
-      inputModes: ['extract', 'create', 'analyze'],
+      inputModes: ['extract', 'create', 'analyze', 'minimal'],
     },
     steps: [
       { kind: 'llm', key: 'extract', title: '提取', expect: 'json', instruction: '从 {{input.chapterText}} 提取', when: 'input.chapterText' },
@@ -395,14 +395,14 @@ test('技能作用域强制：步骤技能不在 preset.skillScope 时失败且�
   const base = makePreset()
   const registry = new AgentRegistry()
   registry.registerSource({
-    list: () => [{
+    list: () => [tiered({
       ...base,
       descriptor: { ...base.descriptor, skillScope: ['t2i'] },
       steps: [
         { kind: 'llm', key: 'create', title: '创作', expect: 'json', instruction: 'x' },
         { kind: 'skill', key: 'generate', title: '生成', skillId: 'edit', promptFallback: 'p' },
       ],
-    }],
+    })],
   })
   const { gateway, calls } = makeGateway()
   const executor = new AgentExecutor({ gateway, registry, policy: allowPolicy })
@@ -420,13 +420,14 @@ test('技能作用域强制：步骤技能不在 preset.skillScope 时失败且�
 test('buildOutputs：结构化结果优先取创作步骤的 parsed.info（1078 约定）', async () => {
   const registry = new AgentRegistry()
   registry.registerSource({
-    list: () => [{
+    // 1090 I-06：执行面改读 `stepsByMode`，覆盖 steps 的夹具必须用 tiered() 重铺三档
+    list: () => [tiered({
       ...makePreset(),
       steps: [
         { kind: 'llm', key: 'create', title: '创作', expect: 'json', instruction: 'x' },
         { kind: 'persist', key: 'archive', title: '归档' },
       ],
-    }],
+    })],
   })
   const { gateway } = makeGateway({
     llm: () => '{"info":{"name":"月港","type":"海岸城市"},"skillId":"t2i","mainPrompt":"x"}',
@@ -442,14 +443,15 @@ test('buildOutputs：结构化结果优先取创作步骤的 parsed.info（1078 
 test('buildOutputs：extract 模式也优先 create.info（不被先出现的 extract 平铺 JSON 截断）', async () => {
   const registry = new AgentRegistry()
   registry.registerSource({
-    list: () => [{
+    // 1090 I-06：同上，覆盖 steps 的夹具要重铺三档
+    list: () => [tiered({
       ...makePreset(),
       steps: [
         { kind: 'llm', key: 'extract', title: '提取', expect: 'json', instruction: 'x', when: 'input.chapterText' },
         { kind: 'llm', key: 'create', title: '创作', expect: 'json', instruction: 'x' },
         { kind: 'persist', key: 'archive', title: '归档' },
       ],
-    }],
+    })],
   })
   const { gateway } = makeGateway({
     llm: (call) => call === 1

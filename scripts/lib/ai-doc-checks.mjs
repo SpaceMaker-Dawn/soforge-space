@@ -154,7 +154,7 @@ const RESPONSIBILITIES = ['main-visual', 'detail', 'scene', 'variant', 'proof']
  * 1089 只增：`analyze`（界面「分析模式」）加入受控枚举，`extract` 保留为历史别名——
  * 8 份 `AGENT.md` 的 frontmatter 与 `descriptor.inputModes` 仍逐值相等，未知值照旧失败。
  */
-const INPUT_MODES = ['extract', 'create', 'analyze']
+const INPUT_MODES = ['extract', 'create', 'analyze', 'minimal'] // 1090 I-06（Q-12=A）：形态轴只增 minimal
 
 /**
  * 校验单个智能体包的 `AGENT.md`。

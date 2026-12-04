@@ -67,3 +67,16 @@ export function skillToolId(skillId: string): ImageToolId | undefined {
   if (spec) return spec.toolId
   return skillId.startsWith('custom-') ? IMAGE_TOOL_IDS.custom : undefined
 }
+
+/**
+ * 能力工具 → 内置技能（1090 I-06：`skillToolId` 同一张声明表的反向读法）。
+ *
+ * 极简档把出图工具写成运行入参（`AgentRunInput.toolId`，N-08），执行前要还原成技能身份
+ * 才能进既有技能运行链。**不是第二份 `if` 链**：只读 `BUILTIN_SKILL_SPECS` 的 `toolId`。
+ * 返回 undefined 的两种情况都由调用方 fail closed：`image.custom` 没有唯一技能
+ * （`custom-*` 是一族），未登记的工具 id 更不是技能。`image.archive` 能反查到 `archive`，
+ * 但它 `agentCallable: false`——智能体侧的可调用性检查会拒掉，不在此处另立口径。
+ */
+export function skillIdOfTool(toolId: string): BuiltinSkillSpec['skillId'] | undefined {
+  return BUILTIN_SKILL_SPECS.find((spec) => spec.toolId === toolId)?.skillId
+}

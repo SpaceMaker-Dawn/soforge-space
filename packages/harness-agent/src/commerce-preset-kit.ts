@@ -245,7 +245,7 @@ export function createCommercePreset(spec: CommercePresetSpec): AgentPreset {
       available: true,
       description: spec.description,
       toolWhitelist: [...COMMERCE_TOOL_WHITELIST],
-      inputModes: ['extract', 'create', 'analyze'],
+      inputModes: ['extract', 'create', 'analyze', 'minimal'], // 1090 I-06（Q-12=A + N-08）：极简档同样经智能体，形态白名单只增 'minimal'
       inputHints: spec.inputHints,
       plan: planSummaries(steps),
     },

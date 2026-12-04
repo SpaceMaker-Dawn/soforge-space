@@ -9,6 +9,7 @@ inputModes:
   - extract
   - create
   - analyze
+  - minimal
 skills:
   - t2i
   - edit

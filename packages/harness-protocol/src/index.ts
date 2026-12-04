@@ -273,13 +273,13 @@ export interface AgentInputHints {
 }
 
 /**
- * 1070：智能体运行输入形态（资料分析 / 从零创作）。
- *
- * 1089 只增：书写面统一用 `'analyze'`（界面称「分析模式」）；`'extract'` 降级为
- * `@deprecated` 历史别名——枚举不改义、不删除，仍接受历史调用方与历史快照，
- * 归一化收口在宿主 `agents:run` 边界与渲染层水合点两处（不迁移、不改写已存数据）。
+ * 1070：智能体运行输入形态（资料分析 / 从零创作）。1089 只增：书写面统一用 `'analyze'`（界面称「分析模式」）。
+ * `@deprecated` `'extract'` 降级为历史别名——枚举不改义、不删除，仍接受历史调用方与历史快照；归一化收口在宿主
+ * `agents:run` 边界与渲染层水合点两处（不迁移、不改写已存数据）。1090 I-06 只增（Q-12=A + N-04）：`'minimal'`
+ * ——极简档的提交同样进 `agents:run`，该形态值因此进协议；它仍是**输入形态轴**取值，与档位轴 `ProductModeId`
+ * （`packages/harness-domain/src/product-mode.ts:24`）同名不同义（B-19），换算只发生在 `harness-agent` 的 `resolveRunTier`。
  */
-export type AgentRunInputMode = 'analyze' | 'create' | 'extract'
+export type AgentRunInputMode = 'analyze' | 'create' | 'extract' | 'minimal'
 
 export interface AgentRunInput {
   mode: AgentRunInputMode
@@ -287,6 +287,14 @@ export interface AgentRunInput {
   chapterText?: string
   /** create 模式的自由创作指令 */
   instruction?: string
+  /**
+   * 1090 I-06 只增（N-08）：极简档唯一生成步的出图工具身份（`image.t2i` / `image.edit`）。**`mode === 'minimal'`
+   * 时必填**、其它档位忽略；取值域 = 该预设的 `descriptor.toolWhitelist`，越界由既有强制点拒绝（执行器
+   * `validateInput` 管必填、技能步骤的工具白名单执行点管越界），不新增第二条校验入口。极简短计划把它写成
+   * `{{input.toolId}}` 占位（`MINIMAL_TOOL_REF`），故本字段属**桌面 IPC 面**：`agents:run` 不进 MCP 工具快照
+   * （快照源是 `packages/harness-runtime/src/mcp.ts` 的 `toolDefinitions()`），Q-05 四工具面零 diff 不受影响。
+   */
+  toolId?: string
   /** 管理页按触发词解析后的正向预设提示词；执行器会原样追加到技能正向提示词。 */
   promptPresetText?: string
   /** 管理页按触发词解析后的负向预设提示词；执行器会追加到技能负向提示词。 */

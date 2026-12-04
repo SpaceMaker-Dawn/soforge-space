@@ -1,5 +1,11 @@
 import { randomUUID } from 'node:crypto'
-import { builtinSkillSpecOf } from '@soforge/harness-domain'
+import {
+  builtinSkillSpecOf,
+  resolveLlmSlot,
+  skillIdOfTool,
+  type ModelSlot,
+  type ProductModeId,
+} from '@soforge/harness-domain'
 import type {
   AgentRunInput,
   AgentRunSnapshot,
@@ -8,6 +14,11 @@ import type {
 import { AgentRegistry } from './registry.ts'
 import {
   AgentError,
+  isMinimalForm,
+  isRuntimeRef,
+  planOf,
+  resolveRunTier,
+  runtimeRefPath,
   type AgentGateway,
   type AgentPlanStep,
   type AgentPolicy,
@@ -66,6 +77,10 @@ export class AgentExecutor {
     if (!userId) throw new AgentError('forbidden', '未登录，无法运行智能体')
     validateInput(preset, params.input)
     this.#policy.assertCanRun(userId, preset)
+    // 1090 I-06：本次运行的档位、计划与模型槽位在这里定稿（I-03 的常量档退场）。
+    // 定稿随记录走：#execute 只读 record.plan，续跑与出队复用同一套序列，
+    // 不会退回描述符的长任务档步骤表。
+    const { tier, plan, slot } = resolveRunPlan(preset, params.input)
     // 2026-12-02：同账号改为排队执行——有在途时就排队，队列满才拒绝
     const waiting = this.#queuedCount(userId)
     if (waiting >= AGENT_QUEUE_LIMIT) {
@@ -77,7 +92,7 @@ export class AgentExecutor {
         agentRunId: randomUUID(),
         presetId: preset.descriptor.presetId,
         status: 'queued',
-        steps: preset.steps.map((step: AgentPlanStep) => ({
+        steps: plan.map((step: AgentPlanStep) => ({
           stepId: `${randomUUID()}`,
           key: step.key,
           kind: step.kind,
@@ -90,6 +105,9 @@ export class AgentExecutor {
       client,
       input: params.input,
       controller: new AbortController(),
+      tier,
+      plan,
+      slot,
     }
     this.#runs.set(record.snapshot.agentRunId, record)
     void this.#gateway.persistRun({ snapshot: record.snapshot, userId, input: record.input }).catch(() => undefined)
@@ -160,6 +178,16 @@ export class AgentExecutor {
       throw new AgentError('run_limit', `队列已满（最多 ${AGENT_QUEUE_LIMIT} 个等待运行）`)
     }
     const preset = this.#registry.get(record.snapshot.presetId)
+    // 1090 I-06：续跑按**本次运行的档位**重取计划（不是描述符的长任务档）。取数与首轮共用
+    // `resolveRunPlan`，因此同档；计划内容若已随预设更新而变，步骤序列必须仍与落库快照对得上，
+    // 否则按索引配位会跑成另一套控制流——按失败处理。
+    const next = resolveRunPlan(preset, record.input)
+    if (!samePlan(next.plan, record.snapshot.steps)) {
+      throw new AgentError('invalid_arguments', `${next.tier} 档计划与该运行的步骤快照不一致，无法续跑`)
+    }
+    record.tier = next.tier
+    record.plan = next.plan
+    record.slot = next.slot
     const startIndex = firstUnfinishedIndex(record.snapshot.steps)
     if (startIndex < 0) throw new AgentError('invalid_arguments', '该运行没有待续跑的步骤')
 
@@ -316,6 +344,10 @@ export class AgentExecutor {
     })
   }
 
+  /**
+   * 执行循环。步骤序列取 `record.plan`（本次运行定稿的档位计划，I-06），
+   * `preset` 只提供描述符上的技能作用域与工具白名单——不再读 `preset.steps`（那是长任务档的展示计划）。
+   */
   async #execute(record: AgentRunRecord, preset: AgentPreset, resume?: ResumePoint): Promise<void> {
     this.#starting.delete(record.snapshot.agentRunId)
     record.snapshot.status = 'running'
@@ -325,8 +357,8 @@ export class AgentExecutor {
     let optionalFailed = false
 
     try {
-      for (let index = startIndex; index < preset.steps.length; index += 1) {
-        const step = preset.steps[index]!
+      for (let index = startIndex; index < record.plan.length; index += 1) {
+        const step = record.plan[index]!
         const snapshotStep = record.snapshot.steps[index]!
         throwIfAborted(record)
         if (!isActive(snapshotStep.status) && snapshotStep.status !== 'queued') continue
@@ -508,7 +540,8 @@ export class AgentExecutor {
       const messages: { role: 'system' | 'user'; content: string }[] = []
       if (step.system) messages.push({ role: 'system', content: renderTemplate(step.system, context) })
       messages.push({ role: 'user', content: renderTemplate(step.instruction, context) })
-      const text = await this.#gateway.completeText(messages, signal)
+      // 1090 I-06：把本次运行定稿的模型槽位引用带给宿主（宿主再解析成 llm.complete 的 model）
+      const text = await this.#gateway.completeText(messages, signal, { slot: record.slot })
       if (step.expect === 'json') {
         const parsed = parseJsonOutput(text)
         // JSON 输出展平到步骤输出根：预设路径可直接 steps.<key>.<field> 引用
@@ -517,7 +550,15 @@ export class AgentExecutor {
       return { text }
     }
     // skill 步骤：经既有技能运行链（逐次确认 + 审计 + 账号归属）
-    const skillId = step.skillId
+    // 1090 I-06（N-08）：极简短计划的技能位是运行期占位 `{{input.toolId}}`——先把工具身份解析回
+    // 技能，再进既有的作用域/白名单强制点。越界工具不另立第二条校验入口（doc ③），
+    // 仍由下面的 `toolWhitelist` 执行点拒掉；解析不出技能（未选/未登记）就地失败。
+    const usesToolRef = isRuntimeRef(step.skillId)
+    const toolId = usesToolRef ? stringValue(resolvePath(context, runtimeRefPath(step.skillId))) : ''
+    const skillId = usesToolRef ? skillIdOfTool(toolId) ?? '' : step.skillId
+    if (usesToolRef && !skillId) {
+      throw new AgentError('invalid_arguments', `出图工具没有对应的可调用技能：${toolId || '（未选择）'}`)
+    }
     // 1087 I-02：`agentCallable` 的保证点在步骤边界——内置技能声明为不可被智能体调用时
     // （如 archive 只属于工作台直连链路），即使预设误写也在这里失败，不依赖各骨架自觉。
     const spec = builtinSkillSpecOf(skillId)
@@ -526,17 +567,27 @@ export class AgentExecutor {
     }
     // 1078：执行器在步骤边界强制校验技能 ∈ 预设 skillScope（1079 移除角色档案技能后，
     // 智能体技能作用域收敛为文生图/参考图编辑）；步骤顺序与数量仍由计划固定。
-    if (preset.descriptor.skillScope && !preset.descriptor.skillScope.includes(skillId)) {
+    // 运行期占位不进静态作用域（I-03 的 `skillScopeOf` 已把它过滤掉），它的约束是工具白名单。
+    if (!usesToolRef && preset.descriptor.skillScope && !preset.descriptor.skillScope.includes(skillId)) {
       throw new AgentError('invalid_arguments', `技能不在智能体作用域内：${skillId}`)
     }
     // 2026-12-02：技能经描述符的 skillBindings 绑定到能力工具；声明了白名单就必须命中，
     // 否则按失败处理（空数组 = 显式禁止任何工具，不再「缺省放行」）。
     const declaredTools = preset.descriptor.toolWhitelist
+    if (usesToolRef && !declaredTools) {
+      throw new AgentError('invalid_arguments', '运行期出图工具需要预设声明能力工具白名单')
+    }
     if (declaredTools) {
-      const binding = preset.descriptor.skillBindings?.find((item) => item.skillId === skillId)
-      if (!binding) throw new AgentError('invalid_arguments', `技能未声明能力绑定：${skillId}`)
-      if (!declaredTools.includes(binding.toolId)) {
-        throw new AgentError('invalid_arguments', `能力工具不在智能体白名单内：${binding.toolId}`)
+      if (usesToolRef) {
+        if (!declaredTools.includes(toolId)) {
+          throw new AgentError('invalid_arguments', `能力工具不在智能体白名单内：${toolId}`)
+        }
+      } else {
+        const binding = preset.descriptor.skillBindings?.find((item) => item.skillId === skillId)
+        if (!binding) throw new AgentError('invalid_arguments', `技能未声明能力绑定：${skillId}`)
+        if (!declaredTools.includes(binding.toolId)) {
+          throw new AgentError('invalid_arguments', `能力工具不在智能体白名单内：${binding.toolId}`)
+        }
       }
     }
     const generatedPrompt = (step.promptFrom ? stringValue(resolvePath(context, step.promptFrom)) : '') || step.promptFallback || ''
@@ -643,6 +694,35 @@ function validateInput(preset: AgentPreset, input: AgentRunInput): void {
     // 1089：历史别名 extract 已在宿主 `agents:run` 边界归一，执行器只认新值
     throw new AgentError('invalid_arguments', '分析模式需要提供待分析的文本内容')
   }
+  // 1090 I-06（Q-12=A + N-08）：极简档一次点击出一张图，出图工具是那次点击的内容——必填。
+  // 取值域（预设的 toolWhitelist）仍由技能步骤的白名单执行点把关，这里不重复建第二条校验。
+  if (isMinimalForm(input) && !String(input.toolId ?? '').trim()) {
+    throw new AgentError('invalid_arguments', '极简模式需要选择出图工具')
+  }
+}
+
+/**
+ * 1090 I-06：按运行上下文定档 → 取该档计划 → 解析该档模型槽位（首轮与续跑共用这一处）。
+ *
+ * 计划取不到一律 fail closed：档位键不在计划表、该档没给本智能体挂步骤——宁可不跑，
+ * 也不退回另一套步骤序列（D-06 / 方案评估 §5.5）。
+ * 槽位取不到则**不覆盖**宿主生效链（`undefined`）：那是该预设不在本档 `agentIds` 里
+ * （插件自带的智能体），维持 I-06 之前的行为；执行面绝不改用别档的槽位。
+ */
+function resolveRunPlan(preset: AgentPreset, input: AgentRunInput): {
+  tier: ProductModeId
+  plan: readonly AgentPlanStep[]
+  slot: ModelSlot | undefined
+} {
+  const tier = resolveRunTier(input)
+  const plan = planOf(preset, tier)
+  return { tier, plan, slot: resolveLlmSlot(tier, preset.descriptor.presetId) ?? undefined }
+}
+
+/** 计划与已落库的步骤快照是否同序同长（键比对；续跑按索引复用快照，形状不一致会跑错控制流）。 */
+function samePlan(plan: readonly AgentPlanStep[], steps: readonly AgentStepSnapshot[]): boolean {
+  if (plan.length !== steps.length) return false
+  return plan.every((step, index) => step.key === steps[index]!.key)
 }
 
 function throwIfAborted(record: AgentRunRecord): void {

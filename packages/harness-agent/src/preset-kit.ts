@@ -173,7 +173,7 @@ export function createVisualPreset(spec: VisualPresetSpec): AgentPreset {
       available: true,
       description: spec.description,
       toolWhitelist: [...VISUAL_TOOL_WHITELIST],
-      inputModes: ['extract', 'create', 'analyze'],
+      inputModes: ['extract', 'create', 'analyze', 'minimal'], // 1090 I-06（Q-12=A + N-08）：极简档同样经智能体，形态白名单只增 'minimal'
       // 计划摘要由步骤派生（含 optional 与技能职责），不再手写第二份，避免与执行语义漂移。
       plan: planSummaries(steps),
     },

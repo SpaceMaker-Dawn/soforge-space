@@ -78,31 +78,31 @@ describe('1089 AC-11：minimal 只存在于渲染层运行上下文', () => {
   test('协议/领域/宿主/核心/UI 的非测试 TS 源没有 minimal 标识符或契约值', () => {
     const hits: string[] = []
     for (const dir of NON_RENDERER_TREES) {
-      // 1090 档位轴豁免（I-02 的 product-mode.ts + I-03 的 harness-agent 档位计划面）：`minimal` 在这里是**档位**（Q-10=A 取值），与 1089 的输入形态轴同名不同义；逐文件点名、新增档位文件必须显式登记，正式改判在 I-06，扫描面与两条正则未动。
-      for (const file of tsFiles(join(ROOT, dir)).filter((item) => !isTierAxisFace(item))) {
+      // 1090 I-06（P-20）：豁免按「轴声明证据 + 档位符号白名单」判（见文件末尾 TIER_AXIS_*），扫描面与两条正则未动。
+      for (const file of tsFiles(join(ROOT, dir))) {
         const text = readFileSync(file, 'utf8')
-        const identifier = IDENTIFIER.exec(codeOnly(text))?.[0]
+        const identifiers = new Set([...codeOnly(text).matchAll(TIER_IDENTIFIER_ALL)].map((match) => match[0]))
+        const leak = [...identifiers].find((name) => !TIER_AXIS_SYMBOLS.has(name))
         const contractValue = CONTRACT_VALUE.exec(withoutComments(text))?.[0]
-        if (identifier || contractValue) {
-          const rel = file.slice(ROOT.length + 1).split(sep).join('/')
-          const tag = [identifier && `[标识符 ${identifier}]`, contractValue && `[取值 ${contractValue}]`]
-            .filter(Boolean)
-            .join(' ')
-          hits.push(`${rel}${tag ? ` ${tag}` : ''}`)
-        }
+        if ((!identifiers.size && !contractValue) || (TIER_AXIS_DECLARATIONS.some((pattern) => pattern.test(text)) && !leak)) continue
+        const rel = file.slice(ROOT.length + 1).split(sep).join('/')
+        const tag = [leak && `[标识符 ${leak}]`, contractValue && `[取值 ${contractValue}]`]
+          .filter(Boolean)
+          .join(' ')
+        hits.push(`${rel}${tag ? ` ${tag}` : ''}`)
       }
     }
     expect(hits).toEqual([])
   })
 
-  test('协议侧 AgentRunInputMode 只增别名，不含极简态', () => {
+  test('协议侧 AgentRunInputMode 按 Q-12=A 只增极简态，别名取值仍保留', () => {
     const protocol = source('packages/harness-protocol/src/index.ts')
     const line = protocol.split(/\r?\n/).find((item) => item.includes('AgentRunInputMode ='))
     expect(line, '未找到 AgentRunInputMode 定义').toBeDefined()
     expect(line).toContain("'analyze'")
     expect(line).toContain("'create'")
     expect(line).toContain("'extract'")
-    expect(line).not.toContain('minimal')
+    expect(line).toContain("'minimal'") // 1090 I-06：形态轴含极简态，档位轴仍是 ProductModeId（B-19 不合并）
     // 桌面侧共享契约整体复用协议，不含本地附加的形态值
     expect(source('apps/desktop/src/shared/ipc.ts')).toContain("export * from '@soforge/harness-protocol'")
   })
@@ -170,12 +170,13 @@ describe('1089 Q-01：别名归一收口在两处', () => {
     expect(composer).not.toMatch(/'extract'/)
   })
 
-  test('宿主 agents:run 入口把 extract 改写为 analyze，白名单不含极简', () => {
+  test('宿主 agents:run 入口把 extract 改写为 analyze，白名单按 Q-12=A 含极简', () => {
     const ipc = source('host/src/main/bindings/ipc/agent-ipc.ts')
-    expect(ipc).toContain("const VALID_MODES = new Set(['analyze', 'create', 'extract'])")
+    expect(ipc).toContain("const VALID_MODES = new Set(['analyze', 'create', 'extract', 'minimal'])")
     expect(ipc).toContain("if (input.mode === 'extract') return { ...input, mode: 'analyze' }")
     expect(ipc).toContain('运行输入形态不合法')
-    expect(ipc).not.toMatch(/\bminimal\b/)
+    // 归一分支仍只有 extract 一条：极简值原样进执行器定档，两个分支不得合并
+    expect(ipc.match(/input\.mode === '/g)).toHaveLength(1)
   })
 })
 
@@ -334,25 +335,25 @@ describe('1089 第三批 B2：`/` 面板取消要清掉待落形态', () => {
 })
 
 /**
- * 1090 档位轴白名单（上一条 AC-11 用例的豁免面，逐文件点名）：
- * - `harness-domain/src/product-mode.ts`：I-02 落「档位」词表（Q-10=A 的取值含 `minimal`）；
- * - `harness-agent/src/preset.ts` 与四份 preset kit：I-03 落 `stepsByMode: Record<ProductModeId, …>`，
- *   计划表按档位轴取键，故这里必然出现 `minimal` 标识符（N-08：极简档同样经智能体、含 1 个生成步）；
- *   `harness-agent/src/index.ts` 是同面的 barrel（只转发 `createMinimalPlan` / `MINIMAL_TOOL_REF` 两个名字）。
- * 白名单只放「声明档位轴」的文件，不含 executor / 协议 / 宿主 / 渲染层之外任何一处；
- * 1089 的输入形态轴（`AgentRunInputMode`）依旧不得出现 `minimal`（见同文件协议侧用例）。
+ * 1090 I-06 销账 P-20：AC-11 的豁免面由「按文件路径点名」换成「按轴 + 按符号」——
+ * 路径名单随接线面漂移（I-02 声明面 → I-03 计划表 → I-06 执行面 / 协议 / 宿主 IPC 各要加一批），
+ * 而真正的不变量是：**`minimal` 在非渲染层只能作为档位轴（`ProductModeId`）或输入形态轴
+ * （`AgentRunInputMode` / `VALID_MODES` / `descriptor.inputModes`）的取值出现**。
+ * 两条判据都要成立：① 文件含下列轴声明证据之一；② 命中的标识符都在档位符号白名单里（漏一条即红）。
+ * 1089 的两条扫描正则（`IDENTIFIER` / `CONTRACT_VALUE`）与 `NON_RENDERER_TREES` 扫描面都未放宽。
  */
-const TIER_AXIS_FACES = [
-  'packages/harness-domain/src/product-mode.ts',
-  'packages/harness-agent/src/preset.ts',
-  'packages/harness-agent/src/index.ts',
-  'packages/harness-agent/src/preset-kit.ts',
-  'packages/harness-agent/src/commerce-preset-kit.ts',
-  'packages/harness-agent/src/menu-preset-kit.ts',
-  'packages/harness-agent/src/furniture-preset-kit.ts',
+const TIER_IDENTIFIER_ALL = new RegExp(IDENTIFIER.source, 'gi')
+/** 档位轴（`ProductModeId`）允许成形的标识符；新增档位符号须显式登记，否则用例转红 */
+const TIER_AXIS_SYMBOLS = new Set([
+  'minimal', // stepsByMode / MODE_AGENT_IDS / 形态联合里的档位键名本体
+  'minimalPlan', 'MINIMAL_TIER', 'MINIMAL_FORM', 'MINIMAL_TOOL_REF', 'MINIMAL_SKILL_TIMEOUT_MS',
+  'isMinimalForm', 'resolveRunTier', 'createMinimalPlan',
+])
+/** 轴声明证据符号：档位轴与输入形态轴各自的唯一定义 / 消费面（按符号判，不按路径判） */
+const TIER_AXIS_DECLARATIONS = [
+  /\bProductModeId\b/, /\bPRODUCT_MODES\b/, /\bMODE_AGENT_IDS\b/, /\bstepsByMode\b/,
+  /\bAgentRunInputMode\b/, /\bVALID_MODES\b/, /\binputModes\b/, /\bresolveRunTier\b/,
 ]
 
-function isTierAxisFace(absolutePath: string): boolean {
-  const rel = absolutePath.slice(ROOT.length + 1).split(sep).join('/')
-  return TIER_AXIS_FACES.includes(rel)
-}
+// 自检口径：本文件自身不参与扫描（tsFiles 跳过 tests 目录）；
+// 负探针见实施方案 §10 P-20 —— 在任意非豁免面临时加 `export const PROBE_MINIMAL_TIER = 'minimal'` 必须转红。

@@ -78,7 +78,7 @@ describe('1085 食品智能体预设结构', () => {
     expect(descriptor.available).toBe(true)
     expect(descriptor.skillScope).toEqual(['t2i', 'edit'])
     expect(descriptor.toolWhitelist).toEqual(['image.t2i', 'image.edit'])
-    expect(descriptor.inputModes).toEqual(['extract', 'create', 'analyze'])
+    expect(descriptor.inputModes).toEqual(['extract', 'create', 'analyze', 'minimal'])
     // 输入位文案不能沿用「小说章节」措辞，否则菜单文本粘贴入口会误导
     expect(descriptor.inputHints?.extractLabel).toBe('粘贴菜单文本')
     expect(descriptor.inputHints?.extractPlaceholder).not.toMatch(/小说|章节/)
