@@ -902,7 +902,7 @@
     "formHint": {
       "analyze": "貼上資料，智慧代理分析後出圖",
       "create": "填寫創作指令，智慧代理從零生成",
-      "minimal": "未經智慧代理，確認後直接呼叫工具"
+      "minimal": "經智能代理單步出圖，選工具即確認"
     },
     "minimal": {
       "organize": "LLM 整理",

@@ -120,8 +120,8 @@ describe('1089 B4：zh-TW 模式区不混入简体字形', () => {
     expect(checked).toBeGreaterThan(30)
   })
 
-  test('原报的那一条固定为繁体「未經」', () => {
-    expect(dig(desktop, 'agents.formHint.minimal')).toBe('未經智慧代理，確認後直接呼叫工具')
+  test('原报的那一条仍走繁体字形（1090 I-06 只改了值，字形口径不变）', () => {
+    expect(dig(desktop, 'agents.formHint.minimal')).toBe('經智能代理單步出圖，選工具即確認')
   })
 })
 /**

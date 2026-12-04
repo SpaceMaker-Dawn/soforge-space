@@ -39,7 +39,7 @@ const dict: Record<string, string> = {
   'agents.form.minimal': '极简模式',
   'agents.formHint.analyze': '粘贴资料，智能体分析后出图',
   'agents.formHint.create': '写创作指令，智能体从零生成',
-  'agents.formHint.minimal': '不经智能体，确认后直接调用工具',
+  'agents.formHint.minimal': '经智能体单步出图，选工具即确认',
   'agents.input.chapterPlaceholder': '粘贴待分析内容',
   'agents.input.instructionPlaceholder': '写下创作指令',
   'agents.error.needChapter': '请先粘贴内容',

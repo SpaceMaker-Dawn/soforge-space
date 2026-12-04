@@ -902,7 +902,7 @@
     "formHint": {
       "analyze": "Paste material for the agent to analyze",
       "create": "Write an instruction; the agent creates from scratch",
-      "minimal": "No agent; confirm, then call the tool directly"
+      "minimal": "One agent step; picking the tool confirms"
     },
     "minimal": {
       "organize": "LLM organize",

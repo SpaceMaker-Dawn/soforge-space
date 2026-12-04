@@ -902,7 +902,7 @@
     "formHint": {
       "analyze": "Material einfügen, der Agent analysiert es",
       "create": "Auftrag formulieren, der Agent erstellt neu",
-      "minimal": "Ohne Agent; nach Bestätigung direkt generieren"
+      "minimal": "Ein Agent-Schritt; Toolwahl bestätigt"
     },
     "minimal": {
       "organize": "LLM-Organizer",

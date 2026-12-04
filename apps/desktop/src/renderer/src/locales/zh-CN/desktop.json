@@ -902,7 +902,7 @@
     "formHint": {
       "analyze": "粘贴资料，智能体分析后出图",
       "create": "写创作指令，智能体从零生成",
-      "minimal": "不经智能体，确认后直接调用工具"
+      "minimal": "经智能体单步出图，选工具即确认"
     },
     "minimal": {
       "organize": "LLM 整理",

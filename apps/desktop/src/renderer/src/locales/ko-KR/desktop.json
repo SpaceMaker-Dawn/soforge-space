@@ -902,7 +902,7 @@
     "formHint": {
       "analyze": "자료를 붙여넣으면 에이전트가 분석",
       "create": "창작 지시를 쓰면 에이전트가 생성",
-      "minimal": "에이전트 없이 확인 후 바로 생성"
+      "minimal": "에이전트 단일 단계, 도구 선택이 확인"
     },
     "minimal": {
       "organize": "LLM 정리",
