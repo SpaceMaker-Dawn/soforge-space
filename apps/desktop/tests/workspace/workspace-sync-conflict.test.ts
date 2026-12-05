@@ -695,4 +695,3 @@ describe('1090 I-07d 同步写入口单收口：脏锁定文档在全部会话�
     expect((code.match(/ports\.store\.putWorkspace\(/g) ?? []).length, '工作区元数据不是会话文档，不收本出口').toBeGreaterThan(0)
   })
 })
-
