@@ -57,7 +57,7 @@ export interface ProductMode {
   index: string
   /** 既有 sprite 图标名，不新增图标资源（与输入框形态芯片同源） */
   icon: string
-  /** 六语词条键；指向现有「分析模式/创作模式/极简模式」词条（拆分与否由 I-08 定） */
+  /** 六语档位词条键；root `productModes.<id>.title`（N-12：与形态词条 `agents.form.*` 分轴，勿合一） */
   labelKey: string
   /** 该档可用智能体集，取自 `MODE_AGENT_IDS`（不是副本） */
   agentIds: readonly string[]
@@ -114,7 +114,7 @@ export const PRODUCT_MODES: readonly ProductMode[] = [
     id: 'analyze',
     index: '01',
     icon: 'i-eye',
-    labelKey: 'agents.form.analyze',
+    labelKey: 'productModes.analyze.title',
     agentIds: MODE_AGENT_IDS.analyze,
     llm: { allow: ['user.active', 'config.fallback'], default: 'user.active' },
   },
@@ -122,7 +122,7 @@ export const PRODUCT_MODES: readonly ProductMode[] = [
     id: 'create',
     index: '02',
     icon: 'i-sparkles',
-    labelKey: 'agents.form.create',
+    labelKey: 'productModes.create.title',
     agentIds: MODE_AGENT_IDS.create,
     llm: { allow: ['user.active', 'config.fallback'], default: 'user.active' },
   },
@@ -130,7 +130,7 @@ export const PRODUCT_MODES: readonly ProductMode[] = [
     id: 'minimal',
     index: '03',
     icon: 'i-ws-minus',
-    labelKey: 'agents.form.minimal',
+    labelKey: 'productModes.minimal.title',
     agentIds: MODE_AGENT_IDS.minimal,
     llm: { allow: ['user.active', 'config.fallback'], default: 'user.active' },
   },
@@ -183,12 +183,17 @@ export type AgentInputFormId = 'analyze' | 'create' | 'extract' | 'minimal'
  * - `resolveRunTier(运行入参)`：本次调用的形态（I-06 的口径，执行面至今唯一可读的载体）；
  * - `deriveSessionTier(会话文档)`：会话首条用户消息定格的档位（I-07 的权威，锁定后不随入参变）。
  *
- * `analyze` / `create` 两个重叠字面量**不**当档位读（B-19）：形态轴上它们是输入形态，
- * 只有极简态携带档位语义，其余形态一律落长任务档。
+ * `analyze` / `create` 两个重叠字面量**不**在两轴各自解释（B-19）：换算只发生在这一张表里，
+ * 读值方一律经 `tierOfInputForm`，不在别处重抄「形态 → 档位」。
+ * 1090 I-07c（评审 S1）：形态 `create` 落**创作档**。1089 的这枚形态就是「自由创作指令」，
+ * 旧映射把它压成 `analyze`，于是 `resolveRunTier` 只能返回 `analyze|minimal`——三档里的创作档
+ * 在执行面结构性不可达（今天不显形只因 `analyze`/`create` 共用同一份计划引用，I-15 落 8×3 内容后
+ * 创作模式会被默默跑成分析模式）。`extract → analyze` 的历史别名归一与未知形态回落（下方
+ * `?? 'analyze'`）都不动。
  */
 export const INPUT_FORM_TIERS: Record<AgentInputFormId, ProductModeId> = {
   analyze: 'analyze',
-  create: 'analyze',
+  create: 'create',
   extract: 'analyze',
   minimal: 'minimal',
 }

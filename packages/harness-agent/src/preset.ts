@@ -130,11 +130,11 @@ export type AgentStepsByMode = Record<ProductModeId, readonly AgentPlanStep[]>
  * 取数面（实测后写死的口径，偏差见交付报告）：会话档位目前**没有可读载体**——
  * `sessions` 表没有档位列（`host/src/main/workspace-db.ts:172-187`），`agents:run` 的 IPC 参数
  * 只有 `{ presetId, input }`（`host/src/main/bindings/ipc/agent-ipc.ts:24-39`），
- * `WorkspaceSessionDoc.mode` 属 I-07。故本批档位从运行入参解析：Q-12=A 把极简**升格**为
+ * 会话文档在 I-07 只把档位落进**首条用户消息**（`deriveSessionTier`）；会话级 `mode` 缓存已随 I-07c 评审 M1 删净（零读者、不入列）。故本批档位从运行入参解析：Q-12=A 把极简**升格**为
  * `AgentRunInput.mode` 的合法取值，它是形态轴上唯一携带档位语义的值（N-04 推翻 1089 的
- * 「minimal 不进协议/领域/宿主」）；其余形态（含历史别名 `extract`）走长任务档，
- * 与 I-03 末态逐格同值——`analyze` / `create` 两个重叠字面量**不**在这里当档位读（B-19）。
- * I-07 已把档位落进会话文档（`deriveSessionTier`）；执行面改读会话档位需 `AgentRunInput` 先带 sessionId（协议与宿主 IPC 行位本批冻结），换算表已先合并到 domain 的 `INPUT_FORM_TIERS`。
+ * 「minimal 不进协议/领域/宿主」）；`analyze` 与历史别名 `extract` 走长任务档、`create` 走创作档（I-07c 评审 S1：旧映射把 `create` 压成 `analyze`，创作档在链路上结构性不可达），
+ * 所以返回值域自本批起才是完整三档——两档的计划今天仍同源（I-03 落的是同一份引用），逐格差异属 I-15；`analyze` / `create` 两个重叠字面量**不**在这里当档位读（B-19）。
+ * 执行面改读会话档位需 `AgentRunInput` 先带 sessionId（协议与宿主 IPC 行位本批冻结），换算表已先合并到 domain 的 `INPUT_FORM_TIERS`。
  */
 export const DEFAULT_RUN_TIER: ProductModeId = 'analyze'
 

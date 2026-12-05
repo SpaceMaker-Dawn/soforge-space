@@ -64,7 +64,7 @@ describe('1090 I-02 档位轴：三条档位与键类型声明', () => {
     expect(PRODUCT_MODES.map((item) => item.id)).toEqual(TIERS)
     for (const mode of PRODUCT_MODES) {
       expect(mode.index).toMatch(/^0[123]$/)
-      expect(mode.labelKey).toBe(`agents.form.${mode.id}`)
+      expect(mode.labelKey).toBe(`productModes.${mode.id}.title`)
     }
   })
 
@@ -78,12 +78,12 @@ describe('1090 I-02 档位轴：三条档位与键类型声明', () => {
     expect(source(MODULE)).toContain('stepsByMode: Record<ProductModeId, readonly AgentPlanStep[]>')
   })
 
-  test('labelKey 六语齐备，界面取词不悬空', () => {
+  test('labelKey 六语齐备：按 labelKey 点路径逐段下钻，任一节缺失或空即红（N-12 门禁）', () => {
     for (const locale of LOCALES) {
       const desktop = JSON.parse(source(`apps/desktop/src/renderer/src/locales/${locale}/desktop.json`))
       for (const mode of PRODUCT_MODES) {
-        const leaf = mode.labelKey.split('.').pop()!
-        expect(typeof desktop.agents?.form?.[leaf], `${locale} 缺 ${mode.labelKey}`).toBe('string')
+        const node = mode.labelKey.split('.').reduce<unknown>((acc, key) => (acc && typeof acc === 'object' ? (acc as Record<string, unknown>)[key] : undefined), desktop)
+        expect(!mode.labelKey.startsWith('agents.form.') && typeof node === 'string' && (node as string).trim() !== '', `${locale} 的 ${mode.labelKey} 未逐段命中非空档位词条（取到 ${typeof node}）`).toBe(true)
       }
     }
   })

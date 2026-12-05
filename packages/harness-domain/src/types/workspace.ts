@@ -407,8 +407,6 @@ export interface WorkspaceSyncErrorData {
  * 声明体内部会把它们整体推下去。字段本身仍是普通只增字段，位置不影响序列化与校验。
  *
  * 权威载体是**首条用户消息**的内嵌值：定格后任何路径不得改写（判定与拒绝见 `./session-lock.ts`）。
- * 顶层 `mode` 是读时派生缓存——由 `deriveSessionTier(doc)` 算出后单向回填，仅供展示性预取，
- * 不参与判定：服务端会按字段重建文档、宿主按白名单列落库（顶层 `mode` 不入列），两者都可能让它缺失或滞后。
  * 两处不一致时以消息派生值为准，「数据不一致」的审计与提示属 I-08c。
  * `schemaVersion` 不递增（仍为 1）：字段只增不删，旧客户端读未知字段即忽略（AC-22 / AC-28）。
  */
@@ -419,7 +417,16 @@ export interface WorkspaceUserMessageDoc {
   agentPresetId?: string | null
 }
 
-export interface WorkspaceSessionDoc {
-  /** 档位派生缓存（只写不读作权威，见上方说明） */
-  mode?: ProductModeId
-}
+/**
+ * 1090 I-07c（评审 M1）：I-07 曾在此声明顶层 `WorkspaceSessionDoc.mode?: ProductModeId`
+ * 作「读时派生缓存」，本批**删除该声明与其唯一写点**——这是「字段只增不删」（本文件头 / AC-22）
+ * 的一处有意例外，理由按实测写在这里：
+ * 1. **零读者**：判定与展示一律走 `deriveSessionTier(doc)`（消息内嵌值），全仓无一处读会话级 `mode`
+ *    （消息级 `doc.mode` 是 `WorkspaceGenerationMessageDoc` / `WorkspaceAgentMessageDoc` 的既有字段，
+ *    与档位轴无关，B-19 不要混读）；
+ * 2. **零持久性**：宿主按白名单列落库（`host/src/main/workspace-db.ts` 的 `putSession` 无 `mode` 列），
+ *    服务端按字段重建文档——缓存写进文档只会造出「第二处定档真值」的错觉，且必然与消息面滞后；
+ * 3. **零迁移负担**：本字段只随 I-07 引入、未随任何已发布版本出厂，历史快照里出现它也只可能来自
+ *    I-07b 的冲突副本（`cloneDoc` 整篇照搬）与上行 payload。
+ * 兼容性由用例把住：仍携带 `mode` 的旧文档读得回来、派生档位取消息内嵌值（未知字段即忽略）。
+ */

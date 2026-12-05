@@ -366,6 +366,7 @@
     "syncBusy": "正在同步，請稍後再試",
     "syncGenerating": "生成進行中，完成後再同步",
     "syncConflict": "本機版本已保留，對端改動另存為 {count} 個副本",
+    "sessionLocked": "該會話的模式已固定，本次改動未儲存；要換模式請建立新會話",
     "syncFailed": "同步失敗，請稍後重試",
     "syncQuotaSession": "會話數已達上限，請先刪除部分會話",
     "syncQuotaMedia": "雲端圖片空間已滿",

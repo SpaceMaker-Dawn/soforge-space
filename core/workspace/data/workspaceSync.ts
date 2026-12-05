@@ -4,6 +4,7 @@ import {
   WORKSPACE_PULL_PAGE_LIMIT,
   WORKSPACE_PUSH_BATCH_LIMIT,
   assertSessionLock,
+  sessionLockCarrier,
   type WorkspaceChangePage,
   type WorkspaceDoc,
   type WorkspaceImageSource,
@@ -425,7 +426,7 @@ async function pushLocal(
       doc: prepared,
     }, ports.signal)
     await checkpoint(ports.signal)
-    await ports.store.put(result.doc)
+    await putSyncDoc(ports, result.doc)
     context.pushed += 1
     return true
   } catch (error) {
@@ -435,7 +436,7 @@ async function pushLocal(
         // 云端没有可见文档：内容文档以 baseRevision=0 重试一次，墓碑直接收敛
         if (doc.deletedAt) {
           await checkpoint(ports.signal)
-          await ports.store.put({
+          await putSyncDoc(ports, {
             ...cloneDoc(doc),
             sync: { state: 'synced', lastSyncedAt: doc.sync.lastSyncedAt, remoteRevision: null },
           })
@@ -444,7 +445,7 @@ async function pushLocal(
         try {
           const retried = await ports.api.push(doc.id, { baseRevision: 0, doc: prepared }, ports.signal)
           await checkpoint(ports.signal)
-          await ports.store.put(retried.doc)
+          await putSyncDoc(ports, retried.doc)
           context.pushed += 1
           return true
         } catch (retryError) {
@@ -492,6 +493,30 @@ async function copyWorkspaceId(ports: WorkspaceSyncPorts, preferred: string): Pr
   return workspaces.some((doc) => doc.id === preferred && !doc.archived) ? preferred : WORKSPACE_DEFAULT_ID
 }
 
+/**
+ * 会话文档落库前的锁定字段归一（1090 I-07c 评审 S2；I-07d 起由唯一写出口 `putSyncDoc` 调用）。
+ *
+ * 宿主门禁 `assertSessionLock` 的第一条规则是「incoming 自身多值即拒」，而副本是**新 ID**
+ * （`stored = null`），拦它的正是这一条：对端在自己设备上被原地改写后，各条用户消息带着不同的
+ * 锁定值，整篇照搬就得到一个自相矛盾的文档 → 写被拒 → 整轮 `sync()` 抛错、游标不推进、下轮重来
+ * （`store.put` 在生产路径就是 `WorkspaceDb.putSession`，见 `host/src/main/workspace-db.ts` 的门禁）。
+ * 副本是「留给败方的一份可读内容」，写不进去等于没留——整篇采纳、retained、tombstoned 与推送回显同理。
+ *
+ * 只归一副本自己的锁定字段：把 `sessionLockCarrier` 解算出的**首个合法值**铺到所有用户消息上
+ * （权威载体仍是消息内嵌值，N-01 不变），使副本天然满足规则 1。**不放宽** `inconsistent → 拒绝`
+ * 这条正常写入护栏，也**不新增判定入口**——取值仍走同一个 `sessionLockCarrier`。
+ * 文本、图片、时间等内容一律不动（计划与内容属 I-15）。
+ */
+function normalizeCopyLock(doc: WorkspaceSessionDoc): void {
+  const carrier = sessionLockCarrier(doc)
+  if (!carrier.inconsistent) return
+  for (const message of doc.messages) {
+    if (message.kind !== 'user') continue
+    if (carrier.productMode !== null) message.productMode = carrier.productMode
+    if (carrier.agentPresetId !== null) message.agentPresetId = carrier.agentPresetId
+  }
+}
+
 async function resolveConflict(
   context: RunContext,
   ports: WorkspaceSyncPorts,
@@ -516,8 +541,10 @@ async function resolveConflict(
     // 内容整篇照搬（只增字段随 JSON 往返保留，AC-29 的往返断言据此成立），身份字段全部重挂本机：
     // 新 `id`、本机 `userId`、本机可展示的 `workspaceId`——副本是「本机另存的一份对端内容」，
     // 不是对端账号/设备目录在本机的影子，否则它既不属于本机列表也推不回云端。
-    await ports.store.put({
-      ...cloneDoc(loser),
+    const copy = cloneDoc(loser)
+    // 1090 I-07d：归一已收进唯一写出口 `putSyncDoc`，本行不再单独调用（保持零行位位移）
+    await putSyncDoc(ports, {
+      ...copy,
       id: copyId,
       userId: ports.userId,
       workspaceId: await copyWorkspaceId(ports, loser.workspaceId),
@@ -538,7 +565,7 @@ async function resolveConflict(
       sync: { state: 'pending', lastSyncedAt: local.sync.lastSyncedAt, remoteRevision: current.revision },
     }
     await checkpoint(ports.signal)
-    await ports.store.put(retained)
+    await putSyncDoc(ports, retained)
     return retained
   }
 
@@ -554,7 +581,7 @@ async function resolveConflict(
       remoteRevision: null,
     },
   }
-  await ports.store.put(tombstoned)
+  await putSyncDoc(ports, tombstoned)
   return tombstoned
 }
 
@@ -594,7 +621,7 @@ async function pullRemote(
         continue
       }
       await checkpoint(ports.signal)
-      await ports.store.put(remote)
+      await putSyncDoc(ports, remote)
       local.set(remote.id, remote)
       ports.onProgress?.({ phase: 'pull', completed: context.pulled, total: context.pulled, sessionId: remote.id })
     }
@@ -754,4 +781,26 @@ export function createWorkspaceSync(ports: WorkspaceSyncPorts) {
   }
 
   return { sync, schedule, dispose }
+}
+
+/**
+ * 1090 I-07d（S2 的第二半）：同步侧会话文档的**唯一写出口**。
+ *
+ * I-07c 只在冲突副本那一处归一，其余会话写入点仍把裸文档直接送进宿主门禁：本机无同 ID 时
+ * `pullRemote` 走整篇采纳（对端文档自不一致 → `assertSessionLock` 规则 1 拒写）、本地脏存档走
+ * `retained`/`tombstoned`/推送回显——任一被拒都使整轮 `sync()` 以 error 收场、游标不推进、
+ * 下一轮重放同一页。S2 的原症状只是换了分支。归一收成一个出口后六个入口同语义，且不必给每条
+ * 分支补一块「把同一件事再做一遍」的补丁。
+ *
+ * 口径三条（都是硬约束）：**不**改 `session-lock.ts` 的规则本身、**不**新增判定入口（取值仍走
+ * `sessionLockCarrier`）、**不**放宽宿主护栏——`host/src/main/workspace-db.ts` 对「新 ID 写自不一致
+ * 文档」仍拒（契约用例见 `host/tests/main/workspace-db-session-lock.test.ts`），本层只保证同步引擎
+ * 自己落库的文档天然可写。
+ *
+ * 形状说明（行位纪律）：本函数**定义在文件末尾**、调用在其上方，靠 `function` 声明的提升；
+ * 这样本批对既有行只做同行改写，不推走文档负责人正在改锚的任何一行（含本文件既有的文档锚）。
+ */
+function putSyncDoc(ports: WorkspaceSyncPorts, doc: WorkspaceSessionDoc): Promise<void> {
+  normalizeCopyLock(doc)
+  return ports.store.put(doc)
 }

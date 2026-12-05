@@ -17,6 +17,10 @@ import type { IpcHandle, IpcServices } from '@host/main/bindings/ipc/transport'
  * 锁定断言在生产路径上只有这一处落点：`session-ipc.ts` 的 `IPC.sessionPut` 与同步引擎的
  * `store.put` 都收敛到 `WorkspaceDb.putSession`，所以这里既覆盖本机改写，也覆盖其他设备推来的脏文档。
  * 三条负向断言按 AC-23 的口径同时成立：**拒绝 + 不产生运行记录 + `revision` 不变**。
+ *
+ * 1090 I-07c 补两条：评审 S2 的「副本必须可写」在同步引擎侧（`workspace-sync-conflict.test.ts`），
+ * 这里固化它的另一半——**新 ID 写自不一致文档仍被拒**（放宽到副本即可把正常护栏一起磨掉）；
+ * 评审 M1 删掉会话级 `mode` 缓存后，仍带该字段的旧文档必须照常读得回来（AC-22 / AC-28 的前向兼容）。
  */
 
 vi.mock('electron', () => ({
@@ -66,9 +70,16 @@ function makeSession(overrides: Partial<WorkspaceSessionDoc> = {}): WorkspaceSes
     revision: 1,
     deletedAt: null,
     sync: { state: 'local', lastSyncedAt: null, remoteRevision: null },
-    mode: 'analyze',
     ...overrides,
   }
+}
+
+/**
+ * 1090 I-07c（评审 M1）夹具：删除会话级 `mode` 后本机不再写它，但云端与旧存档里仍可能带着它
+ * （I-07 曾把它当派生缓存上行/入副本）。用 `unknown` 绕开已收窄的类型，正是要测「多余字段」这一形状。
+ */
+function legacySession(mode: string, overrides: Partial<WorkspaceSessionDoc> = {}): WorkspaceSessionDoc {
+  return { ...makeSession(overrides), mode } as unknown as WorkspaceSessionDoc
 }
 
 /** 打开数据库并接上真实 IPC 写入口；`harness:invoke` 挂计数器，用来证明拒绝路径没启跑 */
@@ -113,10 +124,10 @@ describe('1090 I-07 宿主写入口：sessionLocked 拒绝改写（AC-12 / AC-23
     expect(deriveSessionTier(storedBefore)).toBe('analyze')
     resetCalls() // 只统计这一次「改档位」尝试
 
-    // 复刻被删掉的原地改写：首条消息档位换成 minimal 再落盘
+    // 复刻被删掉的原地改写：首条消息档位换成 minimal 再落盘（I-07c M1 后会话级 `mode` 已不存在，
+    // 改写只能落在权威载体——消息内嵌值上，这正是本条断言要拦的那一处）
     const rewritten = makeSession({
       messages: [userMessage('m1', { productMode: 'minimal', agentPresetId: 'agent-character' })],
-      mode: 'minimal',
       updatedAt: 9,
     })
     let failure: unknown = null
@@ -138,7 +149,7 @@ describe('1090 I-07 宿主写入口：sessionLocked 拒绝改写（AC-12 / AC-23
     expect(sessionLockCarrier(stored).agentPresetId).toBe('agent-character')
   })
 
-  test('sessionLocked：智能体改写同样拒绝；同步副本以新 id 写入不受门禁影响', () => {
+  test('sessionLocked：智能体改写同样拒绝；携带另一档的新 id 副本照常放行', () => {
     const { db, putViaIpc } = open()
     putViaIpc(makeSession())
     expect(() => putViaIpc(makeSession({
@@ -152,6 +163,37 @@ describe('1090 I-07 宿主写入口：sessionLocked 拒绝改写（AC-12 / AC-23
       revision: 0,
     }))).toBeNull()
     expect(db.listAllSessions(USER).map((doc) => deriveSessionTier(doc)).sort()).toEqual(['analyze', 'minimal'])
+  })
+
+  test('评审 S2 的另一半：新 ID 写「自身多值」的文档仍被拒——副本可写靠归一，不靠放宽规则 1', () => {
+    const { db, putViaIpc } = open()
+    putViaIpc(makeSession())
+    // 冲突副本是新 ID：`stored` 为空，此时还能拦住它的只有规则 1（incoming 自身多值）。
+    // 把这一条放宽成「新 ID 一律放行」就能让同步写进去，但那同时废掉正常写入护栏，故固化现状。
+    const dirty = makeSession({
+      id: '01K00000000000000000000C3',
+      title: '会话（自不一致副本）',
+      messages: [
+        userMessage('m1', { productMode: 'analyze', agentPresetId: 'agent-scene' }),
+        userMessage('m2', { productMode: 'minimal', agentPresetId: 'agent-scene' }),
+      ],
+      revision: 0,
+    })
+    expect(sessionLockCarrier(dirty).inconsistent, '夹具本身必须自不一致').toBe(true)
+    expect(() => putViaIpc(dirty)).toThrow(tNative('workspace.sessionLocked'))
+    // 同一份内容按载体首值归一后（`workspaceSync.ts` 的 normalizeCopyLock 做的事）写得进去，正文不动
+    expect(putViaIpc(makeSession({
+      id: '01K00000000000000000000D4',
+      title: '会话（归一副本）',
+      messages: [
+        userMessage('m1', { productMode: 'analyze', agentPresetId: 'agent-scene' }),
+        userMessage('m2', { productMode: 'analyze', agentPresetId: 'agent-scene' }),
+      ],
+      revision: 0,
+    }))).toBeNull()
+    expect(db.listAllSessions(USER).map((doc) => doc.id).sort()).toEqual(
+      ['01K000000000000000000000A1', '01K00000000000000000000D4'].sort(),
+    )
   })
 
   test('空会话与历史会话允许补齐锁定值，补齐后立刻变严格（历史会话兼容）', () => {
@@ -168,11 +210,12 @@ describe('1090 I-07 宿主写入口：sessionLocked 拒绝改写（AC-12 / AC-23
 })
 
 describe('1090 I-07 落盘往返：权威载体是消息内嵌值，不是顶层缓存', () => {
-  test('messages_json 往返后派生档位仍等于首条消息内嵌值，顶层 mode 不入列也不影响', () => {
+  test('旧文档残留顶层 mode 不影响判定：档位仍取消息内嵌值，且该字段不入列（I-07c M1 前向兼容）', () => {
     const { db, putViaIpc } = open()
-    putViaIpc(makeSession({ mode: 'analyze' }))
+    // I-07 曾把会话级 `mode` 当派生缓存写进文档，本批删掉声明与写点；旧存档与冲突副本里仍可能留着一个滞后值
+    putViaIpc(legacySession('minimal'))
     const readBack = db.listAllSessions(USER)[0]
-    // 宿主按白名单列落库：顶层 mode 根本没有对应列（AC-22 不新增列）
+    // 宿主按白名单列落库：顶层 mode 没有对应列（AC-22 不新增列），残留值既不入库也不参与判定
     expect('mode' in readBack).toBe(false)
     expect(readBack.skill).toBe('t2i')
     expect(deriveSessionTier(readBack)).toBe('analyze')
@@ -181,6 +224,9 @@ describe('1090 I-07 落盘往返：权威载体是消息内嵌值，不是顶层
       agentPresetId: 'agent-character',
       inconsistent: false,
     })
+    // 删写点后的下一次正常保存（不再带缓存）不得被误判成改写
+    expect(() => putViaIpc(makeSession({ revision: 2, updatedAt: 3 }))).not.toThrow()
+    expect(deriveSessionTier(db.listAllSessions(USER)[0])).toBe('analyze')
   })
 
   test('会话随工作区归档再恢复：mode、skill、agentPresetId 三字段深度相等，deletedAt 软删语义不变（AC-17）', () => {

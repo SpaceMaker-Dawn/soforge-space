@@ -70,7 +70,7 @@ describe('1090 I-07 session-lock 渲染层状态：原地改写已删净（AC-11
     const body = functionBody(source(VIEW), 'ensureActiveSession')
     expect(body).toMatch(/if \(current\) return current/)
     expect(body).not.toMatch(/session\.(mode|productMode|agentPresetId) = /)
-    expect(body).toMatch(/productMode: lock\.productMode \?\? composerModeRef\.current/)
+    expect(body).toMatch(/productMode: lock\.productMode \?\? tierOfInputForm\(composerModeRef\.current\)/)
     expect(body).toMatch(/agentPresetId: lock\.agentPresetId \?\? activeAgentIdRef\.current/)
     // 两个补登记的写入点：提交面把 presetId 传进去，首条用户消息落内嵌字段
     const composer = functionBody(source(VIEW), 'startAgentFromComposer')
@@ -78,7 +78,7 @@ describe('1090 I-07 session-lock 渲染层状态：原地改写已删净（AC-11
     expect(composer).toMatch(/productMode: session\.productMode, agentPresetId: session\.agentPresetId/)
   })
 
-  test('session-lock 落盘映射：doc.skill 仍是技能位，档位只经派生回填顶层缓存', () => {
+  test('session-lock 落盘映射：doc.skill 仍是技能位，档位只写在消息内嵌值（I-07c M1 后无顶层缓存）', () => {
     const fromDoc = functionBody(source(VIEW), 'sessionFromDoc')
     expect(fromDoc).toMatch(/mode: doc\.skill/)
     expect(fromDoc).toMatch(/productMode: deriveSessionTier\(doc\)/)
@@ -86,7 +86,9 @@ describe('1090 I-07 session-lock 渲染层状态：原地改写已删净（AC-11
     expect(fromDoc).not.toMatch(/:\s*doc\.mode/)
     const toDoc = functionBody(source(VIEW), 'buildSessionDoc')
     expect(toDoc).toMatch(/skill: session\.mode/)
-    expect(toDoc).toMatch(/mode: session\.productMode/)
+    // I-07c（评审 M1）：会话级 `mode` 派生缓存删净——落盘映射不再写它，整份文档也不该再出现档位字段
+    expect(toDoc).not.toMatch(/mode: session\.productMode/)
+    expect(toDoc, '落盘映射又写回了会话级档位缓存').not.toMatch(/^\s+mode:/m)
     // 消息内嵌字段随两条映射往返（权威载体在消息面，AC-29）
     expect(functionBody(source(VIEW), 'toMessageDoc')).toMatch(/productMode: message\.productMode, agentPresetId: message\.agentPresetId/)
     expect(functionBody(source(VIEW), 'hydrateMessages')).toMatch(/productMode: doc\.productMode, agentPresetId: doc\.agentPresetId/)
@@ -136,5 +138,68 @@ describe('1090 I-07b 覆盖可见：冲突计数 → 提示 → 列表刷新（A
       expect(value, `${path} 未说明另存为副本`).toMatch(/副本|copies?\b|kopie|コピー|사본/)
       expect(value, `${path} 未点明改动来自另一台设备/对端`).toMatch(/对端|對端|other device|他の端末|다른 기기|anderen gerät/)
     }
+  })
+})
+
+/**
+ * 1090 I-07c（评审 H2 / H3）：拒写的可见性，与「会话档位已定格」在记忆面上的口径。
+ *
+ * 同本文件既有口径——这一段是**源码形状断言**（渲染层没有挂载组件的用例面），
+ * 行为证据在 `host/tests/main/workspace-db-session-lock.test.ts`（真实拒写 + revision 不变）与
+ * `tests/workspace/workspace-sync-conflict.test.ts`（副本可写 + 游标推进）。
+ */
+describe('1090 I-07c 拒写可见性与记忆面口径（评审 H2 / H3）', () => {
+  test('queueSave：修订号只在写成功后记账，拒绝路径带 cause 并进归因出口', () => {
+    const queue = functionBody(source(VIEW), 'queueSave')
+    const putAt = queue.indexOf('await targetStore.put(doc)')
+    const setAt = queue.indexOf('sessionRevisionsRef.current.set(sessionId, revision)')
+    expect(putAt, '未找到写入调用').toBeGreaterThan(-1)
+    expect(setAt, '未找到修订号记账').toBeGreaterThan(-1)
+    expect(setAt, '被拒写入仍先递增修订号').toBeGreaterThan(putAt)
+    expect(queue.indexOf('sessionRevisionsRef.current.set(sessionId, revision)', putAt + 1), '记账仍在写入之前').toBe(setAt)
+    expect(queue).toMatch(/catch \(cause\) \{[\s\S]*?void reportSaveFailure\(cause, doc, targetStore\)[\s\S]*?\n\s+return/)
+    expect(queue).toMatch(/\.catch\(\(cause\) => warnStorageFailure\(cause\)\)/)
+    // 存储层不得再有「吞掉原因」的出口
+    expect((codeOnly(source(VIEW)).match(/\.catch\(\(\) => warnStorageFailure\(\)\)/g) ?? []).length).toBe(0)
+  })
+
+  test('reportSaveFailure：归因只用同一个判定入口，锁定拒绝走新词条、其余仍走存储异常', () => {
+    const report = functionBody(source(VIEW), 'reportSaveFailure')
+    expect(report).toMatch(/assertSessionLock\(stored, attempt\)/)
+    expect(report).toMatch(/showToast\(t\('workspace\.toasts\.sessionLocked'\)\)/)
+    expect(report).toMatch(/warnStorageFailure\(cause\)/)
+    // 判定入口仍是 domain 的那一个：渲染层不复算规则、也不比对宿主文案
+    expect(report).not.toMatch(/productMode !==|includes\('sessionLocked'\)|message ===/)
+    expect((codeOnly(source(VIEW)).match(/assertSessionLock\(/g) ?? []).length).toBe(1)
+    // warnStorageFailure 每次留原因，提示仍受 once 门约束
+    const warn = functionBody(source(VIEW), 'warnStorageFailure')
+    expect(warn).toMatch(/if \(cause\) console\.warn\('\[workspace-storage\]', cause\)/)
+    expect(warn).toMatch(/if \(storageWarnedRef\.current\) return/)
+  })
+
+  test('六语 sessionLocked 词条与 syncConflict 同区就位：说清「未保存」与「换模式请新建会话」', () => {
+    for (const locale of LOCALES) {
+      const path = `apps/desktop/src/renderer/src/locales/${locale}/workspace.json`
+      const json = JSON.parse(source(path)) as { toasts: Record<string, string> }
+      const text = json.toasts?.sessionLocked
+      expect(text, `${path} 缺少 toasts.sessionLocked`).toBeTruthy()
+      expect(text).not.toContain('{count}')
+      const value = text.toLowerCase()
+      expect(value, `${path} 未说明本次改动没有保存`).toMatch(/未保存|未儲存|wasn’t saved|wasn.t saved|保存されませんでした|저장되지 않았습니다|nicht gespeichert/)
+      expect(value, `${path} 未给出可执行下一步（新建会话）`).toMatch(/新建会话|建立新會話|new session|新しいセッション|새 세션|neue[nr]? sitzung/)
+      // 与 syncConflict 同区（相邻键），提示才不会被当成「同步失败」的另一件事
+      const keys = Object.keys(json.toasts)
+      expect(keys.indexOf('sessionLocked'), `${path} 未与 syncConflict 相邻`).toBe(keys.indexOf('syncConflict') + 1)
+    }
+  })
+
+  test('selectComposerMode：档位已定格的会话不再把中途形态写进按会话记忆（band 交互未改版）', () => {
+    const pick = functionBody(source(VIEW), 'selectComposerMode')
+    expect(pick).toMatch(/const tierLocked = sessionId/)
+    expect(pick, '定格会话仍在写按会话记忆，重进后会出现文档里不存在的档位').toMatch(
+      /if \(sessionId && presetId && !tierLocked\) writeAgentContext\(sessionId, \{ presetId, mode: plan\.mode \}\)/,
+    )
+    // 芯片本身照旧切换（不改 band 交互，属 I-08a）
+    expect(pick).toMatch(/setComposerMode\(plan\.mode\)/)
   })
 })

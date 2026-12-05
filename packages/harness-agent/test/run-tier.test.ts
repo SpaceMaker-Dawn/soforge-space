@@ -119,9 +119,10 @@ const MINIMAL_PLAN_NO_RETRY: readonly AgentPlanStep[] = createMinimalPlan({
   promptFallback: 'fallback',
 }).map((step) => (step.kind === 'skill' ? { ...step, retries: 0, backoffMs: 0 } : step))
 
-test('resolveRunTier：只有极简形态升格为档位，其余（含历史别名 extract）取长任务档', () => {
+test('resolveRunTier：三档都可达——create 形态取创作档，analyze/extract 取长任务档（I-07c S1）', () => {
   assert.equal(resolveRunTier({ mode: 'minimal' }), MINIMAL_TIER)
-  assert.equal(resolveRunTier({ mode: 'create' }), DEFAULT_RUN_TIER)
+  // 1090 I-07c：`create` 形态曾压成 `analyze`，创作档在执行面结构性不可达
+  assert.equal(resolveRunTier({ mode: 'create' }), 'create')
   assert.equal(resolveRunTier({ mode: 'analyze' }), DEFAULT_RUN_TIER)
   assert.equal(resolveRunTier({ mode: 'extract' }), DEFAULT_RUN_TIER)
   assert.equal(isMinimalForm({ mode: 'minimal' }), true)

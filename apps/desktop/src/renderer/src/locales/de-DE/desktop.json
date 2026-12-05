@@ -977,5 +977,16 @@
     "queue": {
       "enqueued": "Zur Warteschlange hinzugefügt (Position {position})"
     }
+  },
+  "productModes": {
+    "analyze": {
+      "title": "Analysemodus"
+    },
+    "create": {
+      "title": "Kreativmodus"
+    },
+    "minimal": {
+      "title": "Minimalmodus"
+    }
   }
 }

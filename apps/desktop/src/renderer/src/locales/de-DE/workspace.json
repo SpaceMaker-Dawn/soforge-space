@@ -366,6 +366,7 @@
     "syncBusy": "Synchronisierung läuft, bitte später erneut versuchen",
     "syncGenerating": "Generierung läuft, danach synchronisieren",
     "syncConflict": "Lokale Version beibehalten; Änderungen des anderen Geräts wurden als {count} Kopie gespeichert | Lokale Version beibehalten; Änderungen des anderen Geräts wurden als {count} Kopien gespeichert",
+    "sessionLocked": "Der Modus dieser Sitzung ist festgelegt; die Änderung wurde nicht gespeichert. Wechseln Sie den Modus in einer neuen Sitzung.",
     "syncFailed": "Synchronisierung fehlgeschlagen, bitte später erneut versuchen",
     "syncQuotaSession": "Sitzungslimit erreicht, bitte zuerst Sitzungen löschen",
     "syncQuotaMedia": "Cloud-Bildspeicher ist voll",

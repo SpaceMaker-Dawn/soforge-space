@@ -87,7 +87,7 @@ import {
   useAgentSettings,
 } from '@/services/agents'
 import { loadPromptPresets } from '@/services/prompt-presets'
-import { deriveSessionTier, resolvePromptPresets, sessionLockCarrier } from '@desktop/shared/workspace'
+import { assertSessionLock, deriveSessionTier, resolvePromptPresets, sessionLockCarrier, tierOfInputForm } from '@desktop/shared/workspace'
 import { applyAgentSnapshot, beginAgentMessage, isTerminalAgentRun } from '@/workspace/agentCard'
 import {
   agentModeAfterPick,
@@ -430,7 +430,15 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
       setComposerMode(plan.mode)
       const sessionId = activeSessionIdRef.current
       const presetId = activeAgentIdRef.current
-      if (sessionId && presetId) writeAgentContext(sessionId, { presetId, mode: plan.mode })
+      // 1090 I-07c（评审 H3，只做一件最小事，不动 band 交互——改版属 I-08a）：
+      // 档位已定格的会话不再把「中途改的形态」写进按会话记忆。`ensureActiveSession:1505` 的早退
+      // 口径是会话一旦开始即锁定、本次请求的档位不参与改写，而这条写入会在下次进入该会话时
+      // 呈现一个会话文档里根本不存在的档位（记忆面与权威载体对不上，且推不回云端）。
+      // 芯片本身照旧切换：本次调用的执行面形态仍随输入框（`resolveRunTier` 读入参，属 I-06/I-15）。
+      const tierLocked = sessionId
+        ? sessionsRef.current.find((item) => item.id === sessionId)?.productMode
+        : undefined
+      if (sessionId && presetId && !tierLocked) writeAgentContext(sessionId, { presetId, mode: plan.mode })
       requestAnimationFrame(() => composerRef.current?.focusInput())
     }
 
@@ -1059,7 +1067,7 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
             sync,
           }
           const currentStore = storeRef.current
-          if (currentStore) void currentStore.put(nextDoc).catch(() => warnStorageFailure())
+          if (currentStore) void currentStore.put(nextDoc).catch((cause) => warnStorageFailure(cause))
         }
       }
       reapDeadRuns()
@@ -1159,10 +1167,37 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
       }
     }
 
-    function warnStorageFailure() {
-      if (disposedRef.current || storageWarnedRef.current) return
+    function warnStorageFailure(cause?: unknown) {
+      if (disposedRef.current) return
+      // 1090 I-07c（评审 H2）：原因不得吞掉。once 门只限「提示」次数，日志每次都要留一条，
+      // 否则第二次、第三次失败在诊断面上与成功无差别。
+      if (cause) console.warn('[workspace-storage]', cause)
+      if (storageWarnedRef.current) return
       storageWarnedRef.current = true
       showToast(t('workspace.toasts.storageFailed'))
+    }
+
+    /**
+     * 1090 I-07c（评审 H2）：写会话被拒必须让用户看见，并说清是「档位已定格」这一类。
+     *
+     * 原路径只有一个静默出口（`catch(() => warnStorageFailure())`）＋ once 门，锁定拒绝于是表现为
+     * 「点了没反应」，而内容确实没落库。渲染层拿不到可区分的错误码：宿主 `putSession` 抛本地化
+     * Error，IPC 统一包成 `code: 'desktop_error'`，`sessionStore.ts` 的 `unwrap` 又把码丢了
+     * （实测两处），所以这里对**已存文档**用同一个 `assertSessionLock` 复算一次来归因——
+     * 判定入口仍只有 domain 那一个（不新增规则、不放宽护栏、不跨层比对宿主文案）。
+     * 只有确认是锁定拒绝才单独提示，其余失败沿用存储异常口径，一次失败最多提示一条。
+     */
+    async function reportSaveFailure(cause: unknown, attempt: WorkspaceSessionDoc, targetStore: WorkspaceSessionStore) {
+      try {
+        const stored = (await targetStore.listAll()).find((doc) => doc.id === attempt.id)
+        if (stored && assertSessionLock(stored, attempt)) {
+          showToast(t('workspace.toasts.sessionLocked'))
+          return
+        }
+      } catch {
+        // 复核自身失败不改口径：按存储异常提示
+      }
+      warnStorageFailure(cause)
     }
 
     function syncCursorKey(id: string) {
@@ -1512,7 +1547,7 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
         thumb: '',
         imageCount: 0,
         group: sessionGroup(now),
-        mode: request.mode, productMode: lock.productMode ?? composerModeRef.current, agentPresetId: lock.agentPresetId ?? activeAgentIdRef.current,
+        mode: request.mode, productMode: lock.productMode ?? tierOfInputForm(composerModeRef.current), agentPresetId: lock.agentPresetId ?? activeAgentIdRef.current, // I-07c S1：档位一律经 INPUT_FORM_TIERS 换算，不裸取形态值
         createdAt: now,
         updatedAt: now,
       }
@@ -1587,12 +1622,23 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
           const sessionMessageList = sessionMessagesRef.current.get(sessionId)
           if (!session || !sessionMessageList) return
           const revision = (sessionRevisionsRef.current.get(sessionId) ?? 0) + 1
-          sessionRevisionsRef.current.set(sessionId, revision)
           refreshSearchIndex(sessionId)
-          await targetStore.put(buildSessionDoc(session, sessionMessageList, revision))
+          const doc = buildSessionDoc(session, sessionMessageList, revision)
+          try {
+            await targetStore.put(doc)
+          } catch (cause) {
+            // 1090 I-07c（评审 H2）：**被拒写入不得递增修订号**，也不得把原因吞掉。
+            // 宿主侧本就安全——`workspace-db.ts` 的锁定门禁在 `BEGIN IMMEDIATE` 之前抛，库里的
+            // `revision` 一步没动；会错位的是这里内存里的基线：先 +1 再写，写失败后基线凭空进一位，
+            // 下一轮拿一个从未存在的修订号反复撞门禁。`saveQueueRef` 串行排队，故把记账挪到写成功之后
+            // 不会与其他保存互相覆盖（失败的这一轮原样重试同一个 revision）。
+            void reportSaveFailure(cause, doc, targetStore)
+            return
+          }
+          sessionRevisionsRef.current.set(sessionId, revision)
           if (!disposedRef.current) syncEngineRef.current?.schedule()
         })
-        .catch(() => warnStorageFailure())
+        .catch((cause) => warnStorageFailure(cause))
       return saveQueueRef.current
     }
 
@@ -1604,7 +1650,7 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
           await targetStore.remove(sessionId)
           if (!disposedRef.current) syncEngineRef.current?.schedule()
         })
-        .catch(() => warnStorageFailure())
+        .catch((cause) => warnStorageFailure(cause))
       return saveQueueRef.current
     }
 
@@ -1745,7 +1791,7 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
         id: session.id,
         userId: userIdRef.current,
         workspaceId,
-        skill: session.mode, mode: session.productMode, // I-07 N-01：顶层档位只是派生缓存，权威在首条用户消息
+        skill: session.mode, // I-07c M1：会话级 `mode` 缓存已删（零读者、不入列），档位权威只在首条用户消息内嵌值
         title: session.title,
         cover: findCover(sessionMessageList),
         imageCount: session.imageCount,

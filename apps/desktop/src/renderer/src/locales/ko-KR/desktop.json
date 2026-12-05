@@ -977,5 +977,16 @@
     "queue": {
       "enqueued": "대기열에 추가됨 ({position}번째)"
     }
+  },
+  "productModes": {
+    "analyze": {
+      "title": "분석 모드"
+    },
+    "create": {
+      "title": "창작 모드"
+    },
+    "minimal": {
+      "title": "미니멀 모드"
+    }
   }
 }

@@ -977,5 +977,16 @@
     "queue": {
       "enqueued": "キューに追加しました（{position} 番目）"
     }
+  },
+  "productModes": {
+    "analyze": {
+      "title": "分析モード"
+    },
+    "create": {
+      "title": "創作モード"
+    },
+    "minimal": {
+      "title": "ミニマルモード"
+    }
   }
 }

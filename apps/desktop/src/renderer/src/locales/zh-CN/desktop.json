@@ -977,5 +977,16 @@
     "queue": {
       "enqueued": "已加入队列（第 {position} 位）"
     }
+  },
+  "productModes": {
+    "analyze": {
+      "title": "分析模式"
+    },
+    "create": {
+      "title": "创作模式"
+    },
+    "minimal": {
+      "title": "极简模式"
+    }
   }
 }

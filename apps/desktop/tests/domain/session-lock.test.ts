@@ -16,7 +16,7 @@ import {
  * 1090 I-07（AC-23 领域写函数半段、AC-29 载体与读路径单源、AC-13 历史会话）。
  *
  * 这一层只碰 `packages/harness-domain/src/session-lock.ts` 的纯函数：
- * 锁定载体 = 首条用户消息的内嵌只增字段（N-01），顶层 `doc.mode` 是派生缓存、不参与判定。
+ * 锁定载体 = 首条用户消息的内嵌只增字段（N-01）；会话级 `mode` 缓存已随 I-07c 评审 M1 删净，本层把它当旧文档残留字段照样兼容。
  * 宿主写入口与渲染层的负向用例分别在 `host/tests/main/workspace-db-session-lock.test.ts`
  * 与 `tests/renderer/session-lock-view.test.ts`——三段各自可独立转红（AC-23 要求 ≥3 处）。
  */
@@ -66,12 +66,13 @@ function sessionDoc(
     revision: 1,
     deletedAt: null,
     sync: { state: 'local', lastSyncedAt: null, remoteRevision: null },
-    ...(topMode === undefined ? {} : { mode: topMode }),
+    // 旧存档/旧副本可能仍带着已删的会话级缓存（评审 M1）：按多余字段的形状注入，验证判定不受它影响
+    ...(topMode === undefined ? {} : ({ mode: topMode }) as unknown as WorkspaceSessionDoc),
   }
 }
 
 describe('1090 I-07 session-lock 载体：首条用户消息内嵌值是唯一权威（AC-29）', () => {
-  test('session-lock 派生只读消息内嵌值：顶层 mode 缓存滞后或缺失都不改变判定', () => {
+  test('session-lock 派生只读消息内嵌值：会话级 mode 缓存滞后、缺失或残留都不改变判定（I-07c M1 兼容面）', () => {
     const doc = sessionDoc([userMessage('m1', { productMode: 'analyze', agentPresetId: 'agent-character' })], 'minimal')
     expect(deriveSessionTier(doc)).toBe('analyze')
     // 服务端按字段重建、宿主按白名单列落库都可能丢掉顶层缓存——权威值必须仍在消息面读得到
@@ -91,12 +92,12 @@ describe('1090 I-07 session-lock 载体：首条用户消息内嵌值是唯一�
       agentMessage('a1'),
       userMessage('m2', { productMode: 'create', agentPresetId: 'agent-ecommerce' }),
     ])
-    // 与宿主同一形状：消息整列 JSON 往返（putSession 落 messages_json，顶层 mode 不入列）
+    // 与宿主同一形状：消息整列 JSON 往返（putSession 落 messages_json，会话级 mode 既无声明也无列）
     const roundTripped = sessionDoc(
       JSON.parse(JSON.stringify(doc.messages)) as WorkspaceMessageDoc[],
     )
     expect(deriveSessionTier(roundTripped)).toBe('create')
-    expect(roundTripped.mode).toBeUndefined()
+    expect((roundTripped as unknown as Record<string, unknown>).mode).toBeUndefined()
     expect(deriveSessionTier(JSON.parse(JSON.stringify({ ...doc, mode: undefined })) as WorkspaceSessionDoc)).toBe('create')
   })
 
@@ -181,11 +182,12 @@ describe('1090 I-07 session-lock 写门禁：锁定后不得改写（AC-23 负�
 })
 
 describe('1090 I-07 session-lock 换算单源：不留第二处定档真值', () => {
-  test('形态轴 → 档位轴只有 INPUT_FORM_TIERS 一张表，extract 落分析档（B-19）', () => {
+  test('形态轴 → 档位轴只有 INPUT_FORM_TIERS 一张表，create 落创作档、extract 落分析档（B-19 / I-07c S1）', () => {
     expect(Object.keys(INPUT_FORM_TIERS).sort()).toEqual(['analyze', 'create', 'extract', 'minimal'])
     expect(tierOfInputForm('extract')).toBe('analyze')
     expect(tierOfInputForm('analyze')).toBe('analyze')
-    expect(tierOfInputForm('create')).toBe('analyze')
+    // 1090 I-07c：形态 `create` = 自由创作指令 → 创作档；压成 analyze 会让三档在执行面缺一档
+    expect(tierOfInputForm('create')).toBe('create')
     expect(tierOfInputForm('minimal')).toBe('minimal')
     // 表里的每个取值都必须是合法档位——换算表与锁定载体共用同一个值域
     for (const tier of Object.values(INPUT_FORM_TIERS)) {

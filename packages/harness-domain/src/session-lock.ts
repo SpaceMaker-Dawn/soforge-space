@@ -6,7 +6,7 @@
 // （`id/user_id/workspace_id/skill/title/cover_json/image_count/messages_json/created_at/
 // updated_at/revision/deleted_at`，实测 `:1144-1157`），顶层 `mode` 根本不入列，
 // 因此消息面天然就是唯一能跨读写存活的载体（AC-29 的往返断言据此成立）。
-// 顶层 `WorkspaceSessionDoc.mode` 按 N-01 降为**读时派生缓存**：本模块不读它作判定。
+// 会话级 `mode` 派生缓存曾在本文件按 N-01 保留，I-07c（评审 M1）已删声明与写点：判定只看消息内嵌值。
 //
 // 与 I-06 定档点的关系（不留第二处换算真值）：
 // - 换算表在 `./product-mode.ts` 的 `INPUT_FORM_TIERS` / `tierOfInputForm`（形态轴 → 档位轴）；
@@ -78,8 +78,8 @@ export function sessionLockCarrier(view: SessionLockView | null | undefined): Se
 /**
  * 会话档位（读路径单源，AC-29）。
  *
- * 只读消息内嵌权威值，**不读顶层 `mode`**——服务端按字段重建文档、宿主按列落库，
- * 两者都可能把顶层缓存丢掉或留在旧值上，以它作判定就会出现第二处定档真值。
+ * 只读消息内嵌权威值——服务端按字段重建文档、宿主按列落库都会把它丢掉或留在旧值上，
+ * 以缓存作判定就会出现第二处定档真值（会话级 `mode` 缓存已在 I-07c 评审 M1 删净，此处按 N-01 收口）。
  * 历史会话返回 `null`（界面走回退名，不抛错）。
  */
 export function deriveSessionTier(view: SessionLockView | null | undefined): ProductModeId | null {

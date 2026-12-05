@@ -977,5 +977,16 @@
     "queue": {
       "enqueued": "Added to queue (position {position})"
     }
+  },
+  "productModes": {
+    "analyze": {
+      "title": "Analysis mode"
+    },
+    "create": {
+      "title": "Creation mode"
+    },
+    "minimal": {
+      "title": "Minimal mode"
+    }
   }
 }
