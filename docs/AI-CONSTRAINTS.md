@@ -170,11 +170,11 @@
   与同包代码常量一致；可复用的纯 JS 校验逻辑在 `scripts/lib/ai-doc-checks.mjs`；
 - 根脚本 `scripts/check-ai-constraints.mjs`（`npm run check:ai`）**不 import 任何产品包、不做逐格比对**，
   只做覆盖检查（`packages/harness-agent-*` 必须有登记入口、入口文件存在）并聚合执行各包入口；
-- 当前共 **10 个包内入口**：8 个智能体包（`checkAgentPackage`）+ `harness-runtime`（3 份 SKILL.md）
-  + `harness-domain`（`RESOLUTION.md` 尺寸表独立复算）。
+- 当前共 **11 个包内入口**：8 个智能体包（`checkAgentPackage`）+ `harness-agent`（内置智能体清单 `AGENT_PRESET_MANIFEST`，1090 I-03 新增）
+  + `harness-runtime`（3 份 SKILL.md）+ `harness-domain`（`RESOLUTION.md` 尺寸表独立复算）。
 
 ```bash
-npm run check:ai                                          # 聚合 10 个包内入口
+npm run check:ai                                          # 聚合 11 个包内入口
 node packages/harness-agent-character/scripts/check.mjs   # 单独排障某个包
 ```
 
@@ -206,8 +206,8 @@ packages/harness-agent-character/AGENT.md: steps 与代码不一致：文档=[..
 ## 9. 当前覆盖
 
 门禁的表格比对规模：8 张比例表、10 × 6 平台字段、12 × 4 类目字段、5 × 7 食品渠道字段、
-6 × 8 家具渠道字段、4 × 8 分辨率尺寸格。门禁形态：10 个包内 `scripts/check.mjs` 入口
-（8 智能体 + `harness-runtime` 内置技能 + `harness-domain` 分辨率词表），根脚本只做覆盖与聚合。
+6 × 8 家具渠道字段、4 × 8 分辨率尺寸格。门禁形态：11 个包内 `scripts/check.mjs` 入口
+（8 智能体 + `harness-agent` 内置智能体清单 + `harness-runtime` 内置技能 + `harness-domain` 分辨率词表），根脚本只做覆盖与聚合。
 
 | 类型 | 数量 | 位置 |
 | --- | --- | --- |

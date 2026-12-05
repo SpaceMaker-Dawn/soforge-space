@@ -100,6 +100,11 @@
   svg path.edge { stroke:var(--l4); fill:none; }
   svg path.stop { stroke:var(--l5); fill:none; stroke-width:2; }
   hr.sep { border:none; border-top:1px solid var(--l3); margin:12px 0; }
+  /* 第三轮（U4）：band = 输入框盒内、内容居中的选择行；必须在 .composer 之内 */
+  .composer .band { justify-content:center; padding:2px 0 5px; border-bottom:1px dashed var(--l3); }
+  .composer .band .sel { background:var(--l0); }
+  .badge .who { font-weight:600; }
+  del { color:#777; text-decoration:line-through; }
 </style>
 </head>
 <body>
@@ -110,22 +115,28 @@
   <p>契约文字的唯一读取点是
     <a href="1090-五层链路重构与会话锁定-前端对接文档.md">1090-五层链路重构与会话锁定-前端对接文档.md</a>
     （流程 FE-10–FE-19、控件净变化 §4、状态机 §9）；本页每帧只标注与该帧直接相关的结论与可断言现象。
-    口径来源：档位=产品模式（C-01）、首条消息落库后完全锁定（C-02）、承载采 U1（Q-09=U1）、3 档沿用分析/创作/极简（Q-10=A）、极简为「可用智能体集为空」的档位（Q-01=A）、输入形态不锁（Q-02=B）。</p>
+    口径来源：档位=产品模式（C-01）、首条消息落库后完全锁定（C-02）、承载 <del>采 U1（Q-09=U1）</del><b>第三轮改 U4（Q-09=U4 / N-09）</b>、3 档沿用分析/创作/极简（Q-10=A）、极简为档位（Q-01=A；其「可用智能体集为空」的限定语已由细化轮 <b>N-04</b> 修正为「集非空、跑短任务」，第三轮 <b>N-08</b> 再把「不自动出图」反转为「同一次运行内出图」，见下方第三轮说明与帧 1 / 帧 3）、输入形态 <del>不锁（Q-02=B）</del><b>第三轮作废（N-07）：形态轴不再有任何界面控件</b>。</p>
   <p class="note"><b>2026-12-05 评审修订轮（按 docs/ARCHITECTURE-REVIEW-2026-12-04.md，仍不改代码）</b>：① <b>锁定值的唯一权威在首条用户消息的内嵌只增字段</b>（N-01）——<code>WorkspaceSessionDoc.mode</code> 只是<b>读时派生缓存</b>（由 <code>deriveSessionTier(doc)</code> 单向回填，只写不读作权威），两处不一致时以消息派生值为准显示与判定，并标记「数据不一致」写审计（不含密钥）+ 界面可见提示，不静默修复、不阻断回看；② 帧 6 面板 D 由「异常即停 + 副本」改为<b>本地优先</b>（N-02，落点 I-07b，判据 AC-30），并保留两条护栏；③ 徽标展开处的模型显示名<b>从运行时模型目录取、缺失回退 id</b>（N-03），不写死进 <code>PRODUCT_MODES</code>；④ 五层链的<b>工具层真值只有</b> <code>image.t2i</code> / <code>image.edit</code> / <code>image.archive</code> / <code>image.custom</code>（<code>packages/harness-domain/src/tool-ids.ts:12-21</code>），本页此前 5 处误写的 <code>image.comfy</code> 已按真值改对，帧 5 保留一处标注为「示例值」的未登记工具；⑤ DOM 判据 #8 改为<b>锚定式</b> grep（见判据表注），#1 补「极简档位不渲染形态枚」，控件净变化表同步补该条件；⑥ <code>ui/react-ui/src/components/UiPopconfirm.tsx</code> 的初始焦点行位维持 <code>:111</code>（评审记 :110，本轮 <code>git show HEAD:</code> 与工作树实测均为 :111，以实测为准）。</p>
-  <p class="note">术语在本页统一为：<b>模式</b> = 产品档位（analyze / create / minimal）；<b>形态</b> = 输入形态（analyze / create，每次提交可切）；<b>技能位</b> = 输入框当前技能槽位。三者的英文 id 有重叠，界面上永不混用同一控件。</p>
+  <p class="note"><b>2026-12-05 智能体职责细化轮（第二段阶段 1/8，来源=本次用户回答，仍不改代码）</b>：① <b>极简档有智能体</b>（N-04 修正 Q-01=A 的「可用智能体集为空」限定语）——三档都渲染智能体列表，本页帧 1 态 A、帧 3、帧 9 的「不使用智能体」画法<b>作废</b>，改为「定妆师短任务：一次运行、一条 ComfyUI 参考提示词、<b>不自动进生成队列</b>，出图是用户的第二次动作」；② <b>一个智能体三套步骤计划</b> <code>stepsByMode</code>（N-05，键类型是档位 <code>ProductModeId</code>，不是同仓同名不同义的 <code>AgentRunInputMode</code>，见 <code>packages/harness-protocol/src/index.ts:282</code>）；③ <b>长任务 = 清单 → 确认 → 展开队列 → 会话内一条终态报告</b>（新增帧 10），确认门复用既有 gate（<code>packages/harness-agent/src/executor.ts:131</code> 的 <code>confirmGate</code>、<code>:347-379</code> 的 <code>awaiting-confirmation</code> 暂停、<code>AgentGateStep.confirmTextFrom</code> 在 <code>packages/harness-agent/src/preset.ts:92</code>），<b>不新增决策类型、不新增 IPC 通道、条目不可就地编辑</b>（Q-13=A）；④ 报告不落新数据模型（N-06），字段全取既有 <code>WorkspaceAgentMessageDoc</code> 的 <code>steps</code>/<code>images</code>/<code>structured</code>/<code>error</code>（<code>packages/harness-domain/src/types/workspace.ts:259-282</code>）；⑤ 现状<b>无法</b>表达批量：步骤类型是四类闭联合（<code>packages/harness-agent/src/preset.ts:104</code>）、循环上界取静态计划（<code>packages/harness-agent/src/executor.ts:328</code>），故展开是新增能力而非配置项。对应判据：需求清单 R-14–R-19、方案验收 AC-31–AC-39 与 O-B/O-M。基线复核：并行改名批已合入至 <code>HEAD = e725dc9</code>（<code>WorkspaceModeId</code>→<code>SkillId</code>、<code>ComposerRunMode</code>→<code>ComposerInputForm</code>、<code>agents.mode.*</code>→<code>agents.form.*</code>、连接形态词条正名），本页被引的渲染层与执行器行锚逐条重打命令复核<b>无位移</b>，现名清单见实施方案 §10 P-18。</p>
+  <p class="note"><b>2026-12-05 第三轮修订（band 化与极简短任务链路反转；来源=本次用户回答的 6 条 UI 口径 + Team Leader 依授权拍板的 Q-12…Q-15，仍不改代码）</b>：① <b>承载 U1 → U4</b>——会话开始前，档位与智能体以<b>两枚带 caret 的下拉芯片</b>显示在<b>输入框盒内上方居中</b>的一行（本页称 <code>band</code>，宿主 <code>.composer-skill-row</code>）；会话开始后同组信息改在<b>会话区顶部左侧的只读徽标</b>上，徽标直接显示<b>智能体名</b>而非「N 个智能体」计数。② <b>输入框内的智能体选择整个不保留</b>（推翻 Q-02=B 的一部分与 U1 的框内芯片）。③ <b>N-07</b>：形态轴（analyze/create 的输入形态）在界面上<b>没有任何控件</b>，帧 0/帧 2/帧 3 的「形态：xx」枚一律删除，差异由「档位 + 该档计划」承载。④ <b>N-08</b>：极简档<b>全部经智能体</b>——出图走一次 <code>agents:run</code>，<code>stepsByMode.minimal</code> 含且仅含一个由用户选定工具（band 第三枚）决定的生成步、<b>不含 <code>kind:'gate'</code> 步</b>；<code>harness:invoke</code> 计数仍为 0，直调路径在极简档禁用；长任务的确认门不受影响（帧 10）。⑤ <b>N-09</b>：「新建会话」面板降为<b>次级入口</b>，帧 1 整帧改画为「两个动作按钮 + 零选择控件」（实测 <code>WorkspaceWelcome.tsx</code> 的 <code>UiSelect</code>=0，动作是「不实现」而非「删除」）。⑥ 新增判据 <b>AC-40</b>：锁定后的会话 DOM 内<b>不存在</b>任何可写回档位/智能体的控件（「不存在」而非 <code>disabled</code>）。⑦ 拍板：<b>Q-12=A</b>（<code>AgentRunInputMode</code> 只增 <code>'minimal'</code>）、<b>Q-13=A</b>（只做 approve/reject）、<b>Q-14=A</b>（电商三档可见）、<b>Q-15=A</b>（展开上界 8 条/次，preset 可覆写，余量报「未执行（超单次上界）」）。⑧ 基线：<b>I-02 已由并行编码批合入 <code>HEAD = 0688df7</code></b>，其 <code>packages/harness-domain/src/product-mode.ts:87-88</code> 的「只是不出图」注释<b>〔已销账：I-03 在 <code>c2a0624</code> 就地改写，现读 <code>:94</code> 的 N-08 说明〕</b>与 :110/:118/:126 的 <code>labelKey</code> 取 <code>agents.form.*</code> 两处与本轮回写口径冲突，登记给编码批。本页 <b>帧 0/1/2/3/9 重画</b>，帧 4/5/6/7/8 局部改，帧 10 按极简新口径加注。</p>
+  <p class="note"><b>2026-12-05 回写轮（I-02 已落库 <code>0688df7</code>，只改文档、不碰 <code>.ts/.tsx/.css/.json</code>）</b>：三项未决就地定稿——① <b>U-06 = ①</b>，重放优先读首条用户消息内嵌 <code>agentPresetId</code>，缺失才回落 <code>null</code>（帧 5、帧 7 的「择一」措辞作废）；② <b><code>WorkspaceAgentMessageDoc.mode</code> 不扩 <code>'minimal'</code></b>（A 案；若日后扩值须同批修 <code>normalizeInputForm</code> 的「minimal 冒充分析形态」缺陷）；③ <b><code>productModes.*</code>（root 级，本轮由 <code>tiers.*</code> 改名）与 <code>agents.form.*</code> 不合一</b>，档位名分叉由新批次 <b>I-02b</b> 还账（六语 <code>desktop.json</code> 新增 root 级 <code>productModes.&lt;id&gt;.title</code>，每语 847 → 850 键；须早于或同批于 I-08a，否则 band 把形态名当档位名渲染）。另：测试基线 <b>646 → 660</b>，1089 的「minimal 只在渲染层」断言现为<b>带豁免的绿</b>（实施方案 §10 P-20，销账落在 I-06）。本页视觉与交互<b>无变化</b>，仅上述三处文字与帧 1 的 <code>draft</code> 载体加注。</p>
+  <p class="note"><b>2026-12-05 回写轮 2（编码批 I-03 已落库 <code>ab415c2</code> + <code>c2a0624</code>，取证基线 <code>HEAD = c2a0624</code>；只改 <code>docs/</code>，视觉、交互、DOM 结构与本页样式一律无变化）</b>：① <b>三档计划形状已落库</b>——<code>AgentPreset</code> 现为 <code>{descriptor, stepsByMode, steps}</code>（<code>packages/harness-agent/src/preset.ts:128-137</code>，键类型 <code>AgentStepsByMode = Record&lt;ProductModeId, readonly AgentPlanStep[]&gt;</code> 在 <code>:118</code>），8 个 preset 由新建的编译期清单 <code>AGENT_PRESET_MANIFEST</code>（<code>packages/harness-agent/src/presets/index.ts:43-56</code>，经 <code>@soforge/harness-agent/presets</code> 子路径暴露）提供，宿主内置表改由该清单展开（<code>host/src/main/harness-agent-host.ts:264</code>），本页帧 8/帧 9 描述的「一个智能体三套计划」由设计口径变为代码事实。② <b>极简档 = 恰 1 个生成步 + 0 个确认门</b>（<code>createMinimalPlan</code>，<code>preset.ts:204-224</code>），由 <code>npm run check:ai</code> 断言；<b>但运行期无人按档读 <code>stepsByMode</code></b>——<code>RESOLVED_TIER</code> 恒为 <code>'analyze'</code>（<code>preset.ts:125</code>），所以「极简一次点击出一条真实图」<b>仍是待 I-06 的目标态</b>，本页画法不代表现状行为已反转。③ <b>极简单步的工具是占位串</b> <code>{{input.toolId}}</code>（<code>MINIMAL_TOOL_REF</code>，<code>preset.ts:187</code>），<code>skillScopeOf</code> 已加 <code>isRuntimeRef</code> 过滤（<code>:190</code>/<code>:254</code>）不会把它广播进技能作用域；前端侧硬要求见前端对接文档 §3.2 规则 5——<b>任何技能列表、徽标、链路行都不得把 <code>{{…}}</code> 形态的值渲染成技能名</b>。④ <b>测试基线 646 → 660 → 670</b>（时点 <code>0688df7</code>/I-02 与 <code>c2a0624</code>/I-03；后者 +10 例全来自新建 <code>apps/desktop/tests/domain/agent-preset-manifest.test.ts</code>）。写盘期间并行批又合入 <code>90bc8de</code>/I-05，工作树读作 <b>675</b>，本页与其余四件套的规范基线仍取 670，双读数登记在实施方案 §10 P-31。⑤ 1089 的 AC-11 零泄漏门禁由「按文件唯一豁免」升级为<b>按文件点名的 7 项档位轴名单</b>（<code>apps/desktop/tests/renderer/minimal-mode-gate.test.ts:345-353</code>），销账口径改落在 <b>I-06</b>（实施方案 §10 P-20）。</p>
+  <p class="note"><b>2026-12-05 回写轮 3（编码批 I-05 已落库 <code>90bc8de</code>，取证基线 <code>HEAD = 90bc8de</code>、<code>origin/main..HEAD</code> = 9 笔未推；只改 <code>docs/</code>，本预览的视觉、交互、DOM、样式一律无变化）</b>：① <b>I-05 的门禁证据由 Team Leader 实跑补录，成员自报缺失</b>——交付报告停在「等结果回来我就提交并出完整交付报告」，八项门禁表 / 负探针输出 / 「与 I-05 定义不符」清单均未交，但提交已落库（登记见方案验收 §6 DEF-06、实施方案 §10 P-32）；② 补录的负探针：把 <code>TOOL_WORKFLOW_TEMPLATES[IMAGE_TOOL_IDS.t2i]</code> 临时指成 <code>'edit'</code> 后 <b>6 failed | 11 passed</b>，含真实行为差异（steps 40 vs 50、cfg 4 vs 5）与两条 <code>expected 'edit' to be 't2i'</code>，还原后 <code>packages/harness-domain</code> 脏项 0；据此 <b>AC-07 / AC-08 / AC-21 的静态半段通过</b>，行为半段仍待 I-06；③ <code>variantKey</code> 现状<b>不参与选表</b>（<code>workflows.ts:112-116</code> 注释），本预览设想的「同工具按变体出不同图」属批次 5，<b>不可读成已可用</b>；④ <code>workflows.ts</code> 由 646 行增至 <b>739</b> 行，第五环取键单源收口在 <code>resolveWorkflowTemplate</code>（:122）——band、徽标、消息卡片与本轮无契约关系，帧序 #1…#12 与样式表未改。</p>
+  <p class="note">术语在本页统一为：<b>模式</b> = 产品档位（analyze / create / minimal）；<del><b>形态</b> = 输入形态（analyze / create，每次提交可切）</del> → 第三轮：形态只存在于<b>数据与协议</b>里（<code>ComposerInputForm</code> / <code>AgentRunInputMode</code>），<b>界面上不再出现</b>；<b>技能位</b> = 输入框当前技能槽位。三者的英文 id 有重叠，界面上永不混用同一控件。</p>
 </header>
 
 <nav class="frames">
   <a href="#f0">0 骨架与控件净变化</a>
-  <a href="#f1">1 新建会话面板</a>
-  <a href="#f2">2 锁定态（分析/创作）</a>
-  <a href="#f3">3 极简档输入框</a>
+  <a href="#f1">1 新建会话（次级入口）</a>
+  <a href="#f2">2 锁定态：band 退场、徽标出场</a>
+  <a href="#f3">3 极简档：band 三枚 → 一张图</a>
   <a href="#f4">4 徽标浮层与模型微调</a>
   <a href="#f5">5 调用链展开</a>
   <a href="#f6">6 锁定拦截与失败</a>
   <a href="#f7">7 历史只读回读</a>
-  <a href="#f8">8 状态机</a>
-  <a href="#f9">9 判据速查</a>
+  <a href="#f8">8 状态机（band ↔ 徽标交接）</a>
+  <a href="#f9">9 判据速查（含 AC-40）</a>
+  <a href="#f10">10 长任务：清单 → 展开 → 报告</a>
 </nav>
 
 <main>
@@ -149,41 +160,37 @@
             <div class="chead">
               <div>
                 <div class="crumb">默认 › <span class="chip">已完成</span></div>
-                <h4>角色设定 · 银甲短发</h4>
+                <div class="row" style="gap:7px"><h4>角色设定 · 银甲短发</h4><span class="badge locked" data-tier-badge="true">创作模式 <b class="who">· 角色设定智能体</b></span></div>
               </div>
-              <div class="badge locked" style="margin-left:auto" data-tier-badge="true">创作模式</div>
+              <div class="tag" style="margin-left:auto">徽标与标题<b>同行</b>（h1 行），基线 <code>.ws-page .chip</code>；≤480px 不随 <code>.stage-crumb</code> 隐藏</div>
             </div>
             <div class="card"><div class="h">卡片区（帧 2/帧 5 展开）</div><div class="b"><div class="ph"></div></div></div>
             <div class="composer">
-              <div class="crow">
-                <span class="sel readonly">智能体：角色设定</span>
-                <span class="sel">形态：创作</span>
-                <span class="tag">行内常驻下拉 = 2 枚</span>
-              </div>
-              <div class="entry">输入提示词…</div>
+              <div class="entry">输入提示词…（会话已锁定：<b>band 不在 DOM</b>，框内不存在档位/智能体/形态控件 —— AC-40）</div>
               <div class="crow"><span class="btn ghost">高级</span><span style="margin-left:auto"></span><span class="sel">模型：GPT-X</span><span class="btn primary">生成</span></div>
+              <div class="crow"><span class="tag">会话未锁定时，输入框<b>盒内上方居中</b>另有 band：<code>模式（档位）▾</code> + <code>智能体▾</code>（极简档 +1 枚 <code>出图工具▾</code>）→ 画法见帧 3</span></div>
             </div>
           </div>
         </div>
       </div>
     </div>
     <div class="notes">
-      <h3>控件净变化（实测口径）</h3>
+      <h3>控件净变化（第三轮 U4 口径，实测锚点）</h3>
       <table class="t">
         <tr><th>控件</th><th>现状</th><th>新链</th></tr>
-        <tr><td>档位选择</td><td>不存在</td><td>新建面板 + 会话头只读徽标（<b>不进输入框</b>）</td></tr>
-        <tr><td>形态下拉<br/><code>WorkspaceComposer.tsx:792</code></td><td>3 项（分析/创作/极简）</td><td><b>保留</b>，2 项（极简升为档位）；<b>极简档位下不渲染该枚</b>（非置灰，FE §5——置灰仍算一枚 combobox，会让 DOM 判据 #1 失败）</td></tr>
-        <tr><td>技能位下拉<br/><code>:816</code></td><td>仅「极简形态」出现</td><td><b>保留</b>，条件改「档位 = 极简」</td></tr>
-        <tr><td>模型下拉<br/><code>:1029</code></td><td>1 项生效模型 + 打开设置</td><td><b>保留</b>，改为档位允许集的微调入</td></tr>
-        <tr><td>比例<br/><code>ComposerAdvancedDrawer.tsx:415</code></td><td>抽屉内</td><td>不动</td></tr>
-        <tr><td>智能体芯片<br/><code>WorkspaceComposer.tsx:753/:780</code></td><td>可选</td><td>锁定后<b>只读名单态</b></td></tr>
+        <tr><td>档位选择</td><td>不存在（<code>WorkspaceWelcome.tsx</code> 的 <code>UiSelect</code>=0）</td><td><b>新增两处</b>：会话前 = 输入框<b>盒内上方居中</b> band 第一枚 <code>UiSelect</code>；会话后 = 会话区<b>顶部左侧</b>只读徽标。<del>新建面板三行单选</del> 不实现（N-09）</td></tr>
+        <tr><td>形态下拉<br/><code>WorkspaceComposer.tsx:792</code></td><td>3 项（分析/创作/极简），恒显</td><td><b>整枚删除</b>（N-07）。<del>保留 2 项 / 极简档下不渲染</del> 都作废——形态轴无任何控件；判据是「不存在可访问名为『输入形态』的 combobox」，不是置灰（灰掉仍算一枚）</td></tr>
+        <tr><td>技能位/工具下拉<br/><code>:816</code></td><td>仅「极简形态」出现</td><td><b>迁入 band 作第三枚</b>，条件改「档位 = 极简」；其值同时是运行入参 <code>AgentRunInput.toolId</code>（N-08）</td></tr>
+        <tr><td>模型下拉<br/><code>:1029</code></td><td>1 项生效模型 + 打开设置</td><td><b>留在框内原位</b>，是框内<b>唯一</b>常驻下拉；候选 = 档位 <code>llm.allow</code>（只存引用）</td></tr>
+        <tr><td>比例<br/><code>ComposerAdvancedDrawer.tsx:415</code></td><td>抽屉内</td><td>不动（不计入框内/band）</td></tr>
+        <tr><td>智能体芯片（框内）<br/><code>:751-778</code></td><td>恒显，选定态带清除</td><td><b>整组出框删除</b>（本次用户回答第 3 条）；选择器移到 band 第二枚，<code>/</code> 面板保留（「面板留、芯片移」）；锁定后由<b>徽标显示智能体名</b>，不用「N 个智能体」计数</td></tr>
       </table>
-      <p style="font-size:12px"><b>净结果</b>：输入框行内常驻下拉 3 → <b>2</b>（含 1 枚条件枚），比例枚在抽屉内不计；<b>新增</b>只有会话头 1 枚只读徽标 + 1 个一次性面板。行内不新增控件，不违反紧凑取向。</p>
-      <p style="font-size:12px">更正一处上阶段简报：输入框行内实测 3 枚 <code>UiSelect</code>（非 4 枚），第 4 枚（比例）在高级抽屉里。结论不变。</p>
-      <h3>新建会话入口（4 个，同一个面板）</h3>
+      <p style="font-size:12px"><b>净结果（第三轮重算）</b>：<b>框内常驻下拉 3 → 1</b>（只剩模型枚）；<b>band 新增 2 枚</b>（档位 + 智能体；极简档 <b>3</b> 枚，含工具枚）；新增 1 枚只读徽标在会话区顶部左侧；「新建会话」面板<b>不新增控件</b>。纵向代价 ≈30px，<b>前提是框内那两枚被删而不是与 band 并存</b>。居中参照是 <b>1000px 内容列</b>，不是视口。</p>
+      <p style="font-size:12px">更正一处上阶段简报：输入框行内实测 3 枚 <code>UiSelect</code>（非 4 枚），第 4 枚（比例）在高级抽屉里；<b>第三轮后框内只剩 1 枚</b>，「行内 2 枚」的旧判据不再成立。</p>
+      <h3>新建会话入口（4 个，同一个面板；面板本身降为次级入口）</h3>
       <ul>
-        <li>侧栏「＋ 新会话」<code>WorkspaceRail.tsx:255</code></li>
-        <li>空会话欢迎区动作 <code>WorkspaceView.tsx:3244</code></li>
+        <li>侧栏「＋ 新会话」<code>WorkspaceRail.tsx:255</code>（<code>onClick={onNewSession}</code>）</li>
+        <li>空会话欢迎区动作 <code>WorkspaceView.tsx:3244</code> 的 <code>createSession={newSession}</code> → <code>newSession</code> 定义在 <code>:2027-2035</code>，<b>不创建会话文档</b>（懒建在首条消息的 <code>ensureActiveSession</code> :1482）</li>
         <li>全局 <code>N</code> 键（输入态不拦截）<code>WorkspaceView.tsx:3178</code></li>
         <li>徽标浮层主操作「新建会话」（帧 4）</li>
       </ul>
@@ -192,65 +199,69 @@
 </section>
 
 <section class="frame" id="f1">
-  <h2>帧 1 · 新建会话面板（FE-10 → FE-12）：档位 → 可用智能体集</h2>
+  <h2>帧 1 · 新建会话（<b>次级入口</b>，FE-10 → FE-12 第三轮重写）：面板不承载选择，选择口在 band</h2>
   <div class="grid">
     <div class="stage">
-      <div class="row" style="margin-bottom:8px"><span class="btn">＋ 新会话</span><span class="tag">面板锚在触发控件旁</span></div>
+      <div class="row" style="margin-bottom:8px"><span class="btn">＋ 新会话</span><span class="tag">面板锚在触发控件旁 · Tab 序在 band 与输入框之后</span></div>
       <div class="row" style="align-items:flex-start; gap:14px">
         <div class="panel">
-          <h5>新建会话</h5>
+          <h5>新建会话（降级后的全部内涵）</h5>
           <div class="sec">
-            <div class="lbl">模式（档位）　<code>radiogroup</code>　↑ ↓</div>
-            <div class="opt"><i class="rd"></i>分析模式<span class="d">4 个智能体</span></div>
-            <div class="opt on"><i class="rd"></i>创作模式<span class="d">8 个智能体</span></div>
-            <div class="opt"><i class="rd"></i>极简模式<span class="d">不使用智能体</span></div>
+            <div class="lbl">欢迎区 / 面板只有动作，<b>没有任何档位或智能体控件</b></div>
+            <div class="opt">新建空会话<span class="d">主操作</span></div>
+            <div class="opt">打开设置<span class="d">次操作（现状 <code>WorkspaceWelcome.tsx:48/:56</code> 两个按钮 + <code>:66</code> 的 <code>SlotHost</code>）</span></div>
+            <div class="empty" style="margin-top:4px">DOM 断言：本容器内 <code>[role="combobox"]</code> / <code>[role="radiogroup"]</code> / <code>[role="listbox"]</code> 计数 = <b>0</b>（与现状一致；I-08d 的动作是「<b>不实现</b> U1 要求新增的选择区块」，不是删除既有控件）</div>
           </div>
-          <div class="sec">
-            <div class="lbl">可用智能体　<code>listbox</code>　→ / Tab 进入</div>
-            <div class="opt">角色设定智能体<span class="d">main-visual</span></div>
-            <div class="opt">场景概念智能体</div>
-            <div class="opt">电商主图智能体</div>
-            <div class="empty" style="margin-top:4px">列表只渲染 <code>MODE_AGENT_IDS[档位]</code>，别档智能体不可达（AC-03）</div>
-          </div>
-          <div class="row"><span class="tag">先选一个智能体</span><span style="margin-left:auto"></span><span class="btn ghost">取消</span><span class="btn primary" aria-disabled="true">新建会话</span></div>
+          <div class="row"><span class="tag">档位与智能体请到 band 选</span><span style="margin-left:auto"></span><span class="btn ghost">取消</span><span class="btn primary">新建会话</span></div>
         </div>
-        <div class="panel">
-          <h5>同一面板的另两个态</h5>
-          <div class="sec">
-            <div class="lbl">态 A · 选中极简档（可用集为空）</div>
-            <div class="opt"><i class="rd"></i>分析模式<span class="d">4</span></div>
-            <div class="opt"><i class="rd"></i>创作模式<span class="d">8</span></div>
-            <div class="opt on"><i class="rd"></i>极简模式<span class="d">0</span></div>
-            <div class="empty" style="margin-top:5px">此档位不使用智能体，确认后直接调用基础工具；技能位由输入框选择</div>
-            <div class="row" style="margin-top:6px"><span style="margin-left:auto"></span><span class="btn primary">新建会话</span> <span class="tag">立即可用</span></div>
+        <div class="panel" style="width:min(360px,100%)">
+          <h5>真正的选择口：输入框盒内 band（会话前）</h5>
+          <div class="composer" style="border-style:solid">
+            <div class="crow band">
+              <span class="sel">模式（档位）：创作模式</span>
+              <span class="sel">智能体：角色设定智能体</span>
+            </div>
+            <div class="entry">输入创作指令…</div>
+            <div class="crow"><span class="btn ghost">高级</span><span style="margin-left:auto"></span><span class="sel">模型：GPT-X</span><span class="btn primary">生成</span></div>
+          </div>
+          <div class="sec" style="margin-top:6px">
+            <div class="lbl">态 A · 极简档：band 多出第三枚</div>
+            <div class="composer">
+              <div class="crow band">
+                <span class="sel">模式（档位）：极简模式</span>
+                <span class="sel">智能体：角色设定智能体</span>
+                <span class="sel">出图工具：文生图（t2i）</span>
+              </div>
+              <div class="entry">角色名称 / 描述 / 画像 / 服装 / 面部特征…</div>
+            </div>
+            <div class="empty" style="margin-top:5px">与细化轮画法的差别：<b>三档都在 band 选智能体</b>，面板里的 <del>上区 3 行档位 <code>radiogroup</code> + 下区 <code>listbox</code></del> 作废（N-09/U4）。极简档<b>不缺工具枚就跑不出图</b>：工具枚未选时提交被 fail closed 拒绝（R-02），不再是「只出提示词、出图是第二次动作」</div>
           </div>
           <div class="sec">
-            <div class="lbl">态 B · 档位集恰好 1 个</div>
-            <div class="opt on">内部工具智能体<span class="d">唯一候选，预选</span></div>
-            <div class="row" style="margin-top:5px"><span style="margin-left:auto"></span><span class="btn primary">新建会话</span></div>
+            <div class="lbl">态 B · 预选值从哪来（评审要求的收口，不留给实现猜）</div>
+            <div class="opt on">有 band 预选 → 首条消息落库时定格<span class="d">draft 键</span></div>
+            <div class="opt">无预选 → 建空会话，band 仍可补<span class="d">不写死 minimal</span></div>
+            <div class="empty" style="margin-top:5px">载体 = 与 <code>agent-context-prefs</code> 同 NAMESPACE 的 <code>draft</code> 键（<code>{tier, presetId, toolId?}</code>，见实施方案 §5.1.1）；<b>非权威</b>，权威仍是首条用户消息内嵌字段（N-01）。现状 <code>clearThreadState</code>（<code>WorkspaceView.tsx:2011-2013</code>）会把选择清零并落 <code>defaultComposerMode(false)</code> = <code>minimal</code>，该路径必须随 I-08a 改写</div>
           </div>
         </div>
       </div>
     </div>
     <div class="notes">
-      <h3>默认选中规则</h3>
+      <h3>第三轮改判说明</h3>
       <ul>
-        <li>档位：<b>本机记忆上次新建所用档位</b>（<code>DesktopPrefs</code> 追加 <code>lastProductModeId</code>，<code>core/domain/prefs.ts:36-43</code>），无记忆回落 <code>create</code>。</li>
-        <li>智能体：集内恰好 1 个 → 预选该个；<b>≥2 个 → 不预选</b>，主操作 <code>aria-disabled="true"</code> + 行内提示「先选一个智能体」。理由：锁定不可逆（C-02），不能在用户未察觉时永久绑定。</li>
-        <li>空集（极简）：不出现空列表，改一行说明；档位行<b>仍可选</b>（不是 disabled）。</li>
+        <li><b>面板定位</b>：次级入口。N 键、侧栏按钮、空态卡片、徽标浮层主操作仍指向它，但它<b>不再承载</b>档位/智能体选择（<del>Q-09=U1</del> → <b>U4</b>，来源=本次用户回答第 1/6 条）。</li>
+        <li><b>选择规则搬到 band</b>：集内恰好 1 个 → 预选该个；<b>≥2 个 → 不预选</b>，band 的智能体枚显示占位「选择智能体」，提交时 fail closed + 行内提示「先选一个智能体」（锁定不可逆，C-02）。三档一致适用（N-04），极简档同样必须有智能体（N-08）。</li>
+        <li><b>档位默认</b>：本机记忆的 <code>draft</code> 键值（<del>DesktopPrefs 追加 <code>lastProductModeId</code></del> 降为可选实现细节；<code>core/domain/prefs.ts:36-43</code> 的 <code>normalizePrefs</code> :70 已容忍缺字段）。</li>
       </ul>
-      <h3>键盘路径</h3>
+      <h3>键盘路径（面板侧只剩三条）</h3>
       <ul>
-        <li><code>Enter</code>/<code>Space</code>/<code>N</code> 打开 → 焦点落档位区第 1 行（roving tabindex）</li>
-        <li><code>↑</code>/<code>↓</code> 切档位；右侧列表 <code>aria-live="polite"</code> 播报「创作模式：8 个智能体」</li>
-        <li><code>→</code> 或 <code>Tab</code> 进智能体列表；<code>↑</code><code>↓</code><code>Home</code><code>End</code> 选择</li>
-        <li><code>Tab</code> 到主操作，<code>Enter</code> 创建并聚焦输入框；<code>Shift+Tab</code> 在面板内循环</li>
+        <li><code>Enter</code>/<code>Space</code>/<code>N</code> 打开面板；<del>焦点落档位区第 1 行、<code>↑</code><code>↓</code> 切档位、<code>→</code> 进列表、<code>aria-live</code> 播报「创作模式：8 个智能体」</del> 全部作废（面板无选择区）</li>
+        <li><code>Tab</code> 序 = band 档位 → band 智能体 →（极简档工具）→ 输入框 → … → 面板入口（<b>面板在 band 之后</b>）</li>
         <li><code>Esc</code> 关闭且<b>不创建会话</b>，回焦触发控件</li>
       </ul>
       <h3>状态断言</h3>
       <ul>
-        <li>面板全程零写操作：会话在点「新建会话」之前不存在（S-1 → S-2 只在那一刻）。</li>
-        <li>创建后为 <b>S-2 未锁定</b>：徽标显示「尚未锁定」，档位仍可改（FE-13 才定格）。</li>
+        <li>面板全程零写操作：会话在<b>首条消息</b>落库那一刻才存在（<code>newSession</code> :2027-2035 只清线程 + 聚焦，<code>ensureActiveSession</code> :1482 懒建文档）。</li>
+        <li>首条消息前为 <b>S-2 未锁定</b>：band 可写，徽标显示档位名 + 「尚未锁定」。</li>
         <li>存储不可用 → 会话不出现 + 面板内错误行，可重试。</li>
       </ul>
     </div>
@@ -258,113 +269,116 @@
 </section>
 
 <section class="frame" id="f2">
-  <h2>帧 2 · 会话已锁定态（分析档 / 创作档）</h2>
+  <h2>帧 2 · 会话已锁定态（分析档 / 创作档，第三轮 U4 重画：band 出 DOM，信息只剩顶部徽标）</h2>
   <div class="two">
     <div class="stage">
       <div class="chead">
-        <div><div class="crumb">默认 › <span class="chip">生成中</span></div><h4>银甲短发 · 第 3 轮</h4></div>
-        <div class="badge locked" style="margin-left:auto">创作模式</div>
+        <div><div class="crumb">默认 › <span class="chip">生成中</span></div><div class="row" style="gap:7px"><h4>银甲短发 · 第 3 轮</h4><span class="badge locked" data-tier-badge="true">创作模式 <b class="who">· 角色设定智能体</b></span></div></div>
+        <div class="tag" style="margin-left:auto">徽标在 h1 行<b>左侧</b>簇内</div>
       </div>
       <div class="body">
         <div class="card">
-          <div class="h"><b>角色设定智能体</b><span class="chip">形态：分析</span><span class="chip" style="margin-left:auto">running</span><span class="tag">09:41</span></div>
+          <div class="h"><b>角色设定智能体</b><span class="chip">形态：分析（只读回显，<code>WorkspaceAgentCard.tsx:51</code>）</span><span class="chip" style="margin-left:auto">running</span><span class="tag">09:41</span></div>
           <div class="b">
             <ol class="steps"><li>读取章节 · succeeded</li><li>归纳设定 · running</li><li>生成主视觉 · queued</li></ol>
             <div class="chain"><span class="n"><b>模式</b> <small>创作</small></span><span class="arrow">›</span><span class="n"><b>智能体</b> <small>character</small></span><span class="arrow">›</span><span class="n"><b>技能</b> <small>archive</small></span><span class="arrow">›</span><span class="n"><b>工具</b> <small>image.archive</small></span><span class="arrow">›</span><span class="n"><b>工作流</b> <small>qwen-image-2.1-character</small></span></div>
           </div>
         </div>
         <div class="composer">
-          <div class="crow">
-            <span class="sel readonly">智能体：角色设定 🔒</span>
-            <span class="sel">形态：分析</span>
-            <span class="tag">技能位枚不出现（档 ≠ 极简）</span>
-          </div>
-          <div class="entry">输入提示词…</div>
+          <div class="entry">输入提示词…（<b>框内无档位枚、无智能体芯片、无形态枚</b>；band 整组不在 DOM）</div>
           <div class="crow"><span class="btn ghost">高级</span><span style="margin-left:auto"></span><span class="sel">模型：GPT-X</span><span class="btn">停止</span></div>
         </div>
       </div>
     </div>
     <div class="stage">
       <div class="chead">
-        <div><div class="crumb">默认 › <span class="chip">已完成</span></div><h4>废墟黄昏 · 概念</h4></div>
-        <div class="badge locked" style="margin-left:auto">分析模式</div>
+        <div><div class="crumb">默认 › <span class="chip">已完成</span></div><div class="row" style="gap:7px"><h4>废墟黄昏 · 概念</h4><span class="badge locked" data-tier-badge="true">分析模式 <b class="who">· 场景概念智能体</b></span></div></div>
+        <div class="tag" style="margin-left:auto"><del>徽标在右侧</del> 第三轮改左</div>
       </div>
       <div class="body">
         <div class="card">
-          <div class="h"><b>场景概念智能体</b><span class="chip">形态：分析</span><span class="chip" style="margin-left:auto">succeeded</span></div>
+          <div class="h"><b>场景概念智能体</b><span class="chip">形态：分析（只读回显）</span><span class="chip" style="margin-left:auto">succeeded</span></div>
           <div class="b"><div class="ph tall"></div><div class="chain"><span class="n"><b>模式</b> <small>分析</small></span><span class="arrow">›</span><span class="n"><b>智能体</b> <small>scene</small></span><span class="arrow">›</span><span class="n"><b>技能</b> <small>edit</small></span><span class="arrow">›</span><span class="n"><b>工具</b> <small>image.edit</small></span><span class="arrow">›</span><span class="n"><b>工作流</b> <small>qwen-image-2.1-edit</small></span></div></div>
         </div>
         <div class="composer">
-          <div class="crow"><span class="sel readonly">智能体：场景概念 🔒</span><span class="sel">形态：创作</span><span class="tag">形态本次可切（Q-02=B）</span></div>
-          <div class="entry">输入提示词…</div>
+          <div class="entry">输入提示词…（<del>形态本次可切 Q-02=B</del> 作废：形态轴无控件，N-07）</div>
           <div class="crow"><span style="margin-left:auto"></span><span class="sel">模型：GPT-X</span><span class="btn primary">生成</span></div>
         </div>
       </div>
     </div>
   </div>
   <div class="grid" style="padding-top:0">
-    <div class="note">锁定 = 首条消息落库那一刻（S-2 → S-3）。此后<b>只有</b>徽标与芯片变为只读；会话头不出现下拉、输入框不出现档位枚。切形态、切技能位、切模型覆盖都<b>不</b>产生会话字段改写——现状 <code>WorkspaceView.tsx:2546</code> 与 <code>:2835</code> 两处 <code>session.mode = request.mode</code> 在 I-07 删除。</div>
+    <div class="note">锁定 = 首条消息落库那一刻（S-2 → S-3）。第三轮的差别是：锁定后<b>不是</b>把控件变灰，而是<b>控件整组出 DOM</b>——band 消失、框内不留芯片，信息只剩顶部徽标（点击开浮层，帧 4）。<code>WorkspaceView.tsx:2546</code> 与 <code>:2835</code> 两处 <code>session.mode = request.mode</code> 在 I-07 删除；<code>/</code> 智能体面板保留但锁定后只读（「面板留、芯片移」）。现状 <code>WorkspaceAgentCard.tsx:51</code> 用 <code>t('agents.form.' + message.mode)</code> 回显形态，<b>数据面不动</b>（AC-13），只是不再可写。</div>
     <div class="notes"><h3>本帧可断言现象</h3><ul>
-      <li><code>.stage-title [data-tier-badge]</code> 存在且 <code>aria-haspopup="dialog"</code></li>
-      <li><code>.composer-skill-row [role="combobox"]</code> 数量 = 2</li>
-      <li>芯片为 <code>button</code>，点击只开浮层（帧 4），不进入可选态</li>
-      <li>两次同会话提交切换形态：<code>revision</code> 只因内容递增，档位字段逐字节不变</li>
+      <li><code>.stage-title [data-tier-badge="true"]</code> 存在、与 <code>h1</code> 同行、<code>aria-haspopup="dialog"</code>；文本含<b>智能体名</b>（不是「N 个智能体」）</li>
+      <li><code>.composer [role="combobox"]</code> 数量 = <b>1</b>（只剩模型枚）；<code>.composer-skill-row</code> 内 band 枚数 = <b>0</b></li>
+      <li><b>不存在</b>可访问名为「模式（档位）」「智能体」「输入形态」的可写控件（AC-40；<code>disabled</code> 不算通过——<code>UiSelect</code> 的 disabled 仍产出一枚 combobox）</li>
+      <li>徽标为 <code>button</code>，点击只开浮层（帧 4），不进入可选态；<code>:focus-visible</code> 有焦点环（仓内 <code>.chip</code> 无该规则，须自建）</li>
+      <li>两次同会话提交：<code>revision</code> 只因内容递增，档位字段逐字节不变；<del>「切形态」这一动作在界面上已不存在</del></li>
     </ul></div>
   </div>
 </section>
 
 <section class="frame" id="f3">
-  <h2>帧 3 · 极简档下的输入框（争点 2 的结论：形态下拉隐藏）</h2>
+  <h2>帧 3 · 极简档的输入框与会话（第三轮 N-07/N-08 重画：band 三枚 → <b>一次运行出一张图</b>）</h2>
   <div class="grid">
     <div class="stage">
       <div class="chead">
-        <div><div class="crumb">默认 › <span class="chip">等待确认</span></div><h4>快速出图 · 极简</h4></div>
-        <div class="badge locked" style="margin-left:auto">极简模式</div>
+        <div><div class="crumb">默认 › <span class="chip">已锁定</span></div><div class="row" style="gap:7px"><h4>角色定妆 · 极简</h4><span class="badge locked" data-tier-badge="true">极简模式 <b class="who">· 角色设定智能体</b></span></div></div>
+        <div class="tag" style="margin-left:auto"><b>对比画法</b>：band 只在会话前（S-1/S-2）存在；下方卡片是首条消息落库<b>之后</b>的态，届时 band 出 DOM</div>
       </div>
       <div class="body">
         <div class="composer">
-          <div class="crow">
-            <span class="sel readonly">智能体：无（本档位不使用）</span>
-            <span class="sel">技能位：文生图</span>
-            <span class="tag">形态枚<b>不渲染</b>（非置灰）</span>
+          <div class="crow band">
+            <span class="sel">模式（档位）：极简模式</span>
+            <span class="sel">智能体：角色设定（定妆师短计划）</span>
+            <span class="sel">出图工具：文生图（t2i）</span>
+            <span class="tag">band 3 枚 · 盒内居中 · 形态枚不存在（N-07）· 锁定后整组消失</span>
           </div>
-          <div class="entry">输入提示词…　<span class="tag">LLM 整理开关（极简档保留）</span></div>
+          <div class="entry">输入角色名称 / 描述 / 服装 / 面部特征…　<span class="tag">LLM 整理开关（极简档保留）</span></div>
           <div class="crow"><span class="btn ghost">高级</span><span style="margin-left:auto"></span><span class="sel">模型：GPT-X</span><span class="btn primary">生成</span></div>
         </div>
         <div class="card">
-          <div class="h">直调生成卡 <span class="chip" style="margin-left:auto">done</span></div>
+          <div class="h">智能体短任务卡 · <b>一次运行一张图</b> <span class="chip" style="margin-left:auto">done</span></div>
           <div class="b">
-            <div class="ph"></div>
+            <div class="note"><b>ComfyUI 参考提示词</b>（正向）：<code>&lt;角色名&gt;</code>，<code>&lt;形象&gt;</code>，<code>&lt;服装&gt;</code>，<code>&lt;面部特征&gt;</code>，<code>&lt;镜头 / 光照 / 画风&gt;</code>；<b>反向</b>：<code>&lt;排除项&gt;</code>。<span class="tag">同一跑内紧接一个生成步 → 图已产出</span> <span class="ph" style="height:54px;margin-top:4px"></span></div>
             <div class="chain">
               <span class="n"><b>模式</b> <small>minimal</small></span><span class="arrow">›</span>
-              <span class="n gap"><b>智能体</b> <small>—（本档位不使用智能体）</small></span><span class="arrow">›</span>
+              <span class="n"><b>智能体</b> <small>agent-character</small></span><span class="arrow">›</span>
               <span class="n"><b>技能</b> <small>t2i</small></span><span class="arrow">›</span>
               <span class="n"><b>工具</b> <small>image.t2i</small></span><span class="arrow">›</span>
-              <span class="n"><b>工作流</b> <small>qwen-image-2.1-t2i</small></span>
+              <span class="n"><b>工作流</b> <small>qwen-image-2.1-t2i｜无模板则 <i>—（未解析）</i></small></span>
             </div>
-            <div class="note">技能位候选 = 档位声明的 <code>skills</code>（首发 <code>t2i</code>/<code>edit</code>，<code>composerMode.ts:132</code>），不含 <code>archive</code> 与自定义技能。</div>
+            <div class="note">工具枚候选 = 档位声明的 <code>skills</code>（首发 <code>t2i</code>/<code>edit</code>，<code>apps/desktop/src/renderer/src/workspace/composerMode.ts:132</code> 的 <code>MINIMAL_SKILL_IDS</code>），不含 <code>archive</code> 与自定义技能（Q-05 管的是<b>可见集</b>，不是历史重放）。工具值经运行入参 <code>AgentRunInput.toolId</code> 传入（属桌面 IPC 面，不进 MCP 快照），再由领域唯一映射 <code>skillToolId()</code> 落到技能/工具两环——<b>不存在「跳过技能直落工具」的入口</b>。</div>
           </div>
         </div>
       </div>
     </div>
     <div class="notes">
-      <h3>为什么是隐藏</h3>
+      <h3>第三轮反转了什么（N-07 + N-08）</h3>
       <ul>
-        <li>分析/创作二分描述「智能体怎么吃这段输入」；极简档可用集为空，二分无被描述对象。</li>
-        <li>置灰违反 R-02/AC-04 已定的「空集隐藏入口」取向，且本仓不用「灰掉不给理由」。</li>
-        <li>隐藏后 <code>form = null</code>（不填假值 <code>create</code>），提交走 <code>harness:invoke</code> 直调，不进 <code>agents:run</code>。</li>
+        <li><b>形态枚「隐藏」这个说法本身作废</b>：不是「极简档不渲染」，而是<b>三档都不渲染</b>——形态轴在界面上没有任何控件（N-07，作废 Q-02=B）。~~「为什么形态枚仍隐藏」~~ 的问题不再存在。</li>
+        <li><b>极简档出图不再需要第二次动作</b>：~~「一次运行、一条提示词、不自动进生成队列、出图由用户另行发起」~~ 作废（N-08，来源=本次用户回答第 5 条「极简档全部经智能体」）。现行形状：<code>stepsByMode.minimal</code> <b>含且仅含</b>一个由用户选定工具决定的 <code>kind:'skill'</code> 生成步，<b>不含 <code>kind:'gate'</code> 步</b>（工具点击本身即确认；再加门要多一轮往返、与短任务语义冲突）。长任务的清单确认门不受影响（帧 10）。<b>〔已落库确认，2026-12-05 回写轮 2 / <code>HEAD = c2a0624</code>〕</b>该形状已由 I-03 的 <code>createMinimalPlan</code>（<code>packages/harness-agent/src/preset.ts:204-224</code>）产出，<code>npm run check:ai</code> 以「极简档恰 1 个生成步且无确认门；长任务档各含 1 个确认门」为断言原文把住；<b>但运行期仍恒取长任务档</b>（<code>RESOLVED_TIER = 'analyze'</code>，<code>preset.ts:125</code>），所以本页画的「极简一次点击出一条真实图」在链路上<b>尚未生效，待 I-06</b>。视觉与交互无变化。</li>
+        <li><b>两出口并存被否</b>：~~「智能体出提示词」与「输入框直调 <code>harness:invoke</code> 出图」两条出口并存~~ 作废。输入框直调路径在极简档<b>禁用</b>，<code>harness:invoke</code> 计数仍为 <b>0</b>（与 AC-37 互斥的旧写法一并作废）。</li>
+        <li>渲染层 <code>ComposerInputForm</code> 的 <code>null</code> 语义取消：极简档既有智能体又有形态值 <code>'minimal'</code>（Q-12=A 只增的第四个值）。</li>
       </ul>
-      <h3>必须一起改的两处（否则极简会话行为错档）</h3>
+      <h3>必须一起改的六处（否则极简会话行为错档）</h3>
       <ul>
-        <li><code>WorkspaceComposer.tsx:210</code> 的 <code>isMinimal = agentMode === 'minimal'</code> 改为按档位判定，连带同文件 <code>:814</code> 技能位枚与 <code>:964</code> 整理开关两处渲染条件。</li>
-        <li><code>resolveReplayDispatch</code> 现在硬编码 <code>mode:'minimal'</code>（<code>composerMode.ts:258-266</code>）→ 必须改为 <code>tier:'minimal'</code>，否则重放会落到「有智能体的 create 形态」。</li>
+        <li><code>WorkspaceComposer.tsx:210</code> 的 <code>isMinimal = agentMode === 'minimal'</code> 改为按<b>档位</b>判定，连带同文件 <code>:814</code> 技能位枚与 <code>:964</code> 整理开关两处渲染条件（<code>isMinimal</code> 实测共 6 处：:210/:221/:657/:659/:814/:964）。</li>
+        <li><b>环 2 必须反转</b>：<code>composerMode.ts:188</code> 的 <code>if (mode === 'minimal') return null</code> 与 :186 的注释「极简按定义无智能体」都是错误描述（连同 :144-146 的环 1/环 2 注释）——I-08a 改写，否则 band 选了智能体也会被链丢掉。</li>
+        <li><code>resolveReplayDispatch</code> 硬编码 <code>mode:'minimal'</code>（<code>composerMode.ts:258-266</code>）→ 改为 <code>tier:'minimal'</code> 并按 §5 第 4 条/前端对接文档 U-06 <b>已定收口 ①（U-06=①，来源=本次用户回答）</b>：优先读首条用户消息内嵌 <code>agentPresetId</code>，缺失才回落 <code>null</code>（实测 <code>:261</code> 现写死 <code>agentId:null</code>，N-08 下必改）；<del>② 环 2 对重放面直接放行</del> 未采用。写死点 = 实施方案 <b>I-08a ⑧</b>。</li>
+        <li><code>host/src/main/bindings/ipc/agent-ipc.ts:6</code> 的 <code>VALID_MODES</code>（实测现值 <code>['analyze','create','extract']</code>）与 <code>packages/harness-agent/src/executor.ts:636-646</code> 的 <code>inputModes</code> 校验须同时接受 <code>'minimal'</code>，注意 <code>:637</code> 的 <code>?? ['create']</code> 隐性默认；漏任一处即 <code>invalid_arguments</code>。验收面是「8 个 preset 的 <code>inputModes</code> 都含 <code>'minimal'</code>」，不是「改了 4 个文件」。</li>
+        <li>新增运行入参 <code>AgentRunInput.toolId?: string</code>（<code>packages/harness-protocol/src/index.ts:284-296</code> 只增；取值域复用 <code>HarnessSkillDescriptor.toolId</code> :482 / <code>AgentSkillBinding.toolId</code> :309；校验落 <code>executor.ts:529</code> 与 :534-540）——<b>属桌面 IPC 面，不进 MCP 快照</b>（实测 <code>gates/mcp-tools.snapshot.json</code> 的 <code>grep -c mode</code> = 0，Q-05 不重开）。</li>
+        <li><del><code>packages/harness-domain/src/product-mode.ts:87-88</code> 的注释「极简档同样可以挂智能体出提示词，只是不出图」随 I-02 已合入，<b>与 N-08 直接冲突</b>，须回改（登记在实施方案 I-02/I-08a 行）。</del> <b>〔已销账，2026-12-05 回写轮 2〕</b>该注释由 I-03 在 <code>c2a0624</code> 就地改写，现读作同文件 <code>:94</code> 的 N-08 说明（文件由 154 行变 <b>161 行</b>），本页与其余四件套不再把它留作待办；同文件的三条 <code>labelKey</code> 分叉（现 <code>:117/:125/:133</code>）仍未还，归 <b>I-02b</b>。</li>
       </ul>
-      <h3>可测判据</h3>
+      <h3>可测判据（DOM 面与行为面必须同时跑）</h3>
       <ul>
-        <li>行内 combobox 计数 = 2，且 <code>aria-label</code> 序列不含「输入形态」。</li>
-        <li>提交时 <code>agents:run</code> 调用数 = 0、<code>harness:invoke</code> = 1。</li>
-        <li>卡片链路行智能体段显示 <code>—（本档位不使用智能体）</code>，其余四环有值。</li>
-        <li>切回分析/创作档：形态枚恢复渲染、技能位枚消失，计数仍为 2。</li>
+        <li><b>会话前</b>：band 内 <code>[role="combobox"]</code> = <b>3</b>（档位/智能体/工具），框内 = <b>1</b>（模型枚）；不存在可访问名为「输入形态」的 combobox（N-07 直接判据）。</li>
+        <li><b>会话后</b>：band 整组不在 DOM（AC-40）；顶部徽标显示「极简模式 · 角色设定智能体」。</li>
+        <li><b>行为</b>：提交时 <code>agents:run</code> = <b>1</b>、<code>harness:invoke</code> = <b>0</b>、<b>图片产出 ≥ 1</b>；<code>agent_steps</code> 里 skill 步恰 <b>1</b> 且 gate 步 = <b>0</b>（~~「无图片产物、无队列占用」~~ 作废）。</li>
+        <li><b>链路行</b>：四段显示 档位名 → presetId → skillId → toolId，第五环无静态模板时才显 <code>—（未解析）</code>（~~后三环显示「本档位不自动出图 / 待选择 / 未编译」~~ 作废）。</li>
+        <li><b>反向</b>：切到分析/创作档 → band 仍 2 枚（工具枚消失），框内仍 1 枚；两档的 <code>stepsByMode</code> gate 步计数 = 1（长任务确认门不变）；<b>对照</b>：极简档该计数 = <b>0</b> 且 skill 步 = 1，<b>〔已落库，<code>c2a0624</code> 起由 <code>check:ai</code> 断言〕</b>——「每份 kit 的 gate 计数 = 1」只是<b>长任务档</b>的基线，不得当全档基线引用。</li>
+        <li><b>只反转一半的失败形状</b>：只改界面 → DOM 断言通过但「图 ≥ 1」失败；只改执行 → 反之。任一单独通过都不算 N-08 落地（实施方案 §9 ⑧）。</li>
       </ul>
     </div>
   </div>
@@ -374,23 +388,24 @@
   <h2>帧 4 · 只读徽标：说明浮层与模型微调展开（争点 4、5）</h2>
   <div class="two">
     <div class="stage">
-      <div class="chead"><div><div class="crumb">默认 › <span class="chip">已完成</span></div><h4>银甲短发</h4></div><div class="badge locked" style="margin-left:auto">创作模式</div></div>
+      <div class="chead"><div><div class="crumb">默认 › <span class="chip">已完成</span></div><div class="row" style="gap:7px"><h4>银甲短发</h4><span class="badge locked" data-tier-badge="true">创作模式 <b class="who">· 角色设定智能体</b></span></div></div></div>
       <div style="margin-top:8px">
         <div class="pop">
           <div class="t">会话开始后模式与智能体不再变更</div>
           <dl>
             <dt>模式</dt><dd>创作模式 <span class="tag">create</span></dd>
-            <dt>智能体</dt><dd>角色设定 <span class="tag">character</span></dd>
+            <dt>智能体</dt><dd>角色设定 <span class="tag">character</span> <span class="tag">锁定态只显示名，不用「N 个智能体」计数（口径 4）</span></dd>
+            <dt>出图工具</dt><dd><i>仅极简档出现这一行</i>：文生图 <span class="tag">t2i / image.t2i</span>（来自 band 第三枚，N-08）</dd>
             <dt>模型</dt><dd>GPT-X <span class="k">展开微调 ▾</span></dd>
             <dt>说明</dt><dd>要换模式或换智能体，请新建空会话（不继承本会话内容）。</dd>
           </dl>
           <div class="foot"><span class="btn ghost">知道了</span><span class="btn primary">新建会话</span></div>
         </div>
       </div>
-      <div class="note" style="margin-top:8px">徽标常态只显示档位名（AC-14）；hover/焦点用 <code>title</code> 给模型显示名，同一信息在浮层常驻一行（<code>title</code> 对键盘与读屏不可靠）。</div>
+      <div class="note" style="margin-top:8px">徽标常态文本 = <code>{档位名} · {智能体显示名}</code>（<del>只显示档位名</del> 第三轮按口径 4 改；AC-14）；<del>hover/焦点用 <code>title</code> 给模型显示名</del> 保留但不再是唯一入口——同一信息在浮层常驻一行（<code>title</code> 对键盘与读屏不可靠）。档位名与智能体名之间用「·」，不额外加图标，避免与右侧状态 <code>chip</code> 混淆。</div>
     </div>
     <div class="stage">
-      <div class="chead"><div><div class="crumb">默认 › <span class="chip">已完成</span></div><h4>银甲短发</h4></div><div class="badge locked" style="margin-left:auto">创作模式</div></div>
+      <div class="chead"><div><div class="crumb">默认 › <span class="chip">已完成</span></div><div class="row" style="gap:7px"><h4>银甲短发</h4><span class="badge locked" data-tier-badge="true">创作模式 <b class="who">· 角色设定智能体</b></span></div></div></div>
       <div style="margin-top:8px">
         <div class="pop">
           <div class="t">会话开始后模式与智能体不再变更</div>
@@ -413,6 +428,8 @@
       <li>徽标是可聚焦 <code>button</code>；<code>Enter</code>/<code>Space</code> 开浮层，<code>Esc</code> 关并回焦；焦点收敛在浮层内；<b>绝不弹档位下拉</b>（FE-14）。</li>
       <li><code>aria-label</code> = 「模式：创作模式，会话开始后不再变更」；未锁定时为「…，尚未锁定」。</li>
       <li>主操作「新建会话」→ 帧 1 面板，新会话<b>空上下文</b>；次操作「知道了」→ 关闭，<code>revision</code> 不变。</li>
+      <li><b>第三轮澄清（口径 6）</b>：「面板降为次级入口」指工作台<b>首屏</b>不再把「新建会话」当成选档位/选智能体的必经通道（那两枚选择器搬到 band）；在锁定说明浮层里它仍是解除锁定的唯一出路，因此<b>这里保留为主操作</b>，两处不矛盾。判据：首屏入口层级降一级（实施方案 I-08d），浮层主操作不变。</li>
+      <li>浮层内<b>不放</b>第二套可编辑的档位/智能体选择器——band 在锁定后已出 DOM，若浮层再给一组就等于开了第二条改档位的口（AC-40 的互斥判据同时覆盖浮层）。</li>
       <li>承载方式：渲染层自建锚定浮层（<code>role="dialog"</code> + <code>aria-haspopup="dialog"</code>），<b>不用</b> <code>UiPopconfirm</code>——实测它不做 Tab 收敛（<code>UiPopconfirm.tsx:205-206</code> <code>aria-modal={false}</code>）且初始焦点落在次操作按钮（:111）。列为 U-01。</li>
     </ul></div>
     <div class="notes"><h3>模型覆盖的落点</h3><ul>
@@ -454,6 +471,7 @@
             <span class="n"><b>工具</b> <small>image.custom</small></span><span class="arrow">›</span>
             <span class="n gap"><b>工作流</b> <small>—（无静态模板，动态构造）</small></span>
           </div>
+          <div class="note"><b>第三轮加注（N-08 / U-06）</b>：「智能体 = —」这种链路<b>不再由极简档新会话产生</b>——极简新建会话必带智能体。它只剩两个来源：① 历史遗留记录（只读回看，不重算）；② <code>resolveReplayDispatch</code> 的重放面（<code>composerMode.ts:258-266</code>）。重放面<b>本轮已定取 ①</b>（读首条用户消息内嵌 <code>agentPresetId</code>，缺失才回落 <code>null</code>；② 未采用），不留「有时带智能体有时不带」的中间态，写死点见实施方案 I-08a ⑧，口径见前端对接文档 U-06。</div>
           <div class="note"><code>TOOL_WORKFLOW_TEMPLATES[image.custom] = null</code> 是<b>显式声明</b>「无静态模板」，resolver 对 <code>null</code> 走动态分支而非报错（实施方案 §6 末行）。<code>variantKey</code>：内置 = <code>null</code>，自定义 = <code>skillId</code>。</div>
           <div class="note">中断态来自 <code>reconcileInterruptedMessages</code>（<code>core/domain/session.ts:55</code>）：改判 <code>status</code> 用展开保留其余字段 → 档位与智能体不受改判影响。</div>
         </div>
@@ -466,7 +484,7 @@
       <tr><td>模式（档位）</td><td><code>PRODUCT_MODES</code>，经新增只读通道 <code>modes:list</code> 下发；前端不抄第二份表</td></tr>
       <tr><td>智能体</td><td><code>AGENT_PRESET_MANIFEST</code> + <code>MODE_AGENT_IDS</code></td></tr>
       <tr><td>技能</td><td><code>BUILTIN_SKILL_SPECS</code> / 计划的 <code>AgentSkillBinding</code>（<code>harness-protocol/src/index.ts:307-311</code>）</td></tr>
-      <tr><td>工具</td><td><code>skillToolId()</code>（技能→工具唯一映射）</td></tr>
+      <tr><td>工具</td><td><code>skillToolId()</code>（技能→工具唯一映射）；<b>第三轮补充</b>：极简档的那一步由运行入参 <code>toolId?</code>（band 第三枚）决定，缺省时该步不生成、提交 fail closed（N-08 + C-02）</td></tr>
       <tr><td>工作流</td><td><code>TOOL_WORKFLOW_TEMPLATES[toolId]</code> + <code>variantKey</code></td></tr>
     </table></div>
     <div class="notes"><h3>呈现规则</h3><ul>
@@ -484,18 +502,23 @@
     <div class="stage">
       <div class="note" style="margin-bottom:8px">A · S-2 未锁定、档位集 ≥2 而未选智能体即提交 → fail closed</div>
       <div class="composer">
-        <div class="crow"><span class="sel">选择智能体</span><span class="sel">形态：创作</span><span class="err">先选一个智能体，本档位有 8 个可用</span></div>
+        <div class="crow band">
+          <span class="sel">模式（档位）：创作模式</span>
+          <span class="sel">选择智能体 <b style="color:#a33">▾</b></span>
+          <span class="tag">band 2 枚、盒内居中（S-2 未锁定态）· 智能体枚为<b>占位空值</b></span>
+        </div>
         <div class="entry">已输入的提示词<b>完整保留</b></div>
-        <div class="crow"><span style="margin-left:auto"></span><span class="btn primary">生成</span> <span class="tag">不产生运行记录、不进 S-3</span></div>
+        <div class="crow"><span class="err">先在上方选一个智能体，本档位有 8 个可用</span><span style="margin-left:auto"></span><span class="btn primary">生成</span> <span class="tag">不产生运行记录、不进 S-3</span></div>
       </div>
+      <div class="note" style="margin-top:6px"><del>框内那枚「形态：创作」下拉</del> 第三轮作废（口径 3 + N-07）：框内只剩输入框本身 + 右下执行簇，选择器全在 band。提示文案里的「8 个可用」是<b>可选集计数</b>，与徽标「不用 N 个智能体计数」是两回事（口径 4 只约束锁定态徽标）。</div>
       <hr class="sep" />
       <div class="note" style="margin-bottom:8px">B · 首条消息落库失败 → <b>不锁定</b></div>
-      <div class="chead"><div><div class="crumb">默认</div><h4>（未命名）</h4></div><div class="badge" style="margin-left:auto">创作模式 <span class="unlocked">· 尚未锁定</span></div></div>
+      <div class="chead"><div><div class="crumb">默认</div><div class="row" style="gap:7px"><h4>（未命名）</h4><span class="badge" data-tier-badge="true">创作模式 <span class="unlocked">· 尚未锁定</span></span></div></div></div>
       <div class="err" style="margin-top:6px">发送未成功，模式尚未锁定——仍可改。 <span class="btn ghost">重试</span></div>
     </div>
     <div class="stage">
       <div class="note" style="margin-bottom:8px">C · 已锁定后尝试改档位（点击/键盘/其它入口）</div>
-      <div class="chead"><div><div class="crumb">默认 › <span class="chip">已完成</span></div><h4>银甲短发</h4></div><div class="badge locked" style="margin-left:auto">创作模式</div></div>
+      <div class="chead"><div><div class="crumb">默认 › <span class="chip">已完成</span></div><div class="row" style="gap:7px"><h4>银甲短发</h4><span class="badge locked" data-tier-badge="true">创作模式 <b class="who">· 角色设定智能体</b></span></div></div></div>
       <div class="pop" style="margin-top:8px">
         <div class="t">会话开始后模式与智能体不再变更</div>
         <dl><dt>当前</dt><dd>创作模式 · 角色设定</dd><dt>结果</dt><dd>未做任何修改（会话修订号未变）</dd></dl>
@@ -530,9 +553,9 @@
   <div class="two">
     <div class="stage">
       <div class="note" style="margin-bottom:8px">A · 正常历史会话（打开即回显，无写入）</div>
-      <div class="chead"><div><div class="crumb">默认 › <span class="chip">已完成</span></div><h4>旧 · 概念探索</h4></div><div class="badge locked" style="margin-left:auto">分析模式</div></div>
+      <div class="chead"><div><div class="crumb">默认 › <span class="chip">已完成</span></div><div class="row" style="gap:7px"><h4>旧 · 概念探索</h4><span class="badge locked" data-tier-badge="true">分析模式 <b class="who">· 角色设定智能体</b></span></div></div></div>
       <div class="body">
-        <div class="card"><div class="h"><b>角色设定智能体</b><span class="chip">形态：分析</span><span class="chip" style="margin-left:auto">succeeded</span></div>
+        <div class="card"><div class="h"><b>角色设定智能体</b><span class="chip">形态：分析（只读回显，非控件）</span><span class="chip" style="margin-left:auto">succeeded</span></div>
           <div class="b"><div class="ph"></div><div class="chain"><span class="n"><b>模式</b> <small>analyze</small></span><span class="arrow">›</span><span class="n"><b>智能体</b> <small>character</small></span><span class="arrow">›</span><span class="n"><b>技能</b> <small>archive</small></span><span class="arrow">›</span><span class="n"><b>工具</b> <small>image.archive</small></span><span class="arrow">›</span><span class="n"><b>工作流</b> <small>qwen-image-2.1-character</small></span></div></div>
         </div>
       </div>
@@ -540,16 +563,17 @@
     </div>
     <div class="stage">
       <div class="note" style="margin-bottom:8px">B · 档位已下线 / 旧快照无档位字段</div>
-      <div class="chead"><div><div class="crumb">默认 › <span class="chip">已完成</span></div><h4>旧 · 实验档会话</h4></div><div class="badge locked" style="margin-left:auto">已停用模式（beta-lab）</div></div>
+      <div class="chead"><div><div class="crumb">默认 › <span class="chip">已完成</span></div><div class="row" style="gap:7px"><h4>旧 · 实验档会话</h4><span class="badge locked" data-tier-badge="true">已停用模式（beta-lab） <b class="who">· internal-lab（原始 id 回退）</b></span></div></div></div>
       <div class="body">
         <div class="note">该模式已停用，不能再用于新建；历史记录保持原样，不迁移数据。 <span class="tag">AC-13</span></div>
         <div class="card"><div class="h"><b>未知智能体（internal-lab）</b><span class="chip" style="margin-left:auto">succeeded</span></div>
           <div class="b"><div class="chain"><span class="n gap"><b>模式</b> <small>beta-lab（已停用）</small></span><span class="arrow">›</span><span class="n gap"><b>智能体</b> <small>internal-lab（已停用）</small></span><span class="arrow">›</span><span class="n"><b>技能</b> <small>t2i</small></span><span class="arrow">›</span><span class="n"><b>工具</b> <small>image.t2i</small></span><span class="arrow">›</span><span class="n"><b>工作流</b> <small>qwen-image-2.1-t2i</small></span></div></div>
         </div>
         <div class="composer">
-          <div class="crow"><span class="sel readonly">智能体：—（本档位不可新建）</span><span class="err">该会话的模式已停用，无法在此模式下继续生成；请新建会话并选择可用模式。</span></div>
-          <div class="entry">只读回看可用；提交入口不出现</div>
+          <div class="crow"><span class="err">该会话的模式已停用，无法在此模式下继续生成；请新建会话并选择可用模式。</span></div>
+          <div class="entry">只读回看可用；提交入口不出现　<span class="tag">band 与框内选择枚都不渲染（S-5 只读 + 口径 3）</span></div>
         </div>
+        <div class="note" style="margin-top:6px"><del>框内一枚只读的「智能体：—」</del> 第三轮作废：锁定/只读态的智能体名只在<b>顶部徽标</b>与卡片链路行出现，框内不再放选择器或占位枚（前端对接文档 FE-16）。</div>
       </div>
     </div>
   </div>
@@ -572,12 +596,12 @@
   <div class="grid">
     <div class="stage">
       <svg viewBox="0 0 620 300" width="100%" height="300" role="img" aria-label="会话锁定状态机线框">
-        <rect class="box" x="10" y="30" width="110" height="40"/><text x="24" y="47">S-1 无会话</text><text x="24" y="61">欢迎区</text>
-        <rect class="box" x="170" y="30" width="140" height="40"/><text x="182" y="47">S-2 草稿未锁定</text><text x="182" y="61">档位/智能体可改</text>
-        <rect class="box" x="360" y="30" width="150" height="40"/><text x="372" y="47">S-3 锁定</text><text x="372" y="61">只读徽标</text>
+        <rect class="box" x="10" y="30" width="110" height="40"/><text x="24" y="47">S-1 无会话</text><text x="24" y="61">欢迎区 + band</text>
+        <rect class="box" x="170" y="30" width="140" height="40"/><text x="182" y="47">S-2 草稿未锁定</text><text x="182" y="61">band 两枚可改</text>
+        <rect class="box" x="360" y="30" width="150" height="40"/><text x="372" y="47">S-3 锁定</text><text x="372" y="61">顶部只读徽标</text>
         <rect class="box" x="360" y="120" width="150" height="46"/><text x="372" y="137">S-4 运行态</text><text x="372" y="151">queued/running/…</text><text x="372" y="163">awaiting-confirmation</text>
         <rect class="term" x="540" y="30" width="70" height="40"/><text x="552" y="47">S-5 已删除</text><text x="552" y="61">deletedAt</text>
-        <path class="edge" d="M120 50 H170"/><text x="126" y="44">打开面板→确认</text>
+        <path class="edge" d="M120 50 H170"/><text x="126" y="44">band 选定/面板</text>
         <path class="edge" d="M310 50 H360"/><text x="314" y="44">首条消息落库</text>
         <path class="edge" d="M435 70 V120"/><text x="440" y="98">提交运行</text>
         <path class="edge" d="M360 145 H300 V70 H360" opacity="0"/><path class="edge" d="M360 145 C300 145 300 70 360 70"/><text x="286" y="112">回 S-3</text>
@@ -586,19 +610,25 @@
         <path class="stop" d="M240 70 C240 130 300 130 360 110"/><text x="196" y="126">✕ S-3 → S-2 不存在</text>
         <path class="stop" d="M435 166 C435 220 250 220 240 120"/><text x="250" y="232">✕ 运行态改档位/智能体：无转移</text>
         <rect class="term" x="10" y="190" width="150" height="70"/><text x="20" y="208">归档态</text><text x="20" y="222">本需求不适用</text><text x="20" y="236">（Q-08=A 另立号）</text><text x="20" y="250">无字段、无入口</text>
-        <rect class="term" x="10" y="110" width="150" height="60"/><text x="20" y="128">面板内（S-1/S-2）</text><text x="20" y="142">Esc = 不创建</text><text x="20" y="156">零写操作</text>
+        <rect class="term" x="10" y="110" width="150" height="60"/><text x="20" y="128">面板：次级入口</text><text x="20" y="142">Esc = 不创建</text><text x="20" y="156">零写：不建文档</text>
       </svg>
     </div>
     <div class="notes">
       <h3>转移与判据</h3>
       <table class="t">
-        <tr><th>转移</th><th>触发</th><th>UI</th></tr>
-        <tr><td>S-1→S-2</td><td>面板确认</td><td>徽标「未锁定」</td></tr>
-        <tr><td>S-2→S-3</td><td>首条消息落库（同一条写里定格进 messages）</td><td>徽标转只读，<b>不弹提示</b></td></tr>
-        <tr><td>S-3→S-2</td><td><b>不存在</b></td><td>只有 FE-14 浮层</td></tr>
-        <tr><td>S-3↔S-4</td><td>提交/收敛</td><td>卡片态与链路行</td></tr>
-        <tr><td>S-3→S-5→S-3</td><td>删除/恢复</td><td>字段逐字节不变</td></tr>
+        <tr><th>转移</th><th>触发</th><th>UI（第三轮：band ↔ 徽标的 DOM 交接）</th></tr>
+        <tr><td>S-1→S-2</td><td>在 band 选档位/智能体（面板降为次级入口，I-08d）</td><td>band 两枚可读当前值；徽标只在会话文档已存在时出现并带「· 尚未锁定」后缀</td></tr>
+        <tr><td>S-2→S-3</td><td>首条消息落库（同一条写里定格进 messages）</td><td><b>band 整组出 DOM</b>，同组信息改在会话区顶部左侧的只读徽标（档位名 + 智能体名），<b>不弹提示</b>（AC-40）</td></tr>
+        <tr><td>S-3→S-2</td><td><b>不存在</b></td><td>只有 FE-14 浮层（浮层是只读说明，不是第二套选择器）</td></tr>
+        <tr><td>S-3↔S-4</td><td>提交/收敛</td><td>卡片态与链路行；band 不回场</td></tr>
+        <tr><td>S-3→S-5→S-3</td><td>删除/恢复</td><td>字段逐字节不变；徽标回原档位 + 原智能体名</td></tr>
       </table>
+      <h3>band 与徽标的互斥（可断言）</h3>
+      <ul>
+        <li>S-1/S-2 有 <code>.composer .band</code> 内的两枚 <code>combobox</code>；S-3 起该组 <b>0 命中</b>，顶部改为 <code>[data-tier-badge="true"]</code> 1 命中——两侧不得同时出现可编辑选择器（否则等于给了第二条改档位的路）。</li>
+        <li>极简档在 S-1/S-2 是<b>三枚</b>（档位 + 智能体 + 出图工具，N-08）；锁定后出图工具名进浮层与卡片链路行，不进徽标文本。</li>
+        <li>转移判据仍以数据面为准（<code>revision</code>、<code>doc.mode</code>/<code>agentPresetId</code>、运行记录计数），band/徽标只是结果的回显。</li>
+      </ul>
       <h3>锁定发生的位置</h3>
       <ul>
         <li>物理承载：首条<b>用户消息</b>的只增字段 <code>productMode</code>/<code>agentPresetId</code>；会话文档的 <code>mode?</code> 是读时派生视图。</li>
@@ -610,30 +640,125 @@
 </section>
 
 <section class="frame" id="f9">
-  <h2>帧 9 · 可断言判据速查（供方案验收引用）</h2>
+  <h2>帧 9 · 可断言判据速查（供方案验收引用；第三轮按 band 化与 N-07/N-08/N-09 逐条复算）</h2>
   <div class="grid">
     <div class="notes">
       <h3>DOM / 状态</h3>
       <table class="t">
-        <tr><th>#</th><th>断言</th><th>关联</th></tr>
-        <tr><td>1</td><td><code>.composer-skill-row</code>（<code>WorkspaceComposer.tsx:751</code>）内 <code>[role="combobox"]</code> = 2（三档皆然；<b>极简档位下不渲染形态枚</b>，第 2 枚是技能位枚——置灰会让本判据失败，因为 <code>UiSelect</code> 的 disabled 仍产出一枚 combobox，见 FE §5）</td><td>FE-13/§4</td></tr>
-        <tr><td>2</td><td>极简档会话内不存在含「输入形态」<code>aria-label</code> 的 combobox</td><td>FE-05/§5</td></tr>
-        <tr><td>3</td><td><code>.stage-title</code>（<code>WorkspaceStageHeader.tsx:15</code>）内 <code>[data-tier-badge="true"]</code> 存在，<code>aria-haspopup="dialog"</code></td><td>FE-14</td></tr>
-        <tr><td>4</td><td>徽标 <code>aria-label</code> 含「不再变更」（锁定）或「尚未锁定」（S-2）</td><td>AC-12</td></tr>
-        <tr><td>5</td><td>锁定后 <code>sessionFromDoc</code> 两次输出档位字段全等</td><td>AC-11</td></tr>
-        <tr><td>6</td><td>提交/取消/改形态/改技能位后 <code>doc.mode</code> 与 <code>agentPresetId</code> 逐字节不变</td><td>AC-12/17</td></tr>
-        <tr><td>7</td><td>新建面板未选智能体时主操作 <code>aria-disabled="true"</code></td><td>FE-11</td></tr>
-        <tr><td>8</td><td><code>grep -nE "^[[:space:]]*session\.mode = " apps/desktop/src/renderer/src/components/WorkspaceView.tsx</code> = 0 命中（<b>必须锚定行首</b>：锚定式基线 2 = <code>WorkspaceView.tsx:2546</code>、<code>WorkspaceView.tsx:2835</code>；未锚定式为 3，多出的是 <code>WorkspaceView.tsx:2869</code> 的取证注释而非代码）</td><td>I-07</td></tr>
+        <tr><th>#</th><th>断言（第三轮按 band 化与 N-07/N-08/N-09 复算）</th><th>关联</th></tr>
+        <tr><td>1</td><td><b>band 枚数</b>：会话开始前，盒内 <code>.composer .band</code>（宿主 <code>.composer-skill-row</code>，<code>WorkspaceComposer.tsx:751</code>）内 <code>[role="combobox"]</code> = 分析/创作档 <b>2</b>、极简档 <b>3</b>（第三枚是出图工具，N-08）；<del>框内 = 2（含极简档位下的技能位枚）</del> 作废——置灰枚也算一枚 combobox 的原判据作废，因为形态枚与框内智能体枚整体出框（口径 3 + N-07）</td><td>FE-10/11/12/16 · AC-40</td></tr>
+        <tr><td>2</td><td><b>框内枚数</b>：输入框所在行 <code>[role="combobox"]</code> = 1（只有模型枚），且不存在 <code>aria-label</code> 含「智能体」或「输入形态」的框内 combobox；<del>极简档会话内不存在含「输入形态」aria-label 的 combobox</del> 扩大为三档都不存在</td><td>FE-16 · AC-40</td></tr>
+        <tr><td>3</td><td><b>band 在盒内</b>：<code>.composer .band</code> 是 <code>.composer</code> 的子节点（不是其兄弟），<code>justify-content:center</code>，且相对 <b>1000px 内容列</b>居中而非视口居中</td><td>FE-16 · §7.1</td></tr>
+        <tr><td>4</td><td><b>互斥</b>：同一帧内 band 组与只读徽标不得同时可编辑——锁定后 <code>.composer .band [role="combobox"]</code> = 0 命中，且 <code>.stage-title [data-tier-badge="true"]</code> = 1 命中</td><td><b>AC-40</b></td></tr>
+        <tr><td>5</td><td>徽标在 <code>h1</code> 同一行（<code>.stage-title</code> 的 <code>WorkspaceStageHeader.tsx:15</code> 起，容器须为 flex；基线 <code>.ws-page .chip</code>），<code>aria-haspopup="dialog"</code>；<b>≤480px 时不随 <code>.stage-crumb</code> 隐藏</b>（需一条不隐藏徽标的覆盖规则）</td><td>FE-14 · §7.1</td></tr>
+        <tr><td>6</td><td>徽标文本 = <code>{档位名} · {智能体显示名}</code>，<del>或「N 个智能体」计数</del> 作废（口径 4）；<code>aria-label</code> 含「不再变更」（锁定）或「尚未锁定」（S-2）</td><td>AC-14 · AC-12</td></tr>
+        <tr><td>7</td><td>锁定后 <code>sessionFromDoc</code> 两次输出档位字段全等</td><td>AC-11</td></tr>
+        <tr><td>8</td><td>提交/取消/改 band 档位/改 band 智能体/改出图工具后 <code>doc.mode</code> 与 <code>agentPresetId</code> 逐字节不变；<del>改形态/改技能位</del> 作废（两枚均不存在）</td><td>AC-12/17</td></tr>
+        <tr><td>9</td><td>键盘 Tab 序 = 档位枚 → 智能体枚 →（极简）工具枚 → 输入框；<code>focusInput()</code> 定义 1 处（<code>WorkspaceComposer.tsx:531</code>）、<b>调用点实测 6 处</b>（<code>WorkspaceView.tsx</code> :409/:432/:2033/:2134/:2366/:3073）——前两处属 <code>pendingAgentMode</code> 强制开面板链（随 I-08a 退役），其余 4 条回焦链必须逐条保持，且回焦后焦点不得落进 band</td><td>§10.1 · 偏差 9</td></tr>
+        <tr><td>10</td><td><b>面板降级</b>：「新建会话」面板不含 <code>combobox</code>/<code>radiogroup</code>/<code>listbox</code> 选择区（=0 命中），只有命名与说明类动作；<del>面板三档的「可用智能体」区块都渲染列表，<code>listbox</code> 行数 ≥ 1</del> 作废（U4/N-09），可达性由 band 第二枚的 <code>listbox</code> 承载；「本档位不使用智能体」文案仍须 0 命中（<code>grep -rn "不使用智能体" apps/desktop/src/renderer/src/locales/zh-CN/</code>）</td><td>AC-31/AC-04 · FE-11</td></tr>
+        <tr><td>11</td><td><code>grep -nE "^[[:space:]]*session\.mode = " apps/desktop/src/renderer/src/components/WorkspaceView.tsx</code> = 0 命中（<b>必须锚定行首</b>：锚定式基线 2 = <code>WorkspaceView.tsx:2546</code>、<code>WorkspaceView.tsx:2835</code>；未锚定式为 3，多出的是 <code>WorkspaceView.tsx:2869</code> 的取证注释而非代码）</td><td>I-07</td></tr>
+        <tr><td>12</td><td><b>N-08 反转（行为面，必须与 #1~#6 同跑）</b>：极简会话一次提交 <code>agents:run</code> = <b>1</b>、<code>harness:invoke</code> = <b>0</b>；会话新增<b>一条</b>智能体消息且 <b><code>images.length ≥ 1</code></b>（<del><code>images.length === 0</code>、出图由用户另行发起</del> 作废，N-08）；<code>stepsByMode.minimal</code> 含且仅含 1 个由所选工具决定的生成步、<b>不含 <code>kind:'gate'</code></b>；长任务（分析/创作档）gate 步计数 = 1 不变。<b>〔回写轮 2：静态半段已落库（<code>check:ai</code> EXIT 0，8 条 × 3 档），行为半段待 I-06〕</b></td><td>AC-37/AC-40 · I-03/I-15</td></tr>
+        <tr><td>13</td><td><b>清单级确认</b>：长任务运行停在 <code>awaiting-confirmation</code> 时，确认卡文案 == 清单步摘要（<code>confirmTextFrom</code>）；<code>approve</code> 前展开条目步数 == 静态步数；卡片只有「确认继续 / 终止运行」两个动作，<b>无</b>条目编辑控件（Q-13=A）</td><td>AC-36/FE-25</td></tr>
+        <tr><td>14</td><td><b>展开</b>：批准后进度区行数 == 快照 <code>steps.length</code>（&gt; 静态步数），每行 <code>stepId</code> 形如 <code>hero#2</code> 且顺序等于快照数组顺序，不按字典序重排；单条目失败行标红但其余条目继续，终态为 <code>partial</code></td><td>AC-34/AC-35/FE-26</td></tr>
+        <tr><td>15</td><td><b>N-06 报告</b>：运行终态时会话末尾新增<b>一条</b>报告消息，含对象数 / 成功 / 失败 / 未执行 四个计数与产物缩略（未执行含「超单次上界」余量，Q-15=A：8 条/次、preset 可覆写）；<code>structured</code> 之外的新字段数为 0，<code>host/src/main/workspace-db.ts</code> 在该批次 diff 中不出现</td><td>AC-38/FE-27</td></tr>
       </table>
     </div>
     <div class="notes">
       <h3>界面之外的连带结论</h3>
       <ul>
-        <li>档位 id 与 <code>toolId</code> 不进 MCP 线（Q-05=A）；<code>gates/mcp-tools.snapshot.json</code> 零 diff。链路追溯由运行快照与消息只增字段满足。</li>
+        <li>档位 id 与 <code>toolId</code> 不进 MCP 线（Q-05=A）；<code>gates/mcp-tools.snapshot.json</code> 零 diff。链路追溯由运行快照与消息只增字段满足。极简档新增的运行入参 <code>toolId?</code> 属<b>桌面 IPC 面</b>，判据是同一条 <code>contract-snapshot --check</code> 命令 EXIT 0 且快照 diff 为 0 行。</li>
         <li>新增只读通道 <code>modes:list</code> 属桌面 IPC 面，需同步 <code>docs/CONTRACTS.md</code> 与 preload 桥接，不进 MCP 快照。</li>
-        <li>词条：六语 <code>workspace.json</code> 330 → 363（+33，见前端对接文档 §10.2）；<code>desktop.json</code> 条数不变（847），「模式」二字此后只出现在档位词条。</li>
-        <li>本预览未实现：所有 <code>data-*</code>、类名与控件形态均为设计结论；实现批次见实施方案 I-06/I-07/I-08。</li>
-        <li>实点项（两视口 1320×860 与 1024×700、真实出图链路）<b>本轮未执行</b>，验收时按仓库约定记「未执行不计为通过」。</li>
+        <li>词条：六语 <code>workspace.json</code> 330 → <b>357</b> ＋ <code>desktop.json</code> 847 → <b>850</b>（合计 +30；本轮裁决把档位族 3 个 <code>.title</code> 落 <code>desktop.json</code> 的 root 级 <code>productModes</code>，因 <code>upload.tiers</code> 已占「tiers」一名；<del>363（+33）</del> 是细化轮按旧落点算的数，band 化后按档位族 10 / <code>newSession.*</code> 3 / <code>sessionBadge.*</code> 9 / <code>chain.*</code> 7 / <code>errors.*</code> 1 复算，见前端对接文档 §10.2）；<code>desktop.json</code> 除档位族 3 键外条数不变（工作树实测 root 键 11 → 12），「模式」二字此后只出现在档位词条。</li>
+        <li>本预览未实现：所有 <code>data-*</code>、类名与控件形态均为设计结论；实现批次见实施方案 <b>I-06 / I-07（三个写入点）/ I-08a / I-08b / I-08c / I-08d</b>（共十九批次）。</li>
+        <li>实点项（两视口 1320×860 与 1024×700、<b>≤480px 徽标可见</b>、极简档真实一次出图链路）<b>本轮未执行</b>，验收时按仓库约定记「未执行不计为通过」。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="frame" id="f10">
+  <h2>帧 10 · 长任务一条龙：章节 → 角色清单 → 确认门 → 展开队列 → 会话内终态报告（细化轮新增，来源=本次用户回答的第 1/2 条 + N-05/N-06）</h2>
+  <div class="grid">
+    <div class="stage">
+      <div class="chead">
+        <div><div class="crumb">默认 › <span class="chip">运行中</span></div><div class="row" style="gap:7px"><h4>角色批量设定 · 分析档</h4><span class="badge locked" data-tier-badge="true">分析模式 <b class="who">· 角色设定智能体</b></span></div><div class="tag">原始 id：<code>agent-character</code>（徽标显显示名，id 只在链路行/浮层出现）</div></div>
+      </div>
+      <div class="body">
+        <div class="card">
+          <div class="h">① 清单卡（LLM 以资深剧本统筹身份批量提取）<span class="chip" style="margin-left:auto">awaiting-confirmation</span></div>
+          <div class="b">
+            <div class="note">从本章提取到 <b>4 个角色</b>：每条一行 = 名称 + 形象 + 服装 + 面部特征摘要。确认后按队列依次生成，中途可取消。</div>
+            <table class="t">
+              <tr><th>#</th><th>名称</th><th>形象</th><th>服装</th><th>面部特征</th></tr>
+              <tr><td>0</td><td>沈夜</td><td>青年男性 · 高瘦</td><td>黑色长风衣</td><td>左颊疤痕 · 冷灰瞳</td></tr>
+              <tr><td>1</td><td>阿萤</td><td>少女 · 短发</td><td>旧学院制服</td><td>雀斑 · 圆眼</td></tr>
+              <tr><td>2</td><td>裴执</td><td>中年 · 魁梧</td><td>玄铁甲</td><td>断眉 · 深纹</td></tr>
+              <tr><td>3</td><td>无名者</td><td>轮廓模糊</td><td>灰袍</td><td>不可辨（建议跳过）</td></tr>
+            </table>
+            <div class="row"><span class="tag">条目不可在此编辑（Q-13=A）：要改就改输入后重跑</span><span style="margin-left:auto"></span><span class="btn ghost">终止运行</span><span class="btn primary">确认继续</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="h">② 展开后的队列（批准后，条目 × 步骤）<span class="chip" style="margin-left:auto">3/4 完成 · partial</span></div>
+          <div class="b">
+            <div class="chain">
+              <span class="n"><b>模式</b> <small>analyze</small></span><span class="arrow">›</span>
+              <span class="n"><b>智能体</b> <small>agent-character</small></span><span class="arrow">›</span>
+              <span class="n"><b>技能</b> <small>t2i</small></span><span class="arrow">›</span>
+              <span class="n"><b>工具</b> <small>image.t2i</small></span><span class="arrow">›</span>
+              <span class="n"><b>工作流</b> <small>qwen-image-2.1-t2i</small></span>
+            </div>
+            <table class="t">
+              <tr><th>条目</th><th>步骤序列（同一 run 内展开）</th><th>态</th></tr>
+              <tr><td>沈夜 <code>#0</code></td><td>定妆提示词 › 主视觉 › 三视图</td><td>done</td></tr>
+              <tr><td>阿萤 <code>#1</code></td><td>定妆提示词 › 主视觉 › 三视图</td><td>done</td></tr>
+              <tr><td>裴执 <code>#2</code></td><td>定妆提示词 › 主视觉 › 三视图</td><td>done</td></tr>
+              <tr><td>无名者 <code>#3</code></td><td>定妆提示词 › <b>主视觉</b> › 三视图</td><td><b>failed</b>：参考图不合规，三视图已跳过</td></tr>
+            </table>
+            <div class="note">顺序严格按运行快照数组渲染，<b>不得</b>按 <code>stepId</code> 字典序重排（否则条目行会跳）。取消运行后未执行条目仍显示为可见终态，不留空行。</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="h">③ 会话内终态报告（一条消息，不新增数据模型）<span class="chip" style="margin-left:auto">succeeded=3 · failed=1</span></div>
+          <div class="b">
+            <div class="row"><span class="tag">对象 4</span><span class="tag">成功 3</span><span class="tag">失败 1</span><span class="tag">未执行 0</span></div>
+            <div class="row"><span class="ph" style="width:74px"></span><span class="ph" style="width:74px"></span><span class="ph" style="width:74px"></span></div>
+            <div class="note">失败原因逐条列（第 4 条：参考图不合规）；「查看产物」跳到底部图集。<b>导出入口本轮不存在</b>（N-06 后置）。</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="notes">
+      <h3>这三帧对应哪一段用户口径</h3>
+      <ul>
+        <li>第 1 条（分析模式 · 长任务）与第 2 条（创作模式 · 长任务）都是这五节点：<b>批量提取/创作 → 清单 → 用户确认（gate 步）→ 队列执行 → 报告</b>；差别只在第一步吃的是章节文本还是「时代 / 世界观 / 风格 / 世家·宗门·皇朝」设定。</li>
+        <li>第 3 条（极简 · 短任务）<del><b>没有</b>这四段，只有一步出提示词——见帧 3。</del> <b>第三轮改口径（N-08）</b>：极简档同样<b>经智能体</b>，<code>stepsByMode.minimal</code> 含且仅含<b>一个由用户所选工具决定的生成步</b>、<b>不含 <code>kind:'gate'</code> 步</b>——一次运行直接出图，没有「先出提示词、再另行发起生成」的第二跳。四段式确认门只属于长任务。</li>
+        <li>第 4 条（电商）是例外独立链路：真实商品配图、资深网店运营身份、按属性/类目/平台风格出图，<b>不参与</b>本帧的展开（AC-39）。</li>
+      </ul>
+      <h3>为什么展开必须在同一次运行内（实测）</h3>
+      <ul>
+        <li>同账号并发上限 <code>AGENT_QUEUE_LIMIT = 3</code>（<code>packages/harness-agent/src/executor.ts:20</code>）：一份 8–12 条的清单若拆成子运行会立刻撞墙，也无法一次取消/续跑。</li>
+        <li>续跑语义是<b>单次运行内</b>的 <code>startIndex</code>（<code>packages/harness-agent/src/executor.ts:152-198</code>，起点由 <code>firstUnfinishedIndex(record.snapshot.steps)</code> 在 <code>:163</code> 算出），子运行需要再造一层协调器。</li>
+        <li>报告要求「会话内一条终态消息」（N-06），产物散在 N 条运行记录里就无法承载。</li>
+      </ul>
+      <h3>确认门是<b>复用</b>而非扩展（设计点 A 的直接回答）</h3>
+      <ul>
+        <li>既有能力已够：<code>confirmGate(agentRunId, decision)</code>（<code>packages/harness-agent/src/executor.ts:131</code>）→ gate 分支（<code>:347-379</code>）→ <code>#waitForGate</code> 置 <code>awaiting-confirmation</code>（<code>:476-484</code>）；文案可取上游步骤（<code>AgentGateStep.confirmTextFrom</code>，<code>packages/harness-agent/src/preset.ts:92</code>；电商已用，<code>packages/harness-agent/src/commerce-preset-kit.ts:181</code>）。</li>
+        <li>因此「清单级确认」= <b>把 gate 放在 expand 之前</b> + <code>confirmTextFrom</code> 指向清单步，<code>GateDecision</code> 仍两值（<code>executor.ts:654</code>）、渲染层仍走 <code>decideAgentRun</code>（<code>WorkspaceView.tsx:555</code>）、<b>IPC 零新增通道</b>、MCP 快照零 diff。</li>
+        <li>需要新增的只有「条目级编辑」——本轮<b>不做</b>（Q-13=A）。</li>
+        <li><b>第三轮边界（N-08）</b>：gate 的适用范围改成<b>长任务专属</b>——<code>stepsByMode.minimal</code> 中 <code>kind:'gate'</code> 计数必须为 0（实施方案 I-15 ④ 的基线由「三档各 1」改为「长任务专属，minimal = 0」）。<code>confirmGate</code>/<code>GateDecision</code>/<code>decideAgentRun</code> 三处代码与 IPC 通道都不因此改动，只是极简档运行永远进不到 gate 分支；若出现极简运行停在 <code>awaiting-confirmation</code>，即为反转未落地的可测症状。</li>
+      </ul>
+      <h3>为什么现状画不出这两帧（不是"支持批量"四个字）</h3>
+      <ul>
+        <li>步骤类型是四类闭联合 <code>AgentLlmStep | AgentSkillStep | AgentGateStep | AgentPersistStep</code>（<code>packages/harness-agent/src/preset.ts:104</code>），协议侧 <code>AgentStepKind</code> 同四值（<code>packages/harness-protocol/src/index.ts:221</code>）；<code>grep -rn "kind: 'expand'" packages</code> 实测 <b>0</b>。</li>
+        <li>循环按<b>静态索引</b>推进（<code>packages/harness-agent/src/executor.ts:328</code>，取步 <code>:330</code>），快照在 run() 时一次性物化（<code>:80-87</code>），产出按 <code>outputs[step.key]</code> 单键写入（<code>:392</code>）——同名步会互相覆盖；路径解析只有 <code>input</code>/<code>steps</code> 两根（<code>:789-805</code>）。</li>
+        <li>故落地六件事：新增 <code>expand</code> 步型 + 运行内可变计划 <code>record.plan</code> + <code>items</code> 根 + <code>key#i</code> 唯一化 + 快照 append（<code>agent_steps</code> 存 <code>step_json</code> + <code>seq</code>，<code>host/src/main/workspace-db.ts:331-340</code>、<code>:1373</code>，<b>无需迁移</b>）+ 展开汇总写回 expand 自己的产出。细则见实施方案 I-14。</li>
+      </ul>
+      <h3>失败与截断的可见性（不可静默）</h3>
+      <ul>
+        <li>单条目失败：可选步走既有 <code>optional</code> 语义（<code>executor.ts:405</code>），聚合 <code>optionalFailed ? 'partial' : 'succeeded'</code>（<code>:416</code>）按条目分桶；必败步失败才中断整单。</li>
+        <li>超出单次上限（Q-15，推荐 8）：未展开条目在报告里显式为「未执行」，界面同款标注，<b>不得</b>静默丢弃。</li>
+        <li>报告缺字段（旧运行记录）：回落为既有步骤列表视图，不报错、不空白。</li>
       </ul>
     </div>
   </div>
