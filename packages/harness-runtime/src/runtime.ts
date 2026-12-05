@@ -12,10 +12,10 @@ import type {
   ComfyQueueResult,
   ComfyStopResult,
 } from './contracts.ts'
-import type { PreparedWorkflow } from '@soforge/harness-domain'
-import { MAX_CONCURRENT_RUNS, MAX_OUTPUT_COUNT, prepareWorkflow } from '@soforge/harness-domain'
+import type { PreparedWorkflow } from '@soforge/harness-workflow'
+import { MAX_CONCURRENT_RUNS, MAX_OUTPUT_COUNT, prepareWorkflow } from '@soforge/harness-workflow'
 import type { HarnessInvocationPlan, HarnessSkillCatalog } from './skills.ts'
-import { imageTool } from './tools.ts'
+import { imageTool } from '@soforge/harness-tool'
 
 const HISTORY_INTERVAL_MS = 900
 const HISTORY_TIMEOUT_MS = 15_000
@@ -329,7 +329,7 @@ export class HarnessRuntime {
       record.snapshot.stage = 'generate'
       record.snapshot.progress = 2
       // 1087 I-05：工具是能力标签 / 权限与观测单元，不编译工作流；
-      // 「请求 → ComfyUI 工作流」的唯一编译入口是 harness-domain 的 prepareWorkflow。
+      // 「请求 → ComfyUI 工作流」的唯一编译入口是 harness-workflow 的 prepareWorkflow。
       prepared = prepareWorkflow(plan.request, plan.customSkills)
       const workflow = prepared.build(referenceNames, record.snapshot.runId)
       const meta = prepared.meta

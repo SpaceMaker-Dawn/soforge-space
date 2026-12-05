@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { IMAGE_TOOL_IDS } from '@soforge/harness-domain'
+import { IMAGE_TOOL_IDS } from '@soforge/harness-tool'
 import type { AgentRunInput } from '@soforge/harness-protocol'
 import { AgentExecutor } from '../src/executor.ts'
 import { AgentRegistry } from '../src/registry.ts'

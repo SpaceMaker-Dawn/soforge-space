@@ -1,5 +1,7 @@
 import { describe, expect, test } from 'vitest'
-import { IMAGE_TOOL_IDS, prepareWorkflow, skillToolId, TOOL_WORKFLOW_TEMPLATES } from '@/workspace/data/workflows'
+import { prepareWorkflow, TOOL_WORKFLOW_TEMPLATES } from '@/workspace/data/workflows'
+import { IMAGE_TOOL_IDS } from '@desktop/shared/workspace'
+import { skillToolId } from '@desktop/shared/workspace'
 import type { GenerationRequest, RatioOption } from '@/workspace/types'
 
 /**
@@ -8,7 +10,7 @@ import type { GenerationRequest, RatioOption } from '@/workspace/types'
  * 与 `prepare-workflow.test.ts` 分文件的理由：那边 12 处 `prepareWorkflow(` 调用要零改动（实施方案 I-05
  * 的设计收益），本批新增的「图形状跟随表」断言需要再调三次编译器，故单独成文件。
  *
- * 反证方式（负探针）：把 `packages/harness-domain/src/workflow/workflows.ts` 里
+ * 反证方式（负探针）：把 `packages/harness-workflow/src/workflows.ts` 里
  * `TOOL_WORKFLOW_TEMPLATES[IMAGE_TOOL_IDS.t2i]` 改成 `'edit'`，本文件两条用例与 `prepare-workflow.test.ts`
  * 的默认值用例同时打红——表若是纸面契约、没接编译，这里全绿就说明本批没接通。
  */

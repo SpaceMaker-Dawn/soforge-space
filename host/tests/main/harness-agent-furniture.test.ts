@@ -9,7 +9,7 @@ import {
   type AgentLlmStep,
   type AgentSkillStep,
 } from '@soforge/harness-agent'
-import { ratioOptions } from '@soforge/harness-domain'
+import { ratioOptions } from '@soforge/harness-workflow'
 import {
   FURNITURE_AUDIENCES,
   FURNITURE_CHANNELS,
@@ -23,7 +23,7 @@ import {
   FURNITURE_SIZES,
   FURNITURE_STYLES,
   furniturePreset,
-} from '@soforge/harness-agent-furniture'
+} from '@soforge/harness-agent/presets'
 
 /**
  * 1086 家具智能体预设结构测试（不依赖宿主）。

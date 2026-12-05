@@ -5,7 +5,7 @@ import {
   skillIdOfTool,
   type ModelSlot,
   type ProductModeId,
-} from '@soforge/harness-domain'
+} from './executor-deps.ts'
 import type {
   AgentRunInput,
   AgentRunSnapshot,

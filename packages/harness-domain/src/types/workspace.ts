@@ -4,7 +4,7 @@
 // 字段只增不删，枚举只增不改义。服务端 payload 与本地存档使用同一形状，
 // 差异只体现在服务端会覆盖 id/userId/workspaceId/updatedAt/revision 与 sync。
 
-import type { ProductModeId } from '../product-mode.ts'
+import type { ProductModeId } from '@soforge/harness-mode'
 
 /** 账号默认工作区；所有账号都有，且不可归档。 */
 export const WORKSPACE_DEFAULT_ID = 'cloud'

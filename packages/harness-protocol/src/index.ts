@@ -277,7 +277,7 @@ export interface AgentInputHints {
  * `@deprecated` `'extract'` 降级为历史别名——枚举不改义、不删除，仍接受历史调用方与历史快照；归一化收口在宿主
  * `agents:run` 边界与渲染层水合点两处（不迁移、不改写已存数据）。1090 I-06 只增（Q-12=A + N-04）：`'minimal'`
  * ——极简档的提交同样进 `agents:run`，该形态值因此进协议；它仍是**输入形态轴**取值，与档位轴 `ProductModeId`
- * （`packages/harness-domain/src/product-mode.ts:24`）同名不同义（B-19），换算只发生在 `harness-agent` 的 `resolveRunTier`。
+ * （`packages/harness-mode/src/product-mode.ts:24`）同名不同义（B-19），换算只发生在 `harness-agent` 的 `resolveRunTier`。
  */
 export type AgentRunInputMode = 'analyze' | 'create' | 'extract' | 'minimal'
 

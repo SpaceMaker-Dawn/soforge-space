@@ -6,16 +6,20 @@ import {
   type AgentPlanStep,
   type AgentPreset,
 } from '@soforge/harness-agent'
-import { characterPreset } from '@soforge/harness-agent-character'
-import { scenePreset } from '@soforge/harness-agent-scene'
-import { monsterPreset } from '@soforge/harness-agent-monster'
-import { weaponPreset } from '@soforge/harness-agent-weapon'
-import { vehiclePreset } from '@soforge/harness-agent-vehicle'
-import { ecommercePreset } from '@soforge/harness-agent-ecommerce'
-import { foodPreset } from '@soforge/harness-agent-food'
-import { furniturePreset } from '@soforge/harness-agent-furniture'
-import { BUILTIN_SKILL_SPECS, IMAGE_TOOL_IDS, skillToolId, type AgentSkillResponsibility } from '@soforge/harness-domain'
-import { IMAGE_TOOLS, imageTool, imageToolOfSkill } from '@soforge/harness-runtime'
+import {
+  characterPreset,
+  ecommercePreset,
+  foodPreset,
+  furniturePreset,
+  monsterPreset,
+  scenePreset,
+  vehiclePreset,
+  weaponPreset,
+} from '@soforge/harness-agent/presets'
+import { BUILTIN_SKILL_SPECS, skillToolId } from '@soforge/harness-skill'
+import { IMAGE_TOOL_IDS, IMAGE_TOOLS, imageTool } from '@soforge/harness-tool'
+import type { AgentSkillResponsibility } from '@soforge/harness-protocol'
+import { imageToolOfSkill } from '@soforge/harness-runtime'
 
 /**
  * AI 三件套（tool / skill / agent）的接线测试。
@@ -60,7 +64,7 @@ describe('能力工具目录', () => {
     for (const tool of IMAGE_TOOLS) {
       expect(tool.name.length, `${tool.id} 缺名称`).toBeGreaterThan(0)
       expect(tool.description.length, `${tool.id} 缺描述`).toBeGreaterThan(0)
-      // 1087 I-05：能力知识的唯一编译入口是 harness-domain 的 prepareWorkflow，工具不再持有
+      // 1087 I-05：能力知识的唯一编译入口是 harness-workflow 的 prepareWorkflow，工具不再持有
       expect('prepare' in tool, `${tool.id} 仍声明 prepare`).toBe(false)
     }
     expect(imageTool(IMAGE_TOOL_IDS.t2i)?.id).toBe(IMAGE_TOOL_IDS.t2i)

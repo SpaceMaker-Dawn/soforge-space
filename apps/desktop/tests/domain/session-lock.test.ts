@@ -1,16 +1,18 @@
 import { describe, expect, test } from 'vitest'
 import {
   INPUT_FORM_TIERS,
-  assertSessionLock,
-  deriveSessionTier,
   isProductModeId,
-  sessionLockCarrier,
   tierOfInputForm,
   type ProductModeId,
+} from '@desktop/shared/workspace'
+import {
+  assertSessionLock,
+  deriveSessionTier,
+  sessionLockCarrier,
   type WorkspaceMessageDoc,
   type WorkspaceSessionDoc,
   type WorkspaceUserMessageDoc,
-} from '@soforge/harness-domain'
+} from '@desktop/shared/workspace'
 
 /**
  * 1090 I-07（AC-23 领域写函数半段、AC-29 载体与读路径单源、AC-13 历史会话）。

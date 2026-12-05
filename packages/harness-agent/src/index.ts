@@ -1,4 +1,5 @@
 export { AgentRegistry } from './registry.ts'
+export type { ModelSlot } from '@soforge/harness-mode'
 export { AgentExecutor, isActive, renderTemplate, resolvePath, type GateDecision } from './executor.ts'
 export {
   createVisualPreset,

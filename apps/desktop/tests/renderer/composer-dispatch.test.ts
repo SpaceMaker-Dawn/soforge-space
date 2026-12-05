@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, test } from 'vitest'
-import { BUILTIN_SKILL_SPECS, IMAGE_TOOL_IDS, skillToolId } from '@soforge/harness-domain'
+import { BUILTIN_SKILL_SPECS, IMAGE_TOOL_IDS, skillToolId } from '@desktop/shared/workspace'
 import type { GenerationRequest } from '@desktop/shared/workspace'
 import {
   COMPOSER_INPUT_FORMS,

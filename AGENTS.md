@@ -99,7 +99,7 @@ npm run check:docs                          # docs/02-需求/** 五件套结构�
 | 文档引用与符号名对齐复算（仅 1089 + 2026-12-04 变更说明） | `scripts/check-doc-refs.mjs`（`npm run check:docs` 第二段） |
 | 五件套逐文档写作规范 | [五件套文档行文规范](.agents/skills/five-piece-writing-standard/SKILL.md) |
 | 智能体/技能的 AI 约束写法 | [AI 约束规范](docs/AI-CONSTRAINTS.md)（`AGENT.md` / `SKILL.md`，`npm run check:ai` 复算） |
-| 现有 Harness 实现 | `packages/harness-*`（内核/运行时/协议/领域）、`host/src/main/`（宿主：内核装配、系统绑定、`bindings/ipc/*` IPC 投影）、`core/`（客户端形态无关核心：领域/端口/应用服务/BFF API/协议数据层） |
+| 现有 Harness 实现 | 基础设施 `packages/harness-{core,protocol,runtime,llm}`；五层能力 `packages/harness-{mode,agent,skill,tool,workflow}`（模式/智能体/技能/工具/工作流）；工作区类型残留 `packages/harness-domain`。`host/src/main/`（宿主：内核装配、系统绑定、`bindings/ipc/*` IPC 投影）、`core/`（客户端形态无关核心：领域/端口/应用服务/BFF API/协议数据层） |
 | 渲染层协议调用入口 | `apps/desktop/src/renderer/src/workspace/data/harnessRun.ts` |
 
 ## 6. 何时停下来问

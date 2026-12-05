@@ -8,7 +8,7 @@ import {
   baselineResolution,
   formatResolution,
   resolutionFor,
-} from '@soforge/harness-domain'
+} from '@soforge/harness-workflow'
 
 /**
  * 分辨率词表 ↔ 约束文档的对照测试。

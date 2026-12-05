@@ -8,7 +8,7 @@ import {
   type AgentLlmStep,
   type AgentSkillStep,
 } from '@soforge/harness-agent'
-import { ratioOptions } from '@soforge/harness-domain'
+import { ratioOptions } from '@soforge/harness-workflow'
 import {
   FOOD_CHANNELS,
   FOOD_FLAVORS,
@@ -20,7 +20,7 @@ import {
   FOOD_TASTES,
   FOOD_VESSELS,
   foodPreset,
-} from '@soforge/harness-agent-food'
+} from '@soforge/harness-agent/presets'
 
 /**
  * 1085 食品智能体预设结构测试（不依赖宿主）。

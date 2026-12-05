@@ -1,19 +1,36 @@
 #!/usr/bin/env node
 /**
- * 1090 I-03：`AGENT_PRESET_MANIFEST` 的包内检查入口。
+ * 1090 I-03 / 1092 I-07：`harness-agent` 的包内 AI 约束检查入口。
  *
- * 校验对象是**编译期数据本身**（动态求值后比对），不是文档措辞：
- * 1. 每条 manifest 的 `stepsByMode` 三个档位键齐备，键集恰为档位轴（B-19：不得出现 `extract` 等输入形态键）；
- * 2. `stepsByMode.minimal` 含且仅含 1 个 `kind: 'skill'` 生成步、且 0 个 `kind: 'gate'` 步（N-08 反转口径）。
- *    旧基线「每份 kit `kind: 'gate'` 计数 = 1」自本批起只按长任务档（analyze/create）断言，不再当全档基线。
- * 附三条同源判据：宿主表键 == `descriptor.presetId`；`steps` 是当前档派生量；
- * `descriptor.skillScope` 覆盖三档并集且不把运行期占位当技能；以及 AC-31 的档位表等式。
+ * 两部分：
+ * 1. 校验 `AGENT_PRESET_MANIFEST` 的编译期数据不变量（档位键、极简档形状、档位表等式等）；
+ * 2. 校验 8 份 `agents/<short>/AGENT.md` 与各自 preset 一致，并断言清单与目录一一配对。
  *
- * 根门禁 `scripts/check-ai-constraints.mjs` 不 import 产品包（第二轮评审 A-05），故本入口由它 spawn 执行。
+ * 根门禁 `scripts/check-ai-constraints.mjs` 只做聚合与覆盖检查，不 import 产品包；
+ * 本入口按清单顺序逐份调用 `checkAgentPackage`，任一失败即非 0 退出。
  */
-import { MODE_AGENT_IDS, PRODUCT_MODES } from '@soforge/harness-domain'
+import { readdirSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { checkAgentPackage } from '../../../scripts/lib/ai-doc-checks.mjs'
+import { BUILTIN_SKILL_SPECS, skillToolId } from '@soforge/harness-skill'
+import { IMAGE_TOOL_IDS } from '@soforge/harness-tool'
+// 1092 复核修正：ratioOptions 属工作流编译词表；本入口是包内文档门禁（非运行时代码），
+// 用相对源码导入，避免 agent → workflow 的未声明包依赖（五层允许矩阵不含该边）。
+import { ratioOptions } from '../../harness-workflow/src/config.ts'
+import { MODE_AGENT_IDS, PRODUCT_MODES } from '@soforge/harness-mode'
 import { currentTierSteps } from '../src/preset.ts'
-import { AGENT_PRESET_MANIFEST, agentIdsWithPlan } from '../src/presets/index.ts'
+import {
+  AGENT_PRESET_MANIFEST,
+  ECOMMERCE_CATEGORIES,
+  ECOMMERCE_PLATFORMS,
+  FOOD_CHANNELS,
+  FURNITURE_CHANNELS,
+  agentIdsWithPlan,
+} from '../src/presets/index.ts'
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..')
+const agentsDir = join(root, 'packages', 'harness-agent', 'agents')
 
 const TIER_IDS = PRODUCT_MODES.map((mode) => mode.id)
 const LONG_TIERS = TIER_IDS.filter((tier) => tier !== 'minimal')
@@ -21,6 +38,71 @@ const problems = []
 const fail = (subject, text) => problems.push(`${subject}: ${text}`)
 const kindCount = (steps, kind) => steps.filter((step) => step.kind === kind).length
 const skillIds = (steps) => steps.filter((step) => step.kind === 'skill').map((step) => step.skillId)
+
+/** 各智能体的领域词表（1092 I-07 自原垂直包 check.mjs 吸收；其余智能体无领域表）。 */
+const DOMAIN_TABLES = {
+  ecommerce: [
+    {
+      title: '平台适配',
+      label: '平台适配表',
+      rows: ECOMMERCE_PLATFORMS.map((platform) => [
+        platform.name,
+        platform.id,
+        platform.heroRatio,
+        platform.sceneRatio,
+        platform.tone,
+        platform.hardRules,
+        platform.copySpace,
+      ]),
+    },
+    {
+      title: '类目范式',
+      label: '类目范式表',
+      rows: ECOMMERCE_CATEGORIES.map((category) => [
+        category.name,
+        category.id,
+        category.archetype,
+        category.subcategories.join('、'),
+        category.guidance,
+      ]),
+    },
+  ],
+  food: [
+    {
+      title: '点餐渠道',
+      label: '点餐渠道表',
+      rows: FOOD_CHANNELS.map((channel) => [
+        channel.name,
+        channel.id,
+        channel.heroRatio,
+        channel.textureRatio,
+        channel.comboRatio,
+        channel.background,
+        channel.composition,
+        channel.copySpace,
+      ]),
+    },
+  ],
+  furniture: [
+    {
+      title: '发布渠道',
+      label: '发布渠道表',
+      rows: FURNITURE_CHANNELS.map((channel) => [
+        channel.name,
+        channel.id,
+        channel.heroRatio,
+        channel.sceneRatio,
+        channel.detailRatio,
+        channel.setRatio,
+        channel.background,
+        channel.composition,
+        channel.copySpace,
+      ]),
+    },
+  ],
+}
+
+// ---------- 第一部分：清单数据不变量 ----------
 
 for (const { pluginId, preset } of AGENT_PRESET_MANIFEST) {
   // 判据 0：宿主内置表的键与预设身份同源（表自本批起由本清单展开）
@@ -82,6 +164,52 @@ for (const tier of TIER_IDS) {
   if (fromTable !== fromManifest) {
     problems.push(`${tier} 档等式不成立：MODE_AGENT_IDS=[${fromTable}] vs manifest=[${fromManifest}]`)
   }
+}
+
+if (problems.length) report()
+
+// ---------- 第二部分：清单 ↔ agents/ 目录配对 ----------
+
+const expectedShorts = AGENT_PRESET_MANIFEST.map((entry) => entry.pluginId.replace(/^agent-/, '')).sort()
+const actualShorts = readdirSync(agentsDir, { withFileTypes: true })
+  .filter((entry) => entry.isDirectory())
+  .map((entry) => entry.name)
+  .sort()
+const missing = expectedShorts.filter((short) => !actualShorts.includes(short))
+const extra = actualShorts.filter((short) => !expectedShorts.includes(short))
+for (const short of missing) {
+  problems.push(`packages/harness-agent/agents/${short}/AGENT.md: 清单条目缺少对应文档目录`)
+}
+for (const short of extra) {
+  problems.push(`packages/harness-agent/agents/${short}: 目录不在 AGENT_PRESET_MANIFEST 中`)
+}
+if (problems.length) report()
+
+// ---------- 第三部分：逐份 AGENT.md 与 preset 比对 ----------
+
+const knownSkills = new Set(BUILTIN_SKILL_SPECS.map((spec) => spec.skillId))
+const knownTools = new Set(Object.values(IMAGE_TOOL_IDS))
+const allowedRatios = ratioOptions.map((option) => option.ratio)
+const failed = []
+for (const { pluginId, preset } of AGENT_PRESET_MANIFEST) {
+  const short = pluginId.replace(/^agent-/, '')
+  const status = checkAgentPackage({
+    root,
+    pkg: `harness-agent/${short}`,
+    docPath: `packages/harness-agent/agents/${short}/AGENT.md`,
+    packageName: '@soforge/harness-agent',
+    preset,
+    knownSkills,
+    knownTools,
+    allowedRatios,
+    toolIdOf: skillToolId,
+    domainTables: DOMAIN_TABLES[short] ?? [],
+  })
+  if (status !== 0) failed.push(short)
+}
+if (failed.length) {
+  console.error(`AGENT.md 检查失败（${failed.length}/${AGENT_PRESET_MANIFEST.length} 份）：${failed.join(' / ')}`)
+  process.exit(1)
 }
 
 report()

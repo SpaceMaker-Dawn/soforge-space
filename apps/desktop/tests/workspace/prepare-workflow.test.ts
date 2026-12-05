@@ -1,17 +1,16 @@
 import { describe, expect, test } from 'vitest'
 import {
-  IMAGE_TOOL_IDS,
   archiveSamplingDefaults,
   prepareWorkflow,
   resolveWorkflowTemplate,
   skillSamplingDefaults,
-  skillToolId,
   TOOL_WORKFLOW_TEMPLATES,
 } from '@/workspace/data/workflows'
+import { IMAGE_TOOL_IDS, type ImageToolId } from '@desktop/shared/workspace'
+import { skillToolId } from '@desktop/shared/workspace'
 import type {
   ArchiveStageSamplingMap,
   GenerationRequest,
-  ImageToolId,
   RatioOption,
   SkillGenerationConfig,
 } from '@/workspace/types'

@@ -4,9 +4,9 @@ import {
   type HarnessSkillDescriptor,
   type HarnessSkillParameter,
 } from './contracts.ts'
-import { BUILTIN_SKILL_SPECS, skillToolId, type BuiltinSkillSpec } from '@soforge/harness-domain'
+import { BUILTIN_SKILL_SPECS, isBuiltinSkillId, skillToolId, type BuiltinSkillSpec } from '@soforge/harness-skill'
 import {
-  isBuiltinSkillId,
+  MAX_EDIT_REFERENCE_IMAGES,
   type ArchiveStageSampling,
   type CustomSkillRecord,
   type GenerationRequest,
@@ -16,8 +16,8 @@ import {
   type SkillParamField,
   type WorkspaceFileSource,
 } from '@soforge/harness-domain'
-import { archiveImageRatios, MAX_EDIT_REFERENCE_IMAGES, skillDefaultsOf, ratioOptionOf, ratioOptions } from '@soforge/harness-domain'
-import { archiveSamplingDefaults } from '@soforge/harness-domain'
+import { archiveImageRatios, skillDefaultsOf, ratioOptionOf, ratioOptions } from '@soforge/harness-workflow'
+import { archiveSamplingDefaults } from '@soforge/harness-workflow'
 
 const MAX_REFERENCE_BYTES = 50 * 1024 * 1024
 const MAX_TEXT_LENGTH = 100_000

@@ -161,7 +161,9 @@ const INPUT_MODES = ['extract', 'create', 'analyze', 'minimal'] // 1090 I-06（Q
  *
  * @param {object} options
  * @param {string} options.root 仓库根目录
- * @param {string} options.pkg 包目录名（如 harness-agent-ecommerce）
+ * @param {string} options.pkg 标签名（默认同时用于文档路径与 package 字段；1092 I-07 起可被覆盖）
+ * @param {string} [options.docPath] 文档相对仓库根的路径（默认 `packages/<pkg>/AGENT.md`）
+ * @param {string} [options.packageName] 文档 frontmatter 期望的 package 字段（默认 `@soforge/<pkg>`）
  * @param {object} options.preset 该包的预设对象（编译期常量）
  * @param {Set<string>} options.knownSkills 内置技能 id 词表
  * @param {Set<string>} options.knownTools 能力工具 id 词表
@@ -170,10 +172,10 @@ const INPUT_MODES = ['extract', 'create', 'analyze', 'minimal'] // 1090 I-06（Q
  * @param {Array<{title: string, rows: string[][]}>} [options.domainTables] 领域词表（平台/渠道等）
  */
 export function checkAgentPackage(options) {
-  const { root, pkg, preset, knownSkills, knownTools, allowedRatios = [], toolIdOf, domainTables = [] } = options
+  const { root, pkg, preset, knownSkills, knownTools, allowedRatios = [], toolIdOf, domainTables = [], docPath, packageName } = options
   const checker = createChecker()
-  const rel = `packages/${pkg}/AGENT.md`
-  const doc = readDoc(checker, join(root, 'packages', pkg, 'AGENT.md'))
+  const rel = docPath ?? `packages/${pkg}/AGENT.md`
+  const doc = readDoc(checker, join(root, rel))
   if (!doc) return checker.finish(`${pkg} `)
   const { data, body } = doc
 
@@ -238,7 +240,7 @@ export function checkAgentPackage(options) {
 
   same(checker, rel, 'id', data.id, descriptor.presetId)
   same(checker, rel, 'name', data.name, descriptor.name)
-  same(checker, rel, 'package', data.package, '@soforge/' + pkg)
+  same(checker, rel, 'package', data.package, packageName ?? '@soforge/' + pkg)
   same(checker, rel, 'plugin', data.plugin, descriptor.presetId)
   same(checker, rel, 'version', data.version, descriptor.version)
   same(checker, rel, 'inputModes', data.inputModes, descriptor.inputModes)
@@ -311,16 +313,19 @@ export function checkAgentPackage(options) {
  * @param {object} options
  * @param {string} options.root 仓库根目录
  * @param {ReadonlyArray<object>} options.specs 内置技能声明（BUILTIN_SKILL_SPECS）
+ * @param {ReadonlyArray<string>} [options.toolIds] 能力工具 id 词表
+ * @param {string} [options.skillsDir] 技能文档目录（相对仓库根；1092 I-03 起可传入，默认 `packages/harness-skill/skills`）
  */
 export function checkSkillDocs(options) {
-  const { root, specs, toolIds = [] } = options
+  const { root, specs, toolIds = [], skillsDir: skillsDirOption } = options
   const checker = createChecker()
-  const skillsDir = join(root, 'packages', 'harness-runtime', 'skills')
+  const skillsDirRel = skillsDirOption ?? 'packages/harness-skill/skills'
+  const skillsDir = join(root, skillsDirRel)
   const dirs = readdirSync(skillsDir)
   const known = new Set(specs.map((spec) => spec.skillId))
   const knownTools = new Set(toolIds)
   for (const dir of dirs) {
-    if (!known.has(dir)) checker.fail(`packages/harness-runtime/skills/${dir}`, '技能目录未登记到内置技能词表')
+    if (!known.has(dir)) checker.fail(`${skillsDirRel}/${dir}`, '技能目录未登记到内置技能词表')
   }
   // 代码侧可判定事实（不依赖文档）：产出上限范围、archive 固定 3、archive 不可被智能体调用、工具存在
   for (const spec of specs) {
@@ -338,10 +343,10 @@ export function checkSkillDocs(options) {
     }
   }
   for (const dir of dirs) {
-    if (!known.has(dir)) checker.fail(`packages/harness-runtime/skills/${dir}`, '技能目录未登记到内置技能词表')
+    if (!known.has(dir)) checker.fail(`${skillsDirRel}/${dir}`, '技能目录未登记到内置技能词表')
   }
   for (const spec of specs) {
-    const rel = `packages/harness-runtime/skills/${spec.skillId}/SKILL.md`
+    const rel = `${skillsDirRel}/${spec.skillId}/SKILL.md`
     const doc = readDoc(checker, join(root, rel))
     if (!doc) continue
     const { data, body } = doc

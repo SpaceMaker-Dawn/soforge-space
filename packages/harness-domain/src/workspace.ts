@@ -11,7 +11,7 @@ import type {
   WorkspaceImageSource,
   SkillId,
 } from './types/workspace.ts'
-import type { ProductModeId } from './product-mode.ts'
+import type { ProductModeId } from '@soforge/harness-mode'
 
 export {
   WORKSPACE_DEFAULT_ID,
@@ -69,14 +69,8 @@ export {
   isArchiveScheduler,
 } from './types/workspace.ts'
 
-export type BuiltinSkillId = 't2i' | 'edit' | 'archive'
-
 /** 内置技能沿用固定 id，自定义技能使用 `custom-` 前缀的运行时 id */
 export type { SkillId }
-
-export function isBuiltinSkillId(id: string): id is BuiltinSkillId {
-  return id === 't2i' || id === 'edit' || id === 'archive'
-}
 
 /** 角色档案每个阶段的默认配置；空字符串表示沿用模板，种子留空表示自动派生 */
 export interface ArchiveStageConfig extends SkillGenerationConfig {

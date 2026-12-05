@@ -9,18 +9,20 @@ import {
   type AgentPreset,
   type AgentSkillStep,
 } from '@soforge/harness-agent'
-import { characterPreset } from '@soforge/harness-agent-character'
-import { monsterPreset } from '@soforge/harness-agent-monster'
-import { scenePreset } from '@soforge/harness-agent-scene'
-import { vehiclePreset } from '@soforge/harness-agent-vehicle'
-import { weaponPreset } from '@soforge/harness-agent-weapon'
+import {
+  characterPreset,
+  monsterPreset,
+  scenePreset,
+  vehiclePreset,
+  weaponPreset,
+} from '@soforge/harness-agent/presets'
 
 /**
  * 内置视觉创作智能体预设结构测试（不依赖宿主）。
  *
  * 1078 定式（2026-12-02 起五个智能体一致）：统一五步、统一 { info, mainPrompt, detailPrompt, negativePrompt } 输出约定；
- * 2026-12-02 起五个智能体各自独立成包（`harness-agent-character/-scene/-monster/-weapon/-vehicle`），
- * 五步骨架上提到 `@soforge/harness-agent` 的 `createVisualPreset`，本测试从各包入口取预设校验。
+ * 1092 I-06 起预设不再是独立包：8 份 preset 在 `packages/harness-agent/src/presets/<id>.ts`，
+ * 本测试从公开子路径 `@soforge/harness-agent/presets` 取预设校验。
  * 断言口径对齐 docs/02-需求/1078 实施方案 §4.4 与 D-08/D-09。
  */
 
@@ -295,25 +297,17 @@ describe('内置视觉智能体预设结构', () => {
     }
   })
 
-  it('五个智能体包源码不引用 electron、不深路径 import 其他包（能力包边界）', () => {
-    const packagesDir = fileURLToPath(new URL('../../../packages/', import.meta.url))
-    const owners = [
-      'harness-agent-character',
-      'harness-agent-scene',
-      'harness-agent-monster',
-      'harness-agent-weapon',
-      'harness-agent-vehicle',
-    ]
-    for (const owner of owners) {
-      const sourceDir = join(packagesDir, owner, 'src')
-      const files = readdirSync(sourceDir).filter((name) => name.endsWith('.ts'))
-      expect(files.length, `${owner} 的 src 目录应至少有一个 TypeScript 源文件`).toBeGreaterThan(0)
-      for (const file of files) {
-        const text = readFileSync(join(sourceDir, file), 'utf8')
-        expect(text, `${owner}/${file} 不得 import electron`).not.toMatch(/from\s+['"]electron['"]/)
-        expect(text, `${owner}/${file} 不得 require electron`).not.toMatch(/require\(\s*['"]electron['"]\s*\)/)
-        expect(text, `${owner}/${file} 不得深路径 import 其他包`).not.toMatch(/['"]@(?:soforge|spaceforge)\/[a-z0-9-]+\/[^'"]+['"]/)
-      }
+  it('预设源码不引用 electron、不深路径 import 其他包（能力包边界）', () => {
+    const presetsDir = fileURLToPath(new URL('../../../packages/harness-agent/src/presets/', import.meta.url))
+    const files = readdirSync(presetsDir, { recursive: true })
+      .filter((name) => String(name).endsWith('.ts'))
+      .map(String)
+    expect(files.length, 'harness-agent/src/presets 目录应至少有一个 TypeScript 源文件').toBeGreaterThan(0)
+    for (const file of files) {
+      const text = readFileSync(join(presetsDir, file), 'utf8')
+      expect(text, `presets/${file} 不得 import electron`).not.toMatch(/from\s+['"]electron['"]/)
+      expect(text, `presets/${file} 不得 require electron`).not.toMatch(/require\(\s*['"]electron['"]\s*\)/)
+      expect(text, `presets/${file} 不得深路径 import 其他包`).not.toMatch(/['"]@(?:soforge|spaceforge)\/[a-z0-9-]+\/[^'"]+['"]/)
     }
   })
 })

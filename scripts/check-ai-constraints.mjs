@@ -5,17 +5,17 @@
  * 设计变更：本脚本不再 import 任何产品包，也不做逐格比对。
  * 每个受约束的包自带 `scripts/check.mjs` 入口，校验自己的 `AGENT.md` / `SKILL.md` / `RESOLUTION.md`；
  * 本脚本只做两件事：
- * 1. 覆盖检查：`packages/harness-agent-*` 都必须登记检查入口，入口文件必须存在；
+ * 1. 覆盖检查：登记入口文件必须存在，`AGENT_PRESET_MANIFEST` 必须在位；
  * 2. 聚合：逐个执行包内检查入口，任一失败则整体失败。
  *
- * 1090 I-03 追加：内置智能体清单 `AGENT_PRESET_MANIFEST` 住在 `packages/harness-agent`，
- * 不在 `harness-agent-*` 目录扫描面内——它的档位断言入口显式登记在 `CHECKS`，清单文件存在性单独断言，
- * 避免新检查面被覆盖扫描静默跳过。
+ * 1092 I-07：08 个垂直智能体包并入 `harness-agent` 后，入口从 11 条收敛为 3 条
+ * （`harness-agent` / `harness-skill` / `harness-domain`）。8 份 `agents/<short>/AGENT.md`
+ * 的校验与「清单 ↔ 目录」配对检查全部下沉到 `packages/harness-agent/scripts/check.mjs`。
  *
  * 这样门禁不再是「import 被测实现再自证」的中心校验器（第二轮评审 A-05）：
- * 校验逻辑与被测代码同包，但根脚本不持有产品知识，新增智能体只需加一行登记与包内入口。
+ * 校验逻辑与被测代码同包，但根脚本不持有产品知识。
  */
-import { existsSync, readFileSync, readdirSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { spawnSync } from 'node:child_process'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -23,18 +23,8 @@ import { fileURLToPath } from 'node:url'
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 
 const CHECKS = [
-  { pkg: 'harness-agent-character', script: 'packages/harness-agent-character/scripts/check.mjs' },
-  { pkg: 'harness-agent-scene', script: 'packages/harness-agent-scene/scripts/check.mjs' },
-  { pkg: 'harness-agent-monster', script: 'packages/harness-agent-monster/scripts/check.mjs' },
-  { pkg: 'harness-agent-weapon', script: 'packages/harness-agent-weapon/scripts/check.mjs' },
-  { pkg: 'harness-agent-vehicle', script: 'packages/harness-agent-vehicle/scripts/check.mjs' },
-  { pkg: 'harness-agent-ecommerce', script: 'packages/harness-agent-ecommerce/scripts/check.mjs' },
-  { pkg: 'harness-agent-food', script: 'packages/harness-agent-food/scripts/check.mjs' },
-  { pkg: 'harness-agent-furniture', script: 'packages/harness-agent-furniture/scripts/check.mjs' },
-  // 1090 I-03：内置智能体清单（AGENT_PRESET_MANIFEST）住在 harness-agent 本体，不在 `harness-agent-*`
-  // 目录扫描面内，故显式登记——否则新增的档位不变量会被覆盖检查静默跳过。
   { pkg: 'harness-agent', script: 'packages/harness-agent/scripts/check.mjs' },
-  { pkg: 'harness-runtime', script: 'packages/harness-runtime/scripts/check.mjs' },
+  { pkg: 'harness-skill', script: 'packages/harness-skill/scripts/check.mjs' },
   { pkg: 'harness-domain', script: 'packages/harness-domain/scripts/check.mjs' },
 ]
 
@@ -43,15 +33,7 @@ const MANIFEST_PATH = 'packages/harness-agent/src/presets/index.ts'
 
 const problems = []
 
-// 覆盖检查：新增智能体包必须登记检查入口
-const agentDirs = readdirSync(join(ROOT, 'packages'), { withFileTypes: true })
-  .filter((entry) => entry.isDirectory() && entry.name.startsWith('harness-agent-') && entry.name !== 'harness-agent')
-  .map((entry) => entry.name)
-for (const dir of agentDirs) {
-  if (!CHECKS.some((check) => check.pkg === dir)) {
-    problems.push(`packages/${dir}: 未登记 AI 约束检查入口（新增智能体必须补 AGENT.md 与包内 check.mjs）`)
-  }
-}
+// 覆盖检查：登记入口与内置智能体清单必须存在
 for (const check of CHECKS) {
   if (!existsSync(join(ROOT, check.script))) {
     problems.push(`${check.script}: 包内检查入口不存在`)
@@ -87,6 +69,6 @@ if (failures.length) {
 }
 
 console.log(
-  `AI 约束检查通过：${CHECKS.length} 个包内检查入口（${agentDirs.length} 个智能体包 + 内置智能体清单 + 内置技能 + 分辨率词表）；`
+  `AI 约束检查通过：${CHECKS.length} 个包内检查入口（内置智能体清单与 8 份 AGENT.md + 内置技能 + 分辨率词表）；`
   + '根脚本只做聚合与覆盖检查，不 import 产品包。',
 )

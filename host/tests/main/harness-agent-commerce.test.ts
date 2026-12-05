@@ -7,8 +7,8 @@ import {
   type AgentLlmStep,
   type AgentSkillStep,
 } from '@soforge/harness-agent'
-import { ratioOptions } from '@soforge/harness-domain'
-import { ECOMMERCE_CATEGORIES, ECOMMERCE_PLATFORMS, ecommercePreset } from '@soforge/harness-agent-ecommerce'
+import { ratioOptions } from '@soforge/harness-workflow'
+import { ECOMMERCE_CATEGORIES, ECOMMERCE_PLATFORMS, ecommercePreset } from '@soforge/harness-agent/presets'
 
 /**
  * 1084 电商智能体预设结构测试（不依赖宿主）。

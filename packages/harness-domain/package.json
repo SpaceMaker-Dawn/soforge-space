@@ -2,7 +2,7 @@
   "name": "@soforge/harness-domain",
   "version": "0.0.0",
   "private": true,
-  "description": "Portable workspace contracts and ComfyUI workflow builders for the Harness.",
+  "description": "Portable workspace contracts for the Harness.",
   "type": "module",
   "main": "./src/index.ts",
   "types": "./src/index.ts",
@@ -19,6 +19,9 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "check:ai": "node ./scripts/check.mjs"
+  },
+  "dependencies": {
+    "@soforge/harness-mode": "*"
   },
   "engines": {
     "node": ">=22"

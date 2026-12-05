@@ -1,1 +1,1 @@
-export * from '@soforge/harness-domain'
+export * from '@soforge/harness-workflow'

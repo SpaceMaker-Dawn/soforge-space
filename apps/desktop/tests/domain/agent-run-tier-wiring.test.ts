@@ -2,14 +2,13 @@ import { readFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, test } from 'vitest'
+import { IMAGE_TOOL_IDS } from '@desktop/shared/workspace'
 import {
-  IMAGE_TOOL_IDS,
   MODE_AGENT_IDS,
   PRODUCT_MODES,
   resolveLlmSlot,
-  skillIdOfTool,
-  skillToolId,
-} from '@soforge/harness-domain'
+} from '@desktop/shared/workspace'
+import { skillIdOfTool, skillToolId } from '@desktop/shared/workspace'
 import { MINIMAL_TOOL_REF, isMinimalForm, resolveRunTier } from '@soforge/harness-agent'
 import { AGENT_PRESET_MANIFEST } from '@soforge/harness-agent/presets'
 

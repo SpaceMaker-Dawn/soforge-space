@@ -1,4 +1,5 @@
-import { PRODUCT_MODES, skillToolId, tierOfInputForm, type ModelSlot, type ProductModeId } from '@soforge/harness-domain'
+import { PRODUCT_MODES, tierOfInputForm, type ModelSlot, type ProductModeId } from '@soforge/harness-mode'
+import { skillToolId } from '@soforge/harness-skill'
 import type {
   AgentPlanStepSummary,
   AgentPresetDescriptor,
@@ -110,7 +111,7 @@ export type AgentPlanStep = AgentLlmStep | AgentSkillStep | AgentGateStep | Agen
  * 1090 I-03：档位 → 步骤计划（三套编译期计划，不是「只换 system 提示词」，N-05）。
  *
  * 键轴是**产品档位** `ProductModeId`（`analyze | create | minimal`，定义在
- * `packages/harness-domain/src/product-mode.ts:21`），**不是**运行入参的输入形态轴
+ * `packages/harness-mode/src/product-mode.ts:24`），**不是**运行入参的输入形态轴
  * `AgentRunInputMode`（`analyze | create | extract`，`packages/harness-protocol/src/index.ts:282`）：
  * 两条轴字面量重叠但不同义，禁止退化为 `string` 或 `AgentRunInputMode` 键（B-19）。
  *
@@ -301,7 +302,7 @@ export function planSummaries(steps: readonly AgentPlanStep[]): AgentPlanStepSum
 }
 
 /**
- * 2026-12-03（1087 I-04）：技能 → 能力工具的**唯一映射**在 `harness-domain` 的 `skillToolId`，
+ * 2026-12-03（1087 I-04）：技能 → 能力工具的**唯一映射**在 `harness-skill` 的 `skillToolId`，
  * 本包只转出，不再维护第二份 `if` 链。未知技能返回 undefined——描述符里不写绑定，
  * 执行器在白名单存在时按失败处理（fail closed）。
  */

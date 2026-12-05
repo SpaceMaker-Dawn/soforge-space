@@ -12,7 +12,7 @@
 > [ARCHITECTURE-REVIEW-2026-12-02.md](ARCHITECTURE-REVIEW-2026-12-02.md)。本文只描述现状，不复述职责判定规则。
 
 依赖单向：**形态层 → core → 协议栈；宿主 ↔ 形态层只经协议交互**。
-六条判据由 `node scripts/check-package-boundaries.mjs` 复算：
+八条判据由 `node scripts/check-package-boundaries.mjs` 复算：
 
 1. `packages/*` 与 `ui/*` 零 electron 引用；包之间只经入口导入，无深路径（包在 exports 公开的子路径除外）；
 2. `core/` 零 `@desktop/*`、零 `apps/*`、零 `host/*` 引用（自包含）；
@@ -20,14 +20,19 @@
 4. `apps/desktop` 的 electron 代码只在产品装配与 `host/`；
 5. Harness 包全部 `private` 且 `type: module`，单一入口；
 6. `harness-protocol` 对 `harness-domain` **零值导入**（只允许 `import type`；
-   2026-12-03，1087 I-06）。
+   2026-12-03，1087 I-06）；
+7. 五层依赖矩阵与秩：`harness-mode` 零出边；infra（`harness-core`/`harness-protocol`/`harness-llm`）只允许
+   `protocol → domain` 的 `import type`；全图无环；合法边必须 `rank(from) > rank(to)`
+   （mode 1 / domain 2 / tool 3 / skill 4 / workflow 5 / agent 6 / runtime 7，1092 I-08）；
+8. 工作流模板隔离：`apps/desktop/src/renderer` 与 `core/` 不得直接导入 qwen-image-2.1 模板 JSON，
+   也不得硬编码 `qwen-image-2.1-{t2i,edit,character}` 模板 id（1092 I-08）。
 
 ```
 形态层    apps/desktop（Electron UI + 产品装配）；未来 apps/web|cli|mobile 只自带 UI 交互层与适配装配
 展示层    ui/react-ui（39 个展示组件 + 三主题令牌，被形态层引用，不引用任何 harness 包）
 客户端核心 core/        领域(domain) 端口(ports) 应用服务(application) 云端 BFF(api) 协议数据层(workspace) 词表(types)
 宿主层    host/src/main  内核装配(harness-kernel-host/plugins/bindings) 系统绑定 bindings/ipc/*(66 handler)
-协议栈    packages/harness-{core,protocol,runtime,domain,llm}
+协议栈    packages/harness-{core,protocol,runtime,llm}（基础设施）+ harness-{mode,agent,skill,tool,workflow}（五层能力）+ harness-domain（工作区类型残留）
 ```
 
 ## 运行时（Cordis）
@@ -45,21 +50,22 @@
   已声明未实现：`tool-llm-text`、`skill-provider-extension`、`policy-approval/quota/egress`
   （归属策略批次）。
 - **根服务（13）**：`store`、`auth`、`audit`、`confirm`、`skills`、`tools`、`harness`、`llm`、`models`、`comfy`、`engine`、
-  `mcp`、`agents`（1070：智能体注册表 + 计划执行器，落位 `packages/harness-agent`；八个内置预设各成一包
-  `packages/harness-agent-character`/`-scene`/`-monster`/`-weapon`/`-vehicle`/`-ecommerce`/`-food`/`-furniture`
-  （一个智能体一个包，与插件 id `agent-character`/`agent-scene`/`agent-monster`/`agent-weapon`/`agent-vehicle`/
-  `agent-ecommerce`/`agent-food`/`agent-furniture` 一一对应）；视觉族五个共用
-  `packages/harness-agent` 内的五步骨架 `createVisualPreset`（章节提取→设定补全→主体生成 `t2i`→细节设定图 `edit`→
-  设定归档，技能步骤受 `skillScope`（`t2i`/`edit`）约束并由执行器强制校验、提示词由 LLM 优化并与 1079 预设提示词注入协同）；
-  1084 起新增 `packages/harness-agent-ecommerce`（插件 `agent-ecommerce`），骨架为同包的 `createCommercePreset`
-  （商品识别→方案确认→主图 `t2i`→场景图 `t2i`→卖点图 `edit`→归档），风格由包内两组编译期词表
+  `mcp`、`agents`（1070：智能体注册表 + 计划执行器，落位 `packages/harness-agent`；八个内置预设也收在该包，
+  `src/presets/{character,scene,monster,weapon,vehicle,ecommerce,food,furniture}.ts` 与插件 id `agent-character`/
+  `agent-scene`/`agent-monster`/`agent-weapon`/`agent-vehicle`/`agent-ecommerce`/`agent-food`/`agent-furniture`
+  一一对应，词表在 `src/presets/data/<short>/`，文档在 `agents/<short>/AGENT.md`，清单经子路径
+  `@soforge/harness-agent/presets` 对外提供；视觉族五个共用本包的 `createVisualPreset`（章节提取→设定补全→主体生成 `t2i`→
+  细节设定图 `edit`→设定归档，技能步骤受 `skillScope`（`t2i`/`edit`）约束并由执行器强制校验、提示词由 LLM 优化并与
+  1079 预设提示词注入协同）；
+  `src/presets/ecommerce.ts`（插件 `agent-ecommerce`）的骨架为本包的 `createCommercePreset`
+  （商品识别→方案确认→主图 `t2i`→场景图 `t2i`→卖点图 `edit`→归档），风格由 `src/presets/data/ecommerce/` 两组编译期词表
   「12 类目范式 × 10 平台档案」决定，主图/场景图比例经步骤 `ratioFrom` 在白名单内运行期解析（越界回退静态 `ratio`）；
-  1085 起新增 `packages/harness-agent-food`（插件 `agent-food`），骨架为同包的 `createMenuPreset`
+  `src/presets/food.ts`（插件 `agent-food`）的骨架为本包的 `createMenuPreset`
   （菜品识别→方案确认→菜品主图 `t2i`→质感特写 `edit`（参考主图）→套餐场景 `t2i`→归档），面向点餐系统配图；
   分类用**正交矩阵**而非单树——形态 14（决定器皿/视角/质感事件/禁忌）× 风味 11（只注入点缀）× 点餐渠道 5
   （决定三图比例/底色/构图/文案位），外加器皿/食材/烹饪/口味/上桌温度/份型六个属性轴；三组比例同样经
   `ratioFrom` + 白名单解析；食材白名单进硬约束（提示词只能出现菜品卡声明的食材）；
-  1086 起新增 `packages/harness-agent-furniture`（插件 `agent-furniture`），骨架为同包的
+  `src/presets/furniture.ts`（插件 `agent-furniture`）的骨架为本包的
   `createFurniturePreset`（家具识别→方案确认→白底主图 `t2i`→空间场景 `t2i`→材质细节 `edit`（参考主图）→
   成套系列 `t2i`→归档），面向家具商品系统配图；分类仍是**正交矩阵**——形态 14（结构聚类，决定拍法与结构核对项）×
   空间 11（决定硬装、光位与尺度参照物），再由风格 12（造型语言与细节件）与材质 14（质感事件与崩坏表现）修饰，
@@ -67,11 +73,13 @@
   五金六个属性轴；**结构清单白名单**（腿数、门数、抽屉数、格数、扶手、五金只增不删）与**尺度锚**（门高 2.1m、
   层高 2.8m、坐高 42cm）是家具区别于电商/食品的两条硬约束；
   执行面经封闭 `AgentGateway` 访问宿主能力，单测断言无 llm/comfy/store/secrets 句柄）。
-- **能力工具层（2026-12-02 落地；2026-12-03 正名，1087 I-05）**：`packages/harness-runtime/src/tools.ts` 定义四个能力工具
+- **能力工具层（2026-12-02 落地；2026-12-03 正名，1087 I-05）**：`packages/harness-tool/src/tools.ts` 定义四个能力工具
   `image.t2i`（文生图）/`image.edit`（参考图编辑）/`image.archive`（三阶段档案）/`image.custom`（自定义工作流），
+  执行侧的 `imageToolOfSkill` 适配留在 `packages/harness-runtime/src/tools.ts`（1092 I-04/I-08）；
   但工具是**能力标签 / 权限与观测单元**：只声明能力边界与绑定关系，不编译工作流。
-  id 词表 `IMAGE_TOOL_IDS`、内置技能声明 `BUILTIN_SKILL_SPECS` 与技能→工具映射 `skillToolId` 归
-  `packages/harness-domain/src/`；「请求 → ComfyUI 工作流」的**唯一编译入口**是 domain 的 `prepareWorkflow`，
+  id 词表 `IMAGE_TOOL_IDS` 归 `packages/harness-tool/src/`，内置技能声明 `BUILTIN_SKILL_SPECS` 与技能→工具映射
+  `skillToolId` 归 `packages/harness-skill/src/`；「请求 → ComfyUI 工作流」的**唯一编译入口**是 workflow 的
+  `prepareWorkflow`（`packages/harness-workflow/src/`），
   runtime 按 `plan.toolId` 校验工具已登记后直接调用它，工具目录不再持有 `prepare`。
   技能用 `toolId` 绑定工具，`HarnessSkillCatalog.prepare` 断言 `plan.toolId === skillToolId(skillId)`
   （**单一分派键**，分叉即 `invalid_arguments`）；智能体用描述符的 `skillBindings` 声明每个技能承担的职责
@@ -98,11 +106,12 @@
 - **装配根**：`host/src/main/index.ts`——构造 WorkspaceDb/EngineManager/ComfyBridge/AuthStore/License
   等宿主对象 → 组装插件表 → `kernelHost.start()`；退出链 `kernelHost.stop() → engine.dispose()`
   （冒烟断言：插件全 ACTIVE、退出无残留）。
-- **共享契约独立**：宿主只从 `harness-protocol` 消费 IPC/DTO/配置/引擎类型，工作区词表从
+- **共享契约独立**：宿主只从 `harness-protocol` 消费 IPC/DTO/配置/引擎类型，工作区类型从
   `harness-domain` 消费；不反向依赖 `apps/desktop` 或 `core/`。协议对 domain 只剩 **type-only 边**
   （IPC/工作区 DTO 用到的类型），零值导入由边界判据第 6 条复算（2026-12-03，1087 I-06）；
-  `IMAGE_TOOL_IDS`/`BUILTIN_SKILL_SPECS`/`skillToolId` 等词表在 `harness-domain`，
-  `harness-agent` 与 `harness-runtime` 均从 domain 消费，协议包不再充当全局词表桶。
+  `IMAGE_TOOL_IDS`/`BUILTIN_SKILL_SPECS`/`skillToolId` 等词表分别在 `harness-tool`/`harness-skill`，
+  `prepareWorkflow` 等编译入口在 `harness-workflow`，`harness-agent` 与 `harness-runtime` 均从各属主包消费，
+  协议包不再充当全局词表桶。
 - **IPC 投影**：66 个 handler 按域拆在 `bindings/ipc/*`，由 `transport-ipc` 插件在 effect 内注册、
   卸载即逐个 `removeHandler`；重复 channel 拒绝覆盖，部分注册失败整体回滚。信封统一
   `{ok,data}/{ok:false,error:{code,message}}`，`HarnessToolError`/`AgentError` 的协议错误码原样保留。
@@ -144,12 +153,12 @@
 ## 门禁
 
 ```bash
-npm run typecheck            # 16 workspace（desktop 含 web/node 双配置）
+npm run typecheck            # 12 workspace（desktop 含 web/node 双配置）
 npm test                     # 五棵测试树：desktop（vitest，含 host/tests 与 core/tests）、harness-agent、harness-core、harness-llm、react-ui
 npm run build                # 各 workspace 构建
 npm run smoke:desktop        # 桌面冒烟：dev profile 25 插件 ACTIVE（生产 desktop 24）、窗口加载、退出无残留
-node scripts/check-package-boundaries.mjs   # 分层门禁（判据 1–6）
-npm run check:ai                            # AI 约束文档聚合门禁：各包 scripts/check.mjs（10 个入口：8 智能体 + 内置技能 + 分辨率词表），根脚本只做覆盖与聚合、不 import 产品包
+node scripts/check-package-boundaries.mjs   # 分层门禁（判据 1–8）
+npm run check:ai                            # AI 约束文档聚合门禁：各包 scripts/check.mjs（3 个入口：harness-agent（内置智能体清单与 8 份 AGENT.md）、harness-skill、harness-domain），根脚本只做覆盖与聚合、不 import 产品包
 npm run check:docs                          # 五件套形式门禁：docs/02-需求/** 的命名/H1/文档头/章节序/五路互链/编号闭环/断链与历史规划引用溯源
 node scripts/contract-snapshot.mjs          # MCP 契约快照比对（四工具 + skills.list 返回体字段集；默认比对，--write 显式覆写基线）
 ```

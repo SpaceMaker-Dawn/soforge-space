@@ -3,12 +3,8 @@ import {
   HARNESS_SKILL_DESCRIPTOR_FIELDS,
   type HarnessSkillDescriptor,
 } from '@soforge/harness-protocol'
-import {
-  BUILTIN_SKILL_SPECS,
-  IMAGE_TOOL_IDS,
-  skillToolId,
-  type BuiltinSkillSpec,
-} from '@soforge/harness-domain'
+import { BUILTIN_SKILL_SPECS, skillToolId, type BuiltinSkillSpec } from '@soforge/harness-skill'
+import { IMAGE_TOOL_IDS } from '@soforge/harness-tool'
 import {
   BuiltinSkillSource,
   CustomSkillSource,

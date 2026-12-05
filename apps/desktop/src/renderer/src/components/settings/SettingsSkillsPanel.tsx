@@ -29,11 +29,11 @@ import {
 } from '@/services/skills'
 import { showToast } from '@/services/toast'
 import {
-  IMAGE_TOOL_IDS,
   archiveSamplingDefaults,
   archiveStageDefaults,
   skillSamplingDefaults,
 } from '@/workspace/data/workflows'
+import { IMAGE_TOOL_IDS } from '@desktop/shared/workspace'
 import {
   parseSkillWorkflow,
   skillDefaultsFromAnalysis,

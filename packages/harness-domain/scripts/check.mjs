@@ -8,7 +8,9 @@
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { checkResolutionDoc } from '../../../scripts/lib/ai-doc-checks.mjs'
-import { RESOLUTION_RATIOS, RESOLUTION_TIERS } from '../src/index.ts'
+// 1092 I-08：resolution.ts 随工作流整目录迁入 harness-workflow；本文件是文档门禁（非包运行时代码），
+// 用相对源码导入避免给 domain 增加反向 package 依赖（domain → workflow 非法）。
+import { RESOLUTION_RATIOS, RESOLUTION_TIERS } from '../../harness-workflow/src/resolution.ts'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..')
 process.exitCode = checkResolutionDoc({ root, tiers: RESOLUTION_TIERS, ratios: RESOLUTION_RATIOS })

@@ -1,6 +1,6 @@
 import { BrowserWindow } from 'electron'
 import type { HarnessContext, HarnessPluginTable } from '@soforge/harness-core'
-import type { ModelSlot } from '@soforge/harness-domain'
+import type { ModelSlot } from '@soforge/harness-agent'
 import { AgentExecutor, AgentRegistry, type AgentGateway, type AgentPreset } from '@soforge/harness-agent'
 import { AGENT_PRESET_MANIFEST } from '@soforge/harness-agent/presets'
 import { AgentError } from '@soforge/harness-agent'
@@ -72,7 +72,7 @@ export function normalizeAgentSkillArguments(
 /**
  * 1090 I-06：档位模型槽位（引用名）→ `llm.complete` 的 model 覆盖位。
  *
- * 槽位来自执行器的 `resolveLlmSlot(档位, 预设)`（`packages/harness-domain/src/product-mode.ts:154`），
+ * 槽位来自执行器的 `resolveLlmSlot(档位, 预设)`（`packages/harness-mode/src/product-mode.ts:154`），
  * 档位表里只写引用名、永不内联端点与密钥（D-06）。宿主 `ctx.llm` 本身就是「激活连接优先、
  * config 兜底」的委托路由（`model-connection-service.ts:151-165`），`user.active` 即该链的第一优先级，
  * 因此这里把生效模型名**显式**传下去——同值覆盖，不改既有行为，但「档位 → 模型」这条链在运行期成立。

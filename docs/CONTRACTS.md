@@ -4,7 +4,7 @@
 > 结构校验器）。Electron IPC 与 MCP 都只是它的投影。改契约前先读本文件；
 > **字段只增不删，枚举只增不改义**，改契约必须同批更新协议、投影类型与本文。
 > 2026-12-03（1087 I-06）起，工作区/能力词表（`IMAGE_TOOL_IDS`、`BUILTIN_SKILL_SPECS` 等）
-> 归 `harness-domain`，协议只保留客户端↔宿主线上契约与桌面 IPC 投影类型，见文末「协议包职责边界」。
+> 归 `harness-tool`/`harness-skill`（工作区类型留在 `harness-domain`），协议只保留客户端↔宿主线上契约与桌面 IPC 投影类型，见文末「协议包职责边界」。
 
 ## MCP 四工具（冻结）
 
@@ -80,13 +80,13 @@ MCP 四工具快照 sha256 无 diff；变化只在消费侧——运行入口从
 
 工具与技能的接线是**实现层契约**，不进 MCP 四工具、不新增方法或 IPC 通道，线上形状只增字段：
 
-- `IMAGE_TOOL_IDS`（2026-12-03 由 `harness-protocol` 迁入 `harness-domain`，1087 I-06）定义四个能力工具：
+- `IMAGE_TOOL_IDS`（2026-12-03 由 `harness-protocol` 迁出，1092 I-08 归入 `harness-tool`）定义四个能力工具：
   `image.t2i`、`image.edit`、`image.archive`、`image.custom`。内置技能声明 `BUILTIN_SKILL_SPECS`、
-  技能→工具唯一映射 `skillToolId`、`builtinSkillSpecOf` 同在 `harness-domain/src/skill-specs.ts`；
-  `harness-agent` 增加对 `@soforge/harness-domain` 的依赖。
+  技能→工具唯一映射 `skillToolId`、`builtinSkillSpecOf` 同在 `harness-skill/src/skill-specs.ts`；
+  `harness-agent` 依赖 `@soforge/harness-tool` 与 `@soforge/harness-skill`。
 - **工具不编译工作流**（2026-12-03，1087 I-05）：工具是**能力标签 / 权限与观测单元**，
-  `harness-runtime/src/tools.ts` 的 `IMAGE_TOOLS` 只声明 id、名称与描述，不再持有 `prepare`；
-  「请求 → ComfyUI 工作流」的**唯一编译入口**是 `harness-domain` 的 `prepareWorkflow`，runtime 直接调用。
+  `harness-tool/src/tools.ts` 的 `IMAGE_TOOLS` 只声明 id、名称与描述，不再持有 `prepare`；
+  「请求 → ComfyUI 工作流」的**唯一编译入口**是 `harness-workflow` 的 `prepareWorkflow`，runtime 直接调用。
   `HarnessSkillCatalog.prepare` 增加单一分派键断言：`plan.toolId === skillToolId(skillId)`
   （含 `custom-*`），白名单依据与运行时真实分派依据分叉即 `invalid_arguments`，不静默错位。
 - `HarnessSkillDescriptor` 只增可选字段：2026-12-02 增 `toolId`（内置技能分别为
@@ -131,11 +131,11 @@ MCP 四工具快照 sha256 无 diff；变化只在消费侧——运行入口从
 1. **客户端 ↔ 宿主线上契约**：方法名、事件、错误码、DTO 类型与结构校验器；
 2. **桌面 IPC 投影类型**：`desktop-ipc.ts`/`desktop-models.ts` 的 channel 常量与桌面 DTO。
 
-以下内容**不再**进协议：能力/技能词表（`IMAGE_TOOL_IDS`、`BUILTIN_SKILL_SPECS`、`skillToolId` 在
-`harness-domain`）、能力实现（`IMAGE_TOOLS` 目录在 `harness-runtime`）。协议对 `harness-domain`
+以下内容**不再**进协议：能力/技能词表（`IMAGE_TOOL_IDS` 在 `harness-tool`，`BUILTIN_SKILL_SPECS`、
+`skillToolId` 在 `harness-skill`）、能力实现（`IMAGE_TOOLS` 目录在 `harness-tool`）。协议对 `harness-domain`
 只保留 **type-only** 边（IPC/工作区 DTO 引用的类型）；**零值导入**由
-`scripts/check-package-boundaries.mjs` 第 6 条判据复算。新增词表应放 `harness-domain`（或后续独立包），
-不要继续往协议里堆（评审 A-06 的已知债）。
+`scripts/check-package-boundaries.mjs` 第 6 条判据复算。新增词表应按归属放入 `harness-tool`/`harness-skill`
+等属主包，不要继续往协议里堆（评审 A-06 的已知债）。
 
 ## IPC 投影（桌面）
 

@@ -3,7 +3,7 @@ import type {
   SkillConfig,
   SkillId,
 } from '@soforge/harness-domain'
-import { isBuiltinSkillId } from '@soforge/harness-domain'
+import { isBuiltinSkillId } from '@soforge/harness-skill'
 import { skillDefaultsOf } from './config'
 
 export interface SkillSettings {

@@ -1,4 +1,4 @@
-import { IMAGE_TOOL_IDS } from '@soforge/harness-domain'
+import { IMAGE_TOOL_IDS } from '@soforge/harness-tool'
 import { composeTieredPreset, createMinimalPlan, planSummaries, type AgentPlanStep, type AgentPreset } from './preset.ts'
 
 /**

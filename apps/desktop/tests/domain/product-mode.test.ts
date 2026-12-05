@@ -7,7 +7,7 @@ import {
   PRODUCT_MODES,
   resolveLlmSlot,
   type ProductModeId,
-} from '@soforge/harness-domain'
+} from '@desktop/shared/workspace'
 
 /**
  * 1090 I-02 门禁用例：档位表（PRODUCT_MODES / MODE_AGENT_IDS）与纯解析 resolveLlmSlot。
@@ -18,7 +18,7 @@ import {
  */
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..')
-const MODULE = 'packages/harness-domain/src/product-mode.ts'
+const MODULE = 'packages/harness-mode/src/product-mode.ts'
 const LOCALES = ['zh-CN', 'zh-TW', 'en-US', 'ja-JP', 'ko-KR', 'de-DE'] as const
 const TIERS: readonly ProductModeId[] = ['analyze', 'create', 'minimal']
 /** 内置智能体的 8 条 id（I-03 起由 `packages/harness-agent/src/presets/index.ts` 的清单展开宿主表，Q-11=A） */
@@ -168,13 +168,13 @@ describe('1090 I-02 AC-09/AC-24：resolveLlmSlot 纯函数矩阵', () => {
   })
 })
 
-describe('1090 I-02 边界：只作类型面消费、未新建包、未碰装配清单', () => {
+describe('1090 I-02 边界：只作类型面消费、包已落位、未碰装配清单', () => {
   test('除本模块外，新符号只登记在档位声明面与 I-06 执行面（不接 UI）', () => {
     const NAMES = /\b(PRODUCT_MODES|MODE_AGENT_IDS|resolveLlmSlot|ProductModeId|ProductModeLlm|ModelSlot)\b/
     // I-03 把 `stepsByMode: Record<ProductModeId, readonly AgentPlanStep[]>` 落进计划契约，I-06 再把执行面接上档位：
     // 取档、取该档计划、按档解析模型槽位都发生在执行器，宿主只把槽位引用翻成 model 覆盖位（D-06 不内联密钥）。
     // 新增消费方必须在这里显式登记，否则本用例转红；「不接 UI」仍由 runtimeHits + 下面的集合断言把住。I-07 追加的三个 domain 文件只作类型面消费（会话文档与锁定载体的字段形状），运行期取档仍为零。
-    const KNOWN_CONSUMERS = ['packages/harness-agent/src/preset.ts', 'packages/harness-agent/src/presets/index.ts', 'packages/harness-agent/src/executor.ts', 'host/src/main/harness-agent-host.ts', 'packages/harness-domain/src/types/workspace.ts', 'packages/harness-domain/src/workspace.ts', 'packages/harness-domain/src/session-lock.ts']
+    const KNOWN_CONSUMERS = ['packages/harness-agent/src/preset.ts', 'packages/harness-agent/src/presets/index.ts', 'packages/harness-agent/src/executor.ts', 'packages/harness-agent/src/executor-deps.ts', 'packages/harness-agent/src/index.ts', 'host/src/main/harness-agent-host.ts', 'packages/harness-domain/src/types/workspace.ts', 'packages/harness-domain/src/workspace.ts', 'packages/harness-domain/src/session-lock.ts']
     const RUNTIME = /\b(resolveLlmSlot|MODE_AGENT_IDS)\b/
     const hits: string[] = []
     const runtimeHits: string[] = []
@@ -191,16 +191,16 @@ describe('1090 I-02 边界：只作类型面消费、未新建包、未碰装配
       }
     }
     expect(hits).toEqual([])
-    // I-06 只接「档位 → 模型槽位」这一条运行期入口，且唯一落点是执行器（首轮与续跑共用同一解析点）；
-    // 档位 → 智能体集（`MODE_AGENT_IDS`）的界面接线属 I-08，运行期消费仍须为零——多一个消费点即转红。
+    // 执行器依赖面集中在 executor-deps.ts；档位运行期消费仍只允许执行链两文件，界面接线属 I-08 且不得新增消费点。
     expect(runtimeHits, `档位运行期消费面超出 I-06 范围：${runtimeHits.join(', ')}`).toEqual([
+      'packages/harness-agent/src/executor-deps.ts',
       'packages/harness-agent/src/executor.ts',
     ])
     expect(runtimeHits.filter((path) => path.includes('renderer') || path.includes('apps/'))).toEqual([])
   })
 
-  test('未预建 harness-mode 包，未把档位写进装配与 bundles 清单', () => {
-    expect(readdirSync(join(ROOT, 'packages'))).not.toContain('harness-mode')
+  test('harness-mode 包已随 1092 I-02 落位，未把档位写进装配与 bundles 清单', () => {
+    expect(readdirSync(join(ROOT, 'packages'))).toContain('harness-mode')
     expect(codeOnly(source('packages/harness-core/src/assembly.ts'))).not.toMatch(/product-mode|PRODUCT_MODES/)
     // 编译期插件表仍是基线 30 条（I-02 不加插件）
     const ids = /export const HARNESS_PLUGIN_IDS[^=]*=\s*\[([\s\S]*?)\]/.exec(source('packages/harness-core/src/assembly.ts'))

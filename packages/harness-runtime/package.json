@@ -17,12 +17,14 @@
     "src"
   ],
   "scripts": {
-    "typecheck": "tsc --noEmit",
-    "check:ai": "node ./scripts/check.mjs"
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@soforge/harness-domain": "*",
-    "@soforge/harness-protocol": "*"
+    "@soforge/harness-protocol": "*",
+    "@soforge/harness-skill": "*",
+    "@soforge/harness-tool": "*",
+    "@soforge/harness-workflow": "*"
   },
   "engines": {
     "node": ">=22"

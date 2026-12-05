@@ -9,13 +9,13 @@
 // 会话级 `mode` 派生缓存曾在本文件按 N-01 保留，I-07c（评审 M1）已删声明与写点：判定只看消息内嵌值。
 //
 // 与 I-06 定档点的关系（不留第二处换算真值）：
-// - 换算表在 `./product-mode.ts` 的 `INPUT_FORM_TIERS` / `tierOfInputForm`（形态轴 → 档位轴）；
+// - 换算表在 `@soforge/harness-mode` 的 `INPUT_FORM_TIERS` / `tierOfInputForm`（形态轴 → 档位轴）；
 // - `resolveRunTier(运行入参)` 是**每次调用**的定档（执行面至今唯一可读的载体）；
 // - `deriveSessionTier(会话文档)` 是**整个会话**的定档（本批新增，锁定后不随入参变）。
 // 两者取数点不同是 B-19 两条轴的必然，换算只有一张表。
 
-import type { ProductModeId } from './product-mode.ts'
-import { isProductModeId } from './product-mode.ts'
+import type { ProductModeId } from '@soforge/harness-mode'
+import { isProductModeId } from '@soforge/harness-mode'
 import type { WorkspaceSessionDoc, WorkspaceUserMessageDoc } from './types/workspace.ts'
 
 /** 写门禁的拒绝原因；界面与审计按该码取词，不透传内部结构 */
