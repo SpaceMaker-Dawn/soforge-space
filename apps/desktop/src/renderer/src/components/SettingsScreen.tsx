@@ -12,11 +12,14 @@ import { SettingsAppearancePanel } from './settings/SettingsAppearancePanel'
 import { SettingsConnectionPanel } from './settings/SettingsConnectionPanel'
 import { SettingsGeneralPanel } from './settings/SettingsGeneralPanel'
 import { SettingsModelPanel } from './settings/SettingsModelPanel'
+import { SettingsModesPanel } from './settings/SettingsModesPanel'
 import { SettingsProfilePanel } from './settings/SettingsProfilePanel'
 import { SettingsPromptPresetsPanel } from './settings/SettingsPromptPresetsPanel'
 import { SettingsRail, type SettingsRailGroup, type SettingsRailNavItem } from './settings/SettingsRail'
 import { SettingsShortcutsPanel } from './settings/SettingsShortcutsPanel'
 import { SettingsSkillsPanel } from './settings/SettingsSkillsPanel'
+import { SettingsToolsPanel } from './settings/SettingsToolsPanel'
+import { SettingsWorkflowsPanel } from './settings/SettingsWorkflowsPanel'
 
 export type SettingsSection = string
 
@@ -56,6 +59,41 @@ export function SettingsScreen({
 
   const navGroups: SettingsRailGroup[] = [
     {
+      label: t('settings.groups.harness'),
+      items: [
+        {
+          id: 'modes',
+          icon: 'i-layers',
+          label: t('settings.nav.modes'),
+          keywords: 'modes mode tier 模式管理 模式 档位 分析 创作 极简 analyze create minimal 内置 自定义',
+        },
+        {
+          id: 'agents',
+          icon: 'i-sparkles',
+          label: t('settings.nav.agents'),
+          keywords: 'agents 智能体管理 智能体 agent 角色智能体 场景 怪物 武器 载具 电商 食品 家具 启用 停用',
+        },
+        {
+          id: 'skills',
+          icon: 'i-sparkles',
+          label: t('settings.nav.skills'),
+          keywords: 'skills 技能管理 技能 提示词 默认 prompt 启用 停用',
+        },
+        {
+          id: 'tools',
+          icon: 'i-ws-gear',
+          label: t('settings.nav.tools'),
+          keywords: 'tools tool 工具管理 工具 能力工具 宿主原语 默认参数 绑定 模板 image comfy t2i edit archive custom',
+        },
+        {
+          id: 'workflows',
+          icon: 'i-git-branch',
+          label: t('settings.nav.workflows'),
+          keywords: 'workflows workflow template 工作流模板 工作流 模板 绑定 无静态模板 单段模板',
+        },
+      ],
+    },
+    {
       label: t('settings.groups.account'),
       items: [
         {
@@ -92,18 +130,6 @@ export function SettingsScreen({
           icon: 'i-bookmark',
           label: t('settings.nav.prompts'),
           keywords: 'prompt presets 预设提示词 提示词 触发词 角色 服饰 风格 prompt preset',
-        },
-        {
-          id: 'skills',
-          icon: 'i-sparkles',
-          label: t('settings.nav.skills'),
-          keywords: 'skills 技能管理 技能 提示词 默认 prompt 启用 停用',
-        },
-        {
-          id: 'agents',
-          icon: 'i-sparkles',
-          label: t('settings.nav.agents'),
-          keywords: 'agents 智能体管理 智能体 agent 角色智能体 场景 怪物 武器 载具 电商 食品 家具 启用 停用',
         },
         {
           id: 'connection',
@@ -181,7 +207,14 @@ export function SettingsScreen({
 
   return (
     <SettingsLayout
-      skills={active === 'skills' || active === 'agents' || active === 'prompts'}
+      skills={
+        active === 'skills' ||
+        active === 'agents' ||
+        active === 'prompts' ||
+        active === 'modes' ||
+        active === 'tools' ||
+        active === 'workflows'
+      }
       rail={
         <SettingsRail
           version={version}
@@ -213,6 +246,12 @@ export function SettingsScreen({
       <SettingsSkillsPanel style={visibility('skills')} />
 
       <SettingsAgentsPanel style={visibility('agents')} />
+
+      <SettingsModesPanel style={visibility('modes')} />
+
+      <SettingsToolsPanel style={visibility('tools')} />
+
+      <SettingsWorkflowsPanel style={visibility('workflows')} />
 
       <SettingsConnectionPanel style={visibility('connection')} />
 

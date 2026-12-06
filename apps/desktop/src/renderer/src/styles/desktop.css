@@ -5307,3 +5307,216 @@ body:has(.ui-modal-overlay) .ui-select__menu {
   font-size: 10.5px;
   font-style: normal;
 }
+
+/* ---------- 1091 I-04 / I-10：模式管理三卡（帧 1/2/3）+ 工作流模板绑定表（帧 9）
+   只用既有 token（--line / --line-soft / --surface / --fg / --muted / --muted-2 / --cyan-rgb / --font-mono），
+   卡片外壳沿用 .settings-card，分组标题的等宽来源标记沿用 .settings-section-head span，不新增主题色。 ---------- */
+.settings-mono {
+  color: var(--fg);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+}
+
+.settings-modes-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(212px, 1fr));
+  gap: 10px;
+}
+
+.settings-modes-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+}
+
+.settings-modes-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.settings-modes-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--fg);
+  font-size: 12.5px;
+}
+
+.settings-modes-name .icon {
+  width: 13px;
+  height: 13px;
+  color: var(--muted);
+}
+
+/* 帧 1 的「编辑说明」只是形状：虚线框 + 铅笔，既无 contenteditable 也无写入通道 */
+.settings-modes-desc {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0;
+  padding: 8px 9px;
+  border: 1px dashed var(--line);
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.65;
+}
+
+.settings-modes-desc .icon {
+  flex: none;
+  width: 11px;
+  height: 11px;
+  margin-top: 3px;
+  color: var(--muted-2);
+}
+
+/* 形状控件行（帧 1 .mctl）：disabled 开关 + 单选圆圈，父层 aria-hidden，不进读屏树 */
+.settings-modes-shapes {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 20px;
+}
+
+.settings-modes-radio {
+  width: 12px;
+  height: 12px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+}
+
+.settings-modes-pending {
+  margin: 0;
+  color: var(--muted-2);
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+.settings-modes-pending.is-live {
+  color: var(--muted);
+}
+
+.settings-modes-foot {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--line-soft);
+}
+
+.settings-modes-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--cyan);
+  font-family: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.settings-modes-link:hover {
+  text-decoration: underline;
+}
+
+.settings-modes-doc {
+  width: 12px;
+  height: 12px;
+  margin-left: auto;
+  color: var(--muted-2);
+}
+
+.settings-modes-custom {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 13px;
+  border: 1px dashed var(--line);
+  background: none;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 11.5px;
+  cursor: pointer;
+}
+
+.settings-modes-custom:hover {
+  border-color: rgba(var(--cyan-rgb), 0.4);
+  color: var(--fg);
+}
+
+.settings-modes-custom .icon {
+  width: 12px;
+  height: 12px;
+}
+
+.settings-modes-block + .settings-modes-block {
+  margin-top: 16px;
+}
+
+/* 帧 2 浮层尾部的「形状先行」注记：弹层正文不是 flex，需要自带间距 */
+.settings-modes-modal .settings-modes-pending {
+  margin-top: 16px;
+}
+
+.settings-modes-block > .settings-agents-id {
+  display: block;
+  margin-left: 0;
+}
+
+.settings-modes-spec {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 8px 0 0;
+}
+
+.settings-modes-spec-row {
+  display: grid;
+  grid-template-columns: 112px 1fr;
+  gap: 10px;
+}
+
+.settings-modes-spec-row dt,
+.settings-modes-spec-row dd {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  line-height: 1.6;
+  word-break: break-word;
+}
+
+.settings-modes-spec-row dt {
+  color: var(--muted-2);
+}
+
+.settings-modes-spec-row dd {
+  color: var(--fg);
+}
+
+.settings-modes-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 8px;
+}
+
+/* R-07 / B-19：档位轴与输入形态轴同名不同义，两轴分列，换算只回显 INPUT_FORM_TIERS */
+.settings-modes-axis {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 10.5px;
+  line-height: 1.6;
+}
+
+.settings-modes-axis p {
+  margin: 0;
+}
+
+.settings-modes-axis .settings-agents-id {
+  margin-left: 0;
+}

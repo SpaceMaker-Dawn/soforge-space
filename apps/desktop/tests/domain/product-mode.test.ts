@@ -169,12 +169,15 @@ describe('1090 I-02 AC-09/AC-24：resolveLlmSlot 纯函数矩阵', () => {
 })
 
 describe('1090 I-02 边界：只作类型面消费、包已落位、未碰装配清单', () => {
-  test('除本模块外，新符号只登记在档位声明面与 I-06 执行面（不接 UI）', () => {
+  test('除本模块外，新符号只登记在档位声明面、I-06 执行面与已登记的模式页（模式页只读回显、运行期零取档）', () => {
     const NAMES = /\b(PRODUCT_MODES|MODE_AGENT_IDS|resolveLlmSlot|ProductModeId|ProductModeLlm|ModelSlot)\b/
     // I-03 把 `stepsByMode: Record<ProductModeId, readonly AgentPlanStep[]>` 落进计划契约，I-06 再把执行面接上档位：
     // 取档、取该档计划、按档解析模型槽位都发生在执行器，宿主只把槽位引用翻成 model 覆盖位（D-06 不内联密钥）。
-    // 新增消费方必须在这里显式登记，否则本用例转红；「不接 UI」仍由 runtimeHits + 下面的集合断言把住。I-07 追加的三个 domain 文件只作类型面消费（会话文档与锁定载体的字段形状），运行期取档仍为零。
-    const KNOWN_CONSUMERS = ['packages/harness-agent/src/preset.ts', 'packages/harness-agent/src/presets/index.ts', 'packages/harness-agent/src/executor.ts', 'packages/harness-agent/src/executor-deps.ts', 'packages/harness-agent/src/index.ts', 'host/src/main/harness-agent-host.ts', 'packages/harness-domain/src/types/workspace.ts', 'packages/harness-domain/src/workspace.ts', 'packages/harness-domain/src/session-lock.ts']
+    // 新增消费方必须在这里显式登记，否则本用例转红。I-07 追加的三个 domain 文件只作类型面消费（会话文档与锁定载体的字段形状），运行期取档仍为零。
+    // 1091 I-04（2026-12-06 拍板 G-01=登记消费方）追加设置中心模式页：它只读消费档位声明表——回显 `id`/`index`/`icon`/`labelKey`/`agentIds`
+    // 五个字段的常量值，不取档、不解析槽位。运行期面仍由下面的 runtimeHits 集合断言把住：界面一侧写出 `resolveLlmSlot` 或
+    // `MODE_AGENT_IDS` 就会被 RUNTIME 命中并进 runtimeHits，直接把「渲染层零运行期取档」判红（故模式页浮层标题用字段路径 `mode.agentIds`）。
+    const KNOWN_CONSUMERS = ['packages/harness-agent/src/preset.ts', 'packages/harness-agent/src/presets/index.ts', 'packages/harness-agent/src/executor.ts', 'packages/harness-agent/src/executor-deps.ts', 'packages/harness-agent/src/index.ts', 'host/src/main/harness-agent-host.ts', 'packages/harness-domain/src/types/workspace.ts', 'packages/harness-domain/src/workspace.ts', 'packages/harness-domain/src/session-lock.ts', 'apps/desktop/src/renderer/src/components/settings/SettingsModesPanel.tsx']
     const RUNTIME = /\b(resolveLlmSlot|MODE_AGENT_IDS)\b/
     const hits: string[] = []
     const runtimeHits: string[] = []
@@ -191,7 +194,8 @@ describe('1090 I-02 边界：只作类型面消费、包已落位、未碰装配
       }
     }
     expect(hits).toEqual([])
-    // 执行器依赖面集中在 executor-deps.ts；档位运行期消费仍只允许执行链两文件，界面接线属 I-08 且不得新增消费点。
+    // 执行器依赖面集中在 executor-deps.ts；档位运行期消费仍只允许执行链两文件——已登记的模式页只作常量字段回显，
+    // 出现在这条集合里即「界面开始取档」，判红；界面一侧新增消费点同样不被允许。
     expect(runtimeHits, `档位运行期消费面超出 I-06 范围：${runtimeHits.join(', ')}`).toEqual([
       'packages/harness-agent/src/executor-deps.ts',
       'packages/harness-agent/src/executor.ts',

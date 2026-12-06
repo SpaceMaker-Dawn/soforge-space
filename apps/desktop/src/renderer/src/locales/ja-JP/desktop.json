@@ -209,7 +209,8 @@
       "preference": "環境設定 · PREFERENCE",
       "workspace": "ワークスペース · WORKSPACE",
       "about": "情報 · ABOUT",
-      "extensions": "拡張 · EXTENSIONS"
+      "extensions": "拡張 · EXTENSIONS",
+      "harness": "5層リンク · HARNESS"
     },
     "nav": {
       "profile": "プロフィール",
@@ -222,7 +223,10 @@
       "about": "情報",
       "plugins": "拡張機能",
       "agents": "エージェント管理",
-      "prompts": "プリセットプロンプト"
+      "prompts": "プリセットプロンプト",
+      "modes": "モード管理",
+      "tools": "ツール管理",
+      "workflows": "ワークフローテンプレート"
     },
     "plugins": {
       "aria": "拡張機能",
@@ -494,7 +498,10 @@
         "no-output": "SaveImage または PreviewImage の出力ノードが見つかりません。",
         "no-prompt": "認識可能なプロンプトのテキストノードが見つかりません。",
         "unknown": "ワークフローの読み込みに失敗しました。ファイルを確認して再試行してください。"
-      }
+      },
+      "paramsMovedTitle": "ステージパラメータはツール管理に移りました",
+      "paramsMovedBody": "既定値はツール管理でツール単位に確認します。スキル画面の保存はそのまま残り、既存の設定は書き換えていません。",
+      "paramsMovedCta": "ツール管理を開く"
     },
     "connection": {
       "aria": "ComfyUI 設定",
@@ -726,7 +733,9 @@
       "descFallback": "エージェントプリセット",
       "enabled": "有効",
       "disabled": "無効",
-      "note": "無効なエージェントは新規実行できません。変更は即時反映され、再起動は不要です。"
+      "note": "無効なエージェントは新規実行できません。変更は即時反映され、再起動は不要です。",
+      "explainLink": "エージェントの説明",
+      "howToLink": "使い方"
     },
     "promptPresets": {
       "aria": "プリセットプロンプト管理",
@@ -781,6 +790,44 @@
         "style": "スタイル",
         "other": "その他"
       }
+    },
+    "modes": {
+      "eyebrow": "PRODUCT // MODES",
+      "title": "モード管理",
+      "lead": "モードはリンクの最上層です。使用できるエージェント、入力形態、既定のモデルスロットが決まります。分析・創作・ミニマルの 3 つが組み込みです。",
+      "builtinGroup": "組み込みモード",
+      "customGroup": "カスタムモード",
+      "customCta": "カスタムモードを作成",
+      "customNotice": "カスタムモードはまだ提供していません。モード表はビルド時定数で、この画面は入口のみ表示します。",
+      "explainLink": "モードの説明",
+      "howToLink": "使い方",
+      "howToPending": "「使い方」のコンテンツはまだ未接続です。接続後はここに表示されます。",
+      "storagePending": "形状が先行しています。スイッチとラジオボタンはプレースホルダーで、有効化と既定モードの設定は後続の要件のため、今回は書き込み経路を用意しません。",
+      "ariaCard": "モードカード"
+    },
+    "tools": {
+      "eyebrow": "CAPABILITY // TOOLS",
+      "title": "ツール管理",
+      "lead": "ツールは分割できないプリミティブです。能力ツールとホストプリミティブを 2 群に分け、既定値とワークフローテンプレートの紐付けをツール単位で参照専用に表示します。",
+      "imageGroup": "能力ツール",
+      "primitiveGroup": "ホストプリミティブ",
+      "colId": "ID",
+      "colName": "名称",
+      "colStatus": "状態",
+      "colDefaults": "既定値",
+      "colTemplate": "紐付けテンプレート",
+      "colReferrers": "参照元",
+      "outOfScopeNote": "単一ステージのキー範囲外のため、アーカイブとカスタムツールの既定値は表示できません。",
+      "noTemplateLabel": "静的テンプレートなし"
+    },
+    "workflows": {
+      "eyebrow": "WORKFLOW // TEMPLATES",
+      "title": "ワークフローテンプレート",
+      "lead": "テンプレートはツールと実行ステップを結ぶ対応表で、ホスト設定で定義します。この画面は参照専用で、追加・停止・アップロードはできません。",
+      "colSource": "テンプレートの出典",
+      "colBoundTool": "紐付いたツール",
+      "noStaticRow": "カスタムスキル（custom-*）はすべてカスタムツールに紐付くため、列挙できる静的テンプレートがありません。",
+      "keyError": "テンプレートキーを読めませんでした：このツールは対応表に登録されていません。"
     }
   },
   "upload": {
@@ -980,13 +1027,16 @@
   },
   "productModes": {
     "analyze": {
-      "title": "分析モード"
+      "title": "分析モード",
+      "desc": "資料を分析してから出力します。長い文章や設定資料の構成を固める用途に向きます。"
     },
     "create": {
-      "title": "創作モード"
+      "title": "創作モード",
+      "desc": "創作指示から直接生成します。描く内容が決まっていて前処理が不要な場合に便利です。"
     },
     "minimal": {
-      "title": "ミニマルモード"
+      "title": "ミニマルモード",
+      "desc": "出力ツールを選ぶだけで確認が完了する 1 ステップ。エージェントの分析は挟みません。"
     }
   }
 }

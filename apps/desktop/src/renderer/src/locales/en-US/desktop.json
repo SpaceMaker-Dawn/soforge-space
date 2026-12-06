@@ -209,7 +209,8 @@
       "preference": "PREFERENCE",
       "workspace": "WORKSPACE",
       "about": "ABOUT",
-      "extensions": "EXTENSIONS"
+      "extensions": "EXTENSIONS",
+      "harness": "HARNESS"
     },
     "nav": {
       "profile": "Profile",
@@ -222,7 +223,10 @@
       "about": "About",
       "plugins": "Extensions",
       "agents": "Agents",
-      "prompts": "Prompt presets"
+      "prompts": "Prompt presets",
+      "modes": "Modes",
+      "tools": "Tools",
+      "workflows": "Workflows"
     },
     "plugins": {
       "aria": "Extensions",
@@ -494,7 +498,10 @@
         "no-output": "No SaveImage or PreviewImage output node was found.",
         "no-prompt": "No recognizable prompt text node was found.",
         "unknown": "Workflow import failed; check the file and try again."
-      }
+      },
+      "paramsMovedTitle": "Stage parameters moved to Tool management",
+      "paramsMovedBody": "Defaults are now shown per tool in Tool management; the skills page still saves, and existing settings were not rewritten.",
+      "paramsMovedCta": "Open Tool management"
     },
     "connection": {
       "aria": "ComfyUI Settings",
@@ -726,7 +733,9 @@
       "descFallback": "Agent preset",
       "enabled": "Enabled",
       "disabled": "Disabled",
-      "note": "Disabled agents cannot start new runs; changes apply immediately without restart."
+      "note": "Disabled agents cannot start new runs; changes apply immediately without restart.",
+      "explainLink": "Agent details",
+      "howToLink": "How to use"
     },
     "promptPresets": {
       "aria": "Prompt preset management",
@@ -781,6 +790,44 @@
         "style": "Style",
         "other": "Other"
       }
+    },
+    "modes": {
+      "eyebrow": "PRODUCT // MODES",
+      "title": "Mode management",
+      "lead": "Modes are the first layer of the chain: they set which agents are available, the input form and the default model slot. Analyze, Create and Minimal are built in.",
+      "builtinGroup": "Built-in modes",
+      "customGroup": "Custom modes",
+      "customCta": "Create custom mode",
+      "customNotice": "Custom modes are not available yet: the mode table is a compile-time constant, this page only exposes the entry.",
+      "explainLink": "Mode details",
+      "howToLink": "How to use",
+      "howToPending": "The 'How to use' guidance is not wired up yet; it will appear here.",
+      "storagePending": "Shape first: the switch and radio are placeholders. Enabled state and the default mode belong to a later requirement, so this release has no write path.",
+      "ariaCard": "Mode card"
+    },
+    "tools": {
+      "eyebrow": "CAPABILITY // TOOLS",
+      "title": "Tool management",
+      "lead": "Tools are indivisible primitives: capability tools and host primitives are listed in two groups, defaults and workflow bindings are read-only per tool.",
+      "imageGroup": "Capability tools",
+      "primitiveGroup": "Host primitives",
+      "colId": "ID",
+      "colName": "Name",
+      "colStatus": "Status",
+      "colDefaults": "Defaults",
+      "colTemplate": "Bound template",
+      "colReferrers": "Referenced by",
+      "outOfScopeNote": "Outside the single-stage key scope: archive and custom tools have no single-stage defaults to show.",
+      "noTemplateLabel": "No static template"
+    },
+    "workflows": {
+      "eyebrow": "WORKFLOW // TEMPLATES",
+      "title": "Workflow templates",
+      "lead": "Templates are the binding table between tools and execution steps, defined by host configuration; this page is read-only with no create, disable or upload.",
+      "colSource": "Template source",
+      "colBoundTool": "Bound tool",
+      "noStaticRow": "Custom skills (custom-*) all bind to the custom tool, so there is no static template to list.",
+      "keyError": "Failed to read the template key: this tool is not registered in the binding table."
     }
   },
   "upload": {
@@ -980,13 +1027,16 @@
   },
   "productModes": {
     "analyze": {
-      "title": "Analysis mode"
+      "title": "Analysis mode",
+      "desc": "Analyze the material before generating; good for structuring long text or setting notes."
     },
     "create": {
-      "title": "Creation mode"
+      "title": "Creation mode",
+      "desc": "Generate straight from a creative instruction when you already know what to draw."
     },
     "minimal": {
-      "title": "Minimal mode"
+      "title": "Minimal mode",
+      "desc": "Pick the image tool and confirm — one step, no agent analysis."
     }
   }
 }

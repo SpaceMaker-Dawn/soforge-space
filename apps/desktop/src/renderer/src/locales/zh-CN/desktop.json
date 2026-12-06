@@ -209,7 +209,8 @@
       "preference": "偏好 · PREFERENCE",
       "workspace": "工作台 · WORKSPACE",
       "about": "关于 · ABOUT",
-      "extensions": "扩展 · EXTENSIONS"
+      "extensions": "扩展 · EXTENSIONS",
+      "harness": "五层链路 · HARNESS"
     },
     "nav": {
       "profile": "个人资料",
@@ -222,7 +223,10 @@
       "about": "关于",
       "plugins": "扩展与插件",
       "agents": "智能体管理",
-      "prompts": "预设提示词"
+      "prompts": "预设提示词",
+      "modes": "模式管理",
+      "tools": "工具管理",
+      "workflows": "工作流模板"
     },
     "plugins": {
       "aria": "扩展与插件",
@@ -494,7 +498,10 @@
         "no-output": "工作流中没有找到 SaveImage 或 PreviewImage 输出节点。",
         "no-prompt": "工作流中没有找到可识别的提示词文本节点。",
         "unknown": "工作流导入失败，请检查文件后重试。"
-      }
+      },
+      "paramsMovedTitle": "阶段参数已移至工具管理",
+      "paramsMovedBody": "默认参数改为在「工具管理」按工具查看；技能页仍可保存，已有设置未被改写。",
+      "paramsMovedCta": "去工具管理"
     },
     "connection": {
       "aria": "ComfyUI 设置",
@@ -726,7 +733,9 @@
       "descFallback": "智能体预设",
       "enabled": "已启用",
       "disabled": "已停用",
-      "note": "停用后不可发起新的运行；变更即时生效，无需重启。"
+      "note": "停用后不可发起新的运行；变更即时生效，无需重启。",
+      "explainLink": "智能体说明",
+      "howToLink": "如何使用"
     },
     "promptPresets": {
       "aria": "预设提示词管理",
@@ -781,6 +790,44 @@
         "style": "风格",
         "other": "其他"
       }
+    },
+    "modes": {
+      "eyebrow": "PRODUCT // MODES",
+      "title": "模式管理",
+      "lead": "档位是链路的第一层：决定可用智能体、输入形态与默认模型槽位。内置分析、创作、极简三档。",
+      "builtinGroup": "内置档位",
+      "customGroup": "自定义档位",
+      "customCta": "新建自定义模式",
+      "customNotice": "自定义档位暂未开放：模式表是编译期常量，本页只提供入口。",
+      "explainLink": "模式说明",
+      "howToLink": "如何使用",
+      "howToPending": "「如何使用」内容尚未接入，接入后在此处展开。",
+      "storagePending": "形状先行：开关与单选只是占位控件，启用状态与默认档的落库面归后续需求，当前版本不接写入通道。",
+      "ariaCard": "档位卡片"
+    },
+    "tools": {
+      "eyebrow": "CAPABILITY // TOOLS",
+      "title": "工具管理",
+      "lead": "工具是不可再分的原语：能力工具与宿主原语分两组列，默认参数与工作流模板绑定都在工具粒度上只读回显。",
+      "imageGroup": "能力工具",
+      "primitiveGroup": "宿主原语",
+      "colId": "ID",
+      "colName": "名称",
+      "colStatus": "状态",
+      "colDefaults": "默认参数",
+      "colTemplate": "绑定模板",
+      "colReferrers": "引用方",
+      "outOfScopeNote": "不在单段取键范围：归档与自定义工具没有单段默认参数可回显。",
+      "noTemplateLabel": "无静态模板"
+    },
+    "workflows": {
+      "eyebrow": "WORKFLOW // TEMPLATES",
+      "title": "工作流模板",
+      "lead": "模板是工具与执行步骤之间的绑定表，由宿主配置定义；本页只读，不提供新增、停用或上传。",
+      "colSource": "模板来源",
+      "colBoundTool": "绑定工具",
+      "noStaticRow": "自定义技能（custom-*）统一绑定自定义工具，没有静态模板可列。",
+      "keyError": "模板键读取失败：该工具未在绑定表中登记。"
     }
   },
   "upload": {
@@ -980,13 +1027,16 @@
   },
   "productModes": {
     "analyze": {
-      "title": "分析模式"
+      "title": "分析模式",
+      "desc": "先分析资料再出图：适合从长文本或设定资料里梳理结构。"
     },
     "create": {
-      "title": "创作模式"
+      "title": "创作模式",
+      "desc": "从创作指令直接生成：适合已经明确要画什么，无需前置分析。"
     },
     "minimal": {
-      "title": "极简模式"
+      "title": "极简模式",
+      "desc": "选中出图工具即确认，单步完成，不经智能体分析。"
     }
   }
 }

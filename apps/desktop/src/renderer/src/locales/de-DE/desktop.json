@@ -209,7 +209,8 @@
       "preference": "VOREINSTELLUNGEN · PREFERENCE",
       "workspace": "ARBEITSBEREICH · WORKSPACE",
       "about": "ÜBER · ABOUT",
-      "extensions": "ERWEITERUNGEN · EXTENSIONS"
+      "extensions": "ERWEITERUNGEN · EXTENSIONS",
+      "harness": "FÜNF EBENEN · HARNESS"
     },
     "nav": {
       "profile": "Profil",
@@ -222,7 +223,10 @@
       "about": "Über",
       "plugins": "Erweiterungen",
       "agents": "Agenten",
-      "prompts": "Prompt-Presets"
+      "prompts": "Prompt-Presets",
+      "modes": "Modi",
+      "tools": "Werkzeuge",
+      "workflows": "Workflows"
     },
     "plugins": {
       "aria": "Erweiterungen",
@@ -494,7 +498,10 @@
         "no-output": "Kein SaveImage- oder PreviewImage-Ausgabeknoten gefunden.",
         "no-prompt": "Kein erkennbarer Prompt-Textknoten gefunden.",
         "unknown": "Workflow-Import fehlgeschlagen; Datei prüfen und erneut versuchen."
-      }
+      },
+      "paramsMovedTitle": "Stufenparameter in die Werkzeugverwaltung verschoben",
+      "paramsMovedBody": "Standardwerte werden je Werkzeug in der Werkzeugverwaltung angezeigt; Speichern bleibt auf der Skill-Seite, vorhandene Einstellungen wurden nicht umgeschrieben.",
+      "paramsMovedCta": "Zur Werkzeugverwaltung"
     },
     "connection": {
       "aria": "ComfyUI-Einstellungen",
@@ -726,7 +733,9 @@
       "descFallback": "Agenten-Preset",
       "enabled": "Aktiviert",
       "disabled": "Deaktiviert",
-      "note": "Deaktivierte Agenten können keine neuen Läufe starten; Änderungen wirken sofort."
+      "note": "Deaktivierte Agenten können keine neuen Läufe starten; Änderungen wirken sofort.",
+      "explainLink": "Agentendetails",
+      "howToLink": "Verwendung"
     },
     "promptPresets": {
       "aria": "Prompt-Preset-Verwaltung",
@@ -781,6 +790,44 @@
         "style": "Stil",
         "other": "Sonstiges"
       }
+    },
+    "modes": {
+      "eyebrow": "PRODUCT // MODES",
+      "title": "Modiverwaltung",
+      "lead": "Modi sind die oberste Ebene der Kette: sie bestimmen verfügbare Agenten, Eingabeform und Standard-Modellslot. Analyze, Create und Minimal sind eingebaut.",
+      "builtinGroup": "Eingebaute Modi",
+      "customGroup": "Eigene Modi",
+      "customCta": "Eigenen Modus anlegen",
+      "customNotice": "Eigene Modi sind noch nicht verfügbar: die Modi-Tabelle ist eine Compilezeit-Konstante, diese Seite zeigt nur den Einstieg.",
+      "explainLink": "Modusdetails",
+      "howToLink": "Verwendung",
+      "howToPending": "Die Inhalte zur „Verwendung“ sind noch nicht angebunden; sie erscheinen hier.",
+      "storagePending": "Form zuerst: Schalter und Optionsfeld sind Platzhalter. Aktivierung und Standardmodus folgen in einer späteren Anforderung, diese Version schreibt nichts.",
+      "ariaCard": "Moduskarte"
+    },
+    "tools": {
+      "eyebrow": "CAPABILITY // TOOLS",
+      "title": "Werkzeugverwaltung",
+      "lead": "Werkzeuge sind unteilbare Primitive: Fähigkeits- und Host-Primitive stehen in zwei Gruppen; Standardwerte und Workflow-Bindungen werden je Werkzeug schreibgeschützt angezeigt.",
+      "imageGroup": "Fähigkeits-Tools",
+      "primitiveGroup": "Host-Primitive",
+      "colId": "ID",
+      "colName": "Name",
+      "colStatus": "Status",
+      "colDefaults": "Standardwerte",
+      "colTemplate": "Gebundenes Template",
+      "colReferrers": "Referenziert von",
+      "outOfScopeNote": "Außerhalb des einstufigen Schlüsselbereichs: für Archiv und eigene Werkzeuge gibt es keine Standardwerte.",
+      "noTemplateLabel": "Kein statisches Template"
+    },
+    "workflows": {
+      "eyebrow": "WORKFLOW // TEMPLATES",
+      "title": "Workflow-Vorlagen",
+      "lead": "Vorlagen sind die Bindungstabelle zwischen Werkzeug und Ausführungsschritt und liegen in der Host-Konfiguration; diese Seite ist schreibgeschützt ohne Anlegen, Deaktivieren oder Hochladen.",
+      "colSource": "Vorlagenquelle",
+      "colBoundTool": "Gebundenes Werkzeug",
+      "noStaticRow": "Eigene Skills (custom-*) binden alle an das eigene Werkzeug, daher gibt es keine statische Vorlage.",
+      "keyError": "Vorlagenschlüssel konnte nicht gelesen werden: dieses Werkzeug ist nicht in der Bindungstabelle erfasst."
     }
   },
   "upload": {
@@ -980,13 +1027,16 @@
   },
   "productModes": {
     "analyze": {
-      "title": "Analysemodus"
+      "title": "Analysemodus",
+      "desc": "Erst Material analysieren, dann erzeugen; passend für lange Texte oder Notizen."
     },
     "create": {
-      "title": "Kreativmodus"
+      "title": "Kreativmodus",
+      "desc": "Direkt aus der Kreativ-Anweisung erzeugen, wenn das Motiv schon feststeht."
     },
     "minimal": {
-      "title": "Minimalmodus"
+      "title": "Minimalmodus",
+      "desc": "Werkzeug wählen und bestätigen — ein Schritt ohne Agenten-Analyse."
     }
   }
 }

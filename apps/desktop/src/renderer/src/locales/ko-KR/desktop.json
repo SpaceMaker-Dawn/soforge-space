@@ -209,7 +209,8 @@
       "preference": "환경설정 · PREFERENCE",
       "workspace": "워크스페이스 · WORKSPACE",
       "about": "정보 · ABOUT",
-      "extensions": "확장 · EXTENSIONS"
+      "extensions": "확장 · EXTENSIONS",
+      "harness": "5계층 링크 · HARNESS"
     },
     "nav": {
       "profile": "프로필",
@@ -222,7 +223,10 @@
       "about": "정보",
       "plugins": "확장 기능",
       "agents": "에이전트 관리",
-      "prompts": "프리셋 프롬프트"
+      "prompts": "프리셋 프롬프트",
+      "modes": "모드 관리",
+      "tools": "도구 관리",
+      "workflows": "워크플로 템플릿"
     },
     "plugins": {
       "aria": "확장 기능",
@@ -494,7 +498,10 @@
         "no-output": "SaveImage 또는 PreviewImage 출력 노드를 찾지 못했습니다.",
         "no-prompt": "인식 가능한 프롬프트 텍스트 노드를 찾지 못했습니다.",
         "unknown": "워크플로 가져오기에 실패했습니다. 파일을 확인한 후 다시 시도하세요."
-      }
+      },
+      "paramsMovedTitle": "단계 매개변수는 도구 관리로 이동했습니다",
+      "paramsMovedBody": "기본값은 도구 관리에서 도구 단위로 확인합니다. 스킬 화면 저장은 그대로 유지되며 기존 설정은 변경되지 않았습니다.",
+      "paramsMovedCta": "도구 관리 열기"
     },
     "connection": {
       "aria": "ComfyUI 설정",
@@ -726,7 +733,9 @@
       "descFallback": "에이전트 프리셋",
       "enabled": "활성화됨",
       "disabled": "비활성화됨",
-      "note": "비활성화된 에이전트는 새 실행을 시작할 수 없으며 변경 즉시 적용됩니다."
+      "note": "비활성화된 에이전트는 새 실행을 시작할 수 없으며 변경 즉시 적용됩니다.",
+      "explainLink": "에이전트 설명",
+      "howToLink": "사용 방법"
     },
     "promptPresets": {
       "aria": "프리셋 프롬프트 관리",
@@ -781,6 +790,44 @@
         "style": "스타일",
         "other": "기타"
       }
+    },
+    "modes": {
+      "eyebrow": "PRODUCT // MODES",
+      "title": "모드 관리",
+      "lead": "모드는 링크의 가장 상위 계층입니다. 사용할 수 있는 에이전트, 입력 형태, 기본 모델 슬롯을 결정하며 분석 · 생성 · 미니멀 세 가지가 기본 제공됩니다.",
+      "builtinGroup": "기본 모드",
+      "customGroup": "사용자 지정 모드",
+      "customCta": "사용자 지정 모드 만들기",
+      "customNotice": "사용자 지정 모드는 아직 제공하지 않습니다. 모드 표는 컴파일 상수이며 이 화면은 진입점만 표시합니다.",
+      "explainLink": "모드 설명",
+      "howToLink": "사용 방법",
+      "howToPending": "'사용 방법' 내용은 아직 연결되지 않았습니다. 연결되면 이곳에 표시됩니다.",
+      "storagePending": "형태만 선행 제공했습니다. 스위스와 라디오는 자리 표시자이며, 활성화와 기본 모드 지정은 이후 요구 사항이므로 이번 버전에서는 저장하지 않습니다.",
+      "ariaCard": "모드 카드"
+    },
+    "tools": {
+      "eyebrow": "CAPABILITY // TOOLS",
+      "title": "도구 관리",
+      "lead": "도구는 더 나눌 수 없는 프리미티브입니다. 능력 도구와 호스트 프리미티브를 두 그룹으로 나누고, 기본값과 워크플로 템플릿 바인딩을 도구 단위로 읽기 전용 표시합니다.",
+      "imageGroup": "능력 도구",
+      "primitiveGroup": "호스트 프리미티브",
+      "colId": "ID",
+      "colName": "이름",
+      "colStatus": "상태",
+      "colDefaults": "기본값",
+      "colTemplate": "연결된 템플릿",
+      "colReferrers": "참조 측",
+      "outOfScopeNote": "단일 단계 키 범위 밖이라 아카이브와 사용자 지정 도구는 표시할 기본값이 없습니다.",
+      "noTemplateLabel": "정적 템플릿 없음"
+    },
+    "workflows": {
+      "eyebrow": "WORKFLOW // TEMPLATES",
+      "title": "워크플로 템플릿",
+      "lead": "템플릿은 도구와 실행 단계를 잇는 연결 표로 호스트 설정에서 정의합니다. 이 화면은 읽기 전용이며 추가, 중지, 업로드를 제공하지 않습니다.",
+      "colSource": "템플릿 출처",
+      "colBoundTool": "연결된 도구",
+      "noStaticRow": "사용자 지정 스킬(custom-*)은 모두 사용자 지정 도구에 연결되므로 정적 템플릿을 나열할 수 없습니다.",
+      "keyError": "템플릿 키를 읽지 못했습니다: 이 도구는 연결 표에 등록되지 않았습니다."
     }
   },
   "upload": {
@@ -980,13 +1027,16 @@
   },
   "productModes": {
     "analyze": {
-      "title": "분석 모드"
+      "title": "분석 모드",
+      "desc": "자료를 분석한 뒤 출력을 생성합니다. 긴 글이나 설정 자료에서 구조를 정리할 때 적합합니다."
     },
     "create": {
-      "title": "창작 모드"
+      "title": "창작 모드",
+      "desc": "생성 지시문에서 바로 생성합니다. 무엇을 그릴지 정해져 있고 사전 분석이 필요 없을 때便利です."
     },
     "minimal": {
-      "title": "미니멀 모드"
+      "title": "미니멀 모드",
+      "desc": "출력 도구를 고르면 확인이 끝나는 1단계 흐름이며 에이전트 분석을 거치지 않습니다."
     }
   }
 }

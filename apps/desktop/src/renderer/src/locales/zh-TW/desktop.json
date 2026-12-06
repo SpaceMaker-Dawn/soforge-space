@@ -209,7 +209,8 @@
       "preference": "偏好 · PREFERENCE",
       "workspace": "工作台 · WORKSPACE",
       "about": "關於 · ABOUT",
-      "extensions": "擴充 · EXTENSIONS"
+      "extensions": "擴充 · EXTENSIONS",
+      "harness": "五層鏈路 · HARNESS"
     },
     "nav": {
       "profile": "個人資料",
@@ -222,7 +223,10 @@
       "about": "關於",
       "plugins": "擴充與外掛",
       "agents": "智慧代理管理",
-      "prompts": "預設提示詞"
+      "prompts": "預設提示詞",
+      "modes": "模式管理",
+      "tools": "工具管理",
+      "workflows": "工作流模板"
     },
     "plugins": {
       "aria": "擴充與外掛",
@@ -494,7 +498,10 @@
         "no-output": "工作流中找不到 SaveImage 或 PreviewImage 輸出節點。",
         "no-prompt": "工作流中找不到可識別的提示詞文字節點。",
         "unknown": "工作流匯入失敗，請檢查檔案後重試。"
-      }
+      },
+      "paramsMovedTitle": "階段參數已移至工具管理",
+      "paramsMovedBody": "預設參數改為在「工具管理」按工具檢視；技能頁仍可儲存，既有設定未被改寫。",
+      "paramsMovedCta": "前往工具管理"
     },
     "connection": {
       "aria": "ComfyUI 設定",
@@ -726,7 +733,9 @@
       "descFallback": "智慧代理預設",
       "enabled": "已啟用",
       "disabled": "已停用",
-      "note": "停用後不可發起新的執行；變更即時生效，無需重新啟動。"
+      "note": "停用後不可發起新的執行；變更即時生效，無需重新啟動。",
+      "explainLink": "智慧代理說明",
+      "howToLink": "如何使用"
     },
     "promptPresets": {
       "aria": "預設提示詞管理",
@@ -781,6 +790,44 @@
         "style": "風格",
         "other": "其他"
       }
+    },
+    "modes": {
+      "eyebrow": "PRODUCT // MODES",
+      "title": "模式管理",
+      "lead": "檔位是鏈路的第一層：決定可用智慧代理、輸入形態與預設模型槽位。內建分析、創作、極簡三檔。",
+      "builtinGroup": "內建檔位",
+      "customGroup": "自訂檔位",
+      "customCta": "建立自訂模式",
+      "customNotice": "自訂檔位尚未開放：模式表是編譯期常數，本頁只提供入口。",
+      "explainLink": "模式說明",
+      "howToLink": "如何使用",
+      "howToPending": "「如何使用」內容尚未接入，接入後在此處展開。",
+      "storagePending": "形狀先行：開關與單選僅為佔位控件，啟用狀態與預設檔的落庫面歸後續需求，此次不提供寫入通道。",
+      "ariaCard": "檔位卡片"
+    },
+    "tools": {
+      "eyebrow": "CAPABILITY // TOOLS",
+      "title": "工具管理",
+      "lead": "工具是不可再分的原語：能力工具與宿主原語分兩組列，預設參數與工作流模板綁定都在工具粒度唯讀回顯。",
+      "imageGroup": "能力工具",
+      "primitiveGroup": "宿主原語",
+      "colId": "ID",
+      "colName": "名稱",
+      "colStatus": "狀態",
+      "colDefaults": "預設參數",
+      "colTemplate": "綁定模板",
+      "colReferrers": "引用方",
+      "outOfScopeNote": "不在單段取鍵範圍：歸檔與自訂工具沒有單段預設參數可回顯。",
+      "noTemplateLabel": "無靜態模板"
+    },
+    "workflows": {
+      "eyebrow": "WORKFLOW // TEMPLATES",
+      "title": "工作流模板",
+      "lead": "模板是工具與執行步驟之間的綁定表，由宿主設定定義；本頁唯讀，不提供新增、停用或上傳。",
+      "colSource": "模板來源",
+      "colBoundTool": "綁定工具",
+      "noStaticRow": "自訂技能（custom-*）統一綁定自訂工具，沒有靜態模板可列。",
+      "keyError": "模板鍵讀取失敗：該工具未在綁定表中登記。"
     }
   },
   "upload": {
@@ -980,13 +1027,16 @@
   },
   "productModes": {
     "analyze": {
-      "title": "分析模式"
+      "title": "分析模式",
+      "desc": "先分析資料再出圖：適合從長文字或設定資料裡梳理結構。"
     },
     "create": {
-      "title": "創作模式"
+      "title": "創作模式",
+      "desc": "從創作指令直接生成：適合已明確要畫什麼，無需前置分析。"
     },
     "minimal": {
-      "title": "極簡模式"
+      "title": "極簡模式",
+      "desc": "選中出圖工具即確認，單步完成，不經智慧代理分析。"
     }
   }
 }
