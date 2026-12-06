@@ -7,11 +7,11 @@
  * 的放行点行号在三批里从 2789 → 2817 → 2845 漂移。纯靠人肉复算不可靠，故把「引用旁标注的符号
  * 确实在那一行区间内」变成可执行检查。
  *
- * 扫描面**只限 1089**：`docs/02-需求/1089-极简模式与分析模式/*.md` 与 `docs/变更说明-2026-12-04-*.md`。
- * 为什么不覆盖 1069–1088：那些目录里的行号是**当时的取证快照**，仓内文档纪律是「历史快照只做
- * 标注、不改写」（见 AGENTS.md 文档纪律与 1089 方案验收 §7.4 的同类约定）。把它们一次性拉进闸门
- * 等于要求重写历史，也会让门禁在下一批代码位移后变成噪声源。本闸从 1089 起生效，新文档按
- * 「引用必须给符号名」的口径写。
+ * 扫描面（DEF-11 于 2026-12-06 扩面，由 targetDocs 定义）：1089 与 1091 两个五件套目录下的全部
+ * Markdown、`docs/test-evidence` 下 1091 前缀的取证台账、2026-12-04 的极简模式变更说明。
+ * 为什么不覆盖 1069–1090：那些目录里的行号是**当时的取证快照**，仓内文档纪律是「历史快照只做
+ * 标注、不改写」（见 AGENTS.md 文档纪律与 1089 方案验收 §7.4 的同类约定）。一次性拉进闸门等于要求
+ * 重写历史，也会让门禁在下一批代码位移后变成噪声源；本闸从 1089 起生效，1091 因仍在改锚而接入。
  *
  * 判级：
  * - **强断言**：引用旁能识别出符号名（`符号:行` 形式由作者显式绑定；`路径:行` / `:行` 形式取同一行内
@@ -45,16 +45,16 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const SOURCE_EXT = new Set(['ts', 'tsx', 'js', 'jsx', 'mjs', 'cjs', 'json', 'css', 'md'])
 const SKIP_DIRS = new Set(['node_modules', '.git', 'dist', 'out', 'coverage', 'build', 'release', '.vite', '.cache'])
 
-/** 扫描面：1089 五件套 + 本需求的变更说明（第四批） */
+/** 扫描面：1089 + 1091 五件套、1091 取证台账、2026-12-04 变更说明（DEF-11 扩面，行数与扩面前一致） */
+const GATED_REQ_DIRS = ['1089-极简模式与分析模式', '1091-设置五层对齐与模式管理']
 function targetDocs() {
-  const dir = join(ROOT, 'docs', '02-需求', '1089-极简模式与分析模式')
-  const inDir = readdirSync(dir)
-    .filter((name) => name.endsWith('.md'))
-    .map((name) => join(dir, name))
-  const notes = readdirSync(join(ROOT, 'docs'))
-    .filter((name) => name.startsWith('变更说明-2026-12-04-') && name.endsWith('.md'))
-    .map((name) => join(ROOT, 'docs', name))
-  return [...inDir, ...notes]
+  const inDirs = GATED_REQ_DIRS.flatMap((req) => {
+    const dir = join(ROOT, 'docs', '02-需求', req)
+    return readdirSync(dir).filter((n) => n.endsWith('.md')).map((n) => join(dir, n))
+  })
+  const ledgers = readdirSync(join(ROOT, 'docs', 'test-evidence')).filter((n) => /^1091-.+\.md$/.test(n)).map((n) => join(ROOT, 'docs', 'test-evidence', n))
+  const notes = readdirSync(join(ROOT, 'docs')).filter((n) => n.startsWith('变更说明-2026-12-04-') && n.endsWith('.md')).map((n) => join(ROOT, 'docs', n))
+  return [...inDirs, ...ledgers, ...notes]
 }
 
 /** 仓内文件索引：basename → 仓库相对路径列表（用于把 `WorkspaceView.tsx` 补成完整路径） */
@@ -555,7 +555,7 @@ if (problems.length || ratioFailed) {
 }
 
 console.log(
-  `文档引用检查通过：${docsScanned.length} 份文档（1089 五件套 + 变更说明），共 ${total} 条 `
+  `文档引用检查通过：${docsScanned.length} 份文档（1089 + 1091 五件套、1091 取证台账、2026-12-04 变更说明），共 ${total} 条 `
     + '`路径:行` / `符号:行` 引用——强断言（区间内可执行文本确现符号名）',
 )
 console.log('  ' + statsLine())

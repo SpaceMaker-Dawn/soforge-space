@@ -66,8 +66,8 @@ npm test --workspaces --if-present
 node scripts/check-package-boundaries.mjs   # packages/* 的 electron 引用必须为 0
 node scripts/check-ai-constraints.mjs       # 智能体/技能约束文档（AGENT.md、SKILL.md）与代码一致
 node scripts/contract-snapshot.mjs --check  # MCP 四工具快照比对（不带 --check 会覆写基线）
-node scripts/check-doc-refs.mjs         # 1089 五件套与 2026-12-04 变更说明的 `路径:行` 引用是否与符号名对齐（只读）
-npm run check:docs                          # docs/02-需求/** 五件套结构、互链、编号闭环、断链与历史规划溯源复算
+node scripts/check-doc-refs.mjs         # 1089/1091 五件套、1091 取证台账与 2026-12-04 变更说明的 `路径:行` 引用是否与符号名对齐（只读）
+npm run check:docs                          # 三段串联：五件套结构/互链/编号闭环/断链/溯源 + 文档引用对齐 + 包边界（DEF-12 起含第三段）
 ```
 
 补充口径：
@@ -78,7 +78,7 @@ npm run check:docs                          # docs/02-需求/** 五件套结构�
 - UI 改动必须在浏览器里真实走一遍（建议 `1320×860` 与 `1024×700` 两个视口），类型检查通过不等于功能正确。
 - `npm run check:docs`（第一段 `check-five-piece.mjs`）只复算 `docs/02-需求/**` 五件套的**形式**（命名、H1、文档头、章节序、五路互链、编号定义处、相对链接、`STD-*`/`ARC-*` 引用的溯源），格式通过不等于证据充分：判据是否真通过仍要看命令退出码与实点记录。跨需求引用编号请写成 `10xx D-01`；确需引用外部编号时登记进 `scripts/check-five-piece.mjs` 的 `EXTERNAL_IDS` 并附来源文件。
 - **写文档引用必须给符号名**：文档里写 `路径:行` / `路径:起-止` 时，同一行内代码必须带上该行区间内确实存在、可 `grep` 到的符号名或函数名（写 `resolveComposerDispatch:216-228`，不要只写 `:216-228`）；只给行号的引用会被降级成「仅校行存在」的弱断言。缺符号名或缺路径，`npm run check:docs` 第二段直接判失败。
-- **`npm run check:docs` 现含两段**：`scripts/check-five-piece.mjs` 复算五件套**形式**（命名、H1、章节序、五路互链、编号闭环、断链与历史规划溯源）；`scripts/check-doc-refs.mjs` 复算**文档引用与代码是否对齐**——逐条校 `路径:行` 区间内是否出现引用旁标注的符号名，不符即失败。闸门面只覆盖 `docs/02-需求/1089-*/**` 与 `docs/变更说明-2026-12-04-*.md`，历史目录（1069–1088）的存量漂移不入闸（理由与已知局限写在脚本头）；确需保留的历史锚点用行末 `<!-- doc-ref:ignore 原因 -->` 豁免，缺原因判失败。
+- **`npm run check:docs` 现含三段**：`scripts/check-five-piece.mjs` 复算五件套**形式**（命名、H1、章节序、五路互链、编号闭环、断链与历史规划溯源）；`scripts/check-doc-refs.mjs` 复算**文档引用与代码是否对齐**——逐条校 `路径:行` 区间内是否出现引用旁标注的符号名，不符即失败；`scripts/check-package-boundaries.mjs` 复算**包边界与渲染层硬编码**（DEF-12 起串进来，因为只改文档/界面的批次最常漏跑它）。闸门面只覆盖 `docs/02-需求/1089-*/**`、`docs/02-需求/1091-*/**`、`docs/test-evidence/1091-*.md` 与 `docs/变更说明-2026-12-04-*.md`（1091 由 DEF-11 接入），历史目录（1069–1090）的存量漂移不入闸（理由与已知局限写在脚本头）；确需保留的历史锚点用行末 `<!-- doc-ref:ignore 原因 -->` 豁免，缺原因判失败。
 - **改 `AGENTS.md` 必须同步其中的数量口径**：插件数、编译期 id 数、profile 数、命令表条目、目录数这类计数写在文档里就是断言，改代码或加命令的同批必须复算并就地更新；改前先复算（`node scripts/smoke-desktop.mjs` 的 `plugins` 计数、`grep -c` 命令表行、对应 `ls`），改后自检脚本仍 EXIT 0，不允许留下「数字与仓内实况不符」。
 - 契约变更要附 `tools/list` 与一次调用的前后快照 diff；只说「参数没变」不算证据。
 - 插件化改造每批都要验证：退出后无残留任务、卸载插件后注册数量回基线（含新增/卸载智能体预设插件后 `agents` 列表与注册数回基线）、智能体上下文读不到 `llm`/`comfy`/`secrets`。
@@ -96,7 +96,7 @@ npm run check:docs                          # docs/02-需求/** 五件套结构�
 | 桌面设计稿与状态 | `design/desktop/DESIGN.md`、`design/desktop/index.html` |
 | 新需求五件套工作流 | [新需求五件套交付](.agents/skills/new-requirement-five-piece/SKILL.md) |
 | 五件套形式复算 | `scripts/check-five-piece.mjs`（`npm run check:docs`） |
-| 文档引用与符号名对齐复算（仅 1089 + 2026-12-04 变更说明） | `scripts/check-doc-refs.mjs`（`npm run check:docs` 第二段） |
+| 文档引用与符号名对齐复算（1089 + 1091 五件套、1091 取证台账、2026-12-04 变更说明） | `scripts/check-doc-refs.mjs`（`npm run check:docs` 第二段） |
 | 五件套逐文档写作规范 | [五件套文档行文规范](.agents/skills/five-piece-writing-standard/SKILL.md) |
 | 智能体/技能的 AI 约束写法 | [AI 约束规范](docs/AI-CONSTRAINTS.md)（`AGENT.md` / `SKILL.md`，`npm run check:ai` 复算） |
 | 现有 Harness 实现 | 基础设施 `packages/harness-{core,protocol,runtime,llm}`；五层能力 `packages/harness-{mode,agent,skill,tool,workflow}`（模式/智能体/技能/工具/工作流）；工作区类型残留 `packages/harness-domain`。`host/src/main/`（宿主：内核装配、系统绑定、`bindings/ipc/*` IPC 投影）、`core/`（客户端形态无关核心：领域/端口/应用服务/BFF API/协议数据层） |
