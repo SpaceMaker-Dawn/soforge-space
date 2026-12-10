@@ -1,0 +1,19 @@
+HEAD 64bc711 chore(gitignore): 测试取证 PNG 停止入库，已提交的 264 张退出口跟踪
+AHEAD_BEHIND 0	0
+STATUS ["M AGENTS.md"," M apps/desktop/src/renderer/src/components/WorkspaceView.tsx"," M apps/desktop/src/renderer/src/services/auth-tier-prefs.ts"," M apps/desktop/tests/renderer/auth-tier-host-mirror-reset.test.ts"," M docs/CONTRACTS.md"," M docs/test-report.md"," M host/tests/main/harness-plugin-cascade.test.ts","?? docs/test-evidence/1097-accept-r29/","?? docs/test-evidence/1097-accept-r30/"]
+NUMSTAT_ALL ["1\t1\tAGENTS.md","2\t2\tapps/desktop/src/renderer/src/components/WorkspaceView.tsx","5\t5\tapps/desktop/src/renderer/src/services/auth-tier-prefs.ts","58\t6\tapps/desktop/tests/renderer/auth-tier-host-mirror-reset.test.ts","2\t2\tdocs/CONTRACTS.md","134\t2\tdocs/test-report.md","1\t1\thost/tests/main/harness-plugin-cascade.test.ts"]
+NUMSTAT_REPORT ["134\t2\tdocs/test-report.md"]
+REPORT_LINES 1590
+REPORT_MD5_FIRST_1417 a58d0da66dcbf01f30d918a24f3ea210
+REPORT_MD5_FULL d8b638e46f1a7613844258fdf3608de3
+GUARD_FILE docs/test-evidence/1097-accept-r30/scripts/p930-patch30.mjs md5=43d11fb110ceef17c457f99606efda29 lines=55
+FILE AGENTS.md md5=d0800925af817c205a03d218ae1338d3 lines=116 crlf=116
+FILE docs/CONTRACTS.md md5=363402307599fac9780bd1a4dbb8eccf lines=337 crlf=0
+FILE apps/desktop/src/renderer/src/components/WorkspaceView.tsx md5=29b607d86247bc12d8dbad5730233ac0 lines=3991 crlf=3991
+FILE apps/desktop/src/renderer/src/services/auth-tier-prefs.ts md5=bf76e1606d096cdf19eb183490a7243e lines=219 crlf=0
+FILE apps/desktop/tests/renderer/auth-tier-host-mirror-reset.test.ts md5=ab1380ff56f2e117a808d8d2846afaa3 lines=228 crlf=0
+FILE host/tests/main/harness-plugin-cascade.test.ts md5=03124757431902fe326690d997667798 lines=185 crlf=0
+FILE apps/desktop/src/renderer/src/App.tsx md5=2d037efdf501b97715d76909be3552f9 lines=700 crlf=0
+FILE ui/react-ui/src/utils.ts md5=28d85ca1e058424f6ebd995b905b0a61 lines=66 crlf=0
+BUNDLE(untouched_this_round) apps/desktop/out/renderer/assets/index-CgSwn3La.js bytes=2274788 mtime=2026-12-10T08:07:10.060Z md5=3e6d92863f2e073dd1b071da577c6e80
+GATE_CHECK_DOCS see docs/test-evidence/1097-accept-r30/p961-checkdocs-r31.out — EXIT 0，2215 条引用，强 1047 / 弱 757 = 42.0%

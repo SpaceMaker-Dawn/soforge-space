@@ -1,0 +1,25 @@
+MODE post
+PATTERN_CODE_LINES 0
+PATTERN_CODE_FILES []
+PATTERN_DOC_LINES 14
+PATTERN_DOC_FILES [{"f":"D:\\code\\github\\soforge-space\\docs\\test-evidence\\1093-fix03\\screenshot-index.md","n":1},{"f":"D:\\code\\github\\soforge-space\\docs\\test-evidence\\1093-fix03\\test-report-1093-fix03.md","n":1},{"f":"D:\\code\\github\\soforge-space\\docs\\test-evidence\\1097-accept\\r19-verdict.md","n":1},{"f":"D:\\code\\github\\soforge-space\\docs\\test-evidence\\1097-accept-r28\\r28-verdict.md","n":2},{"f":"D:\\code\\github\\soforge-space\\docs\\test-evidence\\1097-accept-r28\\scripts\\p160-c5-rearm-reload.mjs","n":1},{"f":"D:\\code\\github\\soforge-space\\docs\\test-evidence\\1097-accept-r28\\scripts\\p162-c5-endstate2.mjs","n":1},{"f":"D:\\code\\github\\soforge-space\\docs\\test-report.md","n":7}]
+WEBCONTENT_RELOAD_CODE_FILES [{"f":"D:\\code\\github\\soforge-space\\host\\src\\main\\bindings\\ipc\\data-ipc.ts","n":1}]
+EXTERNAL_POLICY_GET NONE
+NEW_BROWSERWINDOW host/src/main/index.ts:231:  const win = new BrowserWindow({
+INVOKE_CHANNEL apps/desktop/src/preload/index.ts:161:  setExternalConfirmPolicy: (value) => ipcRenderer.invoke(IPC.externalConfirmPolicySet, value),
+host/src/main/bindings/ipc/app-ipc.ts:122:  handle(IPC.externalConfirmPolicySet, (_event, value) => {
+REPORT_LINES 1590
+REPORT_MD5_FIRST_1417 a58d0da66dcbf01f30d918a24f3ea210
+REPORT_MD5_FIRST_1458 fa9cf30a5f7e2cdc4b22d5534691c13a
+GIT_DIRTY_LINES 9
+GIT_DIRTY [" M AGENTS.md"," M apps/desktop/src/renderer/src/components/WorkspaceView.tsx"," M apps/desktop/src/renderer/src/services/auth-tier-prefs.ts"," M apps/desktop/tests/renderer/auth-tier-host-mirror-reset.test.ts"," M docs/CONTRACTS.md"," M docs/test-report.md"," M host/tests/main/harness-plugin-cascade.test.ts","?? docs/test-evidence/1097-accept-r29/","?? docs/test-evidence/1097-accept-r30/"]
+NUMSTAT ["1\t1\tAGENTS.md","2\t2\tapps/desktop/src/renderer/src/components/WorkspaceView.tsx","5\t5\tapps/desktop/src/renderer/src/services/auth-tier-prefs.ts","58\t6\tapps/desktop/tests/renderer/auth-tier-host-mirror-reset.test.ts","2\t2\tdocs/CONTRACTS.md","134\t2\tdocs/test-report.md","1\t1\thost/tests/main/harness-plugin-cascade.test.ts"]
+MD5 AGENTS.md d0800925af817c205a03d218ae1338d3 lines=116 crlf=116
+MD5 docs/CONTRACTS.md 363402307599fac9780bd1a4dbb8eccf lines=337 crlf=0
+MD5 docs/test-report.md 59b4b913a0ae16860d3b21e1d12cd37a lines=1590 crlf=0
+MD5 apps/desktop/src/renderer/src/components/WorkspaceView.tsx 29b607d86247bc12d8dbad5730233ac0 lines=3991 crlf=3991
+MD5 apps/desktop/src/renderer/src/services/auth-tier-prefs.ts bf76e1606d096cdf19eb183490a7243e lines=219 crlf=0
+MD5 apps/desktop/tests/renderer/auth-tier-host-mirror-reset.test.ts ab1380ff56f2e117a808d8d2846afaa3 lines=228 crlf=0
+MD5 host/tests/main/harness-plugin-cascade.test.ts 03124757431902fe326690d997667798 lines=185 crlf=0
+MD5 apps/desktop/src/renderer/src/App.tsx 2d037efdf501b97715d76909be3552f9 lines=700 crlf=0
+MD5 ui/react-ui/src/utils.ts 28d85ca1e058424f6ebd995b905b0a61 lines=66 crlf=0

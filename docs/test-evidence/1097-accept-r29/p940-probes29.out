@@ -1,0 +1,45 @@
+# p940-probes29.out — 第 29 轮回退探针（反向注入 ⇒ 每枚新断言都必须变红），脚本 scripts/r29-rollback-probe.mjs
+# 每枚探针：整行替换（行号零位移）→ 跑 node 项目目标用例 → 从临时备份整文件还原 → 复核 md5 回到落码终值
+# 目标件 = apps/desktop/tests/renderer/auth-tier-host-mirror-reset.test.ts（本批 10 例）
+# 本文件是**终态复跑**读数（A1 那枚的行尾注释此后做过一次措辞修正，见文末 NOTE）
+
+=== P1 拆掉 A1 的换账号复位接线 ===
+PATCH_FILE apps/desktop/src/renderer/src/components/WorkspaceView.tsx（第 1100 行去掉 `resetAuthTierMemory(); ` 前缀）
+MD5_BEFORE 54b626105d0182cb4a04230311dffb1b
+PATCH_HITS 1
+PATCHED_MD5 63bb1eee35f10f88c3fd6d3c395958de
+VITEST_EXIT 1
+SUMMARY Test Files  1 failed (1) | Tests  1 failed | 9 passed (10)
+FAILED_CASE 源码锁⑤（A1）：`storeSignature` effect 先复位档位内存再重载会话，渲染层复位面共四处
+FAILED_ASSERT AssertionError: expected 'const storeSignature = store ? userId…' to contain 'resetAuthTierMemory(); void handlersR…'  @ apps/desktop/tests/renderer/auth-tier-host-mirror-reset.test.ts:185
+MD5_RESTORED 54b626105d0182cb4a04230311dffb1b MATCH_BASE true
+NOTE 注入态下红的是「同形锁 + 本文件单处调用锁」；:188 的四处计数锁在同一条用例里，红点被前一条断言先截住（用例级仍算变红，逐条读数见 FAILED_ASSERT）
+
+=== P2 把 pushedTier 赋值搬回结算前（意图记账）===
+PATCH_FILE apps/desktop/src/renderer/src/services/auth-tier-prefs.ts（第 91 行退回 `pushedTier = tier; void bridge.setExternalConfirmPolicy(value).catch(() => undefined)`）
+MD5_BEFORE 49c4fc6f193366572ad50bc33c06db50
+PATCH_HITS 1
+PATCHED_MD5 f9b2e7585f24a7338693ebc23402be62
+VITEST_EXIT 1
+SUMMARY Test Files  1 failed (1) | Tests  1 failed | 9 passed (10)
+FAILED_CASE 效力层（A2）：推送落空不记账 ⇒ 删掉真正抬过宿主的那枚会话仍会重镜像
+FAILED_ASSERT AssertionError: 落空的推送若记了账，prune 就比不出镜像源 ⇒ 外部链永久免应答: expected [ …(2) ] to have a length of 3 but got 2
+MD5_RESTORED 49c4fc6f193366572ad50bc33c06db50 MATCH_BASE true
+NOTE 注入态下只有 A2 那一例红（B1 反证、R-1、第 23b 轮主案 9 例不受影响）⇒ 本枚锁的是「落空推送冒充实况」这一条特定错位，不是通用形状锁
+
+=== P3 去掉 prune 的存活会话那一眼 ===
+PATCH_FILE apps/desktop/src/renderer/src/services/auth-tier-prefs.ts（第 145 行条件退回 `if (droppedMirror)`）
+MD5_BEFORE 49c4fc6f193366572ad50bc33c06db50
+PATCH_HITS 1
+PATCHED_MD5 a07f6ce0bca9b95117a0b2991eefefd0
+VITEST_EXIT 1
+SUMMARY Test Files  1 failed (1) | Tests  1 failed | 9 passed (10)
+FAILED_CASE 效力层（B1）：删掉同档两会话之一不重镜像；唯一镜像源被删仍重推缺省
+FAILED_ASSERT AssertionError: 存活会话还持着同一档时重镜像＝把它的档位冲掉：界面显示完全访问、外部链照旧逐次问: expected [ …(3) ] to have a length of 2 but got 3
+MD5_RESTORED 49c4fc6f193366572ad50bc33c06db50 MATCH_BASE true
+NOTE 注入态下反证 A（唯一镜像源被删仍重推 ask）未红 ⇒ 第 23b 轮主案在两形制下都成立，本枚红点只落在 B1 新增的过回收那侧
+
+=== 探针后复算 ===
+TARGET_TEST npx vitest run --project node tests/renderer/auth-tier-host-mirror-reset.test.ts ⇒ EXIT 0，Tests 10 passed (10)
+SRC_MD5_FINAL prefs 49c4fc6f193366572ad50bc33c06db50 / WorkspaceView 54b626105d0182cb4a04230311dffb1b / mirror-test 9b848f21009a0f3617e926c7b7bbf7e8 / cascade-test 03124757431902fe326690d997667798（逐枚复算见 p920-artifacts29.out 的 SRC_MD5 行）
+NOTE 措辞修正一次：WorkspaceView.tsx:1100 的行尾注释原写「全仓 renderer 的 `location.reload()` 为 0」，而那串本身就被同一行 grep 命中（自指），改为「renderer 没有任何整页重载手段」⇒ 现 `grep -rn "location.reload" apps/desktop/src/renderer/src` = 0 命中。改动是同行注释、行数仍 3991，重跑 build 后 bundle 逐字节不变（`index-CgSwn3La.js` 2274788 B / sha256 8c00d541…），故三枚探针在两版源码上各跑一遍，红点一致。

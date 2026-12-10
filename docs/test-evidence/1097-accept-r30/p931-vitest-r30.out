@@ -1,0 +1,21 @@
+> soforge-harness@0.1.0 pretest
+> node scripts/check-node.mjs
+> soforge-harness@0.1.0 test
+> npm test --workspaces --if-present --
+> @soforge/desktop@0.1.0 test
+> vitest run
+ Test Files  116 passed (116)
+      Tests  1042 passed (1042)
+   Duration  12.68s (transform 7.82s, setup 4.66s, collect 36.60s, tests 33.64s, environment 17.54s, prepare 15.57s)
+> @soforge/harness-agent@0.0.0 test
+> node --test test/*.test.ts
+> @soforge/harness-core@0.0.0 test
+> node --test test/*.test.ts
+> @soforge/harness-llm@0.0.0 test
+> node --test test/*.test.ts
+> @soforge/react-ui@0.1.0 test
+> vitest run
+ Test Files  9 passed (9)
+      Tests  73 passed (73)
+   Duration  2.59s (transform 577ms, setup 2.10s, collect 2.04s, tests 2.66s, environment 6.58s, prepare 1.18s)
+EXIT=0

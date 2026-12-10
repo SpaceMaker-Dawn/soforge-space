@@ -1,0 +1,33 @@
+=== pre-guard-split @ 2026-12-10T08:32:30.866Z ===
+PATTERN A 不带括号 CODE=0 MD=12 MJS=3 DOC_OTHER=5 TOTAL=20
+  MJS_HITS ["docs/test-evidence/1097-accept-r28/scripts/p160-c5-rearm-reload.mjs:56","docs/test-evidence/1097-accept-r28/scripts/p162-c5-endstate2.mjs:38","docs/test-evidence/1097-accept-r30/scripts/p930-patch30.mjs:38"]
+  OTHER_HITS ["docs/test-evidence/1097-accept-r29/p940-probes29.out:45","docs/test-evidence/1097-accept-r30/scripts/p930-edits30.json:27","docs/test-evidence/1097-accept-r30/scripts/p930-edits30.json:48","docs/test-evidence/1097-accept-r30/scripts/p930-edits30.json:76","docs/test-evidence/1097-accept-r30/scripts/p930-edits30.json:83"]
+  MD_HITS ["docs/test-evidence/1093-fix03/screenshot-index.md:17","docs/test-evidence/1093-fix03/test-report-1093-fix03.md:47","docs/test-evidence/1097-accept/r19-verdict.md:186","docs/test-evidence/1097-accept-r28/r28-verdict.md:54","docs/test-evidence/1097-accept-r28/r28-verdict.md:97","docs/test-report.md:170","docs/test-report.md:391","docs/test-report.md:407","docs/test-report.md:440","docs/test-report.md:543","docs/test-report.md:752","docs/test-report.md:1430"]
+PATTERN B 带括号 CODE=0 MD=12 MJS=2 DOC_OTHER=5 TOTAL=19
+  MJS_HITS ["docs/test-evidence/1097-accept-r28/scripts/p160-c5-rearm-reload.mjs:56","docs/test-evidence/1097-accept-r28/scripts/p162-c5-endstate2.mjs:38"]
+  OTHER_HITS ["docs/test-evidence/1097-accept-r29/p940-probes29.out:45","docs/test-evidence/1097-accept-r30/scripts/p930-edits30.json:27","docs/test-evidence/1097-accept-r30/scripts/p930-edits30.json:48","docs/test-evidence/1097-accept-r30/scripts/p930-edits30.json:76","docs/test-evidence/1097-accept-r30/scripts/p930-edits30.json:83"]
+  MD_HITS ["docs/test-evidence/1093-fix03/screenshot-index.md:17","docs/test-evidence/1093-fix03/test-report-1093-fix03.md:47","docs/test-evidence/1097-accept/r19-verdict.md:186","docs/test-evidence/1097-accept-r28/r28-verdict.md:54","docs/test-evidence/1097-accept-r28/r28-verdict.md:97","docs/test-report.md:170","docs/test-report.md:391","docs/test-report.md:407","docs/test-report.md:440","docs/test-report.md:543","docs/test-report.md:752","docs/test-report.md:1430"]
+PATCH_GUARD_MD5 d24a0e3665b3e30fe5557d19bce59dd5
+REPORT_LINES 1590
+=== post-guard-split @ 2026-12-10T08:34:16.463Z ===
+PATTERN A 不带括号 CODE=0 MD=12 MJS=2 DOC_OTHER=5 TOTAL=19
+  MJS_HITS ["docs/test-evidence/1097-accept-r28/scripts/p160-c5-rearm-reload.mjs:56","docs/test-evidence/1097-accept-r28/scripts/p162-c5-endstate2.mjs:38"]
+  OTHER_HITS ["docs/test-evidence/1097-accept-r29/p940-probes29.out:45","docs/test-evidence/1097-accept-r30/scripts/p930-edits30.json:27","docs/test-evidence/1097-accept-r30/scripts/p930-edits30.json:48","docs/test-evidence/1097-accept-r30/scripts/p930-edits30.json:76","docs/test-evidence/1097-accept-r30/scripts/p930-edits30.json:83"]
+  MD_HITS ["docs/test-evidence/1093-fix03/screenshot-index.md:17","docs/test-evidence/1093-fix03/test-report-1093-fix03.md:47","docs/test-evidence/1097-accept/r19-verdict.md:186","docs/test-evidence/1097-accept-r28/r28-verdict.md:54","docs/test-evidence/1097-accept-r28/r28-verdict.md:97","docs/test-report.md:170","docs/test-report.md:391","docs/test-report.md:407","docs/test-report.md:440","docs/test-report.md:543","docs/test-report.md:752","docs/test-report.md:1430"]
+PATTERN B 带括号 CODE=0 MD=12 MJS=2 DOC_OTHER=5 TOTAL=19
+  MJS_HITS ["docs/test-evidence/1097-accept-r28/scripts/p160-c5-rearm-reload.mjs:56","docs/test-evidence/1097-accept-r28/scripts/p162-c5-endstate2.mjs:38"]
+  OTHER_HITS ["docs/test-evidence/1097-accept-r29/p940-probes29.out:45","docs/test-evidence/1097-accept-r30/scripts/p930-edits30.json:27","docs/test-evidence/1097-accept-r30/scripts/p930-edits30.json:48","docs/test-evidence/1097-accept-r30/scripts/p930-edits30.json:76","docs/test-evidence/1097-accept-r30/scripts/p930-edits30.json:83"]
+  MD_HITS ["docs/test-evidence/1093-fix03/screenshot-index.md:17","docs/test-evidence/1093-fix03/test-report-1093-fix03.md:47","docs/test-evidence/1097-accept/r19-verdict.md:186","docs/test-evidence/1097-accept-r28/r28-verdict.md:54","docs/test-evidence/1097-accept-r28/r28-verdict.md:97","docs/test-report.md:170","docs/test-report.md:391","docs/test-report.md:407","docs/test-report.md:440","docs/test-report.md:543","docs/test-report.md:752","docs/test-report.md:1430"]
+PATCH_GUARD_MD5 43d11fb110ceef17c457f99606efda29
+REPORT_LINES 1590
+=== final-r31 @ 2026-12-10T08:35:01.015Z ===
+PATTERN A 不带括号 CODE=0 MD=12 MJS=2 DOC_OTHER=5 TOTAL=19
+  MJS_HITS ["docs/test-evidence/1097-accept-r28/scripts/p160-c5-rearm-reload.mjs:56","docs/test-evidence/1097-accept-r28/scripts/p162-c5-endstate2.mjs:38"]
+  OTHER_HITS ["docs/test-evidence/1097-accept-r29/p940-probes29.out:45","docs/test-evidence/1097-accept-r30/scripts/p930-edits30.json:27","docs/test-evidence/1097-accept-r30/scripts/p930-edits30.json:48","docs/test-evidence/1097-accept-r30/scripts/p930-edits30.json:76","docs/test-evidence/1097-accept-r30/scripts/p930-edits30.json:83"]
+  MD_HITS ["docs/test-evidence/1093-fix03/screenshot-index.md:17","docs/test-evidence/1093-fix03/test-report-1093-fix03.md:47","docs/test-evidence/1097-accept/r19-verdict.md:186","docs/test-evidence/1097-accept-r28/r28-verdict.md:54","docs/test-evidence/1097-accept-r28/r28-verdict.md:97","docs/test-report.md:170","docs/test-report.md:391","docs/test-report.md:407","docs/test-report.md:440","docs/test-report.md:543","docs/test-report.md:752","docs/test-report.md:1430"]
+PATTERN B 带括号 CODE=0 MD=12 MJS=2 DOC_OTHER=5 TOTAL=19
+  MJS_HITS ["docs/test-evidence/1097-accept-r28/scripts/p160-c5-rearm-reload.mjs:56","docs/test-evidence/1097-accept-r28/scripts/p162-c5-endstate2.mjs:38"]
+  OTHER_HITS ["docs/test-evidence/1097-accept-r29/p940-probes29.out:45","docs/test-evidence/1097-accept-r30/scripts/p930-edits30.json:27","docs/test-evidence/1097-accept-r30/scripts/p930-edits30.json:48","docs/test-evidence/1097-accept-r30/scripts/p930-edits30.json:76","docs/test-evidence/1097-accept-r30/scripts/p930-edits30.json:83"]
+  MD_HITS ["docs/test-evidence/1093-fix03/screenshot-index.md:17","docs/test-evidence/1093-fix03/test-report-1093-fix03.md:47","docs/test-evidence/1097-accept/r19-verdict.md:186","docs/test-evidence/1097-accept-r28/r28-verdict.md:54","docs/test-evidence/1097-accept-r28/r28-verdict.md:97","docs/test-report.md:170","docs/test-report.md:391","docs/test-report.md:407","docs/test-report.md:440","docs/test-report.md:543","docs/test-report.md:752","docs/test-report.md:1430"]
+PATCH_GUARD_MD5 43d11fb110ceef17c457f99606efda29
+REPORT_LINES 1590

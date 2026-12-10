@@ -1,0 +1,24 @@
+# p950-gates29.out — 第 29 轮门禁逐条（每条命令跑完现记，cwd 见 CMD 行）
+A CMD(apps/desktop) npx vitest run --project node tests/renderer/auth-tier-host-mirror-reset.test.ts
+A EXIT 0 | Test Files 1 passed (1) | Tests 10 passed (10)   ← 探针前与三枚探针还原后各跑一次，同值
+B CMD(apps/desktop) npx vitest run --project node ../../host/tests/main
+B EXIT 0 | Test Files 51 passed (51) | Tests 382 passed (382)   ← 含 B4 改动的 harness-plugin-cascade.test.ts（3 例绿）
+C CMD(apps/desktop) npx vitest run --project dom tests/renderer
+C EXIT 0 | Test Files 15 passed (15) | Tests 117 passed (117)   ← WorkspaceView 注释措辞修正后复跑，同值
+D CMD(repo) npx vitest run <档位相关 7 文件>
+D EXIT 0 | Test Files 7 passed (7) | Tests 87 passed (87)   ← 读数见 p931-vitest-r29.out（r28 记 84 例）
+E CMD(repo) node scripts/check-package-boundaries.mjs
+E EXIT 0 | 六层依赖矩阵、秩与全图环检测通过；协议对 domain 零值导入
+F CMD(repo) node scripts/contract-snapshot.mjs --check        ← 不带 --write
+F EXIT 0 | MCP 契约快照一致（4 个工具，tools sha256 4bff648958c6…；skills.list 字段 11 个，sha256 5e6eb34f8caa…）⇒ 本批未动协议面，档位词未进协议
+G CMD(repo) node scripts/check-agent-keywords.mjs
+G EXIT 0 | 键集 8 == manifest 8；词条槽 158（一级 144 + 二级 14）；黑名单 7 条未回表
+H CMD(repo) npm run build -w @soforge/desktop                  ← 含两段 tsc --noEmit
+H EXIT 0 | 新渲染层产物 out/renderer/assets/index-CgSwn3La.js 2274788 B（指纹见 p920-artifacts29.out）
+I CMD(repo) npm run test
+I EXIT 0 | desktop 段 116 文件 / 1042 例 + react-ui 段 9 文件 / 73 例 = 台账基线 125 文件 / 1115 例（第 26 轮记 1112，+3 = 本批新增三枚用例）
+J CMD(repo) npm run check:docs                                 ← 三轮收敛：首轮 8 项不符 → 二轮 2 项 → 三轮通过
+J EXIT 0 | 五件套通过（25 目录 × 5 份）；引用闸通过：14 份文档、共 2155 条引用（第 24 轮记 2121，本批 +34），强 1017 / 弱 727 = 41.7%（上限 45%）；死路径 65 条全部逐条点名豁免、判失败 0；简写锚 0 条；判定集外行锚 30 条；包边界通过；智能体词表通过
+K 未跑（本批范围外，按工单不扩面） host 真机三条腿、Electron 启动、迁移、contract-snapshot --write、git add/commit
+NOTES 首轮 8 项不符全部是本批新写的锚点：3 条 basename 简写（表格行）+ 5 条「符号不在被引行」；第二轮 2 项同因（test.ts:197 实际形制是 `pruneSessionTiers`、auth-ipc.ts:20 的左邻行内代码抢走配对）⇒ 一律按实测改锚，未使用豁免注释，也未改任何代码期望值。
+NOTES 取数途中本工作树被外部做了三个 commit（现 HEAD 981b7ab）并暂存 docs/test-evidence 下约 250 枚 png 删除 + .gitignore 四行；本批五项改动全部未入库、留在工作树（git diff --numstat：AGENTS.md 1/1、WorkspaceView 2/2、auth-tier-prefs 5/5、mirror-test 58/6、CONTRACTS 2/2、test-report 53/2、cascade-test 1/1）。

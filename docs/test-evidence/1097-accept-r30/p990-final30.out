@@ -1,0 +1,17 @@
+HEAD 64bc711 chore(gitignore): 测试取证 PNG 停止入库，已提交的 264 张退出口跟踪
+BRANCH main ahead/behind 0	0
+STATUS ["M AGENTS.md"," M apps/desktop/src/renderer/src/components/WorkspaceView.tsx"," M apps/desktop/src/renderer/src/services/auth-tier-prefs.ts"," M apps/desktop/tests/renderer/auth-tier-host-mirror-reset.test.ts"," M docs/CONTRACTS.md"," M docs/test-report.md"," M host/tests/main/harness-plugin-cascade.test.ts","?? docs/test-evidence/1097-accept-r29/","?? docs/test-evidence/1097-accept-r30/"]
+NUMSTAT ["1\t1\tAGENTS.md","2\t2\tapps/desktop/src/renderer/src/components/WorkspaceView.tsx","5\t5\tapps/desktop/src/renderer/src/services/auth-tier-prefs.ts","58\t6\tapps/desktop/tests/renderer/auth-tier-host-mirror-reset.test.ts","2\t2\tdocs/CONTRACTS.md","134\t2\tdocs/test-report.md","1\t1\thost/tests/main/harness-plugin-cascade.test.ts"]
+FILE AGENTS.md md5=d0800925af817c205a03d218ae1338d3 lines=116
+FILE docs/CONTRACTS.md md5=363402307599fac9780bd1a4dbb8eccf lines=337
+FILE docs/test-report.md md5=59b4b913a0ae16860d3b21e1d12cd37a lines=1590
+FILE apps/desktop/src/renderer/src/components/WorkspaceView.tsx md5=29b607d86247bc12d8dbad5730233ac0 lines=3991
+FILE apps/desktop/src/renderer/src/services/auth-tier-prefs.ts md5=bf76e1606d096cdf19eb183490a7243e lines=219
+FILE apps/desktop/tests/renderer/auth-tier-host-mirror-reset.test.ts md5=ab1380ff56f2e117a808d8d2846afaa3 lines=228
+FILE host/tests/main/harness-plugin-cascade.test.ts md5=03124757431902fe326690d997667798 lines=185
+FILE apps/desktop/src/renderer/src/App.tsx md5=2d037efdf501b97715d76909be3552f9 lines=700
+FILE ui/react-ui/src/utils.ts md5=28d85ca1e058424f6ebd995b905b0a61 lines=66
+BUNDLE index-CgSwn3La.js bytes=2274788 md5=3e6d92863f2e073dd1b071da577c6e80
+BUNDLE_SHA256 index-CgSwn3La.js 8c00d5415c3c2722d0ce68ff979c42c865a113b5efea88d29df115ad963219c7
+GATES npm run check:docs EXIT=0 (see p960-checkdocs-r30.out; 2209 refs, strong 1041 / weak 757 = 42.1%)
+GATES tier7 + dom + hostmain + root vitest and build EXIT codes: see p950-gates30.out
