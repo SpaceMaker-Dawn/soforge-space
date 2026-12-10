@@ -11,7 +11,6 @@ import type {
   WorkspaceImageSource,
   SkillId,
 } from './types/workspace.ts'
-import type { ProductModeId } from '@soforge/harness-mode'
 
 export {
   WORKSPACE_DEFAULT_ID,
@@ -43,6 +42,7 @@ export type {
   WorkspaceDoc,
   WorkspaceGenerationMessageDoc,
   WorkspaceGenerationStatus,
+  WorkspaceGoalPhase,
   WorkspaceImageDoc,
   WorkspaceImageLabel,
   WorkspaceImageSource,
@@ -51,6 +51,11 @@ export type {
   WorkspaceMessageDoc,
   WorkspaceMetaPushRequest,
   WorkspaceMetaPushResult,
+  WorkspacePlanMessageDoc,
+  WorkspacePlanPhase,
+  WorkspacePlanReview,
+  WorkspacePlanStepDoc,
+  WorkspacePlanStepStatus,
   WorkspacePushRequest,
   WorkspacePushResult,
   WorkspaceReferenceDoc,
@@ -59,6 +64,8 @@ export type {
   WorkspaceSyncErrorData,
   WorkspaceSyncErrorReason,
   WorkspaceSyncState,
+  WorkspaceTodoItemDoc,
+  WorkspaceTodoMessageDoc,
   WorkspaceUserMessageDoc,
 } from './types/workspace.ts'
 
@@ -247,6 +254,10 @@ export interface SkillConfig {
   enabled: boolean
   prompt: string
   negativePrompt: string
+  /** 1093 I-03：列表投影来源（只增字段，数据库列不落该值） */
+  source?: 'builtin' | 'project' | 'custom' | 'user'
+  /** 1093 I-03：目录包正文入口（内置行为空） */
+  entryPath?: string
   /** 内置角色档案的三段默认配置；主视图提示词仍以 prompt/negativePrompt 为准 */
   archive?: ArchiveStageConfigMap
   /** 单段内置技能（文生图、参考图编辑）的生成配置 */
@@ -321,6 +332,10 @@ export interface CustomSkillRecord {
   description: string
   icon: string
   enabled: boolean
+  /** 1093 I-03：列表投影来源（只增字段，数据库列不落该值） */
+  source?: 'builtin' | 'project' | 'custom' | 'user'
+  /** 1093 I-03：目录包路径（legacy 表行为空） */
+  path?: string
   workflow: CustomWorkflow
   analysis: SkillWorkflowAnalysis
   slotDefaults: Record<string, string>
@@ -373,27 +388,12 @@ export interface GenerationRequest {
 
 export interface StageState {
   labelKey: string
-  tone: 'run' | 'done'
+  /** `await` = 等待审批（1093 I-02；不是失败态，输入仍可用） */
+  tone: 'run' | 'done' | 'await'
 }
 
 /**
- * 1090 I-07（R-07 / N-01）：渲染层会话模型的锁定字段。
- *
- * 与 `types/workspace.ts` 末尾同理——用同文件接口合并追加，避免把 1089 文档按行引用的
- * 本文件声明（`:71` 的内置技能 id 注释、`:153` 的 `WorkspaceAgentMessage` 别名）整体推下去。
- * `mode` 仍是技能位（`SkillId`），本批不改名（改名与四环链一起属 I-08a）；档位另起字段，
- * 两条轴不在同一列里混写（B-19）。
+ * 1093 I-06：1090 I-07 在此追加的渲染层档位缓存（`productMode` / 会话级 `agentPresetId`）已随
+ * 档位轴取消而删除——渲染层不再读写这两处字段，会话锁由 `agent/select` 事件投影（宿主侧）承载。
+ * 文档里的历史字段仍在 `types/workspace.ts` 的 `WorkspaceUserMessageDoc` 上按不透明值保留。
  */
-export interface WorkspaceUserMessage {
-  /** 随消息定格的档位；读侧权威见 `deriveSessionTier` */
-  productMode?: ProductModeId
-  /** 随消息定格的首个可用智能体；无归属时为 `null` */
-  agentPresetId?: string | null
-}
-
-export interface WorkspaceSession {
-  /** 档位缓存：新建时由提交面写入，回读时由 `deriveSessionTier(doc)` 派生（读路径唯一） */
-  productMode?: ProductModeId
-  /** 智能体位缓存：与 `productMode` 同批定格，后续消息沿用首值而不是当时的选中态 */
-  agentPresetId?: string | null
-}

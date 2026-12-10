@@ -1,105 +1,200 @@
 import { skillToolId } from '@desktop/shared/workspace'
 import type { AgentInputHints, AgentRunInputMode } from '@desktop/shared/ipc'
+import {
+  BUILTIN_DEFAULT_MODE,
+  COMPOSER_MODES,
+  applyComposerMode,
+  chainableComposerModeIds,
+  composerDirectModeId,
+  composerCanonicalMode,
+  composerImportMode,
+  composerInstructionMode,
+  composerModeOf,
+  composerRunPayload,
+  composerSubmitPlan,
+  composerSubmitWireMode,
+  composerWireMode,
+  defaultableComposerModes,
+  selectableComposerModes,
+  type AgentFormMode,
+  type ComposerModeDescriptor,
+  type ComposerModeId,
+  type ComposerModeSwitch,
+  type ComposerModeUndo,
+  type ComposerPayloadField,
+} from './composerModes'
+import { readWorkspaceDefaultMode, resolveEffectiveMode } from '@/services/agent-context-prefs'
 
 /**
- * 1089：输入框「模式」的唯一状态模型。
+ * 1089：输入框「模式」的唯一状态模型；1094 会话态可扩展轮把形态轴的全部语义收进
+ * `composerModes.ts` 的注册表，本文件退化为**门面**——对外签名不变，内部一律读表。
  *
  * 模式是输入框归属的唯一开关（不是「模式 × 是否选智能体」的二维状态）：
  * - `analyze` / `create`：本框归属某个智能体，走 `agents:run`；
  * - `minimal`：本框不归属任何智能体，走 `harness:invoke` 直调基础工具。
  *
- * `minimal` **只存在于渲染层运行上下文**——不进协议（`AgentRunInputMode` 只有
- * `analyze | create | extract`）、不进领域、不进宿主，也不得发往 `agents:run`。
+ * 1093 I-06：档位轴取消后「极简档」退场——`minimal` 不再是用户可见形态，
+ * 只作为**无智能体直调链的内部标记**保留（提交/重放的派发快照，见下）。
+ * 用户可选形态与图标、词条键、载荷字段、空值文案全部由注册表决定（`selectable` / `icon` /
+ * `labelKey` / `payloadField` / `requiresPayload`），本文件不再点名枚举成员。
+ *
+ * `minimal` **只存在于渲染层运行上下文**——不进协议（`AgentRunInputMode` 由
+ * `AGENT_RUN_MODES` 元组派生）、不进领域、不进宿主，也不得发往 `agents:run`
+ * （表里那一行的 `runsAgent: false` 就是这条禁制的载体）。
  */
-export type ComposerInputForm = 'analyze' | 'create' | 'minimal'
+export type ComposerInputForm = ComposerModeId
 
-/** 选择器三态的固定顺序：分析 / 创作 / 极简 */
-export const COMPOSER_INPUT_FORMS: readonly ComposerInputForm[] = ['analyze', 'create', 'minimal']
+/** 智能体形态（发往 `agents:run` 的合法值）= 协议元组派生，唯一增员点在协议侧 */
+export type { AgentFormMode }
 
-/** 智能体形态（发往 `agents:run` 的合法值） */
-export type AgentFormMode = Exclude<ComposerInputForm, 'minimal'>
-
-/** 图标沿用输入框既有 sprite，不新增图标资源 */
-export const COMPOSER_RUN_MODE_ICONS: Record<ComposerInputForm, string> = {
-  analyze: 'i-eye',
-  create: 'i-sparkles',
-  minimal: 'i-ws-minus',
+/** 注册表行与工具函数按原名对外可复用（组件只读表，不再自带第二份枚举） */
+export {
+  BUILTIN_DEFAULT_MODE,
+  COMPOSER_MODES as COMPOSER_MODE_TABLE,
+  applyComposerMode,
+  chainableComposerModeIds,
+  composerDirectModeId,
+  composerImportMode,
+  composerInstructionMode,
+  composerModeOf,
+  composerRunPayload,
+  composerSubmitPlan,
+  composerSubmitWireMode,
+  composerWireMode,
+  defaultableComposerModes,
+  selectableComposerModes,
+  type ComposerModeDescriptor,
+  type ComposerModeSwitch,
+  type ComposerModeUndo,
+  type ComposerPayloadField,
 }
 
-/** 词条键：`agents.form.*` 是输入形态名，`agents.formHint.*` 是下拉里的一行说明（1090 I-01 族 B 正名） */
-export function composerModeLabelKey(mode: ComposerInputForm): string {
-  return `agents.form.${mode}`
+/** 选择器全集：注册表 `selectable` 项按 `order` 排（帧 20 ① 第 5 步：派生后加形态不必动本文件） */
+export const COMPOSER_INPUT_FORMS: readonly AgentFormMode[] = selectableComposerModes().map(
+  (item) => item.id as AgentFormMode,
+)
+
+/** 图标沿用输入框既有 sprite，不新增图标资源（值由表里 `icon` 列派生） */
+export const COMPOSER_RUN_MODE_ICONS: Record<AgentFormMode, string> = Object.fromEntries(
+  COMPOSER_MODES.filter(
+    (item): item is ComposerModeDescriptor & { icon: string } => item.runsAgent && Boolean(item.icon),
+  ).map((item) => [item.id, item.icon]),
+) as Record<AgentFormMode, string>
+
+/** 词条键一律取自表（帧 16 ①：拼串等于新形态必须补函数分支） */
+export function composerModeLabelKey(mode: AgentFormMode): string {
+  return composerModeOf(mode)?.labelKey ?? BUILTIN_DEFAULT_LABEL_KEY
 }
 
-export function composerModeHintKey(mode: ComposerInputForm): string {
-  return `agents.formHint.${mode}`
+export function composerModeHintKey(mode: AgentFormMode): string {
+  return composerModeOf(mode)?.hintKey ?? BUILTIN_DEFAULT_HINT_KEY
+}
+
+/** 内置默认形态的词条键——只在表里查不到该形态时兜底，避免菜单露原始键名 */
+const BUILTIN_DEFAULT_ROW = composerModeOf(BUILTIN_DEFAULT_MODE)
+const BUILTIN_DEFAULT_LABEL_KEY = BUILTIN_DEFAULT_ROW?.labelKey ?? 'agents.form.create'
+const BUILTIN_DEFAULT_HINT_KEY = BUILTIN_DEFAULT_ROW?.hintKey ?? 'agents.formHint.create'
+
+/**
+ * 历史别名归一化：实现只有注册表里的 `normalizesTo` 一列（本函数是它的读侧包装），
+ * `hydrateAgentMode` 是它在**水合面**的兜底包装；宿主 `agents:run` 边界另有一处改写
+ * （`host/src/main/bindings/ipc/agent-ipc.ts` 的 `normalizeRunInput`）。
+ * `extract` 读回即视作 `analyze`；`minimal` 与未知值返回 null，由调用方按「未记忆」处理。
+ */
+export function normalizeInputForm(value: unknown): AgentFormMode | null {
+  return composerCanonicalMode(value)
 }
 
 /**
- * 历史别名归一化：实现只有 `normalizeInputForm` 这一处（渲染层），`hydrateAgentMode` 是它在
- * 水合面上的兜底包装（未知历史值按分析形态展示，不再另判 `extract`）；宿主 `agents:run`
- * 边界另有一处改写（`host/src/main/bindings/ipc/agent-ipc.ts`）。
- * `extract` 读回即视作 `analyze`；未知值返回 null，由调用方按「未记忆」处理。
+ * 水合历史会话卡片时的归一化：库内值不改写，只影响内存态展示。
+ * 1094 会话态可扩展轮（Q-18 已拍）：未知历史值的兜底从「恒为分析形态」改为
+ * **该工作区的生效默认值**——与水合面之外的默认值口径统一（帧 17 末段：两处兜底口径不同是现存不一致）。
  */
-export function normalizeInputForm(value: unknown): AgentFormMode | null {
-  if (value === 'extract' || value === 'analyze') return 'analyze'
-  if (value === 'create') return 'create'
-  return null
+export function hydrateAgentMode(
+  value: AgentRunInputMode | string,
+  workspaceId?: string | null,
+): AgentFormMode {
+  return normalizeInputForm(value) ?? defaultComposerMode(workspaceId)
 }
 
-/** 水合历史会话卡片时的归一化：库内值不改写，只影响内存态展示；未知历史值按分析形态展示。 */
-export function hydrateAgentMode(value: AgentRunInputMode | string): AgentFormMode {
-  return normalizeInputForm(value) ?? 'analyze'
+/**
+ * 默认会话态（帧 17 已拍的四层链，取数入口收在 `resolveEffectiveMode`，本函数只看「新建/重置」这一层）：
+ * 工作区用户层 `ws.<workspaceId>.defaultMode` > 内置层 `BUILTIN_DEFAULT_MODE`（已拍 `create`）
+ * > 注册表首项。值失效（形态已退役）按 `normalizesTo` 降级、不抛错、不改写已存值。
+ * 帧 20 ① 第 5 步之后：**加形态不必动这里**。
+ */
+export function defaultComposerMode(workspaceId?: string | null): AgentFormMode {
+  return resolveEffectiveMode(null, workspaceId ?? null).mode
 }
 
-/** Q-02：未选智能体时默认落在极简态；已选智能体时不可能停在极简。 */
-export function defaultComposerMode(hasAgent: boolean): ComposerInputForm {
-  return hasAgent ? 'analyze' : 'minimal'
+/** 工作区层是否显式配过默认值（设置面板的「来源」徽章读它） */
+export function hasWorkspaceDefaultMode(workspaceId: string | null | undefined): boolean {
+  return readWorkspaceDefaultMode(workspaceId) !== null
 }
 
 export interface ComposerModePlan {
-  /** 立即可落地的模式；null 表示等智能体选定后再落（Q-04=A） */
-  mode: ComposerInputForm | null
-  /** 切到极简要解除本框的智能体归属 */
-  clearAgent: boolean
+  /** 立即可落地的形态；null 表示等智能体选定后再落（Q-04=A） */
+  mode: AgentFormMode | null
   /** 分析/创作但尚无智能体：唤起现有 `/` 智能体面板，选择后生效 */
   openAgentPalette: boolean
   /** 面板选定智能体后要落的形态 */
   pendingAgentMode: AgentFormMode | null
 }
 
-/** 三态互斥的转移表：无智能体时唯一合法态是极简，故分析/创作需先补一次智能体选择。 */
-export function planComposerMode(next: ComposerInputForm, hasAgent: boolean): ComposerModePlan {
-  if (next === 'minimal') {
-    return { mode: 'minimal', clearAgent: hasAgent, openAgentPalette: false, pendingAgentMode: null }
-  }
-  if (hasAgent) {
-    return { mode: next, clearAgent: false, openAgentPalette: false, pendingAgentMode: null }
-  }
-  return { mode: null, clearAgent: false, openAgentPalette: true, pendingAgentMode: next }
+/**
+ * 形态转移表：无智能体时选分析/创作需先补一次智能体选择。
+ *
+ * 1094 Q-03 后 `/` 面板整块退场，本表在生产链路已无调用点（形态改由「导入章节文本」写入）；
+ * 按帧 11 的连带处置「不删」保留为 1089 Q-04=A 的可测契约，删除须与历史文档锚点同批处理。
+ * 1094 会话态可扩展轮（帧 19 ③ 已拍两轴正交）：座位轴的任何动作**不再写会话态轴**，本表表达的
+ * 正是那条被禁的跨轴写——因此它只剩契约价值（`minimal-mode-gate.test.ts` 的符号反向锁与
+ * `composer-mode.test.ts` 的转移表用例），不得接回生产；按用户「不要静默删」的口径原地保留并登记。
+ */
+export function planComposerMode(next: AgentFormMode, hasAgent: boolean): ComposerModePlan {
+  if (hasAgent) return { mode: next, openAgentPalette: false, pendingAgentMode: null }
+  return { mode: null, openAgentPalette: true, pendingAgentMode: next }
 }
 
-/** 面板选定智能体后落形态：优先用待落值，其次从极简进入时默认分析形态。 */
+/** 面板选定智能体后落形态：优先用待落值，否则保持当前形态。1094 起同 `planComposerMode` 保留不删。 */
 export function agentModeAfterPick(
   pending: AgentFormMode | null,
-  current: ComposerInputForm,
+  current: AgentFormMode,
 ): AgentFormMode {
-  if (pending) return pending
-  return current === 'create' ? 'create' : 'analyze'
-}
-
-/** 本框归属智能体时模式必为 analyze/create（极简态不带智能体）；此处只做类型收敛。 */
-export function agentFormOf(mode: ComposerInputForm): AgentFormMode {
-  return mode === 'create' ? 'create' : 'analyze'
+  return pending ?? current
 }
 
 /**
- * 模式名一律取自六语词条（Q-02：界面全量叫「分析模式」）。
+ * 本框归属智能体时形态必为可发往 `agents:run` 的值；此处只做类型收敛。
+ * 1094 会话态可扩展轮（帧 20 ① 第 5 步）：查不到对应行、或该行 `runsAgent: false` 时的兜底
+ * 从「恒为 analyze」改为**内置默认层**——写死 analyze 等于在本文件留第二处形态事实源，
+ * 加会话态时这里会成为漏改点。返回类型仍是 `AgentFormMode`，不放宽调用点。
+ */
+export function agentFormOf(mode: ComposerInputForm): AgentFormMode {
+  return composerCanonicalMode(mode) ?? BUILTIN_DEFAULT_MODE
+}
+
+/**
+ * 无智能体直调链的形态标记（1094 帧 20 ① 第 5 步：值由表里 `runsAgent: false` 那一行回答，
+ * 视图与重放面不再各写一枚 `'minimal'` 字面量）。表自检保证这种行有且仅有一枚；
+ * 万一表被改坏到查不到，退回内置默认层——那是一条 `runsAgent: true` 的链，
+ * `isDispatchReleasable` 即断开，宁可落一张不放行的卡，也不给直调开门。
+ */
+export function directDispatchMode(): ComposerInputForm {
+  return composerDirectModeId() ?? BUILTIN_DEFAULT_MODE
+}
+
+/**
+ * 模式名一律取自六语词条（Q-02：界面全量叫「分析模式」），键由表给。
  * 预设自带的 `inputHints.*Label` 是「粘贴商品资料」这类输入位描述，不是模式名，
  * 因此不再作为芯片文案；字段按「只增」保留，读取顺序见 `composerModePlaceholder`。
  */
-export function composerModeName(mode: ComposerInputForm, t: (key: string) => string): string {
+export function composerModeName(mode: AgentFormMode, t: (key: string) => string): string {
   return t(composerModeLabelKey(mode))
+}
+
+/** 表里某形态的菜单/下拉一行说明（帧 17 的统一切换入口与设置下拉同源） */
+export function composerModeHint(mode: AgentFormMode, t: (key: string) => string): string {
+  return t(composerModeHintKey(mode))
 }
 
 export function composerModePlaceholder(
@@ -107,14 +202,14 @@ export function composerModePlaceholder(
   hints: AgentInputHints | undefined,
   t: (key: string) => string,
 ): string {
-  if (mode === 'analyze') {
-    return (
-      hints?.analyzePlaceholder ??
-      hints?.extractPlaceholder ??
-      t('agents.input.chapterPlaceholder')
-    )
+  const row = composerModeOf(mode)
+  if (!row) return t(BUILTIN_DEFAULT_ROW?.placeholderKey ?? 'agents.input.instructionPlaceholder')
+  // 预设覆盖文案按表里的字段顺序回退读（历史 `extract*` 字段位仍在链上），最后落六语词条
+  for (const field of row.placeholderHints ?? []) {
+    const value = hints?.[field]
+    if (typeof value === 'string' && value) return value
   }
-  return hints?.instructionPlaceholder ?? t('agents.input.instructionPlaceholder')
+  return t(row.placeholderKey)
 }
 
 export function composerModeEmptyError(
@@ -122,11 +217,14 @@ export function composerModeEmptyError(
   hints: AgentInputHints | undefined,
   t: (key: string) => string,
 ): string {
-  if (mode === 'analyze') {
-    return hints?.analyzeEmptyError ?? hints?.extractEmptyError ?? t('agents.error.needChapter')
+  const row = composerModeOf(mode)
+  for (const field of row?.emptyErrorHints ?? []) {
+    const value = hints?.[field]
+    if (typeof value === 'string' && value) return value
   }
-  return t('agents.error.needInstruction')
+  return t(row?.emptyErrorKey ?? BUILTIN_DEFAULT_ROW?.emptyErrorKey ?? 'agents.error.needInstruction')
 }
+
 
 /** 只有基础图像能力对极简态可见（Q-05：不含 `archive` 与自定义技能）。 */
 export const MINIMAL_SKILL_IDS = ['t2i', 'edit'] as const
@@ -183,21 +281,22 @@ export interface ComposerDispatchPlan {
   mayInvoke: boolean
 }
 
-/** 环 2：智能体归属。极简按定义无智能体；其余形态缺 presetId 即链路断开。 */
+/** 环 2：智能体归属。表里 `runsAgent: false` 的形态按定义无智能体；其余缺 presetId 即链路断开。 */
 function dispatchAgentId(mode: ComposerInputForm, agentId?: string | null): string | null {
-  if (mode === 'minimal') return null
+  if (!composerModeOf(mode)?.runsAgent) return null
   const value = typeof agentId === 'string' ? agentId.trim() : ''
   return value || null
 }
 
-/** 环 3：技能。可见集由模式决定，越界与未注册都返回 null（fail closed）。 */
+/** 环 3：技能。可见集由形态决定（`runsAgent`），越界与未注册都返回 null（fail closed）。 */
 function dispatchSkillId(mode: ComposerInputForm, skillId?: string | null, replay = false): string | null {
   const value = typeof skillId === 'string' ? skillId.trim() : ''
   if (!value) return null
-  // 重放面放宽的只是「极简白名单」这一条，未注册技能仍然在同一环断开
-  if (!replay && mode === 'minimal' && !isMinimalSkillId(value)) return null
+  // 重放面放宽的只是「直调链的技能白名单」这一条，未注册技能仍然在同一环断开
+  if (!replay && !composerModeOf(mode)?.runsAgent && !isMinimalSkillId(value)) return null
   return skillToolId(value) ? value : null
 }
+
 
 /**
  * 链是否已经走到工具（环 1–4 全通）。与 `mayInvoke` 的差别只有一项：不含 `confirmed`。
@@ -205,8 +304,11 @@ function dispatchSkillId(mode: ComposerInputForm, skillId?: string | null, repla
  * 故用本函数自检「确认后是否放得行」，避免落一张永远点不动的死卡。
  */
 export function isDispatchReleasable(plan: ComposerDispatchPlan): boolean {
+  const row = composerModeOf(plan.mode)
+  // 表里查不到的形态一律 fail closed：不能因为「读不到 runsAgent」就当作直调链放行
+  if (!row) return false
   return (
-    plan.mode === 'minimal' &&
+    !row.runsAgent &&
     plan.agentId === null &&
     plan.skillId !== null &&
     plan.toolId !== null
@@ -257,7 +359,7 @@ export interface ComposerReplayInput {
 
 export function resolveReplayDispatch(input: ComposerReplayInput): ComposerDispatchPlan {
   return resolveComposerDispatch({
-    mode: 'minimal',
+    mode: directDispatchMode(),
     agentId: null,
     skillId: input.skillId,
     face: 'replay',
@@ -283,4 +385,25 @@ export function composeMinimalNegative(userNegative: string, presetNegative: str
   if (!preset) return user
   if (!user) return preset
   return `${user}，${preset}`
+}
+
+/**
+ * 1096 第 3 轮 N3-01（P2）：冷重载首帧的工作区默认补算口径。**唯一取数入口仍是上面那四层链**，
+ * 本函数只回答一件事——「水合到位后这次重算该不该发生」：
+ * - 工作区还没水合（null/undefined）→ 不猜，返回 null，等下一次水合到位；
+ * - 用户在本视图里手选过形态（`touched`）→ 让位，绝不覆写；
+ * - 会话行已记账（链落在 `session` 层）→ 会话态优先于工作区默认，让位；
+ * - 其余情况按链重算，值没变也返回 null（免得视图白做一次 setState）。
+ * 返回 null = 「保持现状」，视图层不需要点名任何形态字面量。
+ */
+export function hydratedComposerMode(
+  workspaceId: string | null | undefined,
+  sessionId: string | null | undefined,
+  current: AgentFormMode,
+  touched: boolean,
+): AgentFormMode | null {
+  if (!workspaceId || touched) return null
+  const resolved = resolveEffectiveMode(sessionId ?? null, workspaceId)
+  if (resolved.source === 'session') return null
+  return resolved.mode === current ? null : resolved.mode
 }

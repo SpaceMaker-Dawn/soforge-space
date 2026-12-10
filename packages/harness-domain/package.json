@@ -20,9 +20,6 @@
     "typecheck": "tsc --noEmit",
     "check:ai": "node ./scripts/check.mjs"
   },
-  "dependencies": {
-    "@soforge/harness-mode": "*"
-  },
   "engines": {
     "node": ">=22"
   }

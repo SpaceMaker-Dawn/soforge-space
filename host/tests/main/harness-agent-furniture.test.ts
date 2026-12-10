@@ -96,7 +96,8 @@ describe('1086 家具智能体预设结构', () => {
     expect(descriptor.available).toBe(true)
     expect(descriptor.skillScope).toEqual(['t2i', 'edit'])
     expect(descriptor.toolWhitelist).toEqual(['image.t2i', 'image.edit'])
-    expect(descriptor.inputModes).toEqual(['extract', 'create', 'analyze', 'minimal'])
+    // 1095 A1（方案 ②，用户 2026-12-08 授权）：退场的是「按预设的形态白名单」本身——descriptor 不再携带该键，
+    expect('inputModes' in descriptor).toBe(false) // 形态一律由 src/run-modes.ts 声明表判定，frontmatter 侧同口径见 scripts/lib/ai-doc-checks.mjs
     // 输入位文案不能沿用「小说章节」措辞，否则商品资料粘贴入口会误导
     expect(descriptor.inputHints?.extractLabel).toBe('粘贴商品资料')
     expect(descriptor.inputHints?.extractPlaceholder).not.toMatch(/小说|章节/)

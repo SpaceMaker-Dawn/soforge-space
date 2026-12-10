@@ -7,7 +7,7 @@ import { SignInScreen } from '@/components/SignInScreen'
 import { MembershipNoticeModal } from '@/components/MembershipNoticeModal'
 import { LoginRequiredModal, type LoginNoticeReason } from '@/components/LoginRequiredModal'
 import { SettingsScreen } from '@/components/SettingsScreen'
-import { WorkspaceView, type WorkspaceViewHandle } from '@/components/WorkspaceView'
+import { ToolApprovalOverlay, WorkspaceView, type WorkspaceViewHandle } from '@/components/WorkspaceView'
 import { membershipNoticeReason, type MembershipNoticeReason } from '@/components/membershipNotice'
 import {
   authStore,
@@ -34,7 +34,7 @@ import {
   resetEngine,
   useEngineState,
 } from '@/services/engine'
-import { prefsService } from '@/services/prefs'
+import { prefsService } from '@/services/prefs'; import { resetAuthTierMemory } from '@/services/auth-tier-prefs'
 import { showToast, toastStore } from '@/services/toast'
 import { openWorkspaceSessionStore, type WorkspaceSessionStore } from '@/workspace/data/sessionStore'
 import { pluginService, useStore as useRuntimeStore } from '@/runtime'
@@ -498,7 +498,7 @@ export function App() {
     await logoutSession()
     applyLicense(EMPTY_LICENSE)
     closeStore()
-    resetMembershipNotice()
+    resetMembershipNotice(); resetAuthTierMemory() // 1097 第 23b 轮 P1-1 渲染层腿②（登出）：档位内存与宿主镜像位一并复位，否则同机换账号后新账号界面显示默认档、外部技能链照旧免应答
     setLoginNoticeOpen(false)
     setWorkspaceLabel('')
     setSessionCount(0)
@@ -513,7 +513,7 @@ export function App() {
     if (viewRef.current === 'signin' || viewRef.current === 'boot') return
     applyLicense({ ...EMPTY_LICENSE, reason: 'notAuthenticated' })
     closeStore()
-    resetMembershipNotice()
+    resetMembershipNotice(); resetAuthTierMemory() // 1097 第 25 轮 R-3：令牌过期与主动登出走同一条清理链（与 `handleLogout()` 同形、同行扩写）——档位内存与宿主镜像位一并回收，否则过期态下宿主位停在回收前的 `allow`：界面已要求重新登录、外部技能链却照旧免应答
     setWorkspaceLabel('')
     setSessionCount(0)
     setArchivedCount(0)
@@ -572,7 +572,7 @@ export function App() {
   }
 
   useEffect(() => {
-    onAuthExpired(() => handlersRef.current.handleAuthExpired())
+    onAuthExpired(() => handlersRef.current.handleAuthExpired()); resetAuthTierMemory() // 1097 第 23b 轮 P1-1 渲染层腿①（挂载同步）：渲染层内存刷新即空，挂载即把生效链默认层镜像给宿主，真重载场景下宿主位不再停在刷新前的 `allow`（口径见 `services/auth-tier-prefs.ts` 头部）
     const offAppCommand = onAppCommand((command) => handlersRef.current.handleAppCommand(command))
     const offEngineEvents = bindEngineEvents()
     const membershipTimer = window.setInterval(() => handlersRef.current.checkMembershipClock(), 30_000)
@@ -653,6 +653,12 @@ export function App() {
           onSection={setSettingsSection}
         />
       )}
+
+      {/* 1097 第 11 轮 P1-A：审批遮罩挂在 App 顶层，与 `SettingsScreen` 同级。原先它嵌在工作台子树里：
+          `view === 'signin' / 'boot'` 时 `WorkspaceView` 整棵不挂载 ⇒ 审批面不存在；切到设置页时
+          `<main>` 被 `visible === false` 打上 `display: none`，portal 到 body 的对话框躲得过，但「已拒绝」
+          那条不 portal 的终态提示跟着被隐藏。挂这里后 `view` 取任意值都可见可交互（宿主侧唤回判据本批不动）。 */}
+      <ToolApprovalOverlay />
 
       <MembershipNoticeModal
         open={membershipNoticeOpen}

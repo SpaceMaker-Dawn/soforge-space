@@ -1,5 +1,4 @@
-import { IMAGE_TOOL_IDS } from '@soforge/harness-tool'
-import { composeTieredPreset, createMinimalPlan, planSummaries, type AgentPlanStep, type AgentPreset } from './preset.ts'
+import { composePreset, type AgentPlanStep, type AgentPreset } from './preset.ts'
 
 /**
  * 预设骨架：五步视觉创作契约（1078 定式，2026-12-02 起由本包统一提供）。
@@ -15,9 +14,6 @@ import { composeTieredPreset, createMinimalPlan, planSummaries, type AgentPlanSt
  * 放在预设契约包而非各内容包：五步顺序、技能绑定与 JSON 约定是智能体域的契约，
  * 内容包只声明自己的字段词表、提示词与比例。骨架不 import 宿主能力、不 import electron。
  */
-
-/** 静态技能作用域由步骤派生（generate 固定 t2i，detail 固定 edit）；执行器在步骤边界强制校验。 */
-const VISUAL_TOOL_WHITELIST = [IMAGE_TOOL_IDS.t2i, IMAGE_TOOL_IDS.edit] as const
 
 const JSON_ONLY = '除该 JSON 外不要输出任何其他文本。'
 
@@ -42,7 +38,14 @@ ${JSON_ONLY}
 {{input.chapterText}}`
 }
 
-/** 设定补全指令：输出 { info, mainPrompt, detailPrompt, negativePrompt } 约定。 */
+/**
+ * 设定补全指令：输出 { info, mainPrompt, detailPrompt, negativePrompt } 约定。
+ *
+ * 1094 Q-19 / P-1（已拍本批做）：`{{steps.extract.parsed}}` 改为带显式兜底的写法——
+ * 默认会话态是创作模式，`when: 'input.chapterText'` 使提取步常态被跳过，旧写法要么留一个空块
+ * （执行器面）、要么留一句「由你前序轮次的分析结果提供」（自主循环面），两者都会让模型把
+ * 「没跑过」当成「跑过」续写。兜底只改文案载体，不改 `when` 条件、不改控制流、不动默认值语义。
+ */
 function createInstruction(
   topic: string,
   fields: readonly FieldSpec[],
@@ -65,7 +68,7 @@ ${JSON_ONLY}
 {{input.promptPresetText}}
 
 已有提取信息（可能为空）：
-{{steps.extract.parsed}}
+{{steps.extract.parsed ?? （本轮没有章节文本，提取步未执行：请仅依据创作指令、世界观与上方预设提示词自行补全，不要虚构提取结果）}}
 
 创作指令：
 {{input.instruction}}`
@@ -162,9 +165,8 @@ export function createVisualPreset(spec: VisualPresetSpec): AgentPreset {
     { kind: 'persist', key: 'archive', title: '设定归档' },
   ]
 
-  // 1090 I-03：三档计划由 `composeTieredPreset` 装配——analyze/create 本批共用上面这份长任务计划常量
-  // （逐档文案差异属 I-15），极简档是单生成步短计划（N-08）；条件步 `when` 不等于档位（B-20）。
-  return composeTieredPreset({
+  // 1093 I-06：能力面（技能作用域 / 工具白名单 / 技能绑定 / 计划摘要）全部由这份计划派生。
+  return composePreset({
     descriptor: {
       presetId: spec.presetId,
       name: spec.name,
@@ -172,12 +174,7 @@ export function createVisualPreset(spec: VisualPresetSpec): AgentPreset {
       capabilities: ['skills.invoke', 'llm.complete'],
       available: true,
       description: spec.description,
-      toolWhitelist: [...VISUAL_TOOL_WHITELIST],
-      inputModes: ['extract', 'create', 'analyze', 'minimal'], // 1090 I-06（Q-12=A + N-08）：极简档同样经智能体，形态白名单只增 'minimal'
-      // 计划摘要由步骤派生（含 optional 与技能职责），不再手写第二份，避免与执行语义漂移。
-      plan: planSummaries(steps),
     },
-    longPlan: steps,
-    minimalPlan: createMinimalPlan({ title: '极简出图', ratio: spec.ratio, promptFallback: spec.promptFallback }),
+    plan: steps,
   })
 }

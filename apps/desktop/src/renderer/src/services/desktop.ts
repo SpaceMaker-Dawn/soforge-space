@@ -20,7 +20,7 @@ import type {
   PromptOrganizeInput,
   PromptOrganizeResult,
   SaveImageEntry,
-  SaveImagesResult,
+  SaveImagesResult, SkillPackageDescriptor, SkillRootDescriptor, SkillRootSource,
   SystemNotificationPayload,
   ThumbnailPutResult,
   TrayPrefs,
@@ -37,7 +37,7 @@ import type {
   WorkspacePatch,
   WorkspaceRecord,
 } from '@desktop/shared/workspace'
-import { callBridge, requireDesktopBridge } from '@/runtime/adapters/electron/bridge'
+import { callBridge, desktopBridge, requireDesktopBridge } from '@/runtime/adapters/electron/bridge'
 import { filesService } from '@/runtime/services/files'
 import { platformService } from '@/runtime/services/platform'
 
@@ -222,6 +222,43 @@ export async function deleteCustomSkill(userId: string, skillId: string): Promis
   await callBridge((bridge) => bridge.skillDeleteCustom(userId, skillId))
 }
 
+export function listSkillPackages(userId: string): Promise<SkillPackageDescriptor[]> {
+  return callBridge((bridge) => bridge.skillListPackages(userId))
+}
+export function listSkillRoots(userId: string): Promise<SkillRootDescriptor[]> {
+  return callBridge((bridge) => bridge.skillRoots(userId))
+}
+
+export function setSkillRoot(userId: string, source: SkillRootSource, patch: { enabled?: boolean; path?: string }): Promise<SkillRootDescriptor[]> {
+  return callBridge((bridge) => bridge.skillSetRoot(userId, source, patch))
+}
+export function pickSkillRoot(userId: string): Promise<string | null> {
+  return callBridge((bridge) => bridge.skillPickRoot(userId))
+}
+export function setSkillPackageEnabled(
+  userId: string,
+  id: string,
+  enabled: boolean,
+): Promise<SkillPackageDescriptor[]> {
+  return callBridge((bridge) => bridge.skillSetPackageEnabled(userId, id, enabled))
+}
+export function confirmSkillTrust(
+  userId: string,
+  id: string,
+  hash: string,
+): Promise<SkillPackageDescriptor[]> {
+  return callBridge((bridge) => bridge.skillConfirmTrust(userId, id, hash))
+}
+export function revokeSkillTrust(userId: string, id: string): Promise<SkillPackageDescriptor[]> {
+  return callBridge((bridge) => bridge.skillRevokeTrust(userId, id))
+}
+
+
+export function onSkillChanged(listener: () => void): () => void {
+  const bridge = desktopBridge()
+  return bridge ? bridge.onSkillChanged(listener) : () => undefined
+}
+
 export function pickWorkflowFile(): Promise<WorkflowFilePick> {
   return filesService.pickWorkflowFile()
 }
@@ -310,4 +347,18 @@ export function pickEnginePath(kind: ComfyEnginePickKind): Promise<string | null
 
 export function onEngineEvent(listener: (status: ComfyEngineStatus) => void): () => void {
   return requireDesktopBridge().onEngineEvent(listener)
+}
+
+/**
+ * 1097 第 14 轮：外部确认（MCP 等非应用内来源的原生确认框）的等待形态偏好。
+ *
+ * 返回类型走推断、不另起 `ConfirmPrefs` 的 import 行：本文件 `:258` 一带有文档行锚，
+ * 在 import 块加行会把锚往下搬（`npm run check:docs` 判不符）。
+ */
+export function confirmPrefs() {
+  return platformService.confirmPrefs()
+}
+
+export function setConfirmPrefs(patch: Parameters<typeof platformService.setConfirmPrefs>[0]) {
+  return platformService.setConfirmPrefs(patch)
 }

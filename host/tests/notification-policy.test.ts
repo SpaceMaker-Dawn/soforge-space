@@ -7,6 +7,7 @@ vi.mock('electron', () => ({
 }))
 
 import {
+  defaultNotificationText,
   normalizeNotificationPrefs,
   shouldDeliverNotification,
 } from '../src/main/notifications'
@@ -48,5 +49,17 @@ describe('notification policy', () => {
     expect(shouldDeliverNotification(prefs, 'permission-request', false)).toBe(false)
     expect(shouldDeliverNotification(prefs, 'waiting-answer', true)).toBe(true)
     expect(shouldDeliverNotification({ ...prefs, waitingAnswer: false }, 'waiting-answer', false)).toBe(false)
+  })
+
+  it('兜底文案自洽：无占位符残留、无空槽破句（N2）', () => {
+    const permission = defaultNotificationText('permission-request')
+    const waiting = defaultNotificationText('waiting-answer')
+    for (const text of [permission, waiting]) {
+      expect(text.title.trim()).not.toBe('')
+      expect(text.body.trim()).not.toBe('')
+      expect(text.body).not.toMatch(/\{\w+\}/)
+      // 「请求执行技能 ，请返回工作台确认。」这类由空槽拼出的破句不得再出现
+      expect(text.body).not.toMatch(/(技能|，)\s*(，|。)/)
+    }
   })
 })

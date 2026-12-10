@@ -1,5 +1,5 @@
 import { readFileSync, writeFileSync } from 'node:fs'
-import { app, Notification as ElectronNotification, shell } from 'electron'
+import { Notification as ElectronNotification, shell } from 'electron'
 import type { BrowserWindow } from 'electron'
 import {
   DEFAULT_NOTIFICATION_PREFS,
@@ -75,7 +75,9 @@ export function defaultNotificationText(category: SystemNotificationCategory): {
   if (category === 'permission-request') {
     return {
       title: tNative('notifications.permissionTitle'),
-      body: tNative('notifications.permissionBody', { client: app.getName(), skill: '' }),
+      // 兜底位没有技能名可填（`{skill}` 传空串会漏出「请求执行技能 ，」这样的破句），
+      // 故正文复用无占位符的等待回答句；带技能名的正文由调用方显式给出。
+      body: tNative('notifications.waitingBody'),
     }
   }
   if (category === 'waiting-answer') {

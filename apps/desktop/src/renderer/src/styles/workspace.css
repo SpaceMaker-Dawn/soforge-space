@@ -568,6 +568,43 @@ body.rail-resizing {
   background: rgba(255, 77, 79, 0.12);
   color: var(--danger, #ff7875);
 }
+
+/* 1093 I-02（IX-02）：工具审批面与拒绝后的可见终态（弹窗 teleport 到 body，不能挂 .ws-page） */
+.ws-tool-approval-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ws-tool-approval-tool {
+  color: var(--fg);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.ws-tool-approval-reason {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.7;
+}
+.ws-tool-approval-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.ws-tool-approval-outcome {
+  position: fixed;
+  left: 50%;
+  bottom: 96px;
+  z-index: 70;
+  transform: translateX(-50%);
+  padding: 8px 14px;
+  border: 1px solid rgba(255, 77, 79, 0.35);
+  border-radius: 8px;
+  background: rgba(var(--ink-rgb), 0.92);
+  color: var(--muted);
+  font-size: 12px;
+  pointer-events: none;
+}
 .sf-site .btn.ws-btn-danger:hover:not(:disabled) {
   border-color: rgba(255, 77, 79, 0.7);
   background: rgba(255, 77, 79, 0.2);
@@ -2345,22 +2382,26 @@ body.rail-resizing {
   height: 10px;
   opacity: 0.7;
 }
-/* ---------- 1089 Q-03：模式芯片（分析/创作/极简）与极简工具芯片 ----------
-   沿用 .composer-skill-chip 的语义令牌与 .ctl 的芯片尺寸，复用 UiSelect 触发器，
-   不新增颜色或字号 */
-.ws-page .composer-skill-row .composer-mode-shell {
-  display: inline-flex;
-  flex: none;
-  min-width: 0;
-  max-width: 150px;
+/* ---------- 1094：hero 行座位与未命中态工具位 ----------
+   沿用原模式芯片的语义令牌与 .ctl 的芯片尺寸，复用 UiSelect 触发器，不新增颜色或字号；
+   行宽与 .composer / .composer-context 同约束（max-width 1000 居中），保证三者对齐 */
+.ws-page .composer-hero {
+  width: 100%;
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 0 2px;
 }
-.ws-page .composer-skill-row .ui-select {
+.ws-page .composer-hero .composer-agent-seat {
+  min-width: 0;
+  max-width: 320px;
+}
+.ws-page .composer-hero .ui-select {
   width: auto;
   flex: none;
   min-width: 0;
   font-size: 11px;
 }
-.ws-page .composer-skill-row .ui-select__trigger {
+.ws-page .composer-hero .ui-select__trigger {
   height: 24px;
   gap: 5px;
   padding: 0 8px;
@@ -2371,56 +2412,89 @@ body.rail-resizing {
   font: inherit;
   transition: color 0.16s, border-color 0.16s, background 0.16s;
 }
-.ws-page .composer-skill-row .ui-select__trigger:hover:not(:disabled),
-.ws-page .composer-skill-row .ui-select__trigger.is-open {
+.ws-page .composer-hero .ui-select__trigger:hover:not(:disabled),
+.ws-page .composer-hero .ui-select__trigger.is-open {
   border-color: rgba(var(--cyan-rgb), 0.55);
   background: rgba(var(--cyan-rgb), 0.16);
   color: var(--cyan);
   box-shadow: none;
 }
-.ws-page .composer-skill-row .ui-select__trigger:focus-visible {
+.ws-page .composer-hero .ui-select__trigger:focus-visible {
   outline: none;
   border-color: rgba(var(--cyan-rgb), 0.5);
   color: var(--cyan);
 }
-.ws-page .composer-skill-row .ui-select__value {
+.ws-page .composer-hero .ui-select__value {
   display: inline-flex;
   align-items: center;
   gap: 5px;
   min-width: 0;
   overflow: hidden;
 }
-.ws-page .composer-skill-row .ui-select__value .icon {
+.ws-page .composer-hero .ui-select__value .icon {
   width: 12px;
   height: 12px;
   flex: none;
 }
-.ws-page .composer-skill-row .ui-select__value b {
+.ws-page .composer-hero .ui-select__value b {
   overflow: hidden;
   font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.ws-page .composer-skill-row .ui-select__caret {
+.ws-page .composer-hero .ui-select__caret {
   width: 11px;
   height: 11px;
   flex: none;
   opacity: 0.7;
 }
-/* 工具芯片与模式芯片同形，但取 .ctl 的中性底色，避免两枚都压主色 */
-.ws-page .composer-skill-row .composer-tool-select .ui-select__trigger {
+/* 尚未判定 / 未命中的座位取中性底色并虚线描边，与「已落位」压主色的座位区分（帧 1/6） */
+.ws-page .composer-hero .composer-seat-select.is-soft .ui-select__trigger {
   border-color: var(--line-soft);
+  border-style: dashed;
   background: rgba(var(--surface-rgb), 0.35);
   color: var(--muted);
 }
-.ws-page .composer-skill-row .composer-tool-select .ui-select__trigger:hover:not(:disabled),
-.ws-page .composer-skill-row .composer-tool-select .ui-select__trigger.is-open {
+.ws-page .composer-hero .composer-seat-select.is-soft .ui-select__trigger:hover:not(:disabled),
+.ws-page .composer-hero .composer-seat-select.is-soft .ui-select__trigger.is-open {
   border-color: rgba(var(--cyan-rgb), 0.35);
   background: rgba(var(--cyan-rgb), 0.05);
   color: var(--cyan);
 }
-.ws-page .composer-skill-row .composer-tool-select .ui-select__value .icon {
+/* 锁定态是只读标签而非控件（1090 AC-40：不存在可写回控件，不是 disabled） */
+.ws-page .composer-seat-label {
+  height: 24px;
+  padding: 0 9px;
+  border-color: var(--line-soft);
+  background: rgba(var(--surface-rgb), 0.35);
+  font-size: 11px;
+}
+.ws-page .composer-seat-label .icon {
   color: var(--muted-2);
+}
+/* 工具位与座位同形，但取中性底色，避免同行两枚都压主色 */
+.ws-page .composer-hero .composer-tool-select .ui-select__trigger {
+  border-color: var(--line-soft);
+  background: rgba(var(--surface-rgb), 0.35);
+  color: var(--muted);
+}
+.ws-page .composer-hero .composer-tool-select .ui-select__trigger:hover:not(:disabled),
+.ws-page .composer-hero .composer-tool-select .ui-select__trigger.is-open {
+  border-color: rgba(var(--cyan-rgb), 0.35);
+  background: rgba(var(--cyan-rgb), 0.05);
+  color: var(--cyan);
+}
+.ws-page .composer-hero .composer-tool-select .ui-select__value .icon {
+  color: var(--muted-2);
+}
+.ws-page .composer-routing-actions button {
+  border-color: var(--line-soft);
+  color: var(--muted);
+  font-size: 11px;
+}
+.ws-page .composer-routing-actions button:hover {
+  border-color: rgba(var(--cyan-rgb), 0.4);
+  color: var(--cyan);
 }
 /* 尺寸下拉 teleport 到 body，需在 popper 上自带主题色；
    默认值回落到 --brand-*，未单独列出的主题不会因变量未定义而失去底色 */
@@ -2562,25 +2636,6 @@ html[data-theme-style='daylight'] .ui-select__dropdown.ws-select-popper {
   font-weight: 400;
   text-align: center;
   color: var(--fg);
-}
-.ws-page .attach-btn {
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  flex: none;
-  border: 1px solid var(--line-soft);
-  border-radius: var(--radius-sm);
-  color: var(--muted);
-  transition: color 0.16s, border-color 0.16s;
-}
-.ws-page .attach-btn:hover {
-  color: var(--cyan);
-  border-color: rgba(var(--cyan-rgb), 0.35);
-}
-.ws-page .attach-btn .icon {
-  width: 14px;
-  height: 14px;
 }
 .ws-page .composer-send {
   display: flex;
@@ -3461,6 +3516,16 @@ body:has(.ui-drawer.ws-advanced-drawer) .ui-select__menu {
   border-color: rgba(var(--gold-rgb), 0.3);
   background: rgba(var(--gold-rgb), 0.08);
 }
+/* 1093 I-02：等待审批（StageState.tone = 'await'）——提示态，不渲染成失败色 */
+.ws-page .chip-await {
+  color: var(--gold);
+  border-color: rgba(var(--gold-rgb), 0.3);
+  background: rgba(var(--gold-rgb), 0.08);
+}
+/* 1093 I-06：规划态标识——与 projection.plan 同步；具体色调由上方的相位变体叠加 */
+.ws-page .chip-plan {
+  border-style: dashed;
+}
 
 /* ---------- 灯箱 / 提示 / 抽屉遮罩 ---------- */
 .ws-page .rail-backdrop {
@@ -3600,8 +3665,12 @@ body:has(.ui-drawer.ws-advanced-drawer) .ui-select__menu {
     padding-left: clamp(14px, 3.4vw, 40px);
     padding-right: clamp(14px, 3.4vw, 40px);
   }
-  /* 1089 Q-04：窄宽度让位第二步——附件按钮收起（仍可拖拽，缺参考图时提交会自动打开选择器） */
-  .ws-page .attach-btn {
+  /* 1094 帧 9：窄宽度让位次序——工作区名先让位，来源徽章退成 title；
+     座位与「+」永不隐藏（「+」已承载附件入口，收掉等于失去唯一入口） */
+  .ws-page .composer-hero-workspace {
+    display: none;
+  }
+  .ws-page .composer-seat-badge {
     display: none;
   }
 }
@@ -3913,4 +3982,296 @@ body:has(.ui-drawer.ws-advanced-drawer) .ui-select__menu {
   background: linear-gradient(135deg, var(--cyan-light), var(--cyan) 48%, var(--cyan-dark));
   color: var(--accent-ink);
   font-weight: 600;
+}
+
+/* ---------- 1093 I-04：自主循环的轮次/调用与在途终态 ---------- */
+.ws-page .agent-card-progress {
+  margin: 0;
+  color: var(--cyan);
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.05em;
+}
+.ws-page .agent-card-interrupted {
+  margin: 0;
+  color: var(--ws-danger);
+  font-size: 10.5px;
+  line-height: 1.6;
+}
+.ws-page .agent-card-status.is-cancelled {
+  border-color: var(--line);
+  color: var(--muted-2);
+}
+
+/* ---------- 1093 I-05：规划态卡片 / 评审弹窗 / 头部动作 ---------- */
+.ws-page .stage-title {
+  flex: 1;
+  min-width: 0;
+}
+.ws-page .stage-plan-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  max-width: 56%;
+  min-width: 0;
+  overflow: hidden;
+}
+.ws-page .stage-plan-actions .chip {
+  flex: none;
+  height: 18px;
+  padding: 0 7px;
+  font-size: 7.5px;
+  letter-spacing: 0.06em;
+}
+.ws-page .stage-plan-btn {
+  flex: none;
+  height: 22px;
+  padding: 0 9px;
+  border: 1px solid var(--line-soft);
+  border-radius: 2px;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+  transition: color 0.15s, border-color 0.15s, background 0.15s;
+}
+.ws-page .stage-plan-btn:hover {
+  border-color: rgba(var(--cyan-rgb), 0.38);
+  background: rgba(var(--cyan-rgb), 0.05);
+  color: var(--cyan);
+}
+
+.ws-plan-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 20px clamp(16px, 3.4vw, 48px) 0;
+}
+.ws-plan-stack:empty {
+  display: none;
+}
+
+.ws-plan-card,
+.ws-todo-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px 11px;
+  border: 1px solid var(--line-soft);
+  border-left: 2px solid rgba(var(--cyan-rgb), 0.42);
+  border-radius: var(--radius-md);
+  background: rgba(var(--surface-rgb), 0.5);
+  overflow: hidden;
+}
+.ws-plan-card {
+  max-height: 320px;
+}
+.ws-plan-card.is-review {
+  border-left-color: rgba(var(--gold-rgb), 0.55);
+}
+.ws-plan-card.is-locked {
+  border-left-color: rgba(var(--green-rgb), 0.5);
+}
+.ws-todo-card {
+  max-height: 220px;
+  border-left-color: rgba(var(--green-rgb), 0.35);
+}
+
+.ws-plan-card-head,
+.ws-todo-card-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: none;
+}
+.ws-plan-card-head .chip,
+.ws-todo-card-head .chip {
+  flex: none;
+  height: 18px;
+  padding: 0 7px;
+  font-size: 7.5px;
+  letter-spacing: 0.06em;
+}
+.ws-plan-card-title,
+.ws-todo-card-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--fg);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.ws-plan-card-time,
+.ws-todo-card-count {
+  flex: none;
+  color: var(--muted-2);
+  font-family: var(--font-mono);
+  font-size: 7.5px;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+
+.ws-plan-card-editor,
+.ws-plan-review-editor {
+  width: 100%;
+  min-height: 120px;
+  padding: 8px 10px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-sm);
+  background: rgba(var(--surface-3-rgb), 0.5);
+  color: var(--fg);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 1.6;
+  resize: vertical;
+}
+.ws-plan-card-editor {
+  max-height: 190px;
+  flex: 1;
+  min-height: 96px;
+}
+.ws-plan-card-editor:focus,
+.ws-plan-review-editor:focus {
+  outline: none;
+  border-color: rgba(var(--cyan-rgb), 0.45);
+}
+.ws-plan-card-warning {
+  margin: 0;
+  color: var(--gold);
+  font-size: 10px;
+  line-height: 1.5;
+}
+.ws-plan-card-actions,
+.ws-plan-review-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+  flex: none;
+}
+.ws-plan-card-actions .ui-button,
+.ws-plan-review-actions .ui-button {
+  flex: 0 0 auto;
+}
+
+.ws-plan-md {
+  flex: 1;
+  min-height: 0;
+  max-height: 210px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.7;
+}
+.ws-plan-md-heading {
+  margin: 4px 0 2px;
+  color: var(--fg);
+  font-weight: 700;
+}
+.ws-plan-md-heading-1 {
+  font-size: 12px;
+}
+.ws-plan-md-heading-2,
+.ws-plan-md-heading-3 {
+  font-size: 11px;
+}
+.ws-plan-md-line,
+.ws-plan-md-item {
+  margin: 0;
+}
+.ws-plan-md-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  color: var(--muted);
+}
+.ws-plan-md-check.is-done {
+  color: var(--muted-2);
+  text-decoration: line-through;
+}
+.ws-plan-md-box,
+.ws-todo-card-box {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 12px;
+  height: 12px;
+  margin-top: 3px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  color: var(--green);
+  font-size: 8px;
+  line-height: 1;
+}
+.ws-plan-md-check.is-done .ws-plan-md-box,
+.ws-todo-card-items .is-done .ws-todo-card-box {
+  border-color: rgba(var(--green-rgb), 0.5);
+  background: rgba(var(--green-rgb), 0.08);
+}
+
+.ws-todo-card-items {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  flex: 1;
+  min-height: 0;
+  max-height: 150px;
+  overflow-y: auto;
+  list-style: none;
+}
+.ws-todo-card-items li {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.55;
+}
+.ws-todo-card-items li.is-done {
+  color: var(--muted-2);
+  text-decoration: line-through;
+}
+.ws-todo-card-empty {
+  margin: 0;
+  color: var(--muted-2);
+  font-size: 10px;
+}
+
+.ws-plan-review-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ws-plan-review-editor {
+  min-height: 300px;
+  max-height: 52vh;
+}
+
+@media (max-width: 760px) {
+  .ws-plan-stack {
+    padding: 16px 16px 0;
+  }
+  .ws-page .stage-plan-actions {
+    max-width: 52%;
+    gap: 4px;
+  }
+  .ws-page .stage-plan-actions .chip {
+    display: none;
+  }
+  .ws-plan-card {
+    max-height: 280px;
+  }
 }

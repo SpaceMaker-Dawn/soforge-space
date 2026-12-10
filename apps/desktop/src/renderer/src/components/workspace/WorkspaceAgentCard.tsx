@@ -5,12 +5,9 @@ import type { WorkspaceAgentImageRefDoc, WorkspaceAgentMessage } from '@/workspa
 
 export interface WorkspaceAgentCardProps {
   message: WorkspaceAgentMessage
-  /** 该运行是否为当前在途运行：仅当前运行可取消/确认/续跑，历史卡片只读 */
+  /** 该运行是否为当前在途运行：仅当前运行可取消，历史卡片只读 */
   live: boolean
-  onConfirm: (agentRunId: string) => void
-  onReject: (agentRunId: string) => void
   onCancel: (agentRunId: string) => void
-  onResume: (agentRunId: string) => void
   onZoomImage: (src: string) => void
   onCopyInput: (text: string) => void
 }
@@ -23,10 +20,7 @@ function imageUrl(ref: WorkspaceAgentImageRefDoc): string {
 export function WorkspaceAgentCard({
   message,
   live,
-  onConfirm,
-  onReject,
   onCancel,
-  onResume,
   onZoomImage,
   onCopyInput,
 }: WorkspaceAgentCardProps) {
@@ -34,8 +28,10 @@ export function WorkspaceAgentCard({
   const [missing, setMissing] = useState<Set<string>>(() => new Set())
 
   const running = live && (message.status === 'queued' || message.status === 'running')
-  const awaiting = live && message.status === 'awaiting-confirmation'
-  const resumable = live && (message.status === 'failed' || message.status === 'interrupted')
+  // 1093 I-06：静态确认门与续跑入口已无生产者（自主循环不再产生 awaiting-confirmation），
+  // 卡片只保留取消；协议态词条 `agents.status.awaiting-confirmation` 仍保留。
+  const loop = loopProgressOf(message)
+  const interruptedHint = message.status === 'interrupted'
 
   function markMissing(filename: string): void {
     setMissing((current) => (current.has(filename) ? current : new Set([...current, filename])))
@@ -66,11 +62,20 @@ export function WorkspaceAgentCard({
         </button>
       </header>
 
+      {running && loop && (
+        <p className="agent-card-progress" role="status">
+          {t('agents.card.progress', { turn: loop.turn, calls: loop.calls })}
+        </p>
+      )}
+      {interruptedHint && (
+        <p className="agent-card-interrupted" role="status">{t('agents.card.interruptedHint')}</p>
+      )}
+
       {message.steps.length > 0 && (
         <ol className="agent-card-steps" aria-label={t('agents.card.stepsTitle')}>
           {message.steps.map((step) => (
             <li key={step.key} className={`agent-card-step is-${step.status}`}>
-              <span className="agent-card-step-kind">{t(`agents.kind.${step.kind}`)}</span>
+              <span className="agent-card-step-kind">{t(`agents.kind.${step.callIndex == null && step.turnIndex != null ? 'turn' : step.kind}`)}</span>
               <span className="agent-card-step-title">{step.title}</span>
               <span className="agent-card-step-state">{t(`agents.status.${step.status}`)}</span>
               {typeof step.durationMs === 'number' && step.durationMs > 0 && (
@@ -82,36 +87,10 @@ export function WorkspaceAgentCard({
         </ol>
       )}
 
-      {awaiting && (
-        <div className="agent-card-gate" role="status">
-          <p>{message.gateHint ?? t('agents.gate.hint')}</p>
-          <div className="agent-card-actions">
-            <button type="button" className="agent-card-btn" onClick={() => onReject(message.agentRunId)}>
-              {t('agents.action.reject')}
-            </button>
-            <button
-              type="button"
-              className="agent-card-btn is-primary"
-              onClick={() => onConfirm(message.agentRunId)}
-            >
-              {t('agents.action.confirm')}
-            </button>
-          </div>
-        </div>
-      )}
-
       {running && (
         <div className="agent-card-actions">
           <button type="button" className="agent-card-btn" onClick={() => onCancel(message.agentRunId)}>
             {t('agents.action.cancel')}
-          </button>
-        </div>
-      )}
-
-      {resumable && (
-        <div className="agent-card-actions">
-          <button type="button" className="agent-card-btn" onClick={() => onResume(message.agentRunId)}>
-            {t('agents.action.resume')}
           </button>
         </div>
       )}
@@ -169,4 +148,17 @@ export function WorkspaceAgentCard({
       {message.error && !running && <p className="agent-card-error" role="alert">{message.error}</p>}
     </article>
   )
+}
+
+/** 1093 I-04：当前轮次与本轮工具调用数（来自轮次/调用记录的只增字段）。 */
+function loopProgressOf(message: WorkspaceAgentMessage): { turn: number; calls: number } | null {
+  let turn = 0
+  for (const step of message.steps) {
+    if (typeof step.turnIndex === 'number' && step.turnIndex > turn) turn = step.turnIndex
+  }
+  if (!turn) return null
+  const calls = message.steps.filter(
+    (step) => step.turnIndex === turn && typeof step.callIndex === 'number',
+  ).length
+  return { turn, calls }
 }

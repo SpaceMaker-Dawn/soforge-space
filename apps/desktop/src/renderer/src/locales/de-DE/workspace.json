@@ -1,4 +1,38 @@
 {
+  "plan": {
+    "chip": {
+      "planning": "Planung",
+      "review": "In Prüfung",
+      "locked": "Genehmigt"
+    },
+    "untitled": "Unbenannter Plan",
+    "bodyAria": "Plantext",
+    "bodyPlaceholder": "# Plantitel\n\nSchritte in Markdown schreiben; - [ ] für eine Checkliste verwenden…",
+    "titleMissing": "Titel fehlt: Die erste Zeile muss \"# Titel\" sein",
+    "saving": "Speichern…",
+    "save": "Speichern",
+    "submit": "Zur Prüfung senden",
+    "openReview": "Prüfung öffnen",
+    "reviewTitle": "Planprüfung",
+    "keepPlanning": "Weiterplanen",
+    "approve": "Genehmigen",
+    "enter": "Planung starten",
+    "exit": "Planung beenden",
+    "viewReview": "Prüfung ansehen",
+    "replan": "Neu planen"
+  },
+  "todo": {
+    "title": "Ausführungscheckliste",
+    "count": "{done}/{total} erledigt",
+    "goal": {
+      "active": "Ziel aktiv",
+      "paused": "Ziel pausiert",
+      "blocked": "Ziel blockiert",
+      "complete": "Ziel erreicht",
+      "none": "Kein Ziel gesetzt"
+    },
+    "empty": "Noch keine Checklisteneinträge"
+  },
   "skills": {
     "t2i": {
       "title": "Text zu Bild",
@@ -98,7 +132,6 @@
     "remove": "Entfernen",
     "attachTitle": "Referenz anhängen (für Referenzbearbeitung erforderlich)",
     "customAttachTitle": "Referenz anhängen (dieser Skill hat einen Bildeingang)",
-    "addReference": "Referenz hinzufügen",
     "archiveFixed": "Fest 3 Bilder · Hauptvisual / Turnaround / Breakdown",
     "sizeAria": "Generierungsgröße",
     "countTitle": "Bildanzahl",
@@ -150,22 +183,11 @@
       "maxReferences": "Maximal {max} Referenzbilder",
       "attached": "Referenz angehängt",
       "running": "Eine Generierungsaufgabe läuft noch",
+      "noChapterStep": "Dieser Durchlauf überspringt die Kapitel-Extraktion: kein Kapiteltext, als Auftrag gesendet",
       "emptyPrompt": "Zuerst einen Prompt schreiben, dann die Generierung starten",
       "needReference": "Referenzbearbeitung benötigt zuerst eine angehängte Referenz",
-      "megapixel": "1 MP wird im Seitenverhältnis umgerechnet, Pixel auf Vielfache von 8 gerundet"
-    },
-    "palette": {
-      "title": "Agenten",
-      "hint": "Eingeben zum Filtern, ↑↓ auswählen, Enter bestätigen, Esc schließen",
-      "empty": "Keine passenden Agenten",
-      "noAgents": "Keine Agenten verfügbar",
-      "loading": "Agenten werden geladen…"
-    },
-    "agentChip": {
-      "label": "Agenten",
-      "clear": "Agent entfernen und zur Standardgenerierung zurückkehren",
-      "openTitle": "Klicken, um einen Agenten zu wählen ( / öffnet ebenfalls)",
-      "resetSkill": "Standardgenerierung wiederherstellen (Text zu Bild)"
+      "megapixel": "1 MP wird im Seitenverhältnis umgerechnet, Pixel auf Vielfache von 8 gerundet",
+      "unknownMode": "Unbekannter Sitzungsstatus \"{value}\" – dieser Durchlauf nutzt {name}"
     },
     "context": {
       "local": "Lokal",
@@ -183,6 +205,55 @@
       "unsetHint": "Modell unter Einstellungen → Modelleinstellungen konfigurieren",
       "settings": "Modelleinstellungen…",
       "settingsHint": "Einstellungen → Modelleinstellungen öffnen"
+    },
+    "agentSeat": {
+      "label": "Agentenplatz",
+      "auto": "Automatisch (nach Anfrage)",
+      "autoHint": "Weist den Agenten anhand deiner Eingabe zu",
+      "generate": "Direkt generieren (ohne Agent)",
+      "generateHint": "Nur die Basis-Bildtools verwenden",
+      "pending": "Offen (mehrere Treffer)",
+      "pickManual": "Diesen Agenten manuell zuweisen",
+      "badgeAuto": "Automatisch zugewiesen",
+      "badgeManual": "Manuell gewählt",
+      "badgeUnassigned": "Nicht zugewiesen"
+    },
+    "routing": {
+      "hit": "Zugewiesen an {name}",
+      "manual": "Dieses Feld ist an {name} gebunden",
+      "tie": "Mehrere Agenten liegen gleichauf, nichts wurde geraten: {name}",
+      "miss": "Kein Agent passend — direkte Generierung",
+      "manualGenerate": "Direkte Generierung aktiv",
+      "words": "Treffer {words}",
+      "hitWeak": "Schwache Hinweise: zugewiesen an {name}",
+      "tieWeak": "Nur schwache Hinweise und mehrere Agenten liegen gleichauf, nichts wurde geraten: {name}",
+      "weakWords": "schwache Hinweise {words}",
+      "switchAgent": "Wechseln",
+      "useGenerate": "Direkt generieren",
+      "restoreAuto": "Zurück zu automatisch",
+      "pickAgent": "Agent wählen"
+    },
+    "addMenu": {
+      "title": "Inhalt oder Befehl hinzufügen",
+      "referenceGroup": "Referenz",
+      "commandGroup": "Befehl",
+      "attach": "Referenz hinzufügen (Anhang / Bild)",
+      "chapter": "Kapiteltext importieren",
+      "chapterHint": "Kapitel laden, Eingabe ersetzen, in den Analysemodus wechseln",
+      "chapterDone": "{name} importiert, Eingabe ersetzt",
+      "chapterOff": "Zurück zum Kreativmodus-Auftrag",
+      "chapterOffHint": "Dein Text bleibt erhalten und wird als Auftrag gesendet; zurück zum Standard-Sitzungsstatus",
+      "chapterOffIdle": "Kein Kapiteltext im Feld; dieser Durchlauf überspringt den Kapitel-Extraktionsschritt",
+      "organizeHint": "Das Modell zuerst den Prompt umschreiben lassen",
+      "pickAgent": "Agent zuweisen",
+      "pickAgentHint": "Zum Platz oben springen und neu wählen",
+      "hint": "Anhänge und Befehle betreffen nur diesen Durchlauf",
+      "modeGroup": "Sitzungsstatus",
+      "modeCurrent": "Aktuell"
+    },
+    "modeUndo": {
+      "text": "Zu {name} gewechselt; dein Text bleibt erhalten",
+      "undo": "Rückgängig"
     }
   },
   "generation": {
@@ -232,7 +303,8 @@
   "stageState": {
     "generating": "Wird generiert",
     "regenerating": "Wird neu generiert",
-    "done": "Fertig"
+    "done": "Fertig",
+    "awaitingApproval": "Warten auf Freigabe"
   },
   "stageAria": "Generierungskonsole",
   "scrollToLatest": "Zur neuesten Nachricht springen",
@@ -366,7 +438,7 @@
     "syncBusy": "Synchronisierung läuft, bitte später erneut versuchen",
     "syncGenerating": "Generierung läuft, danach synchronisieren",
     "syncConflict": "Lokale Version beibehalten; Änderungen des anderen Geräts wurden als {count} Kopie gespeichert | Lokale Version beibehalten; Änderungen des anderen Geräts wurden als {count} Kopien gespeichert",
-    "sessionLocked": "Der Modus dieser Sitzung ist festgelegt; die Änderung wurde nicht gespeichert. Wechseln Sie den Modus in einer neuen Sitzung.",
+    "sessionLocked": "Diese Sitzung ist bereits an einen Agenten gebunden; die Änderung wurde nicht gespeichert. Erstelle eine neue Sitzung, um einen anderen Agenten zu verwenden.",
     "syncFailed": "Synchronisierung fehlgeschlagen, bitte später erneut versuchen",
     "syncQuotaSession": "Sitzungslimit erreicht, bitte zuerst Sitzungen löschen",
     "syncQuotaMedia": "Cloud-Bildspeicher ist voll",
@@ -397,5 +469,59 @@
   },
   "sync": {
     "copySuffix": " (lokale Kopie)"
+  },
+  "tools": {
+    "approval": {
+      "title": "Werkzeugaufruf freigeben",
+      "toolLabel": "Werkzeug: {name}",
+      "reason": {
+        "policyAsk": "Dieses Werkzeug wird erst nach deiner Bestätigung ausgeführt."
+      },
+      "allowOnce": "Einmal erlauben",
+      "allowSession": "Für diese Sitzung erlauben",
+      "reject": "Ablehnen",
+      "rejectedNotice": "Dieser Werkzeugaufruf wurde abgelehnt. Das Werkzeug wurde nicht ausgeführt; du kannst es bei Bedarf erneut starten."
+    }
+  },
+  "authTier": {
+    "chip": {
+      "aria": "Freigabestufe für Automatisierungsaufgaben"
+    },
+    "menu": {
+      "aria": "Freigabestufen",
+      "title": "Automatisierungsfreigaben",
+      "unstored": "Nur im lokalen Speicher dieser Maschine – nach Neuladen gilt wieder der Standard (Persistierung noch nicht freigegeben)",
+      "stale": "Entfernte Stufe „{value}“ ignoriert; aktuell läuft „{name}“"
+    },
+    "runScopedHint": "Dieser Lauf läuft bereits – eine neue Stufe gilt ab dem nächsten Toolaufruf",
+    "confirmInline": {
+      "title": "Vollzugriff gewähren?",
+      "cancel": "Abbrechen",
+      "ok": "Gewähren"
+    },
+    "ask-every-time": {
+      "label": "Immer fragen",
+      "desc": "Frage vor jedem Toolaufruf – auch bei Tools ohne erklärte Bestätigung; Befehl- und Schreibflächen sind von den Stufen noch nicht erfasst",
+      "announce": "Gewechselt zu „Immer fragen“: jeder Toolaufruf fragt zuerst; Befehl- und Schreibflächen sind von den Stufen noch nicht erfasst"
+    },
+    "auto-approve": {
+      "label": "Auto-Freigabe",
+      "desc": "Frage nur, wenn ein Tool selbst eine Bestätigung erklärt (Text-zu-Bild, Referenzbearbeitung, eigener Workflow)",
+      "announce": "Gewechselt zu „Auto-Freigabe“: Frage nur bei erklärter Tool-Bestätigung; Zugangsdaten und rote Linien bleiben unberührt"
+    },
+    "full-access": {
+      "label": "Vollzugriff",
+      "desc": "Keine Rückfragen mehr zu Toolaufrufen; Skill-Aufrufe externer KI-Clients fragen ebenfalls nicht mehr; Zugangsdaten, Datenmigration, commit/push und Deployment bleiben rote Linien; die Befehlsfläche ist von den Stufen noch nicht erfasst",
+      "announce": "Gewechselt zu „Vollzugriff“: Toolaufrufe fragen nicht mehr; Skill-Aufrufe externer KI-Clients fragen ebenfalls nicht mehr; Plantor sowie Zugangsdaten, Datenmigration, commit/push und Deployment bleiben unberührt; die Befehlsfläche ist von den Stufen noch nicht erfasst"
+    },
+    "settings": {
+      "title": "Standard-Freigabestufe",
+      "desc": "Stufe, die in diesem Lauf jede Sitzung ohne eigene Wahl nutzt",
+      "scope": "Nur für diesen Lauf gesetzt (nicht persistiert)",
+      "effective": "Standardstufe aktiv",
+      "effectiveSource": "Quelle: lokaler Speicher dieser Maschine (ohne Einstellung gilt der eingebaute Standard, Zurücksetzen deaktiviert)",
+      "builtin": "Eingebaut: {name} (gilt ohne Einstellung)",
+      "reset": "Eingebauten Standard wiederherstellen"
+    }
   }
 }

@@ -12,7 +12,6 @@ import { SettingsAppearancePanel } from './settings/SettingsAppearancePanel'
 import { SettingsConnectionPanel } from './settings/SettingsConnectionPanel'
 import { SettingsGeneralPanel } from './settings/SettingsGeneralPanel'
 import { SettingsModelPanel } from './settings/SettingsModelPanel'
-import { SettingsModesPanel } from './settings/SettingsModesPanel'
 import { SettingsProfilePanel } from './settings/SettingsProfilePanel'
 import { SettingsPromptPresetsPanel } from './settings/SettingsPromptPresetsPanel'
 import { SettingsRail, type SettingsRailGroup, type SettingsRailNavItem } from './settings/SettingsRail'
@@ -61,12 +60,6 @@ export function SettingsScreen({
     {
       label: t('settings.groups.harness'),
       items: [
-        {
-          id: 'modes',
-          icon: 'i-layers',
-          label: t('settings.nav.modes'),
-          keywords: 'modes mode tier 模式管理 模式 档位 分析 创作 极简 analyze create minimal 内置 自定义',
-        },
         {
           id: 'agents',
           icon: 'i-sparkles',
@@ -211,7 +204,6 @@ export function SettingsScreen({
         active === 'skills' ||
         active === 'agents' ||
         active === 'prompts' ||
-        active === 'modes' ||
         active === 'tools' ||
         active === 'workflows'
       }
@@ -246,8 +238,6 @@ export function SettingsScreen({
       <SettingsSkillsPanel style={visibility('skills')} />
 
       <SettingsAgentsPanel style={visibility('agents')} />
-
-      <SettingsModesPanel style={visibility('modes')} />
 
       <SettingsToolsPanel style={visibility('tools')} />
 

@@ -53,7 +53,6 @@ describe('1089：agents:run 边界的输入形态归一', () => {
 
   test('未知形态仍然拒绝且不触达执行器', () => {
     const call = mount()
-    // 1090 I-06（Q-12=A）后 minimal 已是合法形态（见下一条），未知值仍一律边界拒绝
     expect(() => call({ presetId: 'agent-x', input: { mode: 'turbo' } })).toThrow(
       '运行输入形态不合法',
     )
@@ -67,12 +66,12 @@ describe('1089：agents:run 边界的输入形态归一', () => {
     expect(runs).toHaveLength(0)
   })
 
-  // 1090 I-06（Q-12=A + N-08）：极简档同样经智能体，形态与出图工具字段都要能过边界
-  test('minimal 形态进执行器且 toolId 原样透传', () => {
+  // 1093 I-06（D-08=A）：极简形态随档位轴退场，边界按未知形态拒绝——直调链不经过 agents:run
+  test('minimal 不再允许进入 agents:run', () => {
     const call = mount()
-    call({ presetId: 'agent-x', input: { mode: 'minimal', instruction: '赛博少女', toolId: 'image.t2i' } })
-    expect(runs).toEqual([
-      { presetId: 'agent-x', input: { mode: 'minimal', instruction: '赛博少女', toolId: 'image.t2i' } },
-    ])
+    expect(() =>
+      call({ presetId: 'agent-x', input: { mode: 'minimal', instruction: '赛博少女', toolId: 'image.t2i' } }),
+    ).toThrow('运行输入形态不合法')
+    expect(runs).toHaveLength(0)
   })
 })

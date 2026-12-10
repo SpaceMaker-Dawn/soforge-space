@@ -1,4 +1,38 @@
 {
+  "plan": {
+    "chip": {
+      "planning": "Planning",
+      "review": "In review",
+      "locked": "Approved"
+    },
+    "untitled": "Untitled plan",
+    "bodyAria": "Plan body",
+    "bodyPlaceholder": "# Plan title\n\nWrite the steps in Markdown; use - [ ] for a checklist…",
+    "titleMissing": "Missing title: the first line must be \"# Title\"",
+    "saving": "Saving…",
+    "save": "Save",
+    "submit": "Submit for review",
+    "openReview": "Open review",
+    "reviewTitle": "Plan review",
+    "keepPlanning": "Keep planning",
+    "approve": "Approve",
+    "enter": "Start planning",
+    "exit": "Exit planning",
+    "viewReview": "View review",
+    "replan": "Plan again"
+  },
+  "todo": {
+    "title": "Execution checklist",
+    "count": "{done}/{total} done",
+    "goal": {
+      "active": "Goal active",
+      "paused": "Goal paused",
+      "blocked": "Goal blocked",
+      "complete": "Goal complete",
+      "none": "No goal set"
+    },
+    "empty": "No checklist items yet"
+  },
   "skills": {
     "t2i": {
       "title": "Text to Image",
@@ -98,7 +132,6 @@
     "remove": "Remove",
     "attachTitle": "Attach a reference (required for reference edit)",
     "customAttachTitle": "Attach a reference (this workflow has an image input)",
-    "addReference": "Add reference",
     "archiveFixed": "Fixed 3 images · key visual / turnaround / breakdown",
     "sizeAria": "Generation size",
     "countTitle": "Image count",
@@ -150,22 +183,11 @@
       "maxReferences": "Up to {max} reference images",
       "attached": "Reference attached",
       "running": "A forge task is still running",
+      "noChapterStep": "This round skips the chapter-extraction step: no chapter text, sent as an instruction",
       "emptyPrompt": "Write a prompt first, then start forging",
       "needReference": "Reference edit needs a reference attached first",
-      "megapixel": "1 MP scales with the aspect ratio, pixels rounded to multiples of 8"
-    },
-    "palette": {
-      "title": "Agents",
-      "hint": "Type to filter agents, ↑↓ to select, Enter to confirm, Esc to close",
-      "empty": "No matching agents",
-      "noAgents": "No agents available",
-      "loading": "Loading agents…"
-    },
-    "agentChip": {
-      "label": "Agents",
-      "clear": "Remove agent and return to default generation",
-      "openTitle": "Click to pick an agent (type / to open)",
-      "resetSkill": "Restore default generation (text-to-image)"
+      "megapixel": "1 MP scales with the aspect ratio, pixels rounded to multiples of 8",
+      "unknownMode": "Unknown session mode \"{value}\"; this run uses {name}"
     },
     "context": {
       "local": "Local",
@@ -183,6 +205,55 @@
       "unsetHint": "Configure a model in Settings → Model Settings",
       "settings": "Model settings…",
       "settingsHint": "Open Settings → Model Settings"
+    },
+    "agentSeat": {
+      "label": "Agent seat",
+      "auto": "Auto (by request)",
+      "autoHint": "Assign an agent from what you type",
+      "generate": "Generate directly (no agent)",
+      "generateHint": "Use the base image tools only",
+      "pending": "Undecided (multiple matches)",
+      "pickManual": "Assign this agent manually",
+      "badgeAuto": "Auto-assigned",
+      "badgeManual": "Chosen manually",
+      "badgeUnassigned": "Unassigned"
+    },
+    "routing": {
+      "hit": "Assigned to {name}",
+      "manual": "This box is pinned to {name}",
+      "tie": "Several agents tie, so nothing was guessed: {name}",
+      "miss": "No agent matched — generating directly",
+      "manualGenerate": "Generating directly",
+      "words": "matched {words}",
+      "hitWeak": "Weakly assigned to {name}",
+      "tieWeak": "Only weak clues and several agents tie, so nothing was guessed: {name}",
+      "weakWords": "weak clues {words}",
+      "switchAgent": "Change",
+      "useGenerate": "Generate directly",
+      "restoreAuto": "Back to auto",
+      "pickAgent": "Pick an agent"
+    },
+    "addMenu": {
+      "title": "Add content or command",
+      "referenceGroup": "Reference",
+      "commandGroup": "Command",
+      "attach": "Add reference (attachment / image)",
+      "chapter": "Import chapter text",
+      "chapterHint": "Load the chapter, replace the box text, switch to Analysis mode",
+      "chapterDone": "Imported {name}; box text replaced",
+      "chapterOff": "Switch to an instruction",
+      "chapterOffHint": "Keep your text and send it as the instruction; back to the default session state",
+      "chapterOffIdle": "No chapter text in the box; this round skips the chapter-extraction step",
+      "organizeHint": "Let the model rewrite the prompt first",
+      "pickAgent": "Assign an agent",
+      "pickAgentHint": "Jump to the seat above to change the agent",
+      "hint": "Attachments and commands affect this run only",
+      "modeGroup": "Session mode",
+      "modeCurrent": "Current"
+    },
+    "modeUndo": {
+      "text": "Switched to {name}; your text is still here",
+      "undo": "Undo"
     }
   },
   "generation": {
@@ -232,7 +303,8 @@
   "stageState": {
     "generating": "Generating",
     "regenerating": "Regenerating",
-    "done": "Done"
+    "done": "Done",
+    "awaitingApproval": "Awaiting approval"
   },
   "stageAria": "SoForge Harness workspace",
   "scrollToLatest": "Jump to the latest message",
@@ -366,7 +438,7 @@
     "syncBusy": "Sync in progress, try again shortly",
     "syncGenerating": "Generation in progress, sync after it finishes",
     "syncConflict": "Kept your local version; the other device's changes were saved as {count} copy | Kept your local version; the other device's changes were saved as {count} copies",
-    "sessionLocked": "This session's mode is fixed, so the change wasn't saved. Start a new session to use another mode.",
+    "sessionLocked": "This session is already bound to an agent, so the change wasn't saved. Start a new session to use another agent.",
     "syncFailed": "Sync failed, please try again later",
     "syncQuotaSession": "Session limit reached, delete some sessions first",
     "syncQuotaMedia": "Cloud image storage is full",
@@ -397,5 +469,59 @@
   },
   "sync": {
     "copySuffix": " (local copy)"
+  },
+  "tools": {
+    "approval": {
+      "title": "Tool call approval",
+      "toolLabel": "Tool: {name}",
+      "reason": {
+        "policyAsk": "This tool only runs after you confirm the request."
+      },
+      "allowOnce": "Allow once",
+      "allowSession": "Allow for session",
+      "reject": "Reject",
+      "rejectedNotice": "Rejected this tool call. The tool did not run; you can retry when needed."
+    }
+  },
+  "authTier": {
+    "chip": {
+      "aria": "Automation approval tier"
+    },
+    "menu": {
+      "aria": "Approval tiers",
+      "title": "Automation approvals",
+      "unstored": "Kept in this machine only — a reload falls back to the default (persistence not yet approved)",
+      "stale": "Ignored retired tier “{value}”; now running “{name}”"
+    },
+    "runScopedHint": "This run has started — a new tier applies from the next tool call",
+    "confirmInline": {
+      "title": "Grant full access?",
+      "cancel": "Cancel",
+      "ok": "Grant access"
+    },
+    "ask-every-time": {
+      "label": "Ask every time",
+      "desc": "Asks before every tool call, even tools that self-declare no confirmation; command and write surfaces are not governed by tiers yet",
+      "announce": "Switched to “Ask every time”: every tool call asks first; command and write surfaces are not governed by tiers yet"
+    },
+    "auto-approve": {
+      "label": "Auto-approve",
+      "desc": "Asks only when a tool declares confirmation itself (text-to-image, reference edit, custom workflow)",
+      "announce": "Switched to “Auto-approve”: asks only when a tool declares confirmation itself; credentials and red lines unaffected"
+    },
+    "full-access": {
+      "label": "Full access",
+      "desc": "No prompts for tool-call approvals; skill calls from external AI clients no longer prompt either; credential, data-migration, commit/push and deploy red lines still apply; the command surface is not governed by tiers yet",
+      "announce": "Switched to “Full access”: tool-call approvals no longer ask; skill calls from external AI clients no longer ask either; the plan gate and the credential, data-migration, commit/push and deploy red lines still apply; the command surface is not governed by tiers yet"
+    },
+    "settings": {
+      "title": "Default approval tier",
+      "desc": "The tier this run applies to any session without its own pick",
+      "scope": "Set for this run only (not persisted)",
+      "effective": "Default tier in effect",
+      "effectiveSource": "Source: this machine’s memory (falls back to the built-in default; reset disabled)",
+      "builtin": "Built-in: {name} (used when unset)",
+      "reset": "Restore built-in default"
+    }
   }
 }

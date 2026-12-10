@@ -7,6 +7,7 @@ import type {
   AuthSession,
   ComfyEngineStatus,
   DesktopBridge,
+  ToolApprovalRequest,
   WindowState,
 } from '../shared/ipc'
 
@@ -51,6 +52,7 @@ const bridge: DesktopBridge = {
   openNotificationSettings: () => ipcRenderer.invoke(IPC.notificationOpenSettings),
   reportRunningTasks: (count) => ipcRenderer.invoke(IPC.appTaskCount, count),
   quitReady: () => ipcRenderer.invoke(IPC.appQuitReady),
+  appStartupNotice: () => ipcRenderer.invoke(IPC.appStartupNotice),
 
   comfyConfigure: (endpoint) => ipcRenderer.invoke(IPC.comfyConfigure, endpoint),
   comfyProbe: (endpoint, timeoutMs) => ipcRenderer.invoke(IPC.comfyProbe, endpoint, timeoutMs),
@@ -79,6 +81,12 @@ const bridge: DesktopBridge = {
     const handler = (_event: IpcRendererEvent, payload: { agentRunId: string; step: unknown }) => listener(payload as never)
     ipcRenderer.on(IPC.agentStepEvent, handler)
     return () => ipcRenderer.removeListener(IPC.agentStepEvent, handler)
+  },
+  toolApprovalDecide: (requestId, decision) => ipcRenderer.invoke(IPC.toolApprovalDecide, requestId, decision),
+  onToolApprovalEvent: (listener) => {
+    const handler = (_event: IpcRendererEvent, payload: ToolApprovalRequest) => listener(payload)
+    ipcRenderer.on(IPC.toolApprovalEvent, handler)
+    return () => ipcRenderer.removeListener(IPC.toolApprovalEvent, handler)
   },
 
   engineGetConfig: () => ipcRenderer.invoke(IPC.engineGetConfig),
@@ -112,12 +120,28 @@ const bridge: DesktopBridge = {
   sessionListAll: (userId) => ipcRenderer.invoke(IPC.sessionListAll, userId),
   sessionPut: (doc) => ipcRenderer.invoke(IPC.sessionPut, doc),
   sessionRemove: (id, userId) => ipcRenderer.invoke(IPC.sessionRemove, id, userId),
+  sessionProjection: (userId, sessionId) => ipcRenderer.invoke(IPC.sessionProjection, userId, sessionId),
+  sessionPlanSet: (userId, input) => ipcRenderer.invoke(IPC.sessionPlanSet, userId, input),
   workspaceSaveOutput: (args) => ipcRenderer.invoke(IPC.workspaceSaveOutput, args),
   skillList: (userId) => ipcRenderer.invoke(IPC.skillList, userId),
   skillPut: (userId, skill) => ipcRenderer.invoke(IPC.skillPut, userId, skill),
   skillListCustom: (userId) => ipcRenderer.invoke(IPC.skillListCustom, userId),
   skillPutCustom: (userId, skill) => ipcRenderer.invoke(IPC.skillPutCustom, userId, skill),
   skillDeleteCustom: (userId, skillId) => ipcRenderer.invoke(IPC.skillDeleteCustom, userId, skillId),
+  skillListPackages: (userId) => ipcRenderer.invoke(IPC.skillListPackages, userId),
+  skillRoots: (userId) => ipcRenderer.invoke(IPC.skillRoots, userId),
+  skillSetRoot: (userId, source, patch) => ipcRenderer.invoke(IPC.skillSetRoot, userId, source, patch),
+  skillPickRoot: (userId) => ipcRenderer.invoke(IPC.skillPickRoot, userId),
+  skillSetPackageEnabled: (userId, id, enabled) =>
+    ipcRenderer.invoke(IPC.skillSetPackageEnabled, userId, id, enabled),
+  skillConfirmTrust: (userId, id, hash) =>
+    ipcRenderer.invoke(IPC.skillConfirmTrust, userId, id, hash),
+  skillRevokeTrust: (userId, id) => ipcRenderer.invoke(IPC.skillRevokeTrust, userId, id),
+  onSkillChanged: (listener) => {
+    const handler = () => listener()
+    ipcRenderer.on(IPC.skillChangedEvent, handler)
+    return () => ipcRenderer.removeListener(IPC.skillChangedEvent, handler)
+  },
   skillPickWorkflow: () => ipcRenderer.invoke(IPC.skillPickWorkflow),
   pluginsList: () => ipcRenderer.invoke(IPC.pluginsList),
   pluginsOpenFolder: () => ipcRenderer.invoke(IPC.pluginsOpenFolder),
@@ -129,6 +153,12 @@ const bridge: DesktopBridge = {
 
   clipboardWriteText: (text) => ipcRenderer.invoke(IPC.clipboardWriteText, text),
   externalOpen: (url) => ipcRenderer.invoke(IPC.externalOpen, url),
+  // 1097 第 14 轮：外部确认等待形态（写在桥面对象末尾是为了不动 `preload/index.ts:95` 一类的文档行锚）
+  confirmPrefs: () => ipcRenderer.invoke(IPC.confirmPrefs),
+  setConfirmPrefs: (patch) => ipcRenderer.invoke(IPC.confirmSetPrefs, patch),
+  // 1097 第 18a 轮：外部技能链的确认形态位。仍写在桥面对象末尾——`preload/index.ts:95-96` 一带
+  // 有文档行锚（见设计预览 E-04 行），在上方插行会把锚搬红。
+  setExternalConfirmPolicy: (value) => ipcRenderer.invoke(IPC.externalConfirmPolicySet, value),
 }
 
 contextBridge.exposeInMainWorld('spaceforgeDesktop', bridge)

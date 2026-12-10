@@ -147,6 +147,17 @@ export class ModelConnectionStore {
     return this.state.connections.find((item) => item.id === id) ?? null
   }
 
+  /**
+   * 审计脱敏名单（1093 I-02 前置二）：全部已配置的连接密钥，只读、永不打印。
+   * `apiKey` 为空串的条目在归一化时不入库，这里再滤一次，防止空串参与 `split/join`。
+   */
+  secretApiKeys(): string[] {
+    this.ensureLoaded()
+    return this.state.connections
+      .map((item) => item.apiKey)
+      .filter((key) => key.length > 0)
+  }
+
   active(): StoredModelConnection | null {
     this.ensureLoaded()
     if (!this.state.activeId) return null

@@ -224,7 +224,6 @@
       "plugins": "拡張機能",
       "agents": "エージェント管理",
       "prompts": "プリセットプロンプト",
-      "modes": "モード管理",
       "tools": "ツール管理",
       "workflows": "ワークフローテンプレート"
     },
@@ -501,7 +500,34 @@
       },
       "paramsMovedTitle": "ステージパラメータはツール管理に移りました",
       "paramsMovedBody": "既定値はツール管理でツール単位に確認します。スキル画面の保存はそのまま残り、既存の設定は書き換えていません。",
-      "paramsMovedCta": "ツール管理を開く"
+      "paramsMovedCta": "ツール管理を開く",
+      "packagesMono": "SKILL PACKAGES",
+      "packagesLoadFailed": "スキルパッケージの読み込みに失敗しました",
+      "packagesToggleFailed": "スキルパッケージの状態を保存できませんでした",
+      "hotUpdateHint": "SKILL.md の変更は自動で反映されます。再起動は不要です。",
+      "hotUpdated": "更新済み",
+      "rootsTitle": "ソースルート",
+      "sourceBuiltin": "組み込み",
+      "sourceProject": "プロジェクトスキル",
+      "sourceCustom": "カスタムディレクトリ",
+      "sourceUser": "ユーザーディレクトリ",
+      "rootFixed": "固定",
+      "rootNotScanned": "未スキャン",
+      "rootSwitchAria": "{source} ソースルートを有効または無効にする",
+      "rootChoose": "ディレクトリを選択",
+      "packageExecutable": "実行可能な内容を含む",
+      "packageUntrusted": "未信頼",
+      "packageRevoke": "信頼を取り消す",
+      "packagesLoading": "スキルパッケージを読み込み中…",
+      "packagesEmpty": "現在のソースルートにスキルパッケージはありません。",
+      "trustTitle": "スキルパッケージ「{name}」を信頼しますか？",
+      "trustBody": "このパッケージには実行可能な内容（スクリプト、モジュール、バイナリ）が含まれます。確認するとモデルが読み込めるようになります。スクリプトは自動実行されません。",
+      "trustConfirm": "信頼して有効化",
+      "trustCancel": "キャンセル",
+      "trustSource": "ソースルート",
+      "trustFiles": "付属ファイル {count} 件 · ハッシュ",
+      "trustNoExec": "信頼はモデルによる本文の読み込みのみを許可します。パッケージ内のスクリプトは本プロセスでは実行されません。",
+      "trustFailed": "信頼操作に失敗しました"
     },
     "connection": {
       "aria": "ComfyUI 設定",
@@ -735,7 +761,19 @@
       "disabled": "無効",
       "note": "無効なエージェントは新規実行できません。変更は即時反映され、再起動は不要です。",
       "explainLink": "エージェントの説明",
-      "howToLink": "使い方"
+      "howToLink": "使い方",
+      "defaultModeTitle": "このワークスペースの既定のセッション状態",
+      "defaultModeScope": "適用範囲：{name}",
+      "defaultModeScopeUnknown": "適用範囲：現在のワークスペース",
+      "defaultModeLabel": "既定のセッション状態",
+      "defaultModeNote": "このワークスペースで今後作成するセッションにのみ適用されます。既存のセッションは自身の状態を維持します。",
+      "defaultModeReset": "内蔵の既定値に戻す",
+      "defaultModeEffective": "現在有効な値",
+      "defaultModeSourceWorkspace": "由来：このワークスペースの既定値",
+      "defaultModeSourceBuiltin": "由来：内蔵の既定値",
+      "defaultModeSourceRegistry": "由来：登録リストの先頭",
+      "defaultModeStale": "保存済みの「{value}」は無効のため{name}に降格しました",
+      "defaultModeBuiltin": "内蔵：{name}"
     },
     "promptPresets": {
       "aria": "プリセットプロンプト管理",
@@ -790,20 +828,6 @@
         "style": "スタイル",
         "other": "その他"
       }
-    },
-    "modes": {
-      "eyebrow": "PRODUCT // MODES",
-      "title": "モード管理",
-      "lead": "モードはリンクの最上層です。使用できるエージェント、入力形態、既定のモデルスロットが決まります。分析・創作・ミニマルの 3 つが組み込みです。",
-      "builtinGroup": "組み込みモード",
-      "customGroup": "カスタムモード",
-      "customCta": "カスタムモードを作成",
-      "customNotice": "カスタムモードはまだ提供していません。モード表はビルド時定数で、この画面は入口のみ表示します。",
-      "explainLink": "モードの説明",
-      "howToLink": "使い方",
-      "howToPending": "「使い方」のコンテンツはまだ未接続です。接続後はここに表示されます。",
-      "storagePending": "形状が先行しています。スイッチとラジオボタンはプレースホルダーで、有効化と既定モードの設定は後続の要件のため、今回は書き込み経路を用意しません。",
-      "ariaCard": "モードカード"
     },
     "tools": {
       "eyebrow": "CAPABILITY // TOOLS",
@@ -936,20 +960,21 @@
   "agents": {
     "action": {
       "run": "実行",
-      "cancel": "実行をキャンセル",
-      "confirm": "確認して続行",
-      "reject": "実行を中止",
-      "resume": "失敗ステップから再開"
+      "cancel": "実行をキャンセル"
+    },
+    "lock": {
+      "title": "セッションはエージェントに固定されています",
+      "body": "このセッションは {current} に固定されているため、{next} には切り替えられません。新しいセッションで {next} を使用してください。",
+      "confirm": "新しいセッションで {next} を使用",
+      "none": "エージェントなし"
     },
     "form": {
       "analyze": "分析モード",
-      "create": "創作モード",
-      "minimal": "ミニマルモード"
+      "create": "創作モード"
     },
     "formHint": {
       "analyze": "資料を貼り付けてエージェントが分析",
-      "create": "創作指示を書き、エージェントがゼロから生成",
-      "minimal": "エージェント経由で1工程、ツール選択で確定"
+      "create": "創作指示を書き、エージェントがゼロから生成"
     },
     "minimal": {
       "organize": "LLM 整理",
@@ -967,11 +992,10 @@
       "needInstruction": "創作指示または章テキストを入力してください",
       "disabled": "このエージェントは設定で無効になっています"
     },
-    "gate": {
-      "hint": "確認待ち：設定とプロンプトを確認してから生成します"
-    },
     "card": {
       "stepsTitle": "実行ステップ",
+      "progress": "第 {turn} ラウンド · このラウンドの呼び出し {calls} 回",
+      "interruptedHint": "実行は中断されました：アプリ再起動時に中断として記録され、既存の成果物は保持されています。",
       "copyInput": "入力内容をコピー",
       "imageMissing": "現在の ComfyUI 出力フォルダーに {filename} が見つかりません",
       "formTitle": "入力モード"
@@ -980,7 +1004,8 @@
       "llm": "創作",
       "skill": "スキル",
       "persist": "保存",
-      "gate": "確認"
+      "gate": "確認",
+      "turn": "ラウンド"
     },
     "status": {
       "queued": "待機中",
@@ -1025,18 +1050,13 @@
       "enqueued": "キューに追加しました（{position} 番目）"
     }
   },
-  "productModes": {
-    "analyze": {
-      "title": "分析モード",
-      "desc": "資料を分析してから出力します。長い文章や設定資料の構成を固める用途に向きます。"
-    },
-    "create": {
-      "title": "創作モード",
-      "desc": "創作指示から直接生成します。描く内容が決まっていて前処理が不要な場合に便利です。"
-    },
-    "minimal": {
-      "title": "ミニマルモード",
-      "desc": "出力ツールを選ぶだけで確認が完了する 1 ステップ。エージェントの分析は挟みません。"
-    }
+  "externalConfirm": {
+    "title": "外部確認",
+    "mono": "EXTERNAL CONFIRM",
+    "waitTitle": "外部確認の待機形態",
+    "waitDesc": "MCP など外部由来の実行確認はシステムダイアログで応答を待ちます。「無制限に待つ」を選ぶと、応答するかアプリを終了するまでホストのキューがブロックされたままになります。",
+    "waitNever": "無制限に待つ",
+    "wait5m": "5 分待ってからキャンセル",
+    "wait2m": "2 分待ってからキャンセル"
   }
 }

@@ -40,7 +40,7 @@ for (const check of CHECKS) {
   }
 }
 if (!existsSync(join(ROOT, MANIFEST_PATH))) {
-  problems.push(`${MANIFEST_PATH}: 内置智能体清单不存在（1090 I-03 的档位不变量依赖它）`)
+  problems.push(`${MANIFEST_PATH}: 内置智能体清单不存在（preset 仍为编译期清单，1093 I-07 复核）`)
 }
 
 // 根脚本不得持有产品知识：静态断言自身没有产品包 import

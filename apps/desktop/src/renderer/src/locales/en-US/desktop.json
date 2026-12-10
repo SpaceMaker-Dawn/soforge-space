@@ -224,7 +224,6 @@
       "plugins": "Extensions",
       "agents": "Agents",
       "prompts": "Prompt presets",
-      "modes": "Modes",
       "tools": "Tools",
       "workflows": "Workflows"
     },
@@ -501,7 +500,34 @@
       },
       "paramsMovedTitle": "Stage parameters moved to Tool management",
       "paramsMovedBody": "Defaults are now shown per tool in Tool management; the skills page still saves, and existing settings were not rewritten.",
-      "paramsMovedCta": "Open Tool management"
+      "paramsMovedCta": "Open Tool management",
+      "packagesMono": "SKILL PACKAGES",
+      "packagesLoadFailed": "Failed to load skill packages",
+      "packagesToggleFailed": "Failed to save skill package state",
+      "hotUpdateHint": "Changes to SKILL.md are picked up automatically; no restart needed.",
+      "hotUpdated": "Updated",
+      "rootsTitle": "Source roots",
+      "sourceBuiltin": "Built-in",
+      "sourceProject": "Project skills",
+      "sourceCustom": "Custom directory",
+      "sourceUser": "User directory",
+      "rootFixed": "Fixed",
+      "rootNotScanned": "Not scanned yet",
+      "rootSwitchAria": "Enable or disable the {source} source root",
+      "rootChoose": "Choose directory",
+      "packageExecutable": "Contains executable content",
+      "packageUntrusted": "Not trusted",
+      "packageRevoke": "Revoke trust",
+      "packagesLoading": "Reading skill packages…",
+      "packagesEmpty": "No skill packages in the current source roots.",
+      "trustTitle": "Trust skill package “{name}”?",
+      "trustBody": "This package contains executable content (scripts, modules, or binaries). Confirming allows the model to load it; scripts are never run automatically.",
+      "trustConfirm": "Trust and enable",
+      "trustCancel": "Cancel",
+      "trustSource": "Source root",
+      "trustFiles": "{count} resource files · hash",
+      "trustNoExec": "Trust only allows the model to load the package text; scripts inside are not executed by this process.",
+      "trustFailed": "Trust operation failed"
     },
     "connection": {
       "aria": "ComfyUI Settings",
@@ -735,7 +761,19 @@
       "disabled": "Disabled",
       "note": "Disabled agents cannot start new runs; changes apply immediately without restart.",
       "explainLink": "Agent details",
-      "howToLink": "How to use"
+      "howToLink": "How to use",
+      "defaultModeTitle": "Default session mode for this workspace",
+      "defaultModeScope": "Scope: {name}",
+      "defaultModeScopeUnknown": "Scope: current workspace",
+      "defaultModeLabel": "Default session mode",
+      "defaultModeNote": "Applies only to sessions created later in this workspace; existing sessions keep their own mode.",
+      "defaultModeReset": "Restore built-in default",
+      "defaultModeEffective": "Currently effective value",
+      "defaultModeSourceWorkspace": "Source: this workspace",
+      "defaultModeSourceBuiltin": "Source: built-in default",
+      "defaultModeSourceRegistry": "Source: first registry entry",
+      "defaultModeStale": "Stored \"{value}\" is retired; falling back to {name}",
+      "defaultModeBuiltin": "Built-in: {name}"
     },
     "promptPresets": {
       "aria": "Prompt preset management",
@@ -790,20 +828,6 @@
         "style": "Style",
         "other": "Other"
       }
-    },
-    "modes": {
-      "eyebrow": "PRODUCT // MODES",
-      "title": "Mode management",
-      "lead": "Modes are the first layer of the chain: they set which agents are available, the input form and the default model slot. Analyze, Create and Minimal are built in.",
-      "builtinGroup": "Built-in modes",
-      "customGroup": "Custom modes",
-      "customCta": "Create custom mode",
-      "customNotice": "Custom modes are not available yet: the mode table is a compile-time constant, this page only exposes the entry.",
-      "explainLink": "Mode details",
-      "howToLink": "How to use",
-      "howToPending": "The 'How to use' guidance is not wired up yet; it will appear here.",
-      "storagePending": "Shape first: the switch and radio are placeholders. Enabled state and the default mode belong to a later requirement, so this release has no write path.",
-      "ariaCard": "Mode card"
     },
     "tools": {
       "eyebrow": "CAPABILITY // TOOLS",
@@ -936,20 +960,21 @@
   "agents": {
     "action": {
       "run": "Start run",
-      "cancel": "Cancel run",
-      "confirm": "Confirm & continue",
-      "reject": "Stop run",
-      "resume": "Resume from failed step"
+      "cancel": "Cancel run"
+    },
+    "lock": {
+      "title": "Session already has an agent",
+      "body": "This session is bound to {current} and cannot be switched to {next}. Create a new session to use {next}.",
+      "confirm": "New session with {next}",
+      "none": "No agent"
     },
     "form": {
       "analyze": "Analysis mode",
-      "create": "Creation mode",
-      "minimal": "Minimal mode"
+      "create": "Creation mode"
     },
     "formHint": {
       "analyze": "Paste material for the agent to analyze",
-      "create": "Write an instruction; the agent creates from scratch",
-      "minimal": "One agent step; picking the tool confirms"
+      "create": "Write an instruction; the agent creates from scratch"
     },
     "minimal": {
       "organize": "LLM organize",
@@ -967,11 +992,10 @@
       "needInstruction": "Provide a creation instruction or chapter text",
       "disabled": "This agent is disabled in Settings"
     },
-    "gate": {
-      "hint": "Waiting for confirmation: review the settings and prompts before generating"
-    },
     "card": {
       "stepsTitle": "Run steps",
+      "progress": "Turn {turn} · {calls} tool calls this turn",
+      "interruptedHint": "Run interrupted: this run was marked interrupted when the app restarted; existing outputs are kept.",
       "copyInput": "Copy input",
       "imageMissing": "{filename} was not found in the current ComfyUI output folder",
       "formTitle": "Input mode"
@@ -980,7 +1004,8 @@
       "llm": "Create",
       "skill": "Skill",
       "persist": "Persist",
-      "gate": "Gate"
+      "gate": "Gate",
+      "turn": "Turn"
     },
     "status": {
       "queued": "Queued",
@@ -1025,18 +1050,13 @@
       "enqueued": "Added to queue (position {position})"
     }
   },
-  "productModes": {
-    "analyze": {
-      "title": "Analysis mode",
-      "desc": "Analyze the material before generating; good for structuring long text or setting notes."
-    },
-    "create": {
-      "title": "Creation mode",
-      "desc": "Generate straight from a creative instruction when you already know what to draw."
-    },
-    "minimal": {
-      "title": "Minimal mode",
-      "desc": "Pick the image tool and confirm — one step, no agent analysis."
-    }
+  "externalConfirm": {
+    "title": "External confirmation",
+    "mono": "EXTERNAL CONFIRM",
+    "waitTitle": "How long external confirmations wait",
+    "waitDesc": "Confirmations from external sources such as MCP wait for your answer in a system dialog. Waiting indefinitely keeps the host queue blocked until you answer or quit the app.",
+    "waitNever": "Wait indefinitely",
+    "wait5m": "Cancel after 5 minutes",
+    "wait2m": "Cancel after 2 minutes"
   }
 }

@@ -224,7 +224,6 @@
       "plugins": "扩展与插件",
       "agents": "智能体管理",
       "prompts": "预设提示词",
-      "modes": "模式管理",
       "tools": "工具管理",
       "workflows": "工作流模板"
     },
@@ -501,7 +500,34 @@
       },
       "paramsMovedTitle": "阶段参数已移至工具管理",
       "paramsMovedBody": "默认参数改为在「工具管理」按工具查看；技能页仍可保存，已有设置未被改写。",
-      "paramsMovedCta": "去工具管理"
+      "paramsMovedCta": "去工具管理",
+      "packagesMono": "SKILL PACKAGES",
+      "packagesLoadFailed": "技能包列表加载失败",
+      "packagesToggleFailed": "技能包状态保存失败",
+      "hotUpdateHint": "放入或修改 SKILL.md 后自动刷新，无需重启。",
+      "hotUpdated": "已更新",
+      "rootsTitle": "来源根",
+      "sourceBuiltin": "内置",
+      "sourceProject": "项目技能",
+      "sourceCustom": "自定义目录",
+      "sourceUser": "用户目录",
+      "rootFixed": "固定",
+      "rootNotScanned": "尚未扫描",
+      "rootSwitchAria": "启用或停用 {source} 来源根",
+      "rootChoose": "选择目录",
+      "packageExecutable": "含可执行内容",
+      "packageUntrusted": "未信任",
+      "packageRevoke": "撤销信任",
+      "packagesLoading": "正在读取技能包…",
+      "packagesEmpty": "当前来源根下还没有技能包。",
+      "trustTitle": "信任技能包「{name}」？",
+      "trustBody": "该技能包包含可执行内容（脚本、模块或二进制）。确认后允许模型加载它；脚本不会自动运行。",
+      "trustConfirm": "信任并启用",
+      "trustCancel": "取消",
+      "trustSource": "来源根",
+      "trustFiles": "{count} 个附属文件 · 哈希",
+      "trustNoExec": "信任只放行模型装载正文；包内脚本不会被本进程执行。",
+      "trustFailed": "信任操作失败"
     },
     "connection": {
       "aria": "ComfyUI 设置",
@@ -735,7 +761,19 @@
       "disabled": "已停用",
       "note": "停用后不可发起新的运行；变更即时生效，无需重启。",
       "explainLink": "智能体说明",
-      "howToLink": "如何使用"
+      "howToLink": "如何使用",
+      "defaultModeTitle": "本工作区默认会话态",
+      "defaultModeScope": "作用域：{name}",
+      "defaultModeScopeUnknown": "作用域：当前工作区",
+      "defaultModeLabel": "默认会话态",
+      "defaultModeNote": "只影响该工作区之后新建的会话；既有会话保持自己的会话态。",
+      "defaultModeReset": "恢复内置默认",
+      "defaultModeEffective": "当前生效值",
+      "defaultModeSourceWorkspace": "来源：本工作区默认值",
+      "defaultModeSourceBuiltin": "来源：内置默认",
+      "defaultModeSourceRegistry": "来源：注册表首项",
+      "defaultModeStale": "存着的“{value}”已失效，按注册表降级为{name}",
+      "defaultModeBuiltin": "内置：{name}"
     },
     "promptPresets": {
       "aria": "预设提示词管理",
@@ -790,20 +828,6 @@
         "style": "风格",
         "other": "其他"
       }
-    },
-    "modes": {
-      "eyebrow": "PRODUCT // MODES",
-      "title": "模式管理",
-      "lead": "档位是链路的第一层：决定可用智能体、输入形态与默认模型槽位。内置分析、创作、极简三档。",
-      "builtinGroup": "内置档位",
-      "customGroup": "自定义档位",
-      "customCta": "新建自定义模式",
-      "customNotice": "自定义档位暂未开放：模式表是编译期常量，本页只提供入口。",
-      "explainLink": "模式说明",
-      "howToLink": "如何使用",
-      "howToPending": "「如何使用」内容尚未接入，接入后在此处展开。",
-      "storagePending": "形状先行：开关与单选只是占位控件，启用状态与默认档的落库面归后续需求，当前版本不接写入通道。",
-      "ariaCard": "档位卡片"
     },
     "tools": {
       "eyebrow": "CAPABILITY // TOOLS",
@@ -936,20 +960,21 @@
   "agents": {
     "action": {
       "run": "发起运行",
-      "cancel": "取消运行",
-      "confirm": "确认继续",
-      "reject": "终止运行",
-      "resume": "从失败步骤续跑"
+      "cancel": "取消运行"
+    },
+    "lock": {
+      "title": "会话已绑定智能体",
+      "body": "当前会话已绑定 {current}，不能切换为 {next}。新建会话后可使用 {next}。",
+      "confirm": "新建会话并使用 {next}",
+      "none": "无智能体"
     },
     "form": {
       "analyze": "分析模式",
-      "create": "创作模式",
-      "minimal": "极简模式"
+      "create": "创作模式"
     },
     "formHint": {
       "analyze": "粘贴资料，智能体分析后出图",
-      "create": "写创作指令，智能体从零生成",
-      "minimal": "经智能体单步出图，选工具即确认"
+      "create": "写创作指令，智能体从零生成"
     },
     "minimal": {
       "organize": "LLM 整理",
@@ -967,11 +992,10 @@
       "needInstruction": "请填写创作指令或章节文本",
       "disabled": "该智能体已在设置中停用"
     },
-    "gate": {
-      "hint": "等待确认：检查设定与提示词后继续出图"
-    },
     "card": {
       "stepsTitle": "运行步骤",
+      "progress": "第 {turn} 轮 · 本轮 {calls} 次调用",
+      "interruptedHint": "在途已终止：应用重启时该运行被标记为中断，已有产物保留。",
       "copyInput": "复制输入内容",
       "imageMissing": "未在当前 ComfyUI 输出目录找到 {filename}",
       "formTitle": "输入形态"
@@ -980,7 +1004,8 @@
       "llm": "创作",
       "skill": "技能",
       "persist": "归档",
-      "gate": "确认"
+      "gate": "确认",
+      "turn": "轮次"
     },
     "status": {
       "queued": "排队中",
@@ -1025,18 +1050,13 @@
       "enqueued": "已加入队列（第 {position} 位）"
     }
   },
-  "productModes": {
-    "analyze": {
-      "title": "分析模式",
-      "desc": "先分析资料再出图：适合从长文本或设定资料里梳理结构。"
-    },
-    "create": {
-      "title": "创作模式",
-      "desc": "从创作指令直接生成：适合已经明确要画什么，无需前置分析。"
-    },
-    "minimal": {
-      "title": "极简模式",
-      "desc": "选中出图工具即确认，单步完成，不经智能体分析。"
-    }
+  "externalConfirm": {
+    "title": "外部确认",
+    "mono": "EXTERNAL CONFIRM",
+    "waitTitle": "外部确认等待形态",
+    "waitDesc": "MCP 等外部来源发起的技能确认会在系统弹窗里等你应答。选「一直等待」时，未应答期间宿主队列会一直被占住，直到你应答或退出应用。",
+    "waitNever": "一直等待",
+    "wait5m": "等待 5 分钟后取消",
+    "wait2m": "等待 2 分钟后取消"
   }
 }

@@ -15,7 +15,7 @@ describe('基础设施插件（store/auth/audit/confirm）', () => {
   it('把宿主能力暴露为服务，并随内核卸载收敛', async () => {
     const audit = vi.fn()
     const auditRequired = vi.fn()
-    const confirm = vi.fn(async () => true)
+    const confirm = vi.fn(async () => 'allowed-once' as const)
 
     const db = {
       listSkills: () => [{ skillId: 't2i', enabled: true, updatedAt: 11 }],
@@ -91,9 +91,12 @@ describe('基础设施插件（store/auth/audit/confirm）', () => {
     })
 
     const request = {
+      requestId: 'approval-1',
+      toolId: 'image.generate',
       client: 'cli',
       skillId: 't2i',
       skillName: '文生图',
+      reason: 'policy.ask',
       prompt: 'p',
       count: 1,
       ratio: '1:1',
@@ -101,7 +104,7 @@ describe('基础设施插件（store/auth/audit/confirm）', () => {
       steps: 20,
       cfg: '7',
     }
-    await expect(ctx.confirm?.request(request)).resolves.toBe(true)
+    await expect(ctx.confirm?.request(request)).resolves.toBe('allowed-once')
     expect(confirm).toHaveBeenCalledWith(request)
 
     await kernel.dispose()

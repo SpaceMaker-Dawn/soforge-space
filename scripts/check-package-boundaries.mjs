@@ -13,7 +13,7 @@
  * 5. host/src 不得引用 core 或渲染层（宿主与客户端只经协议交互）；
  * 6. harness-protocol 不得从 harness-domain 做**值导入**（1087 I-06）：协议只保留
  *    IPC/工作区 DTO 的 type-only 边，词表归 domain，协议不再充当全局词表桶；
- * 7. 五层依赖矩阵（1092 I-08）：mode 零出边；infra（core/protocol/llm）只允许
+ * 7. 六层依赖矩阵（1093 I-07）：domain 2 / tool 3 / skill 4 / workflow 5 / agent 6 / runtime 7；mode 已退场；infra（core/protocol/llm）只允许
  *    protocol→domain 的 `import type`；全图 Kahn 环检测；其余包按允许矩阵与秩判定
  *    （rank(from) <= rank(to) 即违规，同秩也算）；
  * 8. 工作流模板隔离（1092 I-08）：apps/desktop/src/renderer 与 core 不得直接导入
@@ -33,7 +33,6 @@ const RENDERER_DIR = join(ROOT, 'apps', 'desktop', 'src', 'renderer')
 const SOURCE_EXT = /\.(ts|tsx|js|mjs|cjs)$/
 const SKIP_DIRS = new Set(['node_modules', 'dist', 'out', 'coverage', '.vite'])
 
-const MODE_PKG = '@soforge/harness-mode'
 const DOMAIN_PKG = '@soforge/harness-domain'
 const TOOL_PKG = '@soforge/harness-tool'
 const SKILL_PKG = '@soforge/harness-skill'
@@ -41,9 +40,8 @@ const WORKFLOW_PKG = '@soforge/harness-workflow'
 const AGENT_PKG = '@soforge/harness-agent'
 const RUNTIME_PKG = '@soforge/harness-runtime'
 const INFRA_PACKAGES = new Set(['@soforge/harness-core', '@soforge/harness-protocol', '@soforge/harness-llm'])
-/** 五层 + domain/runtime 的秩；合法依赖从高秩指向低秩（rank(from) > rank(to)）。 */
+/** 四层 + domain/runtime 的秩；合法依赖从高秩指向低秩（rank(from) > rank(to)）。 */
 const LAYER_RANKS = new Map([
-  [MODE_PKG, 1],
   [DOMAIN_PKG, 2],
   [TOOL_PKG, 3],
   [SKILL_PKG, 4],
@@ -51,10 +49,9 @@ const LAYER_RANKS = new Map([
   [AGENT_PKG, 6],
   [RUNTIME_PKG, 7],
 ])
-/** 五层允许矩阵（不含业务包→infra 的通用边，见规则 7 注释）。 */
+/** 四层允许矩阵（不含业务包→infra 的通用边，见规则 7 注释）。 */
 const ALLOWED_LAYER_EDGES = new Map([
-  [AGENT_PKG, new Set([MODE_PKG, SKILL_PKG, TOOL_PKG])],
-  [DOMAIN_PKG, new Set([MODE_PKG])],
+  [AGENT_PKG, new Set([SKILL_PKG, TOOL_PKG])],
   [SKILL_PKG, new Set([TOOL_PKG])],
   [WORKFLOW_PKG, new Set([DOMAIN_PKG, SKILL_PKG, TOOL_PKG])],
   [RUNTIME_PKG, new Set([DOMAIN_PKG, SKILL_PKG, TOOL_PKG, WORKFLOW_PKG])],
@@ -344,17 +341,11 @@ function findCyclePath(names, edges) {
   return [...remaining].sort()
 }
 
-/** 规则 7：mode 零出边、infra 白名单、全图环、允许矩阵与秩。 */
+/** 规则 7：infra 白名单、全图环、允许矩阵与秩。 */
 function checkLayerGraph() {
   const packages = collectPackageManifests()
   const names = [...packages.keys()]
   const edges = collectLayerEdges(packages)
-
-  for (const edge of edges) {
-    if (edge.from === MODE_PKG) {
-      violations.push(`${edge.file}: harness-mode 必须零出边，发现 → ${edge.to}（1092 I-08）`)
-    }
-  }
 
   for (const edge of edges) {
     if (!INFRA_PACKAGES.has(edge.from)) continue
@@ -378,7 +369,7 @@ function checkLayerGraph() {
     if (fromRank === undefined || toRank === undefined) continue
     const allowed = ALLOWED_LAYER_EDGES.get(edge.from)
     if (!allowed?.has(edge.to)) {
-      violations.push(`${edge.file}: 非法依赖边 ${edge.from} → ${edge.to}（五层允许矩阵，1092 I-08）`)
+      violations.push(`${edge.file}: 非法依赖边 ${edge.from} → ${edge.to}（六层允许矩阵，1093 I-07）`)
     }
     if (fromRank <= toRank) {
       violations.push(`${edge.file}: 依赖方向违规 ${edge.from}(${fromRank}) → ${edge.to}(${toRank})：rank(from) <= rank(to)（1092 I-08）`)
@@ -453,4 +444,4 @@ if (violations.length > 0) {
   process.exit(1)
 }
 
-console.log('包边界检查通过：packages/* 与 ui/* 无 electron 引用、无未公开深路径引用（例外=包自己在 exports 声明的子路径）；core 自包含；host 不引用客户端层；协议对 domain 零值导入；五层依赖矩阵、秩与全图环检测通过；渲染层与 core 无 qwen-image-2.1 模板直连。')
+console.log('包边界检查通过：packages/* 与 ui/* 无 electron 引用、无未公开深路径引用（例外=包自己在 exports 声明的子路径）；core 自包含；host 不引用客户端层；协议对 domain 零值导入；六层依赖矩阵、秩与全图环检测通过；渲染层与 core 无 qwen-image-2.1 模板直连。')

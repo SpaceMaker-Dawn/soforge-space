@@ -12,6 +12,9 @@ import type {
 import type {
   CustomSkillRecord,
   SkillConfig,
+  SessionEventRecord,
+  SessionPlanProjection,
+  SessionTodoProjection,
   WorkflowFilePick,
   WorkspaceDoc,
   SkillId,
@@ -56,11 +59,104 @@ import type {
   HarnessSkillDescriptor,
 } from './index'
 
+// 1093 I-01：会话事件与三投影的类型单源在 harness-domain，此处只做协议面转发（返回形状对齐
+// 唯一的读通道 `session:projection`），不复制定义。写法受五层闸门规则 7 约束：
+// harness-protocol → harness-domain 只认 statement-level `import type`，`export type … from`
+// 虽同为类型边却不计为 type-only（1092 I-08 口径），故先按类型语句引入、再裸 `export type {}` 转发。
+import type { SessionGoalProjection, SessionProjection } from '@soforge/harness-domain'
+
+export type {
+  SessionEventRecord,
+  SessionGoalProjection,
+  SessionPlanProjection,
+  SessionProjection,
+  SessionTodoProjection,
+}
+
+/** 1093 I-05：规划态写通道入参；`body` 为完整 Markdown（首行 `# 标题`）。 */
+export interface SessionPlanSetInput {
+  sessionId: string
+  action: 'enter' | 'write' | 'submit' | 'approve' | 'keep-planning' | 'exit'
+  body?: string
+}
+
 /** 1070：智能体启停设置条目（按账号持久化） */
 export interface AgentSettingEntry {
   agentId: string
   enabled: boolean
   updatedAt: number
+}
+
+/**
+ * 1093 I-02：工具策略与调用级审批的桌面契约。
+ *
+ * - 策略三值 `allow` / `ask` / `deny` 与 `@soforge/harness-tool` 同值；协议侧单列一份是为了
+ *   不让协议包依赖能力包（五层闸门规则 7 的类型边）。
+ * - 决策通道只有三值 `allow-once` / `allow-session` / `reject`；旧 `agents:run-confirm` 的
+ *   `approve` / `reject` 不扩值（两个通道语义不同：一个批「计划门」，一个批「本次工具调用」）。
+ */
+export type ToolPolicy = 'allow' | 'ask' | 'deny'
+
+export type ToolApprovalDecision = 'allow-once' | 'allow-session' | 'reject'
+
+/** 一次调用级审批请求（推送载荷）：工具名 + 本地化理由的来源 */
+export interface ToolApprovalRequest {
+  requestId: string
+  toolId: string
+  toolName: string
+  /** 机器原因码；渲染层按 `tools.approval.reason.<code>` 本地化。当前取值：`policy.ask` */
+  reason: string
+  sessionId?: string
+  agentRunId?: string
+}
+
+/** 工具调用记录（事件与审计共用的观测形状；不承载凭据与提示词正文） */
+export interface ToolCallRecord {
+  callId: string
+  toolId: string
+  toolName: string
+  policy: ToolPolicy
+  client: string
+  status: 'pending' | 'running' | 'succeeded' | 'failed' | 'rejected' | 'cancelled' | 'unavailable'
+  startedAt: string
+  sessionId?: string
+  agentRunId?: string
+  errorCode?: string
+}
+
+/** 1093 I-03：技能包来源（四类根；builtin 为编译期声明） */
+export type SkillPackageSource = 'builtin' | 'project' | 'custom' | 'user'
+
+/** 1093 I-03：可写的目录根（project 固定，custom/user 由用户显式开启） */
+export type SkillRootSource = 'project' | 'custom' | 'user'
+
+/**
+ * 1093 I-03：磁盘技能包的桌面投影。
+ *
+ * `path` 为包的真实路径（内置为 `builtin:<id>` 虚拟路径）；`hash` 是内容哈希，
+ * 可执行包首次启用时由信任确认回传，同包同哈希不再重复询问。
+ */
+export interface SkillPackageDescriptor {
+  id: string
+  name: string
+  description: string
+  source: SkillPackageSource
+  path: string
+  enabled: boolean
+  executable: boolean
+  trusted: boolean
+  hash: string
+  resourceCount: number
+  editable: boolean
+  error?: string
+}
+
+export interface SkillRootDescriptor {
+  source: SkillRootSource
+  path: string
+  enabled: boolean
+  editable: boolean
+  exists: boolean
 }
 
 /** 1070：智能体历史运行摘要（产物图引用含预览所需字段） */
@@ -304,6 +400,33 @@ export interface DataTidyResult {
   freed: number
 }
 
+/**
+ * 1093 IX-09 / 第二批必修#5：启动期存档告知的**只读投影**。
+ *
+ * 宿主在取库时把「本轮是否重建/隔离/留了残留」交出来一份，界面首屏取一次即可——
+ * 动盘前的同步告知已由 `confirmWorkspaceRebuild()` 落下，这里只是事后可见的回执，
+ * 因此通道**只读**：不携带任何存档内容、密钥或路径，只有件名、件数与状态分类。
+ * 第四批应修#5 起它是**现读**（`WorkspaceDb.startupNoticeState()`）而不是启动期快照，
+ * 所以同一轮启动里稍后才暴露的落盘失败（`kind:'flush'` / `flushFailed`）也能被取到。
+ * 消费批 = `I-03`（首屏告知条）/ `I-05`（设置页存档状态行）；宿主面已就绪，渲染端消费者当前为 0。
+ */
+export interface StartupNoticeProjection {
+  /** `rebuilt` = 旧结构已隔离重建，`corrupted` = 存档读不出可信结构，`flush` = 仅快照写盘失败 */
+  kind: 'rebuilt' | 'corrupted' | 'flush'
+  /** 隔离件名（仅件名，无路径）；安全存储不可用时为空，UI 需按「无留底件」呈现 */
+  backup?: string
+  /** 原存档结构版本；读不出即缺省 */
+  from?: number
+  /** 未能移走/封装/清理的残留件名（DEF-19 的「有备份」分支与第四批必修#1 的「不封不删」集合并） */
+  residue?: string[]
+  /** 解不开的成因：`header` = 容器框架不是本机格式，`auth` = 与本机密钥不成对 */
+  unsealable?: 'header' | 'auth'
+  /** 与主件同批封入的侧件件数（WAL 现场的 `-wal`/`-shm`）；件名 = `{backup}` 加原后缀，恢复须同批取 */
+  sidecars?: number
+  /** 本轮快照写盘失败的次数（内存库仍是权威，磁盘可能落后） */
+  flushFailed?: number
+}
+
 /** 1080：会话内提示词整理请求（宿主 LLM 网关执行，渲染层不持密钥） */
 export interface PromptOrganizeInput {
   /** 用户原始创作要求，1–100000 字符 */
@@ -373,6 +496,8 @@ export interface DesktopBridge {
   openNotificationSettings(): Promise<IpcResult<{ opened: boolean }>>
   reportRunningTasks(count: number): Promise<IpcResult<null>>
   quitReady(): Promise<IpcResult<null>>
+  /** 1093 IX-09：读本轮启动的存档告知（只读、每轮一份；无告知返回 `null`） */
+  appStartupNotice(): Promise<IpcResult<StartupNoticeProjection | null>>
 
   comfyConfigure(endpoint: string): Promise<IpcResult<{ endpoint: string }>>
   comfyProbe(endpoint: string, timeoutMs?: number): Promise<IpcResult<ComfyProbeResult>>
@@ -404,6 +529,18 @@ export interface DesktopBridge {
   agentSettingsPut(userId: string, agentId: string, enabled: boolean): Promise<IpcResult<null>>
   agentRunsList(userId: string, agentId?: string): Promise<IpcResult<AgentRunRecordSummary[]>>
   onAgentStepEvent(listener: (payload: { agentRunId: string; step: AgentStepSnapshot }) => void): () => void
+  /**
+   * 1093 I-02：调用级审批决策（`allow-once` / `allow-session` / `reject`）。
+   *
+   * 返回 `true` = 该 `requestId` 仍在等待并已被本次决策消费；`false` = 请求已失效
+   * （窗口重建、重复提交），不会产生第二条决策。
+   */
+  toolApprovalDecide(
+    requestId: string,
+    decision: ToolApprovalDecision,
+  ): Promise<IpcResult<boolean>>
+  /** 1093 I-02：审批请求推送（第 5 条推送通道）；返回退订函数 */
+  onToolApprovalEvent(listener: (request: ToolApprovalRequest) => void): () => void
 
   engineGetConfig(): Promise<IpcResult<ComfyEngineConfig>>
   engineSaveConfig(config: ComfyEngineConfig): Promise<IpcResult<ComfyEngineSaveResult>>
@@ -431,6 +568,16 @@ export interface DesktopBridge {
   sessionListAll(userId: string): Promise<IpcResult<WorkspaceSessionDoc[]>>
   sessionPut(doc: WorkspaceSessionDoc): Promise<IpcResult<null>>
   sessionRemove(id: string, userId: string): Promise<IpcResult<null>>
+  /**
+   * 1093 I-01（评审应修#8）：会话三投影的**唯一**读通道。
+   *
+   * 原先 `session:events` / `session:plan` / `session:todo` 三条通道各自全表扫 + 全量折叠，
+   * 两张卡同屏就是两份重复工作；合并成一条后一次折叠同时给出计划 / 目标 / 清单与 `watermark`，
+   * 行数上界由 `SESSION_EVENT_MAX_PER_SESSION` 兜住。事件日志本身不再单独外抛（无消费方）。
+   */
+  sessionProjection(userId: string, sessionId: string): Promise<IpcResult<SessionProjection>>
+  /** 1093 I-05：规划态写入（进入/保存/提交评审/批准/继续规划/退出），返回最新投影。 */
+  sessionPlanSet(userId: string, input: SessionPlanSetInput): Promise<IpcResult<SessionProjection>>
   workspaceSaveOutput(args: SaveWorkspaceOutputArgs): Promise<IpcResult<WorkspaceOutputSaved>>
 
   assetPutThumbnail(dataUrl: string): Promise<IpcResult<ThumbnailPutResult>>
@@ -444,6 +591,32 @@ export interface DesktopBridge {
   skillPutCustom(userId: string, skill: CustomSkillRecord): Promise<IpcResult<null>>
   skillDeleteCustom(userId: string, skillId: string): Promise<IpcResult<null>>
   skillPickWorkflow(): Promise<IpcResult<WorkflowFilePick>>
+  /** 1093 I-03：内置 + 三类目录根的并集（目录包为权威载体，`custom_skills` 表退为 legacy） */
+  skillListPackages(userId: string): Promise<IpcResult<SkillPackageDescriptor[]>>
+  /** 1093 I-03：三类根的路径与启停（只读） */
+  skillRoots(userId: string): Promise<IpcResult<SkillRootDescriptor[]>>
+  skillSetRoot(
+    userId: string,
+    source: SkillRootSource,
+    patch: { enabled?: boolean; path?: string },
+  ): Promise<IpcResult<SkillRootDescriptor[]>>
+  /** 选择 custom/user 根目录（原生目录对话框）；取消返回 null */
+  skillPickRoot(userId: string): Promise<IpcResult<string | null>>
+  skillSetPackageEnabled(
+    userId: string,
+    id: string,
+    enabled: boolean,
+  ): Promise<IpcResult<SkillPackageDescriptor[]>>
+  /** 首次启用可执行包的一次性信任确认；`hash` 必须是当前内容哈希 */
+  skillConfirmTrust(
+    userId: string,
+    id: string,
+    hash: string,
+  ): Promise<IpcResult<SkillPackageDescriptor[]>>
+  /** 撤销信任并停用；再次启用必须重新确认 */
+  skillRevokeTrust(userId: string, id: string): Promise<IpcResult<SkillPackageDescriptor[]>>
+  /** 技能目录热更新推送（根/包已变化，客户端重新拉取列表即可） */
+  onSkillChanged(listener: () => void): () => void
 
   pluginsList(): Promise<IpcResult<PluginDescriptor[]>>
   pluginsOpenFolder(): Promise<IpcResult<null>>
@@ -463,6 +636,7 @@ export const IPC = {
   appCommand: 'app:command',
   appQuit: 'app:quit',
   appQuitReady: 'app:quit-ready',
+  appStartupNotice: 'app:startup-notice',
   appTaskCount: 'app:task-count',
   trayPrefs: 'tray:prefs',
   traySetPrefs: 'tray:set-prefs',
@@ -500,6 +674,8 @@ export const IPC = {
   agentSettingsPut: 'agents:settings-put',
   agentRunsList: 'agents:runs-list',
   agentStepEvent: 'agents:step-event',
+  toolApprovalDecide: 'tool:approval-decide',
+  toolApprovalEvent: 'tools:approval-event',
   engineGetConfig: 'engine:get-config',
   engineSaveConfig: 'engine:save-config',
   engineStatus: 'engine:status',
@@ -524,6 +700,10 @@ export const IPC = {
   sessionListAll: 'session:list-all',
   sessionPut: 'session:put',
   sessionRemove: 'session:remove',
+  // 1093 I-01：会话三投影（只读；每次从 `session_events` 折叠，投影不落库）
+  sessionProjection: 'session:projection',
+  // 1093 I-05：规划态写通道（事件唯一权威，返回重折后的投影）
+  sessionPlanSet: 'session:plan-set',
   workspaceSaveOutput: 'workspace:save-output',
   assetPutThumbnail: 'asset:put-thumbnail',
   dataExport: 'data:export',
@@ -535,9 +715,99 @@ export const IPC = {
   skillPutCustom: 'skill:put-custom',
   skillDeleteCustom: 'skill:delete-custom',
   skillPickWorkflow: 'skill:pick-workflow',
+  skillListPackages: 'skill:list-packages',
+  skillRoots: 'skill:roots',
+  skillSetRoot: 'skill:set-root',
+  skillPickRoot: 'skill:pick-root',
+  skillSetPackageEnabled: 'skill:set-package-enabled',
+  skillConfirmTrust: 'skill:trust-confirm',
+  skillRevokeTrust: 'skill:trust-revoke',
+  skillChangedEvent: 'skill:changed',
   pluginsList: 'plugins:list',
   pluginsOpenFolder: 'plugins:open-folder',
   appRelaunch: 'app:relaunch',
   clipboardWriteText: 'clipboard:write-text',
   externalOpen: 'external:open',
+  // 1097 第 14 轮：外部确认（MCP 等非应用内来源）的等待形态偏好。写在字面量末尾而不上移到
+  // `notification*` 那一族旁边，是因为 `docs/test-report.md` 在本文件 :483-485 等处钉了行锚，
+  // 中间插行会把那些锚搬红（`npm run check:docs` 判失败）。
+  confirmPrefs: 'confirm:prefs',
+  confirmSetPrefs: 'confirm:set-prefs',
+  // 1097 第 18a 轮：外部技能链的确认形态镜像位（宿主进程内位，写侧单通道）。
+  // 同样写在字面量末尾：上方 `:677-678` 与 `:714/:718/:719` 有文档行锚，中间插行会把它们搬红。
+  externalConfirmPolicySet: 'confirm:set-external-policy',
 } as const
+
+/**
+ * 1097 第 14 轮：外部确认的等待形态（`externalConfirmWait`）。
+ *
+ * 事实源场景：`host/src/main/bindings/confirm-native.ts` 对 MCP 等非应用内来源弹 OS 原生确认框。
+ * 1093 起整框有界（到点 `cancelled`），HEAD 那版是无上限永等；两种形态各有代价——
+ * 有界会让长时间离开的用户丢一次确认，永等会把宿主队列占住。本批把它交给用户选。
+ *
+ * 本块刻意写在文件末尾，`DesktopBridge` 用接口合并（declaration merging）扩两枚方法：
+ * 上方 `:483-485` 一带有文档行锚，在接口原处插行会把锚搬红。
+ */
+export const EXTERNAL_CONFIRM_WAITS = ['never', '5m', '2m'] as const
+
+export type ExternalConfirmWait = (typeof EXTERNAL_CONFIRM_WAITS)[number]
+
+/** 默认档与工具审批 `APPROVAL_WAIT_MS` 同量级（5 分钟）；常量各归各面，刻意不共享 */
+export const DEFAULT_EXTERNAL_CONFIRM_WAIT: ExternalConfirmWait = '5m'
+
+export interface ConfirmPrefs {
+  externalConfirmWait: ExternalConfirmWait
+}
+
+export const DEFAULT_CONFIRM_PREFS: ConfirmPrefs = { externalConfirmWait: DEFAULT_EXTERNAL_CONFIRM_WAIT }
+
+export function isExternalConfirmWait(value: unknown): value is ExternalConfirmWait {
+  return typeof value === 'string' && (EXTERNAL_CONFIRM_WAITS as readonly string[]).includes(value)
+}
+
+/** 合并后的桥面：新增两枚方法，不动上方 `DesktopBridge` 原声明的行位 */
+export interface DesktopBridge {
+  confirmPrefs(): Promise<IpcResult<ConfirmPrefs>>
+  setConfirmPrefs(patch: Partial<ConfirmPrefs>): Promise<IpcResult<ConfirmPrefs>>
+}
+
+/**
+ * 1097 第 18a 轮：外部技能链（MCP 等非应用内来源）的确认形态位。
+ *
+ * 事实源场景：这条链的载荷里没有会话 id——`packages/harness-runtime/src/mcp.ts` 的
+ * `HarnessRequestContext` 只有 `client / protocolVersion / signal`，故渲染层解析出的策略覆盖
+ * 无处随载荷进宿主；而它弹的是 OS 原生框（`host/src/main/bindings/confirm-native.ts:23` 之后
+ * 的分支），主窗口被 disable、无人应答即挂死。本批的取档路径是一枚**只活在本机进程内**的宿主位，
+ * 由渲染层档位写侧推送。三条形状约束：
+ * ① 值集仍是既有 `ToolPolicy` 的两枚子集（不抬枚举、不新增策略值，`policyReason` 沿用运行载荷那一族）；
+ * ② 缺省 `ask` = 逐次确认 = 冷启动、推送失败与复位三处的共同形态，与接线前一字不差；
+ *    宿主只认表内值，非法值整对丢回缺省 ⇒ 界面上不存在「半个覆盖」；
+ * ③ 不落盘：不写 `confirm-prefs.json`（那枚文件是等待形态偏好，与本位无关）、不进 DB、不抬
+ *    `SCHEMA_VERSION`——「档位不落盘」是已签口径（`AGENTS.md` 红线 + `docs/CONTRACTS.md` 首段）。
+ *
+ * 通道名与本块字段名刻意不含档名串：协议包出现档名 = 词表越界，由
+ * `apps/desktop/tests/renderer/protocol-auth-tier-terms.test.ts` 读源码拦。本块写在文件末尾并用
+ * 接口合并扩 `DesktopBridge`：上方有文档行锚，中间插行会把锚搬红。
+ */
+export const EXTERNAL_CONFIRM_POLICIES = ['ask', 'allow'] as const
+
+export type ExternalConfirmPolicyValue = (typeof EXTERNAL_CONFIRM_POLICIES)[number]
+
+export interface ExternalConfirmPolicy {
+  policyOverride: ExternalConfirmPolicyValue
+  /** 覆盖的可读原因位，只认机器码形状（绝对路径 / 自由文本 / 凭据由此挡在协议面之外） */
+  policyReason?: string
+}
+
+/** 缺省形态 = 逐次确认：冷启动时宿主位就是它，渲染层推不推都不改变既有行为 */
+export const DEFAULT_EXTERNAL_CONFIRM_POLICY: ExternalConfirmPolicy = { policyOverride: 'ask' }
+
+export function isExternalConfirmPolicyValue(value: unknown): value is ExternalConfirmPolicyValue {
+  return typeof value === 'string' && (EXTERNAL_CONFIRM_POLICIES as readonly string[]).includes(value)
+}
+
+/** 桥面第二增补块：外部链免应答位只有写侧一枚方法（读侧不经协议，宿主现取） */
+export interface DesktopBridge {
+  setExternalConfirmPolicy(value: ExternalConfirmPolicy | null): Promise<IpcResult<null>>
+}
+

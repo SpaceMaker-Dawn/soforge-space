@@ -57,6 +57,8 @@ function stepDocsOf(steps: readonly AgentStepSnapshot[]): WorkspaceAgentStepDoc[
     status: step.status,
     ...(typeof step.durationMs === 'number' && step.durationMs > 0 ? { durationMs: step.durationMs } : {}),
     ...(step.error ? { error: step.error.message } : {}),
+    ...(typeof step.turnIndex === 'number' ? { turnIndex: step.turnIndex } : {}),
+    ...(typeof step.callIndex === 'number' ? { callIndex: step.callIndex } : {}),
   }))
 }
 
@@ -148,7 +150,14 @@ export function applyAgentSnapshot(
     next.error === message.error &&
     next.steps.length === message.steps.length &&
     next.images.length === message.images.length &&
-    next.steps.every((step, index) => step.status === message.steps[index]?.status) &&
+    next.steps.every((step, index) => {
+      const previous = message.steps[index]
+      return step.status === previous?.status
+        && step.key === previous.key
+        && step.turnIndex === previous.turnIndex
+        && step.callIndex === previous.callIndex
+        && step.error === previous.error
+    }) &&
     next.images.every((image, index) => image.filename === message.images[index]?.filename)
   return unchanged ? message : next
 }

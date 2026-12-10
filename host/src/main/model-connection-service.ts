@@ -101,6 +101,13 @@ export class ModelConnectionService {
     return this.state()
   }
 
+  /** 审计脱敏名单：已配置的连接密钥 + 统一配置回落密钥（只读，永不打印）。 */
+  secretApiKeys(): string[] {
+    const fallback = this.fallback.apiKey?.trim() ?? ''
+    const keys = this.store.secretApiKeys()
+    return fallback ? [...keys, fallback] : keys
+  }
+
   /** 当前生效的连接参数；无可用配置时返回 null。 */
   resolved(): ResolvedModel | null {
     const active = this.store.active()

@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import {
   AgentExecutor,
   AgentRegistry,
+  capabilitySurfaceOf,
   type AgentGateway,
   type AgentPlanStep,
   type AgentPreset,
@@ -16,7 +17,7 @@ import {
   vehiclePreset,
   weaponPreset,
 } from '@soforge/harness-agent/presets'
-import { BUILTIN_SKILL_SPECS, skillToolId } from '@soforge/harness-skill'
+import { BUILTIN_SKILL_SPECS, builtinSkillSpecOf, skillToolId } from '@soforge/harness-skill'
 import { IMAGE_TOOL_IDS, IMAGE_TOOLS, imageTool } from '@soforge/harness-tool'
 import type { AgentSkillResponsibility } from '@soforge/harness-protocol'
 import { imageToolOfSkill } from '@soforge/harness-runtime'
@@ -155,30 +156,35 @@ describe('智能体的技能职责与工具绑定', () => {
   })
 })
 
-describe('执行器按工具白名单强制', () => {
+describe('能力面按工具白名单强制（1093 I-06 自主循环）', () => {
   const USER = 'user-1'
 
-  function makeGateway() {
+  function makeGateway(reply: string) {
     const calls: string[] = []
+    let turn = 0
     const gateway: AgentGateway = {
       currentUser: () => USER,
       async completeText() {
-        return '{}'
+        turn += 1
+        return turn === 1 ? reply : '{"calls":[]}'
       },
-      async invokeSkill(args) {
-        calls.push(args.skillId)
-        return {
-          runId: 'skill-1',
-          async wait() {
-            return { status: 'succeeded', images: [] }
-          },
-        }
+      async invokeSkill() {
+        throw new Error('自主循环不直调技能，只经 callTool')
       },
       async readArtifact() {
         return { bytes: new Uint8Array(), mimeType: 'image/png' }
       },
       async persistRun() {},
       async persistStep() {},
+      async callTool(name) {
+        calls.push(name)
+        return {
+          runId: 'tool-1',
+          async wait() {
+            return { status: 'succeeded', images: [] }
+          },
+        }
+      },
       audit() {},
     }
     return { gateway, calls }
@@ -192,7 +198,7 @@ describe('执行器按工具白名单强制', () => {
     responsibility?: AgentSkillResponsibility
   }): AgentPreset {
     const skillId = options.skillId ?? 't2i'
-    return tiered({
+    return {
       descriptor: {
         presetId: 'agent-test',
         name: '测试智能体',
@@ -202,7 +208,6 @@ describe('执行器按工具白名单强制', () => {
         skillScope: options.skillScope ?? [skillId],
         ...(options.toolWhitelist ? { toolWhitelist: options.toolWhitelist } : {}),
         ...(options.skillBindings ? { skillBindings: options.skillBindings } : {}),
-        inputModes: ['create'],
       },
       steps: [
         {
@@ -214,16 +219,18 @@ describe('执行器按工具白名单强制', () => {
           promptFallback: 'p',
         },
       ],
-    })
+    }
   }
 
-  /** 1090 I-03：`AgentPreset` 自本批起必带三档计划。夹具按「三档同集」装配——档位分叉由 manifest 用例把住。 */
-  function tiered(preset: { descriptor: AgentPreset['descriptor']; steps: readonly AgentPlanStep[] }): AgentPreset {
-    return { ...preset, stepsByMode: { analyze: preset.steps, create: preset.steps, minimal: preset.steps } }
+  /** 能力面里的图像工具（skill_load 与规划工具是会话面能力，不参与本对照） */
+  function imageToolIdsOf(preset: AgentPreset): string[] {
+    return capabilitySurfaceOf(preset)
+      .map((tool) => tool.id)
+      .filter((id) => id.startsWith('image.'))
   }
 
-  async function runAndSettle(preset: AgentPreset) {
-    const { gateway, calls } = makeGateway()
+  async function runAndSettle(preset: AgentPreset, reply: string) {
+    const { gateway, calls } = makeGateway(reply)
     const registry = new AgentRegistry()
     registry.registerSource({ list: () => [preset] })
     const executor = new AgentExecutor({ gateway, registry, policy: { assertCanRun() {} } })
@@ -235,44 +242,45 @@ describe('执行器按工具白名单强制', () => {
     return { snapshot: executor.getRun(snapshot.agentRunId), calls }
   }
 
-  it('白名单命中绑定工具时放行', async () => {
-    const { snapshot, calls } = await runAndSettle(presetOf({
-      toolWhitelist: [IMAGE_TOOL_IDS.t2i],
-      skillBindings: [{ skillId: 't2i', toolId: IMAGE_TOOL_IDS.t2i, responsibilities: ['main-visual'] }],
-    }))
+  const CALL_T2I = '{"calls":[{"tool":"image.t2i","args":{"prompt":"p"}}]}'
+
+  it('能力面 = 白名单 ∩ 工具注册表；未声明或未知 id 的项不暴露（fail closed）', () => {
+    expect(imageToolIdsOf(presetOf({ toolWhitelist: [IMAGE_TOOL_IDS.t2i] }))).toEqual([IMAGE_TOOL_IDS.t2i])
+    expect(imageToolIdsOf(presetOf({ toolWhitelist: [IMAGE_TOOL_IDS.edit, 'image.unknown'] })))
+      .toEqual([IMAGE_TOOL_IDS.edit])
+    expect(imageToolIdsOf(presetOf({}))).toEqual([])
+  })
+
+  it('白名单命中绑定工具时放行，调用经 callTool 进入工具管道', async () => {
+    const { snapshot, calls } = await runAndSettle(
+      presetOf({
+        toolWhitelist: [IMAGE_TOOL_IDS.t2i],
+        skillBindings: [{ skillId: 't2i', toolId: IMAGE_TOOL_IDS.t2i, responsibilities: ['main-visual'] }],
+      }),
+      CALL_T2I,
+    )
     expect(snapshot.status).toBe('succeeded')
-    expect(calls).toEqual(['t2i'])
+    expect(calls).toEqual([IMAGE_TOOL_IDS.t2i])
   })
 
-  it('工具不在白名单内时步骤失败，且不调用技能', async () => {
-    const { snapshot, calls } = await runAndSettle(presetOf({
-      toolWhitelist: [IMAGE_TOOL_IDS.edit],
-      skillBindings: [{ skillId: 't2i', toolId: IMAGE_TOOL_IDS.t2i, responsibilities: ['main-visual'] }],
-    }))
+  it('工具不在能力面内时运行失败，且不触达工具管道', async () => {
+    const { snapshot, calls } = await runAndSettle(
+      presetOf({
+        toolWhitelist: [IMAGE_TOOL_IDS.edit],
+        skillBindings: [{ skillId: 't2i', toolId: IMAGE_TOOL_IDS.t2i, responsibilities: ['main-visual'] }],
+      }),
+      CALL_T2I,
+    )
     expect(snapshot.status).toBe('failed')
-    expect(snapshot.steps[0]?.error).toMatchObject({ code: 'invalid_arguments' })
+    expect(snapshot.error).toMatchObject({ code: 'invalid_arguments' })
+    expect(snapshot.error?.message).toContain('工具不在能力面内')
     expect(calls).toEqual([])
   })
 
-  it('声明了白名单但技能没有绑定时失败（fail closed）', async () => {
-    const { snapshot, calls } = await runAndSettle(presetOf({ toolWhitelist: [IMAGE_TOOL_IDS.t2i] }))
-    expect(snapshot.status).toBe('failed')
-    expect(snapshot.steps[0]?.error).toMatchObject({ code: 'invalid_arguments' })
-    expect(calls).toEqual([])
-  })
-
-  it('未声明白名单时保持旧行为（不校验工具）', async () => {
-    const { snapshot, calls } = await runAndSettle(presetOf({}))
-    expect(snapshot.status).toBe('succeeded')
-    expect(calls).toEqual(['t2i'])
-  })
-
-  it('agentCallable=false 的内置技能在 executor 步骤边界被拒（1087 I-02）', async () => {
-    // archive 声明 agentCallable:false；即使预设误写进计划、且 whitelist 未声明，也必须失败
-    const { snapshot, calls } = await runAndSettle(presetOf({ skillId: 'archive', skillScope: ['archive'] }))
-    expect(snapshot.status).toBe('failed')
-    expect(snapshot.steps[0]?.error).toMatchObject({ code: 'invalid_arguments' })
-    expect(String(snapshot.steps[0]?.error?.message ?? '')).toContain('不可被智能体调用')
-    expect(calls).toEqual([])
+  it('agentCallable=false 的内置技能由宿主工具入口拒绝（1087 I-02，档位静态边界退场后）', () => {
+    // archive 声明 agentCallable:false；能力面可见不代表可执行，执行入口在宿主 callTool。
+    // 宿主侧的拒绝行为见 gateway-tool-handle-isolation.test.ts。
+    expect(builtinSkillSpecOf('archive')?.agentCallable).toBe(false)
+    expect(imageToolOfSkill('archive')?.id).toBe(IMAGE_TOOL_IDS.archive)
   })
 })

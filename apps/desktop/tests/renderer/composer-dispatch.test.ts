@@ -63,7 +63,7 @@ function functionBody(text: string, name: string): string {
 const AGENT_SKILLS = ['t2i', 'edit', 'archive', 'custom-xxx', 'nope-skill', '', null, undefined]
 
 describe('1089 O-B：未确认一律不得放行 harness:invoke', () => {
-  test('三态 × 有无智能体 × 全部技能位，confirmed 缺省/false 时 mayInvoke 恒为 false', () => {
+  test('两态 × 有无智能体 × 全部技能位，confirmed 缺省/false 时 mayInvoke 恒为 false', () => {
     const seen = new Set<string>()
     for (const mode of COMPOSER_INPUT_FORMS) {
       for (const agentId of [null, 'agent-ecommerce']) {
@@ -77,9 +77,14 @@ describe('1089 O-B：未确认一律不得放行 harness:invoke', () => {
         }
       }
     }
-    // 组合数由用例自己复算（3 形态 × 2 归属 × 8 技能位 × 2 未确认写法 = 96），防"矩阵缩水式"通过
+    /**
+     * 组合数由用例按轴复算（形态数 × 2 归属 × 8 技能位 × 2 未确认写法），防「矩阵缩水式」通过。
+     * 1094 C-17 改判：原先这里还跟着一条 `toBe(64)` 的字面总数——注入第三枚可选会话态时它必红，
+     * 而红得没有信息量（派生链没坏，只是矩阵多了一行）。改为再乘一遍同因子的**下限**断言：
+     * 形态数掉到注册表下限以下（表被删空）时仍然红。
+     */
     expect(seen.size).toBe(COMPOSER_INPUT_FORMS.length * 2 * AGENT_SKILLS.length * 2)
-    expect(seen.size).toBe(96)
+    expect(COMPOSER_INPUT_FORMS.length).toBeGreaterThanOrEqual(2)
   })
 
   test('B1：链是草稿的必填组成，缺链即抛错而不是默认放行', () => {

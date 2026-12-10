@@ -224,7 +224,6 @@
       "plugins": "확장 기능",
       "agents": "에이전트 관리",
       "prompts": "프리셋 프롬프트",
-      "modes": "모드 관리",
       "tools": "도구 관리",
       "workflows": "워크플로 템플릿"
     },
@@ -501,7 +500,34 @@
       },
       "paramsMovedTitle": "단계 매개변수는 도구 관리로 이동했습니다",
       "paramsMovedBody": "기본값은 도구 관리에서 도구 단위로 확인합니다. 스킬 화면 저장은 그대로 유지되며 기존 설정은 변경되지 않았습니다.",
-      "paramsMovedCta": "도구 관리 열기"
+      "paramsMovedCta": "도구 관리 열기",
+      "packagesMono": "SKILL PACKAGES",
+      "packagesLoadFailed": "스킬 패키지를 불러오지 못했습니다",
+      "packagesToggleFailed": "스킬 패키지 상태를 저장하지 못했습니다",
+      "hotUpdateHint": "SKILL.md 변경은 자동으로 반영되며 재시작이 필요 없습니다.",
+      "hotUpdated": "업데이트됨",
+      "rootsTitle": "소스 루트",
+      "sourceBuiltin": "내장",
+      "sourceProject": "프로젝트 스킬",
+      "sourceCustom": "사용자 지정 디렉터리",
+      "sourceUser": "사용자 디렉터리",
+      "rootFixed": "고정",
+      "rootNotScanned": "아직 스캔되지 않음",
+      "rootSwitchAria": "{source} 소스 루트를 활성화 또는 비활성화",
+      "rootChoose": "디렉터리 선택",
+      "packageExecutable": "실행 가능한 내용 포함",
+      "packageUntrusted": "신뢰되지 않음",
+      "packageRevoke": "신뢰 취소",
+      "packagesLoading": "스킬 패키지를 읽는 중…",
+      "packagesEmpty": "현재 소스 루트에 스킬 패키지가 없습니다.",
+      "trustTitle": "스킬 패키지 “{name}”을 신뢰하시겠습니까?",
+      "trustBody": "이 패키지에는 실행 가능한 내용(스크립트, 모듈 또는 바이너리)이 포함되어 있습니다. 확인하면 모델이 이를 불러올 수 있으며 스크립트는 자동으로 실행되지 않습니다.",
+      "trustConfirm": "신뢰하고 활성화",
+      "trustCancel": "취소",
+      "trustSource": "소스 루트",
+      "trustFiles": "리소스 파일 {count}개 · 해시",
+      "trustNoExec": "신뢰는 모델이 본문을 불러오는 것만 허용합니다. 패키지 내 스크립트는 이 프로세스에서 실행되지 않습니다.",
+      "trustFailed": "신뢰 작업에 실패했습니다"
     },
     "connection": {
       "aria": "ComfyUI 설정",
@@ -735,7 +761,19 @@
       "disabled": "비활성화됨",
       "note": "비활성화된 에이전트는 새 실행을 시작할 수 없으며 변경 즉시 적용됩니다.",
       "explainLink": "에이전트 설명",
-      "howToLink": "사용 방법"
+      "howToLink": "사용 방법",
+      "defaultModeTitle": "이 작업 공간의 기본 세션 상태",
+      "defaultModeScope": "적용 범위: {name}",
+      "defaultModeScopeUnknown": "적용 범위: 현재 작업 공간",
+      "defaultModeLabel": "기본 세션 상태",
+      "defaultModeNote": "이 작업 공간에서 새로 만드는 세션에만 적용됩니다. 기존 세션은 각자의 상태를 유지합니다.",
+      "defaultModeReset": "내장 기본값으로 복원",
+      "defaultModeEffective": "현재 적용되는 값",
+      "defaultModeSourceWorkspace": "출처: 이 작업 공간 기본값",
+      "defaultModeSourceBuiltin": "출처: 내장 기본값",
+      "defaultModeSourceRegistry": "출처: 등록표 첫 항목",
+      "defaultModeStale": "저장된 \"{value}\" 은(는) 폐지되어 {name}(으)로 대체했습니다",
+      "defaultModeBuiltin": "내장: {name}"
     },
     "promptPresets": {
       "aria": "프리셋 프롬프트 관리",
@@ -790,20 +828,6 @@
         "style": "스타일",
         "other": "기타"
       }
-    },
-    "modes": {
-      "eyebrow": "PRODUCT // MODES",
-      "title": "모드 관리",
-      "lead": "모드는 링크의 가장 상위 계층입니다. 사용할 수 있는 에이전트, 입력 형태, 기본 모델 슬롯을 결정하며 분석 · 생성 · 미니멀 세 가지가 기본 제공됩니다.",
-      "builtinGroup": "기본 모드",
-      "customGroup": "사용자 지정 모드",
-      "customCta": "사용자 지정 모드 만들기",
-      "customNotice": "사용자 지정 모드는 아직 제공하지 않습니다. 모드 표는 컴파일 상수이며 이 화면은 진입점만 표시합니다.",
-      "explainLink": "모드 설명",
-      "howToLink": "사용 방법",
-      "howToPending": "'사용 방법' 내용은 아직 연결되지 않았습니다. 연결되면 이곳에 표시됩니다.",
-      "storagePending": "형태만 선행 제공했습니다. 스위스와 라디오는 자리 표시자이며, 활성화와 기본 모드 지정은 이후 요구 사항이므로 이번 버전에서는 저장하지 않습니다.",
-      "ariaCard": "모드 카드"
     },
     "tools": {
       "eyebrow": "CAPABILITY // TOOLS",
@@ -936,20 +960,21 @@
   "agents": {
     "action": {
       "run": "실행",
-      "cancel": "실행 취소",
-      "confirm": "확인 후 계속",
-      "reject": "실행 중지",
-      "resume": "실패 단계부터 재개"
+      "cancel": "실행 취소"
+    },
+    "lock": {
+      "title": "세션에 에이전트가 고정되어 있습니다",
+      "body": "이 세션은 {current}에 고정되어 {next}(으)로 전환할 수 없습니다. 새 세션에서 {next}을(를) 사용하세요.",
+      "confirm": "새 세션에서 {next} 사용",
+      "none": "에이전트 없음"
     },
     "form": {
       "analyze": "분석 모드",
-      "create": "창작 모드",
-      "minimal": "미니멀 모드"
+      "create": "창작 모드"
     },
     "formHint": {
       "analyze": "자료를 붙여넣으면 에이전트가 분석",
-      "create": "창작 지시를 쓰면 에이전트가 생성",
-      "minimal": "에이전트 단일 단계, 도구 선택이 확인"
+      "create": "창작 지시를 쓰면 에이전트가 생성"
     },
     "minimal": {
       "organize": "LLM 정리",
@@ -967,11 +992,10 @@
       "needInstruction": "창작 지시 또는 챕터 본문을 입력하세요",
       "disabled": "이 에이전트는 설정에서 비활성화되었습니다"
     },
-    "gate": {
-      "hint": "확인 대기: 설정과 프롬프트를 확인한 후 생성합니다"
-    },
     "card": {
       "stepsTitle": "실행 단계",
+      "progress": "{turn}번째 라운드 · 이번 라운드 도구 호출 {calls}회",
+      "interruptedHint": "실행이 중단되었습니다: 앱 재시작 시 이 실행이 중단으로 표시되었으며 기존 산출물은 보존됩니다.",
       "copyInput": "입력 내용 복사",
       "imageMissing": "현재 ComfyUI 출력 폴더에서 {filename}을(를) 찾을 수 없습니다",
       "formTitle": "입력 형식"
@@ -980,7 +1004,8 @@
       "llm": "창작",
       "skill": "스킬",
       "persist": "저장",
-      "gate": "확인"
+      "gate": "확인",
+      "turn": "라운드"
     },
     "status": {
       "queued": "대기 중",
@@ -1025,18 +1050,13 @@
       "enqueued": "대기열에 추가됨 ({position}번째)"
     }
   },
-  "productModes": {
-    "analyze": {
-      "title": "분석 모드",
-      "desc": "자료를 분석한 뒤 출력을 생성합니다. 긴 글이나 설정 자료에서 구조를 정리할 때 적합합니다."
-    },
-    "create": {
-      "title": "창작 모드",
-      "desc": "생성 지시문에서 바로 생성합니다. 무엇을 그릴지 정해져 있고 사전 분석이 필요 없을 때便利です."
-    },
-    "minimal": {
-      "title": "미니멀 모드",
-      "desc": "출력 도구를 고르면 확인이 끝나는 1단계 흐름이며 에이전트 분석을 거치지 않습니다."
-    }
+  "externalConfirm": {
+    "title": "외부 확인",
+    "mono": "EXTERNAL CONFIRM",
+    "waitTitle": "외부 확인 대기 방식",
+    "waitDesc": "MCP 등 외부 출처가 요청한 실행 확인은 시스템 대화 상자에서 응답을 기다립니다. 무제한 대기를 선택하면 응답하거나 앱을 종료할 때까지 호스트 대기열이 계속 막혀 있습니다.",
+    "waitNever": "무제한 대기",
+    "wait5m": "5분 대기 후 취소",
+    "wait2m": "2분 대기 후 취소"
   }
 }

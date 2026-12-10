@@ -1,5 +1,4 @@
-import { IMAGE_TOOL_IDS } from '@soforge/harness-tool'
-import { composeTieredPreset, createMinimalPlan, planSummaries, type AgentPlanStep, type AgentPreset } from './preset.ts'
+import { composePreset, type AgentPlanStep, type AgentPreset } from './preset.ts'
 import type { FieldSpec } from './preset-kit.ts'
 
 /**
@@ -21,9 +20,6 @@ export const MENU_HERO_RATIOS = ['1:1', '4:3', '3:4', '16:9'] as const
 export const MENU_TEXTURE_RATIOS = ['1:1', '4:3'] as const
 /** 套餐场景比例：16:9 用于自助机/海报横幅，4:3 与 3:4 用于堂食菜单与团购。 */
 export const MENU_COMBO_RATIOS = ['16:9', '4:3', '3:4'] as const
-
-/** 能力工具白名单：点餐配图只用文生图与参考图编辑。 */
-const MENU_TOOL_WHITELIST = [IMAGE_TOOL_IDS.t2i, IMAGE_TOOL_IDS.edit] as const
 
 const JSON_ONLY = '除该 JSON 外不要输出任何其他文本。'
 
@@ -283,9 +279,8 @@ export function createMenuPreset(spec: MenuPresetSpec): AgentPreset {
     { kind: 'persist', key: 'archive', title: '菜品卡归档' },
   ]
 
-  // 1090 I-03：三档计划由 `composeTieredPreset` 装配——analyze/create 本批共用上面这份长任务计划常量
-  // （逐档文案差异属 I-15），极简档是单生成步短计划（N-08）；条件步 `when` 不等于档位（B-20）。
-  return composeTieredPreset({
+  // 1093 I-06：能力面（技能作用域 / 工具白名单 / 技能绑定 / 计划摘要）全部由这份计划派生。
+  return composePreset({
     descriptor: {
       presetId: spec.presetId,
       name: spec.name,
@@ -293,12 +288,8 @@ export function createMenuPreset(spec: MenuPresetSpec): AgentPreset {
       capabilities: ['skills.invoke', 'llm.complete'],
       available: true,
       description: spec.description,
-      toolWhitelist: [...MENU_TOOL_WHITELIST],
-      inputModes: ['extract', 'create', 'analyze', 'minimal'], // 1090 I-06（Q-12=A + N-08）：极简档同样经智能体，形态白名单只增 'minimal'
       inputHints: spec.inputHints,
-      plan: planSummaries(steps),
     },
-    longPlan: steps,
-    minimalPlan: createMinimalPlan({ title: '极简菜品图', ratio: spec.heroRatio, promptFallback: spec.heroPromptFallback }),
+    plan: steps,
   })
 }

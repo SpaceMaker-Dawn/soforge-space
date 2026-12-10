@@ -5017,6 +5017,20 @@ html[data-theme-style='daylight'] .sf-site .login-qr-mask {
   flex: none;
 }
 
+/* 1094 帧 17：默认会话态一节的右侧值位（下拉 + 徽标同排，间距比整行紧） */
+.settings-agents-value {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+button.settings-badge:disabled {
+  color: var(--muted-2);
+  cursor: default;
+  opacity: 0.5;
+}
+
 .settings-agents-note,
 .settings-agents-empty {
   margin-top: 14px;
@@ -5038,154 +5052,292 @@ body:has(.ui-modal-overlay) .ui-select__menu {
   z-index: 90;
 }
 
-/* ---------- 1071：'/' 技能面板与技能芯片 ---------- */
-.composer-skill-row {
+/* ---------- 1094：hero 行（智能体座位 + 未命中态工具位），渲染在 composer 盒之前 ---------- */
+.composer-hero {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 8px;
   margin-bottom: 6px;
 }
 
-.composer-skill-chip {
+.composer-hero-workspace {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  max-width: 60%;
-  padding: 4px 10px;
-  border: 1px solid rgba(var(--cyan-rgb), 0.4);
-  border-radius: 999px;
-  background: rgba(var(--cyan-rgb), 0.1);
-  color: var(--cyan);
+  gap: 5px;
+  min-width: 0;
+  max-width: 34%;
+  padding: 3px 8px;
+  border: 1px solid rgba(var(--line-3-rgb), 0.28);
+  border-radius: var(--radius-sm, 8px);
+  color: var(--muted);
   font-family: var(--font-body);
-  font-size: 12px;
-  cursor: pointer;
-  transition: background 0.16s, border-color 0.16s;
+  font-size: 11.5px;
 }
 
-.composer-skill-chip .icon {
-  width: 13px;
-  height: 13px;
+.composer-hero-workspace .icon {
+  flex: none;
+  width: 12px;
+  height: 12px;
 }
 
-.composer-skill-chip b {
+.composer-hero-workspace span {
+  min-width: 0;
   overflow: hidden;
-  font-weight: 600;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
 
-.composer-skill-chip:hover,
-.composer-skill-chip.is-open {
-  background: rgba(var(--cyan-rgb), 0.16);
-  border-color: rgba(var(--cyan-rgb), 0.55);
-}
-
-.composer-skill-clear {
-  display: grid;
-  place-items: center;
-  width: 20px;
-  height: 20px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: none;
-  color: var(--muted-2);
-  cursor: pointer;
-}
-
-.composer-skill-clear:hover {
-  color: var(--fg);
-}
-
-.composer-skill-clear .icon {
-  width: 11px;
-  height: 11px;
-}
-
-/* ---------- 1088：输入框内的智能体芯片与形态切换 ---------- */
-.composer-agent-chip {
+.composer-hero-end {
   display: inline-flex;
   align-items: center;
-  gap: 1px;
-  max-width: 60%;
-  padding-left: 4px;
-  border: 1px solid rgba(var(--cyan-rgb), 0.4);
-  border-radius: 999px;
-  background: rgba(var(--cyan-rgb), 0.1);
+  gap: 6px;
+  margin-left: auto;
 }
 
-.composer-agent-pick {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
+/* 座位（可选态）：复用 UiSelect 的 combobox 契约，壳只负责宽度与收放 */
+.composer-agent-seat {
   min-width: 0;
-  padding: 4px 6px;
-  border: 0;
+  max-width: 62%;
+}
+
+.composer-seat-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+  padding: 3px 9px;
+  border: 1px solid rgba(var(--line-3-rgb), 0.34);
   border-radius: 999px;
-  background: none;
-  color: var(--cyan);
+  color: var(--fg);
   font-family: var(--font-body);
   font-size: 12px;
-  cursor: pointer;
 }
 
-.composer-agent-pick .icon {
+.composer-seat-label .icon {
   flex: none;
   width: 13px;
   height: 13px;
+  color: var(--cyan);
 }
 
-.composer-agent-pick b {
+.composer-seat-label b {
+  min-width: 0;
   overflow: hidden;
   font-weight: 600;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
 
-.composer-agent-pick:hover,
-.composer-agent-pick.is-open {
+.composer-seat-badge {
+  flex: none;
+  padding: 1px 6px;
+  border: 1px solid rgba(var(--line-3-rgb), 0.4);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 10.5px;
+  white-space: nowrap;
+}
+
+.composer-seat-badge.is-auto {
+  border-style: dashed;
+}
+
+.composer-seat-badge.is-manual {
+  border-color: rgba(var(--cyan-rgb), 0.45);
+  color: var(--cyan);
+}
+
+/* 1095 D-04：hero 行会话态只读徽章——与座位来源徽章同形，用点线边与正文色区分「这是形态、不是来源」 */
+.composer-seat-badge.is-mode {
+  border-style: dotted;
   color: var(--fg);
 }
 
-.composer-agent-clear {
+/* 1094：「+」的落位壳——按钮与隐藏 file input 成组，弹层另挂在 .composer-bar 下（见 .composer-add-menu） */
+.composer-add-shell {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+}
+
+/* 1094：圆形「+」——对齐 DSH `.add` 的 32×32 圆形规格 */
+.composer-add {
   display: grid;
   place-items: center;
-  width: 20px;
-  height: 20px;
+  width: 32px;
+  height: 32px;
   padding: 0;
-  border: 0;
-  border-radius: 50%;
+  border: 1px solid rgba(var(--cyan-rgb), 0.4);
+  border-radius: 999px;
   background: none;
+  color: var(--cyan);
+  cursor: pointer;
+  transition: background 0.16s, border-color 0.16s, color 0.16s;
+}
+
+.composer-add .icon {
+  width: 15px;
+  height: 15px;
+}
+
+.composer-add:hover,
+.composer-add.is-open {
+  background: rgba(var(--cyan-rgb), 0.12);
+  border-color: rgba(var(--cyan-rgb), 0.55);
+  color: var(--fg);
+}
+
+/* 1094：分派提示条（帧 5/6/7）——只在新会话期出现，提交即消失 */
+.composer-routing {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  padding: 7px 12px;
+  border-top: 1px dashed rgba(var(--line-3-rgb), 0.32);
+  color: var(--muted);
+  font-family: var(--font-body);
+  font-size: 11.5px;
+}
+
+.composer-routing b {
+  color: var(--fg);
+  font-weight: 600;
+}
+
+.composer-routing-words {
   color: var(--muted-2);
+}
+
+/* 1094 c+ 二级命中：只有共享弱词支持时，命中词位改走虚线描点，与一级的「命中词」在观感上也分档（不新增色板） */
+.composer-routing-weak {
+  color: var(--muted);
+  border-bottom: 1px dashed rgba(var(--line-3-rgb), 0.55);
+}
+
+.composer-routing-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.composer-routing-actions button {
+  padding: 2px 8px;
+  border: 1px solid rgba(var(--line-3-rgb), 0.34);
+  border-radius: 999px;
+  background: none;
+  color: var(--muted);
+  font-family: var(--font-body);
+  font-size: 11.5px;
   cursor: pointer;
 }
 
-.composer-agent-clear:hover {
+.composer-routing-actions button:hover {
   color: var(--fg);
+  border-color: rgba(var(--cyan-rgb), 0.45);
 }
 
-.composer-agent-clear .icon {
-  width: 11px;
-  height: 11px;
+/* 帧 19 ② / C-20 ③：会话态撤销条——与分派条同形制（同字号、同胶囊按钮），只在切态后短时段出现 */
+.composer-mode-undo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  padding: 7px 12px;
+  border-top: 1px dashed rgba(var(--line-3-rgb), 0.32);
+  color: var(--muted);
+  font-family: var(--font-body);
+  font-size: 11.5px;
 }
 
-.composer-skill-menu {
+.composer-mode-undo-actions {
+  display: inline-flex;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.composer-mode-undo-actions button {
+  padding: 2px 8px;
+  border: 1px solid rgba(var(--line-3-rgb), 0.34);
+  border-radius: 999px;
+  background: none;
+  color: var(--muted);
+  font-family: var(--font-body);
+  font-size: 11.5px;
+  cursor: pointer;
+}
+
+.composer-mode-undo-actions button:hover {
+  color: var(--fg);
+  border-color: rgba(var(--cyan-rgb), 0.45);
+}
+
+/* 1093 I-06：规划态开关——content-width，不撑高；1094 起位于 .composer-tools 内「+」之后 */
+.composer-plan-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 10px;
+  border: 1px dashed rgba(var(--line-3-rgb), 0.45);
+  border-radius: 999px;
+  background: none;
+  color: var(--muted);
+  font-family: var(--font-body);
+  font-size: 12px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.composer-plan-toggle .icon {
+  width: 12px;
+  height: 12px;
+}
+
+.composer-plan-toggle b {
+  font-weight: 600;
+}
+
+.composer-plan-toggle:hover:not(:disabled) {
+  color: var(--fg);
+  border-color: rgba(var(--cyan-rgb), 0.45);
+}
+
+.composer-plan-toggle.is-on {
+  color: var(--cyan);
+  border-color: rgba(var(--cyan-rgb), 0.5);
+  background: rgba(var(--cyan-rgb), 0.08);
+}
+
+.composer-plan-toggle:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/*
+ * 1094：「+」菜单——原 '/' 智能体面板的弹层样式收来这里（动作聚合，不含 preset 名单）。
+ * DOM 挂在 `.composer-bar` 之下而非 `.composer-tools` 之内：后者 `overflow-x:auto`
+ * 会把向上开的弹层裁掉（1090 帧 4 的落点要求），前者已是 `position:relative` 且无裁剪。
+ */
+.composer-add-menu {
   position: absolute;
   bottom: calc(100% + 8px);
   left: 0;
-  right: 0;
   z-index: 60;
-  max-height: 288px;
   display: flex;
   flex-direction: column;
+  width: min(340px, 78vw);
+  max-height: 320px;
   border: 1px solid rgba(var(--line-3-rgb), 0.3);
   border-radius: var(--radius-md);
   background: var(--surface, var(--bg));
   box-shadow: 0 14px 36px rgba(0, 0, 0, 0.36);
-  overflow: hidden;
+  overflow: hidden auto;
 }
 
-.composer-skill-menu-title {
+.composer-add-menu-title {
   padding: 9px 14px 7px;
   border-bottom: 1px solid rgba(var(--line-3-rgb), 0.18);
   color: var(--muted);
@@ -5195,16 +5347,22 @@ body:has(.ui-modal-overlay) .ui-select__menu {
   text-transform: uppercase;
 }
 
-.composer-skill-menu ul {
-  flex: 1;
-  min-height: 0;
+.composer-add-menu ul {
   margin: 0;
   padding: 6px;
   list-style: none;
-  overflow-y: auto;
 }
 
-.composer-skill-item {
+.composer-add-group {
+  padding: 7px 10px 3px;
+  color: var(--muted-2);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.composer-add-item {
   display: flex;
   align-items: baseline;
   gap: 9px;
@@ -5215,11 +5373,12 @@ body:has(.ui-modal-overlay) .ui-select__menu {
   background: none;
   color: var(--fg);
   font-family: var(--font-body);
+  font-size: 12.5px;
   text-align: left;
   cursor: pointer;
 }
 
-.composer-skill-item .icon {
+.composer-add-item .icon {
   align-self: center;
   flex: none;
   width: 14px;
@@ -5227,12 +5386,12 @@ body:has(.ui-modal-overlay) .ui-select__menu {
   color: var(--cyan);
 }
 
-.composer-skill-item b {
+.composer-add-item b {
   flex: none;
   font-weight: 700;
 }
 
-.composer-skill-item small {
+.composer-add-item small {
   flex: 1;
   min-width: 0;
   overflow: hidden;
@@ -5242,17 +5401,20 @@ body:has(.ui-modal-overlay) .ui-select__menu {
   text-overflow: ellipsis;
 }
 
-.composer-skill-item.is-active {
+.composer-add-item:hover:not(:disabled) {
+  background: rgba(var(--cyan-rgb), 0.1);
+}
+
+.composer-add-item.is-on {
   background: rgba(var(--cyan-rgb), 0.12);
 }
 
-.composer-skill-empty {
-  padding: 14px 12px;
+.composer-add-item:disabled {
   color: var(--muted-2);
-  font-size: 12px;
+  cursor: default;
 }
 
-.composer-skill-menu-hint {
+.composer-add-menu-hint {
   display: flex;
   align-items: center;
   gap: 7px;
@@ -5262,7 +5424,7 @@ body:has(.ui-modal-overlay) .ui-select__menu {
   font-size: 11px;
 }
 
-.composer-skill-menu-hint .icon {
+.composer-add-menu-hint .icon {
   flex: none;
   width: 12px;
   height: 12px;
@@ -5308,215 +5470,344 @@ body:has(.ui-modal-overlay) .ui-select__menu {
   font-style: normal;
 }
 
-/* ---------- 1091 I-04 / I-10：模式管理三卡（帧 1/2/3）+ 工作流模板绑定表（帧 9）
-   只用既有 token（--line / --line-soft / --surface / --fg / --muted / --muted-2 / --cyan-rgb / --font-mono），
-   卡片外壳沿用 .settings-card，分组标题的等宽来源标记沿用 .settings-section-head span，不新增主题色。 ---------- */
+/* ---------- 1091 I-10：工作流模板绑定表（帧 9）的等宽来源标记。
+   模式管理三卡随 1093 I-06 档位轴退场，相关样式已删除。 ---------- */
 .settings-mono {
   color: var(--fg);
   font-family: var(--font-mono);
   font-size: 10.5px;
 }
 
-.settings-modes-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(212px, 1fr));
-  gap: 10px;
-}
-
-.settings-modes-card {
+.skills-packages {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 12px;
-}
-
-.settings-modes-head {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
   gap: 8px;
+  padding: 10px 0 12px;
+  border-top: 1px solid var(--line-soft);
+  border-bottom: 1px solid var(--line-soft);
 }
 
-.settings-modes-name {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--fg);
-  font-size: 12.5px;
-}
-
-.settings-modes-name .icon {
-  width: 13px;
-  height: 13px;
-  color: var(--muted);
-}
-
-/* 帧 1 的「编辑说明」只是形状：虚线框 + 铅笔，既无 contenteditable 也无写入通道 */
-.settings-modes-desc {
-  display: flex;
-  align-items: flex-start;
-  gap: 6px;
+.skills-packages-hint {
   margin: 0;
-  padding: 8px 9px;
-  border: 1px dashed var(--line);
-  color: var(--muted);
-  font-size: 11px;
-  line-height: 1.65;
-}
-
-.settings-modes-desc .icon {
-  flex: none;
-  width: 11px;
-  height: 11px;
-  margin-top: 3px;
+  padding: 0 6px;
   color: var(--muted-2);
+  font-size: 9px;
+  line-height: 1.5;
 }
 
-/* 形状控件行（帧 1 .mctl）：disabled 开关 + 单选圆圈，父层 aria-hidden，不进读屏树 */
-.settings-modes-shapes {
+.skills-packages-hint b {
+  margin-left: 6px;
+  color: var(--cyan);
+  font-size: 8px;
+  font-style: normal;
+  letter-spacing: 0.04em;
+}
+
+.skills-roots {
+  padding: 4px 6px;
+  border: 1px solid var(--line-soft);
+  background: rgba(var(--ink-rgb), 0.16);
+}
+
+.skills-roots summary {
+  cursor: pointer;
+  color: var(--muted-2);
+  font-family: var(--font-mono);
+  font-size: 7.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.skills-root-row {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 0;
+}
+
+.skills-root-name {
   display: flex;
   align-items: center;
-  gap: 10px;
-  min-height: 20px;
+  gap: 4px;
+  color: var(--fg);
+  font-size: 9px;
+  white-space: nowrap;
 }
 
-.settings-modes-radio {
-  width: 12px;
-  height: 12px;
-  border: 1px solid var(--line);
-  border-radius: 50%;
+.skills-root-name i {
+  color: var(--muted-2);
+  font-family: var(--font-mono);
+  font-size: 6.5px;
+  font-style: normal;
+  letter-spacing: 0.08em;
 }
 
-.settings-modes-pending {
+.skills-root-switch {
+  transform: scale(0.58);
+  transform-origin: center;
+  margin: 0 -6px;
+}
+
+.skills-root-path {
+  overflow: hidden;
+  color: var(--muted-2);
+  font-family: var(--font-mono);
+  font-size: 8px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.skills-root-pick {
+  flex: none;
+  padding: 2px 5px;
+  font-size: 8px;
+}
+
+.skills-packages-error {
   margin: 0;
+  padding: 0 6px;
+  color: var(--danger, #d33);
+  font-size: 9px;
+}
+
+.skills-package-action {
+  flex: none;
+  padding: 1px 4px;
+  border: 1px solid transparent;
+  background: none;
+  color: var(--muted-2);
+  font-family: var(--font-mono);
+  font-size: 7px;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+.skills-package-action:hover {
+  border-color: rgba(var(--cyan-rgb), 0.24);
+  color: var(--cyan);
+}
+
+.skills-draft-tag.is-warn {
+  border-color: rgba(var(--warning-5, #d48806), 0.5);
+  color: var(--warning-5, #d48806);
+}
+
+.skills-trust-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 11px;
+}
+
+.skills-trust-summary p {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+}
+
+.skills-trust-summary code {
+  overflow: hidden;
+  max-width: 70%;
+  color: var(--muted-2);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.skills-trust-summary .skills-trust-note {
+  display: block;
   color: var(--muted-2);
   font-size: 10px;
   line-height: 1.6;
 }
 
-.settings-modes-pending.is-live {
+/*
+ * 1097 授权档位 L1-3 / L1-4（F-01…F-05）：输入框工具位上的档位芯片 + 档位弹层。
+ * 三条硬约束写在这里，别在组件里补内联样式：
+ * ① 色**只**取语义 token（`--ui-color-danger` / `--ui-color-warning`），零硬编码色值——
+ *    daylight 与 nexus 两套主题的落库值不同，写死就等于只对一套主题正确；
+ * ② 芯片高 26px < 同行 `.composer-add` 的 32px，bar 行高与 1094 已定的 hero 行零位移；
+ * ③ 弹层沿用 `.composer-add-menu` 的锚位（`bottom:calc(100%+8px); left:0; z-index:60`），
+ *    DOM 同样挂在 `.composer-bar` 之下——`.composer-tools` 是 `overflow-x:auto`，向上开会裁掉。
+ */
+.auth-tier-chip {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: 5px;
+  height: 26px;
+  padding: 0 9px;
+  border: 1px solid rgba(var(--line-3-rgb), 0.4);
+  border-radius: 999px;
+  background: none;
   color: var(--muted);
+  font-family: var(--font-body);
+  font-size: 11.5px;
+  cursor: pointer;
+  transition: background 0.16s, border-color 0.16s, color 0.16s;
 }
 
-.settings-modes-foot {
+.auth-tier-chip .icon {
+  flex: none;
+  width: 13px;
+  height: 13px;
+}
+
+.auth-tier-chip-label {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.auth-tier-chip-caret {
+  width: 11px;
+  height: 11px;
+  opacity: 0.68;
+}
+
+.auth-tier-chip:hover,
+.auth-tier-chip.is-open {
+  background: color-mix(in srgb, var(--fg) 7%, transparent);
+  border-color: rgba(var(--line-3-rgb), 0.62);
+  color: var(--fg);
+}
+
+/* 高危档恒为 danger 色（F-02/F-03：与是否当前项无关，图面即如此）；中性档不抢注意力 */
+.auth-tier-chip.is-warning {
+  border-color: color-mix(in srgb, var(--ui-color-warning) 55%, transparent);
+  color: var(--ui-color-warning);
+}
+
+.auth-tier-chip.is-danger {
+  border-color: color-mix(in srgb, var(--ui-color-danger) 55%, transparent);
+  color: var(--ui-color-danger);
+}
+
+/* 落库值已失效（F-13）：虚线边表示「这不是存着的那枚」，正文仍由芯片名与弹层说明行承担 */
+.auth-tier-chip[data-stale='true'] {
+  border-style: dashed;
+}
+
+/* F-04 · 1024×700：只丢文字不丢语义——档名永远同时活在 `aria-label` 与 `title` 里 */
+@media (max-width: 1180px) {
+  .auth-tier-chip {
+    padding: 0 7px;
+  }
+  .auth-tier-chip-label {
+    display: none;
+  }
+}
+
+/* D-16-01（第 16 轮实拍）：三档 desc 六语 18 行原样继承 `.composer-add-item small` 的
+ * nowrap + ellipsis ⇒ 全部截成半句。这里只覆写档位弹层（不动 1094「+」菜单的单行形制）：
+ * 说明行允许折到两行、超两行才截断（全文另有 `title` 兜底），并把弹层宽度钉成上限而非定值，
+ * 使 1024×700 既不溢出也不把菜单撑成段落面板（紧凑取向）。 */
+.auth-tier-menu {
+  width: min(430px, 84vw);
+  max-width: min(430px, calc(100vw - 24px));
+}
+
+.auth-tier-menu .auth-tier-row small {
+  min-width: 0;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  white-space: normal;
+  overflow: hidden;
+  overflow-wrap: break-word;
+}
+
+.auth-tier-row b {
+  color: inherit;
+}
+
+.auth-tier-row.is-warning {
+  color: var(--ui-color-warning);
+}
+
+.auth-tier-row.is-danger,
+.auth-tier-row.is-danger small {
+  color: var(--ui-color-danger);
+}
+
+.auth-tier-row.is-danger:hover:not(:disabled),
+.auth-tier-row.is-danger.is-on {
+  background: color-mix(in srgb, var(--ui-color-danger) 10%, transparent);
+}
+
+.auth-tier-check {
+  flex: none;
+  width: 13px;
+  height: 13px;
+  color: var(--cyan);
+}
+
+/* Q-05 已签（2026-12-09）：高危档的行内一次确认——就地展开两枚按钮，不叠 `UiModal` */
+.auth-tier-confirm {
   display: flex;
   align-items: center;
-  gap: 12px;
-  margin-top: auto;
-  padding-top: 10px;
-  border-top: 1px solid var(--line-soft);
+  gap: 6px;
+  margin: 0 10px 6px;
+  padding: 6px 8px;
+  border: 1px solid color-mix(in srgb, var(--ui-color-danger) 40%, transparent);
+  border-radius: var(--radius-sm, 8px);
+  background: color-mix(in srgb, var(--ui-color-danger) 8%, transparent);
+  color: var(--muted);
+  font-size: 11px;
 }
 
-.settings-modes-link {
-  padding: 0;
-  border: 0;
+.auth-tier-confirm span {
+  flex: 1;
+  min-width: 0;
+}
+
+.auth-tier-confirm-btn {
+  flex: none;
+  padding: 3px 9px;
+  border: 1px solid rgba(var(--line-3-rgb), 0.45);
+  border-radius: var(--radius-sm, 8px);
   background: none;
-  color: var(--cyan);
-  font-family: inherit;
+  color: var(--fg);
   font-size: 11px;
   cursor: pointer;
 }
 
-.settings-modes-link:hover {
-  text-decoration: underline;
+.auth-tier-confirm-btn.is-danger {
+  border-color: color-mix(in srgb, var(--ui-color-danger) 55%, transparent);
+  color: var(--ui-color-danger);
+  font-weight: 700;
 }
 
-.settings-modes-doc {
-  width: 12px;
-  height: 12px;
-  margin-left: auto;
+.auth-tier-run-hint {
+  color: var(--muted);
+}
+
+.auth-tier-stale {
+  color: var(--ui-color-warning);
+}
+
+/* L2-② 未落码：这行是本批的诚实边界——档位只活在本机内存，刷新即回默认 */
+.auth-tier-unstored {
   color: var(--muted-2);
 }
 
-.settings-modes-custom {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 9px 13px;
-  border: 1px dashed var(--line);
-  background: none;
+/* F-05 · 一次播报（5s 自动收起，不常驻）：形制对齐 `.composer-mode-undo` 与 `ToolApprovalOutcome` */
+.auth-tier-announce {
+  padding: 7px 12px;
+  border-top: 1px dashed color-mix(in srgb, var(--ui-color-danger) 40%, transparent);
+  background: color-mix(in srgb, var(--ui-color-danger) 8%, transparent);
   color: var(--muted);
-  font-family: inherit;
+  font-family: var(--font-body);
   font-size: 11.5px;
-  cursor: pointer;
 }
 
-.settings-modes-custom:hover {
-  border-color: rgba(var(--cyan-rgb), 0.4);
-  color: var(--fg);
+/* F-12 · 设置页镜像行：`UiSelect` 不透传 `data-*`，testid 落在外层 span，故这枚 span 吃掉 flex 间距 */
+.settings-agents-value .settings-tier-select {
+  display: inline-flex;
+  min-width: 0;
 }
 
-.settings-modes-custom .icon {
-  width: 12px;
-  height: 12px;
-}
-
-.settings-modes-block + .settings-modes-block {
-  margin-top: 16px;
-}
-
-/* 帧 2 浮层尾部的「形状先行」注记：弹层正文不是 flex，需要自带间距 */
-.settings-modes-modal .settings-modes-pending {
-  margin-top: 16px;
-}
-
-.settings-modes-block > .settings-agents-id {
-  display: block;
-  margin-left: 0;
-}
-
-.settings-modes-spec {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  margin: 8px 0 0;
-}
-
-.settings-modes-spec-row {
-  display: grid;
-  grid-template-columns: 112px 1fr;
-  gap: 10px;
-}
-
-.settings-modes-spec-row dt,
-.settings-modes-spec-row dd {
-  margin: 0;
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  line-height: 1.6;
-  word-break: break-word;
-}
-
-.settings-modes-spec-row dt {
-  color: var(--muted-2);
-}
-
-.settings-modes-spec-row dd {
-  color: var(--fg);
-}
-
-.settings-modes-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-  margin-top: 8px;
-}
-
-/* R-07 / B-19：档位轴与输入形态轴同名不同义，两轴分列，换算只回显 INPUT_FORM_TIERS */
-.settings-modes-axis {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  margin-top: 8px;
-  color: var(--muted);
-  font-size: 10.5px;
-  line-height: 1.6;
-}
-
-.settings-modes-axis p {
-  margin: 0;
-}
-
-.settings-modes-axis .settings-agents-id {
-  margin-left: 0;
-}

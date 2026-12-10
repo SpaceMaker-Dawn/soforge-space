@@ -224,7 +224,6 @@
       "plugins": "Erweiterungen",
       "agents": "Agenten",
       "prompts": "Prompt-Presets",
-      "modes": "Modi",
       "tools": "Werkzeuge",
       "workflows": "Workflows"
     },
@@ -501,7 +500,34 @@
       },
       "paramsMovedTitle": "Stufenparameter in die Werkzeugverwaltung verschoben",
       "paramsMovedBody": "Standardwerte werden je Werkzeug in der Werkzeugverwaltung angezeigt; Speichern bleibt auf der Skill-Seite, vorhandene Einstellungen wurden nicht umgeschrieben.",
-      "paramsMovedCta": "Zur Werkzeugverwaltung"
+      "paramsMovedCta": "Zur Werkzeugverwaltung",
+      "packagesMono": "SKILL PACKAGES",
+      "packagesLoadFailed": "Skill-Pakete konnten nicht geladen werden",
+      "packagesToggleFailed": "Status des Skill-Pakets konnte nicht gespeichert werden",
+      "hotUpdateHint": "Änderungen an SKILL.md werden automatisch übernommen; kein Neustart nötig.",
+      "hotUpdated": "Aktualisiert",
+      "rootsTitle": "Quellwurzeln",
+      "sourceBuiltin": "Integriert",
+      "sourceProject": "Projekt-Skills",
+      "sourceCustom": "Benutzerdefiniertes Verzeichnis",
+      "sourceUser": "Benutzerverzeichnis",
+      "rootFixed": "Fest",
+      "rootNotScanned": "Noch nicht gescannt",
+      "rootSwitchAria": "Quellwurzel {source} aktivieren oder deaktivieren",
+      "rootChoose": "Verzeichnis wählen",
+      "packageExecutable": "Enthält ausführbaren Inhalt",
+      "packageUntrusted": "Nicht vertraut",
+      "packageRevoke": "Vertrauen widerrufen",
+      "packagesLoading": "Skill-Pakete werden gelesen…",
+      "packagesEmpty": "In den aktuellen Quellwurzeln liegen noch keine Skill-Pakete.",
+      "trustTitle": "Skill-Paket „{name}“ vertrauen?",
+      "trustBody": "Dieses Paket enthält ausführbaren Inhalt (Skripte, Module oder Binärdateien). Nach der Bestätigung darf das Modell es laden; Skripte werden nicht automatisch ausgeführt.",
+      "trustConfirm": "Vertrauen und aktivieren",
+      "trustCancel": "Abbrechen",
+      "trustSource": "Quellwurzel",
+      "trustFiles": "{count} Ressourcendateien · Hash",
+      "trustNoExec": "Vertrauen erlaubt nur das Laden des Pakettexts; Skripte im Paket werden von diesem Prozess nicht ausgeführt.",
+      "trustFailed": "Vertrauensvorgang fehlgeschlagen"
     },
     "connection": {
       "aria": "ComfyUI-Einstellungen",
@@ -735,7 +761,19 @@
       "disabled": "Deaktiviert",
       "note": "Deaktivierte Agenten können keine neuen Läufe starten; Änderungen wirken sofort.",
       "explainLink": "Agentendetails",
-      "howToLink": "Verwendung"
+      "howToLink": "Verwendung",
+      "defaultModeTitle": "Standard-Sitzungsstatus dieses Arbeitsbereichs",
+      "defaultModeScope": "Geltungsbereich: {name}",
+      "defaultModeScopeUnknown": "Geltungsbereich: aktueller Arbeitsbereich",
+      "defaultModeLabel": "Standard-Sitzungsstatus",
+      "defaultModeNote": "Gilt nur für später in diesem Arbeitsbereich erstellte Sitzungen; bestehende Sitzungen behalten ihren Modus.",
+      "defaultModeReset": "Eingebetteten Standard wiederherstellen",
+      "defaultModeEffective": "Aktuell wirksamer Wert",
+      "defaultModeSourceWorkspace": "Quelle: Standard dieses Arbeitsbereichs",
+      "defaultModeSourceBuiltin": "Quelle: eingebetteter Standard",
+      "defaultModeSourceRegistry": "Quelle: erster Registry-Eintrag",
+      "defaultModeStale": "Gespeicherter Wert \"{value}\" ist außer Dienst – Ersatz: {name}",
+      "defaultModeBuiltin": "Eingebettet: {name}"
     },
     "promptPresets": {
       "aria": "Prompt-Preset-Verwaltung",
@@ -790,20 +828,6 @@
         "style": "Stil",
         "other": "Sonstiges"
       }
-    },
-    "modes": {
-      "eyebrow": "PRODUCT // MODES",
-      "title": "Modiverwaltung",
-      "lead": "Modi sind die oberste Ebene der Kette: sie bestimmen verfügbare Agenten, Eingabeform und Standard-Modellslot. Analyze, Create und Minimal sind eingebaut.",
-      "builtinGroup": "Eingebaute Modi",
-      "customGroup": "Eigene Modi",
-      "customCta": "Eigenen Modus anlegen",
-      "customNotice": "Eigene Modi sind noch nicht verfügbar: die Modi-Tabelle ist eine Compilezeit-Konstante, diese Seite zeigt nur den Einstieg.",
-      "explainLink": "Modusdetails",
-      "howToLink": "Verwendung",
-      "howToPending": "Die Inhalte zur „Verwendung“ sind noch nicht angebunden; sie erscheinen hier.",
-      "storagePending": "Form zuerst: Schalter und Optionsfeld sind Platzhalter. Aktivierung und Standardmodus folgen in einer späteren Anforderung, diese Version schreibt nichts.",
-      "ariaCard": "Moduskarte"
     },
     "tools": {
       "eyebrow": "CAPABILITY // TOOLS",
@@ -936,20 +960,21 @@
   "agents": {
     "action": {
       "run": "Lauf starten",
-      "cancel": "Lauf abbrechen",
-      "confirm": "Bestätigen & weiter",
-      "reject": "Lauf stoppen",
-      "resume": "Ab fehlgeschlagenem Schritt fortsetzen"
+      "cancel": "Lauf abbrechen"
+    },
+    "lock": {
+      "title": "Sitzung ist bereits an einen Agenten gebunden",
+      "body": "Diese Sitzung ist an {current} gebunden und kann nicht zu {next} gewechselt werden. Erstelle eine neue Sitzung, um {next} zu verwenden.",
+      "confirm": "Neue Sitzung mit {next}",
+      "none": "Kein Agent"
     },
     "form": {
       "analyze": "Analysemodus",
-      "create": "Kreativmodus",
-      "minimal": "Minimalmodus"
+      "create": "Kreativmodus"
     },
     "formHint": {
       "analyze": "Material einfügen, der Agent analysiert es",
-      "create": "Auftrag formulieren, der Agent erstellt neu",
-      "minimal": "Ein Agent-Schritt; Toolwahl bestätigt"
+      "create": "Auftrag formulieren, der Agent erstellt neu"
     },
     "minimal": {
       "organize": "LLM-Organizer",
@@ -967,11 +992,10 @@
       "needInstruction": "Bitte Gestaltungsauftrag oder Kapiteltext angeben",
       "disabled": "Dieser Agent ist in den Einstellungen deaktiviert"
     },
-    "gate": {
-      "hint": "Warte auf Bestätigung: Einstellungen und Prompts prüfen, dann generieren"
-    },
     "card": {
       "stepsTitle": "Ablaufschritte",
+      "progress": "Runde {turn} · {calls} Aufrufe in dieser Runde",
+      "interruptedHint": "Lauf unterbrochen: Beim App-Neustart wurde dieser Lauf als unterbrochen markiert; vorhandene Ergebnisse bleiben erhalten.",
       "copyInput": "Eingabe kopieren",
       "imageMissing": "{filename} wurde im aktuellen ComfyUI-Ausgabeordner nicht gefunden",
       "formTitle": "Eingabemodus"
@@ -980,7 +1004,8 @@
       "llm": "Text",
       "skill": "Skill",
       "persist": "Sichern",
-      "gate": "Gate"
+      "gate": "Gate",
+      "turn": "Runde"
     },
     "status": {
       "queued": "Wartend",
@@ -1025,18 +1050,13 @@
       "enqueued": "Zur Warteschlange hinzugefügt (Position {position})"
     }
   },
-  "productModes": {
-    "analyze": {
-      "title": "Analysemodus",
-      "desc": "Erst Material analysieren, dann erzeugen; passend für lange Texte oder Notizen."
-    },
-    "create": {
-      "title": "Kreativmodus",
-      "desc": "Direkt aus der Kreativ-Anweisung erzeugen, wenn das Motiv schon feststeht."
-    },
-    "minimal": {
-      "title": "Minimalmodus",
-      "desc": "Werkzeug wählen und bestätigen — ein Schritt ohne Agenten-Analyse."
-    }
+  "externalConfirm": {
+    "title": "Externe Bestätigung",
+    "mono": "EXTERNAL CONFIRM",
+    "waitTitle": "Wartemodus für externe Bestätigungen",
+    "waitDesc": "Bestätigungen externer Quellen wie MCP warten im Systemdialog auf deine Antwort. Unbegrenztes Warten blockiert die Host-Warteschlange, bis du antwortest oder die App beendest.",
+    "waitNever": "Unbegrenzt warten",
+    "wait5m": "Nach 5 Minuten abbrechen",
+    "wait2m": "Nach 2 Minuten abbrechen"
   }
 }

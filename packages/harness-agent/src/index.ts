@@ -1,6 +1,30 @@
 export { AgentRegistry } from './registry.ts'
-export type { ModelSlot } from '@soforge/harness-mode'
+export type { ModelSlot } from '@soforge/harness-protocol'
 export { AgentExecutor, isActive, renderTemplate, resolvePath, type GateDecision } from './executor.ts'
+export {
+  MAX_LOOP_TURNS,
+  capabilitySurfaceOf,
+  parseAgentReply,
+  runAgentLoop,
+  suggestedCallsOf,
+  type AgentCallRequest,
+  type AgentLoopOptions,
+  type AgentLoopResult,
+  type ParsedAgentReply,
+} from './loop.ts'
+export {
+  ENTER_PLAN_TOOL,
+  EXIT_PLAN_TOOL,
+  PLAN_ENTER_TOOL_ID,
+  PLAN_EXIT_TOOL_ID,
+  PLAN_TOOLS,
+  PLAN_TOOL_IDS,
+  isPlanToolId,
+  parsePlanMarkdown,
+  type ExitPlanModeInput,
+  type ParsedPlanMarkdown,
+  type PlanToolId,
+} from './tools/plan-tools.ts'
 export {
   createVisualPreset,
   type FieldSpec,
@@ -39,22 +63,13 @@ export {
 } from './furniture-preset-kit.ts'
 export {
   AgentError,
-  composeTieredPreset,
-  createMinimalPlan,
-  currentTierSteps,
-  DEFAULT_RUN_TIER,
-  isMinimalForm,
-  isRuntimeRef,
-  MINIMAL_TIER,
-  MINIMAL_TOOL_REF,
-  planOf,
+  composePreset,
   planSummaries,
-  resolveRunTier,
-  runtimeRefPath,
   skillBindingsOf,
   skillScopeOf,
   skillToolId,
-  stepsAcrossTiers,
+  suggestedCallsFromSteps,
+  toolWhitelistOf,
   type AgentGateway,
   type AgentGateStep,
   type AgentLlmStep,
@@ -64,7 +79,8 @@ export {
   type AgentPreset,
   type AgentRunRecord,
   type AgentSkillStep,
-  type AgentStepsByMode,
+  type AgentSuggestedCall,
   type AgentStepContext,
   type AgentStepImage,
+  type AgentToolCallToken,
 } from './preset.ts'

@@ -30,11 +30,8 @@ export interface WorkspaceThreadProps {
   onRegenerate: (message: WorkspaceGenerationMessage) => void
   onUpload: (message: WorkspaceGenerationMessage) => void
   onSettings: () => void
-  /** 1088：智能体卡片的确认门、取消、续跑与看图 */
-  onAgentConfirm: (agentRunId: string) => void
-  onAgentReject: (agentRunId: string) => void
+  /** 1088：智能体卡片的取消与看图（1093 I-06 起确认门/续跑入口随静态计划退场） */
   onAgentCancel: (agentRunId: string) => void
-  onAgentResume: (agentRunId: string) => void
   onAgentZoom: (src: string) => void
   onDraftConfirm: (draft: PendingPromptDraft) => void
   onDraftCancel: (draft: PendingPromptDraft) => void
@@ -63,10 +60,7 @@ export function WorkspaceThread({
   onRegenerate,
   onUpload,
   onSettings,
-  onAgentConfirm,
-  onAgentReject,
   onAgentCancel,
-  onAgentResume,
   onAgentZoom,
   onDraftConfirm,
   onDraftCancel,
@@ -100,10 +94,7 @@ export function WorkspaceThread({
               key={message.id}
               message={message}
               live={message.agentRunId === liveAgentRunId}
-              onConfirm={onAgentConfirm}
-              onReject={onAgentReject}
               onCancel={onAgentCancel}
-              onResume={onAgentResume}
               onZoomImage={onAgentZoom}
               onCopyInput={onCopy}
             />

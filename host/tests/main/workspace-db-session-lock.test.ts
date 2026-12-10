@@ -3,24 +3,22 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { IPC } from '@soforge/harness-protocol'
-import { deriveSessionTier, sessionLockCarrier } from '@soforge/harness-domain'
 import type { WorkspaceSessionDoc } from '@desktop/shared/workspace'
 import type { WorkspaceKeyProtector } from '@host/main/workspace-snapshot'
 import { WorkspaceDb } from '@host/main/workspace-db'
 import { tNative } from '@host/main/locale'
+import { registerAgentIpc } from '@host/main/bindings/ipc/agent-ipc'
 import { registerSessionIpc } from '@host/main/bindings/ipc/session-ipc'
-import type { IpcHandle, IpcServices } from '@host/main/bindings/ipc/transport'
 
 /**
- * 1090 I-07（AC-23 写入口半段、AC-12 拒绝语义、AC-29 落盘往返）。
+ * 1093 I-06：会话锁载体迁到事件面（`agent/select`）后的宿主写入口证据。
  *
- * 锁定断言在生产路径上只有这一处落点：`session-ipc.ts` 的 `IPC.sessionPut` 与同步引擎的
- * `store.put` 都收敛到 `WorkspaceDb.putSession`，所以这里既覆盖本机改写，也覆盖其他设备推来的脏文档。
- * 三条负向断言按 AC-23 的口径同时成立：**拒绝 + 不产生运行记录 + `revision` 不变**。
- *
- * 1090 I-07c 补两条：评审 S2 的「副本必须可写」在同步引擎侧（`workspace-sync-conflict.test.ts`），
- * 这里固化它的另一半——**新 ID 写自不一致文档仍被拒**（放宽到副本即可把正常护栏一起磨掉）；
- * 评审 M1 删掉会话级 `mode` 缓存后，仍带该字段的旧文档必须照常读得回来（AC-22 / AC-28 的前向兼容）。
+ * 旧口径（1090 I-07）把首条消息内嵌 `productMode`/`agentPresetId` 当权威载体，`putSession`
+ * 整篇文档做锁预检；本批起：
+ * - `putSession` 不再按文档锁定判定（同步文档不携带事件表），内嵌旧字段不读不写；
+ * - 唯一写门禁是 `WorkspaceDb.selectSessionAgent`（`assertSessionLock(` 的生产唯一读点）；
+ * - 首次绑定追加 `agent/select`，同值幂等不追加，异值抛 `workspace.sessionLocked`；
+ * - 历史会话没有事件 ⇒ 允许补齐，补齐后立刻变严格；不回填旧内嵌字段。
  */
 
 vi.mock('electron', () => ({
@@ -44,13 +42,14 @@ function tempRoot(): string {
   return dir
 }
 
+/** 历史文档可携带已退役的内嵌锁定字段；新写路径不再读它们，夹具用 unknown 表达“多余字段”。 */
 function userMessage(
   id: string,
-  lock: { productMode?: string | null; agentPresetId?: string | null } = {},
+  legacy: { productMode?: string | null; agentPresetId?: string | null } = {},
 ): WorkspaceSessionDoc['messages'][number] {
   const message: Record<string, unknown> = { kind: 'user', id, text: `提示词 ${id}`, time: '10:00' }
-  if ('productMode' in lock) message.productMode = lock.productMode
-  if ('agentPresetId' in lock) message.agentPresetId = lock.agentPresetId
+  if ('productMode' in legacy) message.productMode = legacy.productMode
+  if ('agentPresetId' in legacy) message.agentPresetId = legacy.agentPresetId
   return message as unknown as WorkspaceSessionDoc['messages'][number]
 }
 
@@ -64,7 +63,7 @@ function makeSession(overrides: Partial<WorkspaceSessionDoc> = {}): WorkspaceSes
     title: '会话',
     cover: null,
     imageCount: 0,
-    messages: [userMessage('m1', { productMode: 'analyze', agentPresetId: 'agent-character' })],
+    messages: [userMessage('m1')],
     createdAt: 1,
     updatedAt: 2,
     revision: 1,
@@ -74,186 +73,175 @@ function makeSession(overrides: Partial<WorkspaceSessionDoc> = {}): WorkspaceSes
   }
 }
 
-/**
- * 1090 I-07c（评审 M1）夹具：删除会话级 `mode` 后本机不再写它，但云端与旧存档里仍可能带着它
- * （I-07 曾把它当派生缓存上行/入副本）。用 `unknown` 绕开已收窄的类型，正是要测「多余字段」这一形状。
- */
-function legacySession(mode: string, overrides: Partial<WorkspaceSessionDoc> = {}): WorkspaceSessionDoc {
-  return { ...makeSession(overrides), mode } as unknown as WorkspaceSessionDoc
-}
-
-/** 打开数据库并接上真实 IPC 写入口；`harness:invoke` 挂计数器，用来证明拒绝路径没启跑 */
 function open() {
   const db = new WorkspaceDb(join(tempRoot(), 'data'), testKeyProtector)
   const handlers = new Map<string, (event: unknown, ...args: unknown[]) => unknown>()
-  const invokeCalls: string[] = []
-  const handle = ((channel: string, fn: (event: unknown, ...args: unknown[]) => unknown) => {
-    handlers.set(channel, (...args) => {
-      invokeCalls.push(channel)
-      return fn(...args)
-    })
-  }) as IpcHandle
-  const services = {
-    db,
-    authStore: { currentUserId: () => USER },
-  } as unknown as IpcServices
-  registerSessionIpc(handle, services)
+  registerSessionIpc(
+    ((channel: string, fn: (event: unknown, ...args: unknown[]) => unknown) => {
+      handlers.set(channel, fn)
+    }) as never,
+    { db, authStore: { currentUserId: () => USER } } as never,
+  )
   const putViaIpc = (doc: WorkspaceSessionDoc) => handlers.get(IPC.sessionPut)?.({} as never, doc)
-  return {
-    db,
-    putViaIpc,
-    channelsOf: () => invokeCalls,
-    resetCalls: () => {
-      invokeCalls.length = 0
-    },
-    harnessInvokeCalls: () => invokeCalls.filter((channel) => channel === IPC.harnessInvoke).length,
-    close: () => db.close(),
-  }
+  return { db, putViaIpc, close: () => db.close() }
 }
+
+const ID = makeSession().id
 
 afterEach(() => {
   for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true })
   vi.clearAllMocks()
 })
 
-describe('1090 I-07 宿主写入口：sessionLocked 拒绝改写（AC-12 / AC-23）', () => {
-  test('sessionLocked：IPC 改档位被拒且不产生运行记录、revision 不变', () => {
-    const { db, putViaIpc, channelsOf, resetCalls, harnessInvokeCalls } = open()
-    expect(putViaIpc(makeSession())).toBeNull()
-    const storedBefore = db.listAllSessions(USER)[0]
-    expect(deriveSessionTier(storedBefore)).toBe('analyze')
-    resetCalls() // 只统计这一次「改档位」尝试
-
-    // 复刻被删掉的原地改写：首条消息档位换成 minimal 再落盘（I-07c M1 后会话级 `mode` 已不存在，
-    // 改写只能落在权威载体——消息内嵌值上，这正是本条断言要拦的那一处）
-    const rewritten = makeSession({
-      messages: [userMessage('m1', { productMode: 'minimal', agentPresetId: 'agent-character' })],
-      updatedAt: 9,
-    })
-    let failure: unknown = null
-    try {
-      putViaIpc(rewritten)
-    } catch (error) {
-      failure = error
-    }
-    expect(failure, '锁定字段被改写却没有拒绝').toBeInstanceOf(Error)
-    expect((failure as Error).message).toBe(tNative('workspace.sessionLocked'))
-    // 三条负向断言：拒绝 + 不产生运行记录（本轮只触达 session:put，未走 harness:invoke）+ revision 不变
-    expect(channelsOf(), '锁定拒绝路径不得触达 harness:invoke').toEqual([IPC.sessionPut])
-    expect(harnessInvokeCalls()).toBe(0)
-    const stored = db.listAllSessions(USER)[0]
-    expect(stored.revision).toBe(storedBefore.revision)
-    expect(stored.updatedAt).toBe(storedBefore.updatedAt)
-    expect(stored.messages).toEqual(storedBefore.messages)
-    expect(deriveSessionTier(stored)).toBe('analyze')
-    expect(sessionLockCarrier(stored).agentPresetId).toBe('agent-character')
-  })
-
-  test('sessionLocked：智能体改写同样拒绝；携带另一档的新 id 副本照常放行', () => {
-    const { db, putViaIpc } = open()
-    putViaIpc(makeSession())
+describe('1093 I-06 宿主写入口：文档不再承载会话锁', () => {
+  test('putSession 改内嵌旧锁字段不再被拒；没有事件时投影保持 unknown', () => {
+    const { db, putViaIpc, close } = open()
+    putViaIpc(makeSession({
+      messages: [userMessage('m1', { productMode: 'analyze', agentPresetId: 'agent-character' })],
+    }))
     expect(() => putViaIpc(makeSession({
-      messages: [userMessage('m1', { productMode: 'analyze', agentPresetId: 'agent-ecommerce' })],
-    }))).toThrow(tNative('workspace.sessionLocked'))
-    // I-07b 的本地优先副本：不同 id 携带另一档必须放行，否则冲突副本写不进去
-    expect(putViaIpc(makeSession({
-      id: '01K00000000000000000000B2',
-      title: '会话（副本）',
       messages: [userMessage('m1', { productMode: 'minimal', agentPresetId: 'agent-ecommerce' })],
-      revision: 0,
-    }))).toBeNull()
-    expect(db.listAllSessions(USER).map((doc) => deriveSessionTier(doc)).sort()).toEqual(['analyze', 'minimal'])
-  })
-
-  test('评审 S2 的另一半：新 ID 写「自身多值」的文档仍被拒——副本可写靠归一，不靠放宽规则 1', () => {
-    const { db, putViaIpc } = open()
-    putViaIpc(makeSession())
-    // 冲突副本是新 ID：`stored` 为空，此时还能拦住它的只有规则 1（incoming 自身多值）。
-    // 把这一条放宽成「新 ID 一律放行」就能让同步写进去，但那同时废掉正常写入护栏，故固化现状。
-    const dirty = makeSession({
-      id: '01K00000000000000000000C3',
-      title: '会话（自不一致副本）',
-      messages: [
-        userMessage('m1', { productMode: 'analyze', agentPresetId: 'agent-scene' }),
-        userMessage('m2', { productMode: 'minimal', agentPresetId: 'agent-scene' }),
-      ],
-      revision: 0,
+      updatedAt: 9,
+      revision: 2,
+    }))).not.toThrow()
+    const stored = db.listAllSessions(USER)[0]!
+    expect(stored.messages).toEqual([userMessage('m1', { productMode: 'minimal', agentPresetId: 'agent-ecommerce' })])
+    expect(db.projectSession(USER, stored.id).selection).toEqual({
+      known: false,
+      agentPresetId: null,
+      derivedFromSeq: 0,
     })
-    expect(sessionLockCarrier(dirty).inconsistent, '夹具本身必须自不一致').toBe(true)
-    expect(() => putViaIpc(dirty)).toThrow(tNative('workspace.sessionLocked'))
-    // 同一份内容按载体首值归一后（`workspaceSync.ts` 的 normalizeCopyLock 做的事）写得进去，正文不动
-    expect(putViaIpc(makeSession({
-      id: '01K00000000000000000000D4',
-      title: '会话（归一副本）',
-      messages: [
-        userMessage('m1', { productMode: 'analyze', agentPresetId: 'agent-scene' }),
-        userMessage('m2', { productMode: 'analyze', agentPresetId: 'agent-scene' }),
-      ],
-      revision: 0,
-    }))).toBeNull()
-    expect(db.listAllSessions(USER).map((doc) => doc.id).sort()).toEqual(
-      ['01K000000000000000000000A1', '01K00000000000000000000D4'].sort(),
-    )
+    expect(db.listSessionEvents(USER, stored.id)).toEqual([])
+    close()
   })
 
-  test('空会话与历史会话允许补齐锁定值，补齐后立刻变严格（历史会话兼容）', () => {
-    const { db, putViaIpc } = open()
-    // 建会话时还没有档位（旧客户端形状）
-    putViaIpc(makeSession({ messages: [userMessage('m1')] }))
-    expect(deriveSessionTier(db.listAllSessions(USER)[0])).toBeNull()
-    putViaIpc(makeSession({ messages: [userMessage('m1', { productMode: 'create' })], revision: 2 }))
-    expect(deriveSessionTier(db.listAllSessions(USER)[0])).toBe('create')
-    expect(() => putViaIpc(makeSession({ messages: [userMessage('m1', { productMode: 'analyze' })] }))).toThrow(
-      tNative('workspace.sessionLocked'),
-    )
+  test('旧文档残留顶层 mode 照常落盘（不新增列、不参与判定）', () => {
+    const { db, putViaIpc, close } = open()
+    const legacy = { ...makeSession(), mode: 'minimal' } as unknown as WorkspaceSessionDoc
+    expect(putViaIpc(legacy)).toBeNull()
+    const readBack = db.listAllSessions(USER)[0]!
+    expect('mode' in readBack).toBe(false)
+    expect(db.projectSession(USER, readBack.id).selection.known).toBe(false)
+    close()
   })
 })
 
-describe('1090 I-07 落盘往返：权威载体是消息内嵌值，不是顶层缓存', () => {
-  test('旧文档残留顶层 mode 不影响判定：档位仍取消息内嵌值，且该字段不入列（I-07c M1 前向兼容）', () => {
-    const { db, putViaIpc } = open()
-    // I-07 曾把会话级 `mode` 当派生缓存写进文档，本批删掉声明与写点；旧存档与冲突副本里仍可能留着一个滞后值
-    putViaIpc(legacySession('minimal'))
-    const readBack = db.listAllSessions(USER)[0]
-    // 宿主按白名单列落库：顶层 mode 没有对应列（AC-22 不新增列），残留值既不入库也不参与判定
-    expect('mode' in readBack).toBe(false)
-    expect(readBack.skill).toBe('t2i')
-    expect(deriveSessionTier(readBack)).toBe('analyze')
-    expect(sessionLockCarrier(readBack)).toEqual({
-      productMode: 'analyze',
-      agentPresetId: 'agent-character',
-      inconsistent: false,
-    })
-    // 删写点后的下一次正常保存（不再带缓存）不得被误判成改写
-    expect(() => putViaIpc(makeSession({ revision: 2, updatedAt: 3 }))).not.toThrow()
-    expect(deriveSessionTier(db.listAllSessions(USER)[0])).toBe('analyze')
+describe('1093 I-06 selectSessionAgent：首次绑定追加 agent/select，首值权威', () => {
+  test('首次绑定落事件并返回已定格投影', () => {
+    const { db, close } = open()
+    db.putSession(USER, makeSession())
+    const selection = db.selectSessionAgent(USER, ID, 'agent-character')
+    expect(selection.known).toBe(true)
+    expect(selection.agentPresetId).toBe('agent-character')
+    const events = db.listSessionEvents(USER, ID)
+    expect(events).toHaveLength(1)
+    expect(events[0]).toMatchObject({ kind: 'agent/select', payload: { agentPresetId: 'agent-character' } })
+    expect(selection.derivedFromSeq).toBe(events[0]!.seq)
+    close()
   })
 
-  test('会话随工作区归档再恢复：mode、skill、agentPresetId 三字段深度相等，deletedAt 软删语义不变（AC-17）', () => {
-    const { db, putViaIpc } = open()
-    db.addWorkspace(USER, tempRoot())
-    const workspace = db.listWorkspaces(USER).find((doc) => !doc.isDefault)
-    expect(workspace, '测试需要一个可归档的非默认工作区').toBeTruthy()
-    putViaIpc(makeSession({ workspaceId: workspace!.id }))
-    const carrier = (doc: WorkspaceSessionDoc) => ({
-      mode: deriveSessionTier(doc),
-      skill: doc.skill,
-      agentPresetId: sessionLockCarrier(doc).agentPresetId,
-    })
-    const before = db.listAllSessions(USER)[0]
-    db.archiveWorkspace(USER, workspace!.id)
-    // 归档只动 workspaces.archived：会话文档不得被重写（锁定字段因此也不会丢）
-    expect(db.listSessions(USER).map((doc) => doc.id)).toContain(before.id)
-    expect(carrier(db.listAllSessions(USER)[0])).toEqual(carrier(before))
-    db.restoreWorkspace(USER, workspace!.id)
-    const after = db.listAllSessions(USER)[0]
-    expect(carrier(after)).toEqual(carrier(before))
-    expect(after.messages).toEqual(before.messages)
-    // 墓碑（回收站式软删）只改 deleted_at，锁定字段不动
-    db.removeSession(after.id, USER)
-    const tombstone = db.listAllSessions(USER)[0]
-    expect(tombstone.deletedAt).not.toBeNull()
-    expect(carrier(tombstone)).toEqual(carrier(before))
-    expect(tombstone.revision).toBe(after.revision + 1)
+  test('同值幂等：不重复追加事件，derivedFromSeq 不变', () => {
+    const { db, close } = open()
+    db.putSession(USER, makeSession())
+    const first = db.selectSessionAgent(USER, ID, 'agent-character')
+    const again = db.selectSessionAgent(USER, ID, '  agent-character  ')
+    expect(again).toEqual(first)
+    expect(db.listSessionEvents(USER, ID)).toHaveLength(1)
+    close()
+  })
+
+  test('异值拒绝且不追加事件、不产生运行', () => {
+    const { db, close } = open()
+    db.putSession(USER, makeSession())
+    db.selectSessionAgent(USER, ID, 'agent-character')
+    expect(() => db.selectSessionAgent(USER, ID, 'agent-ecommerce')).toThrow(
+      tNative('workspace.sessionLocked'),
+    )
+    const events = db.listSessionEvents(USER, ID)
+    expect(events).toHaveLength(1)
+    expect(events[0]!.payload).toEqual({ agentPresetId: 'agent-character' })
+    close()
+  })
+
+  test('历史会话（无事件）允许补齐；补齐后立刻变严格', () => {
+    const { db, close } = open()
+    db.putSession(USER, makeSession())
+    expect(db.projectSession(USER, ID).selection.known).toBe(false)
+    db.selectSessionAgent(USER, ID, 'agent-scene')
+    expect(() => db.selectSessionAgent(USER, ID, 'agent-character')).toThrow(
+      tNative('workspace.sessionLocked'),
+    )
+    close()
+  })
+
+  test('旧消息内嵌值与事件冲突时不参与判定：事件值仍是唯一权威', () => {
+    const { db, close } = open()
+    db.putSession(USER, makeSession({
+      messages: [userMessage('m1', { productMode: 'minimal', agentPresetId: 'agent-character' })],
+    }))
+    expect(db.selectSessionAgent(USER, ID, 'agent-ecommerce').agentPresetId).toBe('agent-ecommerce')
+    expect(db.projectSession(USER, ID).selection.agentPresetId).toBe('agent-ecommerce')
+    close()
+  })
+
+  test('会话不存在 / 智能体标识为空时拒绝，不写事件', () => {
+    const { db, close } = open()
+    db.putSession(USER, makeSession())
+    expect(() => db.selectSessionAgent(USER, '01K00000000000000000000Z9', 'agent-character')).toThrow(
+      tNative('workspace.sessionMissing'),
+    )
+    expect(() => db.selectSessionAgent(USER, ID, '   ')).toThrow('智能体标识不合法')
+    expect(db.listSessionEvents(USER, ID)).toEqual([])
+    close()
+  })
+})
+
+describe('1093 I-06 agents:run：带会话归属的运行先绑定，异值不启跑', () => {
+  function mount() {
+    const db = new WorkspaceDb(join(tempRoot(), 'data'), testKeyProtector)
+    db.putSession(USER, makeSession())
+    const handlers = new Map<string, (event: unknown, ...args: unknown[]) => unknown>()
+    const runs: string[] = []
+    const services = {
+      db,
+      authStore: { currentUserId: () => USER },
+      agents: () => ({
+        run: (params: { presetId: string }) => {
+          runs.push(params.presetId)
+          return { agentRunId: 'run-1', status: 'queued' }
+        },
+      }),
+    }
+    registerAgentIpc(
+      ((channel: string, fn: (event: unknown, ...args: unknown[]) => unknown) => {
+        handlers.set(channel, fn)
+      }) as never,
+      services as never,
+    )
+    return {
+      db,
+      runs,
+      call: (params: unknown) => handlers.get(IPC.agentsRun)?.({} as never, params),
+    }
+  }
+
+  test('首次运行把智能体落到 agent/select；同会话换智能体被拒且不创建运行', () => {
+    const { db, runs, call } = mount()
+    expect(call({ presetId: 'agent-character', input: { mode: 'create', instruction: 'x', sessionId: ID } }))
+      .toMatchObject({ agentRunId: 'run-1' })
+    expect(db.projectSession(USER, ID).selection.agentPresetId).toBe('agent-character')
+
+    expect(() =>
+      call({ presetId: 'agent-ecommerce', input: { mode: 'create', instruction: 'x', sessionId: ID } }),
+    ).toThrow(tNative('workspace.sessionLocked'))
+    expect(runs).toEqual(['agent-character'])
+    expect(db.listSessionEvents(USER, ID)).toHaveLength(1)
+  })
+
+  test('没有会话归属的运行不写锁定事件', () => {
+    const { db, runs, call } = mount()
+    call({ presetId: 'agent-character', input: { mode: 'create', instruction: 'x' } })
+    expect(runs).toEqual(['agent-character'])
+    expect(db.listSessionEvents(USER, ID)).toEqual([])
   })
 })

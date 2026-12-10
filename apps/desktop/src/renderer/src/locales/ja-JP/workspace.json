@@ -1,4 +1,38 @@
 {
+  "plan": {
+    "chip": {
+      "planning": "計画中",
+      "review": "レビュー待ち",
+      "locked": "承認済み"
+    },
+    "untitled": "無題の計画",
+    "bodyAria": "計画本文",
+    "bodyPlaceholder": "# 計画タイトル\n\nMarkdown で手順を書き、- [ ] でチェックリストを作成…",
+    "titleMissing": "タイトルがありません：本文の 1 行目は「# タイトル」にしてください",
+    "saving": "保存中…",
+    "save": "保存",
+    "submit": "レビューに提出",
+    "openReview": "レビューを開く",
+    "reviewTitle": "計画レビュー",
+    "keepPlanning": "計画を続ける",
+    "approve": "承認",
+    "enter": "計画を開始",
+    "exit": "計画を終了",
+    "viewReview": "レビューを見る",
+    "replan": "再計画"
+  },
+  "todo": {
+    "title": "実行チェックリスト",
+    "count": "{done}/{total} 完了",
+    "goal": {
+      "active": "目標進行中",
+      "paused": "目標一時停止",
+      "blocked": "目標ブロック",
+      "complete": "目標完了",
+      "none": "目標未設定"
+    },
+    "empty": "チェックリスト項目はまだありません"
+  },
   "skills": {
     "t2i": {
       "title": "テキストから画像",
@@ -98,7 +132,6 @@
     "remove": "削除",
     "attachTitle": "参照画像を添付（参照画像編集では必須）",
     "customAttachTitle": "参照画像を添付（このスキルは画像入力あり）",
-    "addReference": "参照画像を追加",
     "archiveFixed": "固定 3 枚 · キービジュアル / ターンアラウンド / パーツ分解",
     "sizeAria": "生成サイズ",
     "countTitle": "生成枚数",
@@ -150,22 +183,11 @@
       "maxReferences": "参照画像は最大 {max} 枚までです",
       "attached": "参照画像を添付しました",
       "running": "実行中の生成タスクがあります",
+      "noChapterStep": "章テキストがないため今回は抽出ステップを実行せず、創作指示として送信しました",
       "emptyPrompt": "先にプロンプトを入力してから生成を開始してください",
       "needReference": "参照画像編集には参照画像の添付が必要です",
-      "megapixel": "1 MP はアスペクト比に応じて換算し、ピクセルは 8 の倍数に丸めます"
-    },
-    "palette": {
-      "title": "エージェント",
-      "hint": "入力してエージェントを絞り込み、↑↓ で選択、Enter で確定、Esc で閉じる",
-      "empty": "一致するエージェントがありません",
-      "noAgents": "利用可能なエージェントがありません",
-      "loading": "エージェントを読み込み中…"
-    },
-    "agentChip": {
-      "label": "エージェント",
-      "clear": "エージェントを外して既定の生成に戻す",
-      "openTitle": "クリックでエージェントを選択（/ 入力でも開けます）",
-      "resetSkill": "デフォルト生成に戻す（テキストから画像）"
+      "megapixel": "1 MP はアスペクト比に応じて換算し、ピクセルは 8 の倍数に丸めます",
+      "unknownMode": "不明なセッション状態「{value}」のため、今回は{name}で処理します"
     },
     "context": {
       "local": "ローカル",
@@ -183,6 +205,55 @@
       "unsetHint": "「設定 → モデル設定」でモデルを設定",
       "settings": "モデル設定…",
       "settingsHint": "設定 → モデル設定を開く"
+    },
+    "agentSeat": {
+      "label": "エージェント席",
+      "auto": "自動（内容順）",
+      "autoHint": "入力内容から自動でエージェントを割り当てます",
+      "generate": "直接生成（エージェントなし）",
+      "generateHint": "基本の画像ツールのみ使います",
+      "pending": "未決定（複数一致）",
+      "pickManual": "このエージェントを手動で指定",
+      "badgeAuto": "自動割当",
+      "badgeManual": "手動選択",
+      "badgeUnassigned": "未割当"
+    },
+    "routing": {
+      "hit": "{name} に割り当てました",
+      "manual": "この入力は {name} に固定",
+      "tie": "複数のエージェントが同点のため自動決定できません：{name}",
+      "miss": "該当エージェントなし — 直接生成します",
+      "manualGenerate": "直接生成で実行します",
+      "words": "一致語 {words}",
+      "hitWeak": "弱い手がかりで {name} に割り当てました",
+      "tieWeak": "弱い手がかりのみで複数エージェントが同点のため自動決定できません：{name}",
+      "weakWords": "弱い手がかり {words}",
+      "switchAgent": "選び直す",
+      "useGenerate": "直接生成",
+      "restoreAuto": "自動割当に戻す",
+      "pickAgent": "エージェントを選ぶ"
+    },
+    "addMenu": {
+      "title": "コンテンツまたは指令を追加",
+      "referenceGroup": "参照",
+      "commandGroup": "指令",
+      "attach": "参照を追加（添付 / 画像）",
+      "chapter": "章テキストを取り込む",
+      "chapterHint": "章を読み込み、入力内容を差し替えて分析モードに切替",
+      "chapterDone": "{name} を取り込み、入力内容を差し替えました",
+      "chapterOff": "創作指示に切り替える",
+      "chapterOffHint": "本文はそのまま創作指示として送信し、既定のセッション状態に戻ります",
+      "chapterOffIdle": "章テキストがないため、今回は抽出ステップを実行しません",
+      "organizeHint": "先にモデルがプロンプトを整えます",
+      "pickAgent": "エージェントを指定",
+      "pickAgentHint": "上部の席に移動して選び直します",
+      "hint": "添付と指令は今回の実行にのみ影響します",
+      "modeGroup": "セッション状態",
+      "modeCurrent": "現在"
+    },
+    "modeUndo": {
+      "text": "{name}に切り替えました。本文はそのままです",
+      "undo": "戻す"
     }
   },
   "generation": {
@@ -232,7 +303,8 @@
   "stageState": {
     "generating": "生成中",
     "regenerating": "再生成中",
-    "done": "完了"
+    "done": "完了",
+    "awaitingApproval": "承認待ち"
   },
   "stageAria": "生成ワークスペース",
   "scrollToLatest": "最新のメッセージへ移動",
@@ -366,7 +438,7 @@
     "syncBusy": "同期中です。しばらくしてから再試行してください",
     "syncGenerating": "生成中です。完了後に同期してください",
     "syncConflict": "この端末の内容を保持し、他の端末の変更を {count} 件のコピーとして保存しました",
-    "sessionLocked": "このセッションのモードは固定済みのため、変更は保存されませんでした。モードを変えるには新しいセッションを作成してください",
+    "sessionLocked": "このセッションはエージェントに固定済みのため、変更は保存されませんでした。別のエージェントを使うには新しいセッションを作成してください",
     "syncFailed": "同期に失敗しました。後でもう一度お試しください",
     "syncQuotaSession": "セッション数の上限に達しました。先に一部を削除してください",
     "syncQuotaMedia": "クラウド画像容量がいっぱいです",
@@ -397,5 +469,59 @@
   },
   "sync": {
     "copySuffix": "（ローカルコピー）"
+  },
+  "tools": {
+    "approval": {
+      "title": "ツール呼び出しの承認",
+      "toolLabel": "ツール：{name}",
+      "reason": {
+        "policyAsk": "このツールは確認後にのみ実行されます。"
+      },
+      "allowOnce": "今回のみ許可",
+      "allowSession": "このセッションで許可",
+      "reject": "拒否",
+      "rejectedNotice": "このツール呼び出しを拒否しました。ツールは実行されておらず、必要に応じて再実行できます。"
+    }
+  },
+  "authTier": {
+    "chip": {
+      "aria": "自動タスクの承認段階"
+    },
+    "menu": {
+      "aria": "承認段階",
+      "title": "自動タスクの承認",
+      "unstored": "この選択はローカルメモリにのみ保持（再読み込みで既定に戻る。保存は未承認）",
+      "stale": "廃止された段階「{value}」を無視し、「{name}」で実行中"
+    },
+    "runScopedHint": "この実行は開始済み — 新しい段階は次のツール呼び出しから適用",
+    "confirmInline": {
+      "title": "「フルアクセス」を許可しますか？",
+      "cancel": "キャンセル",
+      "ok": "許可する"
+    },
+    "ask-every-time": {
+      "label": "毎回確認",
+      "desc": "ツール呼び出し前に毎回確認（確認不要を宣言したツールも含む）。コマンドと書き込み系操作はこの段階の対象外",
+      "announce": "「毎回確認」に切替：ツール呼び出し前に毎回確認します。コマンドと書き込み系操作はこの段階の対象外"
+    },
+    "auto-approve": {
+      "label": "自動承認",
+      "desc": "ツール自身が確認を宣言した場合のみ確認（テキストから画像、参照画像の編集、カスタムワークフロー）",
+      "announce": "「自動承認」に切替：ツール自身が確認を宣言した場合のみ確認します。認証情報とレッドラインは影響を受けません"
+    },
+    "full-access": {
+      "label": "フルアクセス",
+      "desc": "ツール呼び出しの確認は停止。外部からの AI によるスキル呼び出しも確認しない。認証情報・データ移行・commit/push・デプロイのレッドラインは維持。コマンド系操作はこの段階の対象外",
+      "announce": "「フルアクセス」に切替：ツール呼び出しの確認は停止します。外部からの AI によるスキル呼び出しも確認を停止します。計画ゲートおよび認証情報・データ移行・commit/push・デプロイのレッドラインは影響を受けません。コマンド系操作はこの段階の対象外"
+    },
+    "settings": {
+      "title": "既定の承認段階",
+      "desc": "この実行中、段階を個別に選んでいないセッションが使う段階",
+      "scope": "この実行中のみ（未保存）",
+      "effective": "既定の段階",
+      "effectiveSource": "取得元：ローカルメモリ（未設定時は組み込み既定、リセットボタンは無効）",
+      "builtin": "組み込み：{name}（未設定時に有効）",
+      "reset": "組み込み既定に戻す"
+    }
   }
 }

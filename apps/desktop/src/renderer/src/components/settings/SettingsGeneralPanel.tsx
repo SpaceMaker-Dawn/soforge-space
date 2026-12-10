@@ -12,7 +12,7 @@ import {
   type NotificationDelivery,
   type NotificationPrefs,
   type TrayCloseBehavior,
-  type TrayPrefs,
+  type TrayPrefs, DEFAULT_CONFIRM_PREFS, type ConfirmPrefs, // 1097 第 14 轮：同行书写，免得把本文件 :55 的文档行锚往下搬
 } from '@desktop/shared/ipc'
 import { useI18n } from '@/i18n'
 import { prefsService, useStore } from '@/runtime'
@@ -26,7 +26,7 @@ import {
   setNotificationPrefs,
   setTrayPrefs,
   tidyArchive,
-  trayPrefs,
+  trayPrefs, confirmPrefs, setConfirmPrefs, // 1097 第 14 轮：外部确认等待形态（同行书写，理由见上方 import）
 } from '@/services/desktop'
 import { updatePrefs } from '@/services/prefs'
 import { showToast } from '@/services/toast'
@@ -62,8 +62,14 @@ export function SettingsGeneralPanel({ style }: SettingsGeneralPanelProps) {
     supported: false,
     systemSettings: false,
   })
+  // 1097 第 14 轮：外部确认（MCP 等来源的原生确认框）的等待形态，落宿主的 `confirm-prefs.json`
+  const [externalConfirm, setExternalConfirm] = useState<ConfirmPrefs>({ ...DEFAULT_CONFIRM_PREFS })
+  const [confirmSaving, setConfirmSaving] = useState(false)
   const [traySaving, setTraySaving] = useState(false)
   const notificationSaveVersion = useRef(0)
+  // 1097 第 18d 轮 P2-6：外部确认的乐观写占号。挂载期那次复读只在「本面板还没发起过本地写」时采纳，
+  // 否则慢 IPC 的旧快照会把用户刚选好的档位盖回去（失败分支再回滚到 `previous`，表现是闪回一次）。
+  const externalWriteVersion = useRef(0)
   const trayAvailable = hasDesktopBridge()
 
   const deliveryOptions: UiSelectOption[] = [
@@ -75,6 +81,11 @@ export function SettingsGeneralPanel({ style }: SettingsGeneralPanelProps) {
     { label: t('settings.general.closeBehaviorAsk'), value: 'ask' },
     { label: t('settings.general.closeBehaviorMinimize'), value: 'minimize-to-tray' },
     { label: t('settings.general.closeBehaviorQuit'), value: 'quit' },
+  ]
+  const externalWaitOptions: UiSelectOption[] = [
+    { label: t('externalConfirm.wait2m'), value: '2m' },
+    { label: t('externalConfirm.wait5m'), value: '5m' },
+    { label: t('externalConfirm.waitNever'), value: 'never' },
   ]
 
   function dataError(error: unknown): string {
@@ -189,18 +200,41 @@ export function SettingsGeneralPanel({ style }: SettingsGeneralPanelProps) {
     }
   }
 
+  /** 与关闭行为同形：乐观落 UI、失败回滚；宿主侧还会再 normalize 一次，表外档位进不了盘面 */
+  async function changeExternalWait(value: UiSelectValue) {
+    if (!isExternalWait(value) || value === externalConfirm.externalConfirmWait || confirmSaving) return
+    const previous = externalConfirm
+    // 本地写一经发生就把号加上去：挂载期那次复读据此作废（`confirmSaving` 已把并发写串行化，无需比序号）
+    externalWriteVersion.current += 1
+    setExternalConfirm({ externalConfirmWait: value })
+    setConfirmSaving(true)
+    try {
+      const saved = await setConfirmPrefs({ externalConfirmWait: value })
+      setExternalConfirm(saved)
+      showToast(t('toasts.settingsSaved'))
+    } catch {
+      setExternalConfirm(previous)
+      showToast(t('toasts.settingsSaveFailed'))
+    } finally {
+      setConfirmSaving(false)
+    }
+  }
+
   useEffect(() => {
     let cancelled = false
     void Promise.all([
       trayPrefs().catch(() => ({ ...DEFAULT_TRAY_PREFS })),
       notificationPrefs().catch(() => ({ ...DEFAULT_NOTIFICATION_PREFS })),
+      confirmPrefs().catch(() => ({ ...DEFAULT_CONFIRM_PREFS })),
       notificationCapabilities().catch(
         (): NotificationCapabilities => ({ supported: false, systemSettings: false }),
       ),
-    ]).then(([savedTray, savedNotifications, capabilities]) => {
+    ]).then(([savedTray, savedNotifications, savedConfirm, capabilities]) => {
       if (cancelled) return
       setTray(savedTray)
       setNotifications(savedNotifications)
+      // P2-6：本地已改过档位 ⇒ 这批发起于挂载的读数是旧快照，丢掉，别把它盖到用户刚选的值上
+      if (externalWriteVersion.current === 0) setExternalConfirm(savedConfirm)
       setNotificationCaps(capabilities)
     })
     return () => {
@@ -311,6 +345,28 @@ export function SettingsGeneralPanel({ style }: SettingsGeneralPanelProps) {
 
       <div className="settings-section">
         <div className="settings-section-head">
+          <h2>{t('externalConfirm.title')}</h2>
+          <span>{t('externalConfirm.mono')}</span>
+        </div>
+        <div className="settings-card">
+          <div className="settings-row">
+            <div className="settings-row-copy">
+              <b>{t('externalConfirm.waitTitle')}</b>
+              <small>{t('externalConfirm.waitDesc')}</small>
+            </div>
+            <UiSelect
+              className="settings-row-select"
+              options={externalWaitOptions}
+              value={externalConfirm.externalConfirmWait}
+              disabled={confirmSaving}
+              onValueChange={(value) => void changeExternalWait(value)}
+            />
+          </div>
+        </div>
+      </div>
+
+      <div className="settings-section">
+        <div className="settings-section-head">
           <h2>{t('settings.general.trayMenuBar')}</h2>
           <span>{t('settings.general.trayMenuBarMono')}</span>
         </div>
@@ -403,4 +459,13 @@ export function SettingsGeneralPanel({ style }: SettingsGeneralPanelProps) {
       </div>
     </section>
   )
+}
+
+/**
+ * 1097 第 14 轮：外部确认档位的形状闸（与上方 `isNotificationDelivery` 同族）。
+ * 写在组件之后、而不是插进 47–53 行那一族里，是为了不把 `:55` 的文档行锚往下搬；
+ * 函数声明提升，组件内的调用照常可用。档位集合的事实源仍是 `EXTERNAL_CONFIRM_WAITS`。
+ */
+function isExternalWait(value: UiSelectValue): value is ConfirmPrefs['externalConfirmWait'] {
+  return value === 'never' || value === '5m' || value === '2m'
 }

@@ -37,6 +37,26 @@ export interface ReconciledSessionMessages {
   interrupted: boolean
 }
 
+/**
+ * 1093 fix-01：存档回读的单会话处置。
+ *
+ * - `skip`：运行中且已有内存消息——内存是权威，存档不回读；
+ * - `preserve`：启动之后的刷新且会话已装载——只更新会话元数据，不覆盖内存消息、
+ *   不改判、不写回（启动孤儿改判只属于 `hydrate`）；
+ * - `hydrate`：启动装载或首次出现——按存档水合，并执行孤儿改判。
+ */
+export type SessionDocApplyMode = 'skip' | 'preserve' | 'hydrate'
+
+export function sessionDocApplyMode(state: {
+  initial: boolean
+  live: boolean
+  loaded: boolean
+}): SessionDocApplyMode {
+  if (state.live && state.loaded) return 'skip'
+  if (!state.initial && state.loaded) return 'preserve'
+  return 'hydrate'
+}
+
 /** 1088：读档时仍处非终态的智能体运行——宿主已不在，改判为 interrupted */
 const AGENT_ACTIVE_STATUSES: ReadonlySet<string> = new Set([
   'queued',

@@ -1,10 +1,10 @@
-import { afterEach, describe, expect, test } from 'vitest'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { afterEach, describe, expect, test, vi } from 'vitest'
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { WorkspaceDb } from '@host/main/workspace-db'
-import type { WorkspaceKeyProtector } from '@host/main/workspace-snapshot'
+import { EncryptedWorkspaceSnapshot, type WorkspaceKeyProtector } from '@host/main/workspace-snapshot'
 import type { WorkspaceSessionDoc } from '@desktop/shared/workspace'
 
 const roots: string[] = []
@@ -45,7 +45,7 @@ afterEach(() => {
   for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true })
 })
 
-describe('桌面存档 v4 同步迁移', () => {
+describe('桌面存档 v6 baseline 与同步字段', () => {
   test('旧版云端工作区名称归一为默认工作区名称，用户改名后保留', () => {
     const root = tempRoot()
     const dataDir = join(root, 'data')
@@ -63,7 +63,7 @@ describe('桌面存档 v4 同步迁移', () => {
     db.close()
   })
 
-  test('v2 升 v4 后同步字段、默认工作区与墓碑可用', () => {
+  test('v2 旧库不吸回：隔离重建后是空态，同步字段与墓碑由 baseline 直接提供', () => {
     const root = tempRoot()
     const dataDir = join(root, 'data')
     const workDir = join(root, 'work')
@@ -74,62 +74,53 @@ describe('桌面存档 v4 同步迁移', () => {
     db.putSession('user-1', makeSession({ workspaceId: workspace.id }))
     db.exportSnapshot(join(dataDir, 'workspace.db'))
     db.close()
-    // 模拟升级前的明文库：删除新加密快照，让新实例走 legacy 迁移路径。
+    // 模拟升级前的现场：只剩明文旧库，且结构版本落后一档以上。
     rmSync(join(dataDir, 'workspace.db.enc'), { force: true })
-
     const raw = new DatabaseSync(join(dataDir, 'workspace.db'))
     raw.exec('PRAGMA user_version = 2')
-    raw.exec('DROP TABLE sync_state')
-    raw.exec('DROP INDEX IF EXISTS idx_workspaces_remote')
-    for (const column of ['sync_state', 'last_synced_at', 'sync_remote_revision']) {
-      raw.exec(`ALTER TABLE sessions DROP COLUMN ${column}`)
-    }
-    for (const column of [
-      'remote_id',
-      'is_default',
-      'updated_at',
-      'revision',
-      'sync_state',
-      'last_synced_at',
-      'sync_remote_revision',
-    ]) {
-      raw.exec(`ALTER TABLE workspaces DROP COLUMN ${column}`)
-    }
     raw.close()
 
-    const upgraded = new WorkspaceDb(dataDir, testKeyProtector)
-    expect(upgraded.consumeStartupNotice()).toBeNull()
-    const migrated = upgraded.listSessions('user-1')
-    expect(migrated).toHaveLength(1)
-    expect(migrated[0]!.sync).toEqual({ state: 'local', lastSyncedAt: null, remoteRevision: null })
+    // 1093 I-09（D-10/D-16/D-17=A）：`version < SCHEMA_VERSION` 不再逐级迁移，而是隔离 + 建新 baseline。
+    // 于是「旧库升级后同步字段可用」这条老断言改写成「新 baseline 本就带同步字段」——
+    // 逐级迁移链（5→6→7）作废后，旧结构内容既不被读回，也不被静默销毁（先封成隔离件）。
+    const rebuilt = new WorkspaceDb(dataDir, testKeyProtector)
+    const notice = rebuilt.consumeStartupNotice()
+    expect(notice?.kind).toBe('rebuilt')
+    expect(notice?.from).toBe(2)
+    expect(notice?.backup, '告知必须给出真实隔离件名（AC-61）').toBeTruthy()
+    expect(existsSync(join(dataDir, notice?.backup ?? ''))).toBe(true)
+    expect(rebuilt.listAllSessions('user-1')).toEqual([])
+    expect(rebuilt.listWorkspaces('user-1')).toEqual([])
 
-    const localWorkspace = upgraded.listWorkspaces('user-1').find((item) => item.id === workspace.id)
-    expect(localWorkspace?.remoteId).toBe(workspace.id)
-    expect(localWorkspace?.sync.state).toBe('pending')
-    expect(localWorkspace?.archived).toBe(false)
+    const fresh = rebuilt.addWorkspace('user-1', workDir)
+    expect(fresh.remoteId).toBe(fresh.id)
+    expect(fresh.sync.state).toBe('pending')
+    expect(fresh.archived).toBe(false)
 
-    const fallback = upgraded.ensureDefaultWorkspace('user-1', '工作区')
+    const fallback = rebuilt.ensureDefaultWorkspace('user-1', '工作区')
     expect(fallback.isDefault).toBe(true)
     expect(fallback.remoteId).toBe('cloud')
     expect(fallback.pinned).toBe(true)
-    expect(() => upgraded.archiveWorkspace('user-1', fallback.id)).toThrow()
+    expect(() => rebuilt.archiveWorkspace('user-1', fallback.id)).toThrow()
 
-    upgraded.archiveWorkspace('user-1', workspace.id)
-    expect(upgraded.listWorkspaces('user-1').some((item) => item.id === workspace.id)).toBe(false)
-    expect(upgraded.listWorkspaces('user-1', true).find((item) => item.id === workspace.id)?.archived).toBe(true)
-    upgraded.restoreWorkspace('user-1', workspace.id)
-    expect(upgraded.listWorkspaces('user-1').find((item) => item.id === workspace.id)?.archived).toBe(false)
+    rebuilt.archiveWorkspace('user-1', fresh.id)
+    expect(rebuilt.listWorkspaces('user-1').some((item) => item.id === fresh.id)).toBe(false)
+    expect(rebuilt.listWorkspaces('user-1', true).find((item) => item.id === fresh.id)?.archived).toBe(true)
+    rebuilt.restoreWorkspace('user-1', fresh.id)
+    expect(rebuilt.listWorkspaces('user-1').find((item) => item.id === fresh.id)?.archived).toBe(false)
 
-    upgraded.putSession(
+    rebuilt.putSession(
       'user-1',
       makeSession({
         id: '01K00000000000000000000002',
         sync: { state: 'pending', lastSyncedAt: 123, remoteRevision: 7 },
       }),
     )
-    upgraded.close()
+    rebuilt.close()
 
     const reopened = new WorkspaceDb(dataDir, testKeyProtector)
+    // 重建只发生一次：第三次启动不再弹告知（AC-49 幂等）
+    expect(reopened.consumeStartupNotice()).toBeNull()
     const pulled = reopened.listSessions('user-1').find((doc) => doc.id === '01K00000000000000000000002')
     expect(pulled?.sync).toEqual({ state: 'pending', lastSyncedAt: 123, remoteRevision: 7 })
 
@@ -225,5 +216,88 @@ describe('桌面存档 v4 同步迁移', () => {
     ).toThrow('会话文档超过 2 MiB 限制')
     expect(db.listSessions('user-1')).toHaveLength(0)
     db.close()
+  })
+
+  test('同版本明文旧档吸回后再写必须落到容器（第四批应修#7）', () => {
+    const dataDir = join(tempRoot(), 'data')
+    const container = join(dataDir, 'workspace.db.enc')
+    const seed = new WorkspaceDb(dataDir, testKeyProtector)
+    seed.putSession('user-1', makeSession({ title: '吸回前已有' }))
+    seed.exportSnapshot(join(dataDir, 'workspace.db'))
+    seed.close()
+    // 现场：结构版本与表集都合格，只有明文 `workspace.db` 留在盘上（容器与密钥件都没了）
+    rmSync(container, { force: true })
+    rmSync(join(dataDir, 'workspace.key.bin'), { force: true })
+
+    const db = new WorkspaceDb(dataDir, testKeyProtector)
+    // 吸回不是重建：无隔离件、无告知，明文原件按规清掉
+    expect(db.consumeStartupNotice()).toBeNull()
+    expect(readdirSync(dataDir).filter((name) => name.startsWith('workspace.db.quarantine-'))).toEqual([])
+    expect(existsSync(join(dataDir, 'workspace.db'))).toBe(false)
+    expect(db.listSessions('user-1').map((doc) => doc.title)).toEqual(['吸回前已有'])
+
+    // 关键回归点：吸回时容器刚写过、内存基准（`sealedImage`）与它一致，此后第一笔真写必须重写容器，
+    // 否则「吸回 → 写入 → 退出」把新数据全留在内存里，下次启动只回得到吸回前那份。
+    db.putSession('user-1', makeSession({ id: '01K00000000000000000000003', title: '吸回后新写' }))
+    db.close()
+
+    const reopened = new WorkspaceDb(dataDir, testKeyProtector)
+    expect(reopened.consumeStartupNotice(), '吸回只发生一次').toBeNull()
+    expect(reopened.listSessions('user-1').map((doc) => doc.title).sort()).toEqual(['吸回前已有', '吸回后新写'])
+    reopened.close()
+  })
+
+  test('头写着 WAL 但侧件已丢的合格旧档：吸回而非判损坏，容器下一轮照常解得开（DEF-23 机制面）', () => {
+    const dataDir = join(tempRoot(), 'data')
+    const seed = new WorkspaceDb(dataDir, testKeyProtector)
+    seed.putSession('user-1', makeSession({ title: 'WAL 头旧档' }))
+    seed.exportSnapshot(join(dataDir, 'workspace.db'))
+    seed.close()
+    rmSync(join(dataDir, 'workspace.db.enc'), { force: true })
+    rmSync(join(dataDir, 'workspace.key.bin'), { force: true })
+    // 只把文件头 off 18/19 改成 2 = WAL：DEF-23 现场里「主件单独打不开」的机制就在这一位上，内容一字未动
+    const bytes = readFileSync(join(dataDir, 'workspace.db'))
+    expect(bytes.readUInt8(18), '导出件本应是单件自洽形态').toBe(1)
+    bytes.writeUInt8(2, 18)
+    bytes.writeUInt8(2, 19)
+    writeFileSync(join(dataDir, 'workspace.db'), bytes)
+
+    const db = new WorkspaceDb(dataDir, testKeyProtector)
+    // 吸回而非重建：无告知、无隔离件，旧档内容读得回（改判前这一支会掉进「已损坏 + 建新库」）
+    expect(db.consumeStartupNotice(), 'WAL 头不等于损坏').toBeNull()
+    expect(readdirSync(dataDir).filter((name) => name.startsWith('workspace.db.quarantine-'))).toEqual([])
+    expect(db.listSessions('user-1').map((doc) => doc.title)).toEqual(['WAL 头旧档'])
+    db.close()
+
+    // 机制面断言：吸回进容器的镜像去掉了 WAL 头，否则下一轮启动连自己写的库都打不开
+    const reopened = new WorkspaceDb(dataDir, testKeyProtector)
+    expect(reopened.consumeStartupNotice()).toBeNull()
+    expect(reopened.listSessions('user-1').map((doc) => doc.title)).toEqual(['WAL 头旧档'])
+    reopened.close()
+  })
+
+  test('同字节跳过还要求容器完好：外部删档后的同字节 flush 必须补写（第四批应修#4）', () => {
+    const dataDir = join(tempRoot(), 'data')
+    const container = join(dataDir, 'workspace.db.enc')
+    const db = new WorkspaceDb(dataDir, testKeyProtector)
+    db.putSession('user-1', makeSession())
+
+    // 一个 0 行的墓碑更新：镜像逐字节不变，是「同字节 flush」的可控入口（也正是跳过分支生效的地方）
+    const saves = vi.spyOn(EncryptedWorkspaceSnapshot.prototype, 'save')
+    db.removeSession('sess-absent-1', 'user-1')
+    // 夹具自证：容器完好时确实不重写（第二批收口判据①「同字节即幂等」不许回退）
+    expect(saves, '同字节 + 容器完好 ⇒ 不该重写').not.toHaveBeenCalled()
+    saves.mockRestore()
+
+    // 运行期容器被外部删掉（清理工具 / 同步盘 / 手工）：只看内存基准会让这一笔及之后每笔静默空转
+    rmSync(container, { force: true })
+    db.removeSession('sess-absent-2', 'user-1')
+    expect(existsSync(container), '容器缺失时同字节 flush 必须补写回来').toBe(true)
+    db.close()
+
+    const reopened = new WorkspaceDb(dataDir, testKeyProtector)
+    expect(reopened.consumeStartupNotice()).toBeNull()
+    expect(reopened.listSessions('user-1').map((doc) => doc.title)).toEqual(['会话'])
+    reopened.close()
   })
 })

@@ -1,13 +1,24 @@
 import { BrowserWindow } from 'electron'
 import type { HarnessContext, HarnessPluginTable } from '@soforge/harness-core'
 import type { ModelSlot } from '@soforge/harness-agent'
-import { AgentExecutor, AgentRegistry, type AgentGateway, type AgentPreset } from '@soforge/harness-agent'
+import {
+  AgentError,
+  AgentExecutor,
+  AgentRegistry,
+  PLAN_ENTER_TOOL_ID,
+  PLAN_EXIT_TOOL_ID,
+  type AgentGateway,
+  type AgentPreset,
+  type AgentStepImage,
+} from '@soforge/harness-agent'
 import { AGENT_PRESET_MANIFEST } from '@soforge/harness-agent/presets'
-import { AgentError } from '@soforge/harness-agent'
-import { IPC } from '@soforge/harness-protocol'
+import { builtinSkillSpecOf, skillIdOfTool } from '@soforge/harness-skill'
+import { SKILL_LOAD_TOOL_ID } from '@soforge/harness-tool'
+import { IPC, type HarnessInvokeArguments } from '@soforge/harness-protocol'
 import type { HarnessAuditEntry, HarnessRuntime } from '@soforge/harness-runtime'
 import type { LlmError, LlmService } from '@soforge/harness-llm'
 import type { AuthService } from '@soforge/harness-core'
+import { applySessionPlanAction, sessionPlanPhaseOf } from './session-plan'
 import type { WorkspaceDb } from './workspace-db'
 
 /**
@@ -70,14 +81,13 @@ export function normalizeAgentSkillArguments(
 }
 
 /**
- * 1090 I-06：档位模型槽位（引用名）→ `llm.complete` 的 model 覆盖位。
+ * 1093 I-06：模型槽位（引用名）→ `llm.complete` 的 model 覆盖位。
  *
- * 槽位来自执行器的 `resolveLlmSlot(档位, 预设)`（`packages/harness-mode/src/product-mode.ts:154`），
- * 档位表里只写引用名、永不内联端点与密钥（D-06）。宿主 `ctx.llm` 本身就是「激活连接优先、
- * config 兜底」的委托路由（`model-connection-service.ts:151-165`），`user.active` 即该链的第一优先级，
- * 因此这里把生效模型名**显式**传下去——同值覆盖，不改既有行为，但「档位 → 模型」这条链在运行期成立。
- * 其它槽位名（`config.fallback` 与未登记名）本批没有按槽位取数的能力面，**不静默换个模型继续跑**：
- * 就地失败（方案评估 §5.5）。不传槽位（非智能体调用面）时保持原样，走 llm 既有生效链。
+ * 档位轴退场后槽位不再按「档位 + 预设」解析，调用方只交引用名、永不内联端点与密钥（D-06）。
+ * 宿主 `ctx.llm` 本身就是「激活连接优先、config 兜底」的委托路由（`model-connection-service.ts`），
+ * `user.active` 即该链的第一优先级，因此这里把生效模型名**显式**传下去——同值覆盖，不改既有行为。
+ * 其它槽位名本批没有按槽位取数的能力面，**不静默换个模型继续跑**：就地失败（方案评估 §5.5）。
+ * 不传槽位（非智能体调用面）时保持原样，走 llm 既有生效链。
  */
 function resolveSlotModel(llm: LlmService, slot?: ModelSlot): string {
   if (!slot) return ''
@@ -87,7 +97,14 @@ function resolveSlotModel(llm: LlmService, slot?: ModelSlot): string {
   return llm.model ?? ''
 }
 
-function createAgentGateway(
+/**
+ * DEF-13 ⑦b：导出生产构造（凭据面测试对 8 成员闭集做断言）。
+ * 只导出函数本身，不改变装配路径；调用点仍是 `createAgentHostPlugins`。
+ */
+/** 1093 I-05：规划态只读的拒绝原因（错误与 `tool/approval` 事件共用同一句）。 */
+const PLAN_READ_ONLY_REASON = '规划态只读：只允许读取技能与改写/评审计划'
+
+export function createAgentGateway(
   runtime: HarnessRuntime,
   llm: LlmService,
   auth: AuthService,
@@ -96,6 +113,15 @@ function createAgentGateway(
 ): ExecutorGateway {
   const createdAtByRun = new Map<string, number>()
   const stepsByRun = new Map<string, unknown[]>()
+
+  /** 规划中/待评审：图像生成类工具一律经管道以 `deny` 拒绝（失败在事件谱上可见）。 */
+  const planReadOnly = (options: InvokeRuntimeOptions): InvokeRuntimeOptions => {
+    const userId = auth.currentUserId()
+    if (!userId || !options.sessionId) return options
+    const phase = sessionPlanPhaseOf(deps.db.projectSession(userId, options.sessionId).plan)
+    if (phase !== 'planning' && phase !== 'review') return options
+    return { ...options, policyOverride: 'deny', policyReason: PLAN_READ_ONLY_REASON }
+  }
 
   return {
     currentUser: () => auth.currentUserId() ?? '',
@@ -106,6 +132,8 @@ function createAgentGateway(
         const result = await llm.complete({ messages, signal, ...(model ? { model } : {}) })
         return result.text
       } catch (error) {
+        // 槽位解析失败等已归一为 AgentError 的错不再被改写成 provider_offline
+        if (error instanceof AgentError) throw error
         const llmError = error as LlmError
         if (llmError?.code === 'not_configured') {
           throw new AgentError('service_unavailable', '模型服务未配置，请先在设置中配置模型服务')
@@ -118,61 +146,105 @@ function createAgentGateway(
       }
     },
 
-    async invokeSkill(args, signal) {
-      const controller = new AbortController()
-      const onAbort = () => controller.abort()
-      signal.addEventListener('abort', onAbort, { once: true })
-      if (signal.aborted) controller.abort()
-      const context = { client: 'agent', signal: controller.signal }
-      const normalized = normalizeAgentSkillArguments(args)
-      try {
-        const snapshot = await runtime.invoke(
-          {
-            skillId: normalized.skillId,
-            prompt: normalized.prompt,
-            ...(normalized.negativePrompt ? { negativePrompt: normalized.negativePrompt } : {}),
-            ...(normalized.count !== undefined ? { count: normalized.count } : {}),
-            ...(normalized.ratio ? { ratio: normalized.ratio } : {}),
-            ...(normalized.reference ? { reference: normalized.reference } : {}),
-          },
-          context,
-        )
-        const wait = async () => {
-          try {
-            const deadline = Date.now() + 30 * 60 * 1000
-            while (Date.now() < deadline) {
-              if (signal.aborted) {
-                await runtime.cancelRun(snapshot.runId, context).catch(() => undefined)
-                return { status: 'cancelled', images: [], error: '运行已取消' }
-              }
-              const current = await runtime.getRun(snapshot.runId, context).catch(() => null)
-              if (current && current.status !== 'queued' && current.status !== 'running') {
-                return {
-                  status: current.status,
-                  images: current.images.map((image) => ({
-                    runId: snapshot.runId,
-                    index: image.index,
-                    filename: image.filename,
-                    subfolder: image.subfolder,
-                    type: image.type,
-                    url: image.url,
-                    mimeType: image.mimeType,
-                  })),
-                  ...(current.error ? { error: current.error.message } : {}),
-                }
-              }
-              await new Promise((resolve) => setTimeout(resolve, 600))
-            }
-            return { status: 'failed', images: [], error: '技能执行超时' }
-          } finally {
-            signal.removeEventListener('abort', onAbort)
+    async invokeSkill(args, signal, options) {
+      return invokeRuntime(runtime, normalizeAgentSkillArguments(args), signal, planReadOnly(options ?? {}))
+    },
+
+    async callTool(name, args, token) {
+      // 1093 I-05：规划工具不执行生成，直接把动作落到会话事件，返回最新投影的摘要。
+      // 它们不进 `runtime.invoke`（那里只有图像能力工具），也不占用第 10 个网关成员。
+      if (name === PLAN_ENTER_TOOL_ID || name === PLAN_EXIT_TOOL_ID) {
+        const userId = auth.currentUserId()
+        if (!userId) throw new AgentError('service_unavailable', '未登录，无法操作计划')
+        if (!token.sessionId) throw new AgentError('invalid_arguments', '规划工具需要会话上下文')
+        // 1093 I-05 返修（Leader 复核#1）：`exit_plan_mode` 只在规划态可提交（对照 DSH `PLAN_NOT_ACTIVE`）。
+        // 未先 `enter_plan`（unknown）、待评审（review）与已批准（locked）一律拒绝，且不追加任何
+        // `plan/set` / `todo/write` / `plan/mode` 事件；IPC `session:plan-set` 的 submit 语义不变。
+        if (name === PLAN_EXIT_TOOL_ID) {
+          const phase = sessionPlanPhaseOf(deps.db.projectSession(userId, token.sessionId).plan)
+          if (phase !== 'planning') {
+            throw new AgentError(
+              'invalid_arguments',
+              `exit_plan_mode 只在规划态可提交计划（当前相位：${phase ?? '未进入规划'}）`,
+            )
           }
         }
-        return { runId: snapshot.runId, wait }
-      } catch (error) {
-        signal.removeEventListener('abort', onAbort)
-        throw error
+        try {
+          if (name === PLAN_ENTER_TOOL_ID) {
+            const projection = applySessionPlanAction(
+              deps.db,
+              userId,
+              { sessionId: token.sessionId, action: 'enter' },
+              { runId: token.agentRunId },
+            )
+            return {
+              runId: `plan:${token.sessionId}`,
+              wait: async () => ({
+                status: 'succeeded',
+                images: [],
+                content: `已进入规划态（${sessionPlanPhaseOf(projection.plan) ?? 'planning'}）。`,
+              }),
+            }
+          }
+          const plan = (args as { plan?: unknown }).plan
+          if (typeof plan !== 'string' || !plan.trim()) throw new Error('缺少计划正文')
+          const projection = applySessionPlanAction(
+            deps.db,
+            userId,
+            { sessionId: token.sessionId, action: 'submit', body: plan },
+            { runId: token.agentRunId },
+          )
+          return {
+            runId: `plan:${projection.plan.runId ?? token.sessionId}`,
+            wait: async () => ({
+              status: 'succeeded',
+              images: [],
+              content: `计划已提交评审：${projection.plan.title}`,
+            }),
+          }
+        } catch (error) {
+          throw new AgentError(
+            'invalid_arguments',
+            error instanceof Error ? error.message : '计划操作失败',
+          )
+        }
       }
+      // 1093 I-03：skill_load 是模型可见的装载工具；与图像能力工具一样只从
+      // `HarnessRuntime` 的管道入口进入（policy → guard → execute）。
+      if (name === SKILL_LOAD_TOOL_ID) {
+        const loaded = await runtime.loadSkill(args, {
+          client: 'agent',
+          signal: token.signal,
+          ...(token.sessionId ? { sessionId: token.sessionId } : {}),
+          ...(token.agentRunId ? { agentRunId: token.agentRunId } : {}), ...(token.policyOverride ? { policyOverride: token.policyOverride, policyReason: token.policyReason } : {}), // 1097 第 20 轮 R2：装载支同形透传档位两枚，已签口径「最严档也要问技能装载」自此在应用链生效（`runtime.ts` 的 `loadSkill` 早就收这两枚，缺的是挂载点）。刻意不把本支包进 `planReadOnly()`：规划态今天允许装载（`SKILL_LOAD_TOOL` 声明值 `allow`），装载只读 SKILL.md 正文、不执行不写盘，叠 `deny` 等于静默扩大 R-07 的语义面并把「带技能的计划」做坏。
+        })
+        return {
+          runId: `skill:${loaded.id}`,
+          wait: async () => ({ status: 'succeeded', images: [], content: loaded.content }),
+        }
+      }
+      const skillId = skillIdOfTool(name)
+      if (!skillId) {
+        throw new AgentError('TOOL_UNKNOWN', `未注册的能力工具：${name}`)
+      }
+      // 非 skill_load 的工具只接受技能调用参数（上支已把 { name } 形态消化掉）；
+      // 缺 prompt 的调用不落成半成品运行，直接按未知工具拒绝。
+      if (!('prompt' in args)) {
+        throw new AgentError('TOOL_UNKNOWN', `能力工具缺少调用参数：${name}`)
+      }
+      const spec = builtinSkillSpecOf(skillId)
+      if (spec && !spec.agentCallable) {
+        throw new AgentError('invalid_arguments', `技能不可被智能体调用：${skillId}`)
+      }
+      return invokeRuntime(
+        runtime,
+        { ...args, skillId },
+        token.signal,
+        planReadOnly({
+          ...(token.sessionId ? { sessionId: token.sessionId } : {}),
+          ...(token.agentRunId ? { agentRunId: token.agentRunId } : {}), ...(token.policyOverride ? { policyOverride: token.policyOverride, policyReason: token.policyReason } : {}), // 1097 L2-②：档位解析出的策略；规划态紧随其后被 planReadOnly 改写成 deny（R-07 压过任何档位）
+        }),
+      )
     },
 
     async readArtifact(runId, index) {
@@ -227,6 +299,77 @@ function createAgentGateway(
   }
 }
 
+/**
+ * 1093 I-02b：`invokeSkill` 与 `callTool` 共用的运行入口。
+ * 两者都只经 `runtime.invoke` 进入 `ToolExecutionPipeline`（policy → approval → guard →
+ * execute → post-execute → 结算），本文件不提供绕过管道的第二调用路径。
+ */
+interface InvokeRuntimeOptions {
+  sessionId?: string
+  agentRunId?: string
+  /** 规划态只读：管道按 deny 拒绝图像工具（仍写 `tool/call` 与拒绝审批事件） */
+  policyOverride?: 'allow' | 'ask' | 'deny'
+  policyReason?: string
+}
+
+async function invokeRuntime(
+  runtime: HarnessRuntime,
+  args: HarnessInvokeArguments,
+  signal: AbortSignal,
+  options?: InvokeRuntimeOptions,
+): Promise<{ runId: string; wait(): Promise<{ status: string; images: AgentStepImage[]; error?: string }> }> {
+  const controller = new AbortController()
+  const onAbort = () => controller.abort()
+  signal.addEventListener('abort', onAbort, { once: true })
+  if (signal.aborted) controller.abort()
+  const context = {
+    client: 'agent',
+    signal: controller.signal,
+    ...(options?.sessionId ? { sessionId: options.sessionId } : {}),
+    ...(options?.agentRunId ? { agentRunId: options.agentRunId } : {}),
+    ...(options?.policyOverride ? { policyOverride: options.policyOverride } : {}),
+    ...(options?.policyReason ? { policyReason: options.policyReason } : {}),
+  }
+  try {
+    const snapshot = await runtime.invoke(args, context)
+    const wait = async () => {
+      try {
+        const deadline = Date.now() + 30 * 60 * 1000
+        while (Date.now() < deadline) {
+          if (signal.aborted) {
+            await runtime.cancelRun(snapshot.runId, context).catch(() => undefined)
+            return { status: 'cancelled', images: [], error: '运行已取消' }
+          }
+          const current = await runtime.getRun(snapshot.runId, context).catch(() => null)
+          if (current && current.status !== 'queued' && current.status !== 'running') {
+            return {
+              status: current.status,
+              images: current.images.map((image) => ({
+                runId: snapshot.runId,
+                index: image.index,
+                filename: image.filename,
+                subfolder: image.subfolder,
+                type: image.type,
+                url: image.url,
+                mimeType: image.mimeType,
+              })),
+              ...(current.error ? { error: current.error.message } : {}),
+            }
+          }
+          await new Promise((resolve) => setTimeout(resolve, 600))
+        }
+        return { status: 'failed', images: [], error: '技能执行超时' }
+      } finally {
+        signal.removeEventListener('abort', onAbort)
+      }
+    }
+    return { runId: snapshot.runId, wait }
+  } catch (error) {
+    signal.removeEventListener('abort', onAbort)
+    throw error
+  }
+}
+
 function isActiveStatus(status: string): boolean {
   // 等待人工确认仍属在途：不能提前判为 settled（否则步骤快照缓冲与通知都会提前结束）
   return status === 'queued' || status === 'running' || status === 'awaiting-confirmation'
@@ -252,6 +395,8 @@ export function createAgentHostPlugins(deps: AgentHostDeps): HarnessPluginTable 
         name: 'agent-runtime',
         inject: ['harness', 'llm', 'auth', 'audit'],
         apply(ctx: HarnessContext) {
+          // 1093 I-04：启动对账——本库内在途运行统一落 interrupted（保留 outputs）。
+          deps.db.interruptActiveAgentRuns?.()
           const gateway = createAgentGateway(
             ctx.harness!,
             ctx.llm!,
@@ -262,6 +407,7 @@ export function createAgentHostPlugins(deps: AgentHostDeps): HarnessPluginTable 
           const executor = new AgentExecutor({
             gateway,
             registry,
+            // 1093 I-06：审批统一在工具管道的 approval 事件内完成，执行器不再有确认门开关。
             policy: {
               assertCanRun(userId, preset) {
                 try {

@@ -172,12 +172,14 @@ describe('1089 R-10：重放落卡不再提前写会话技能位', () => {
     expect(body).toContain('draftsRef.current.begin(session.id, request, chain)')
   })
 
-  test('会话档位与技能位只在建会话时定格一次（1090 I-07 删掉原地改写）', () => {
+  test('锁定载体迁到事件面后，起 run 不再读写消息内嵌锁定值（1093 I-06）', () => {
     const body = codeOf(functionBody(VIEW, 'startGeneration'))
     const guard = body.indexOf('runStartBlocker(request)')
     expect(guard, '起 run 守卫被挪走，R-10 的顺序约束失效').toBeGreaterThanOrEqual(0)
     expect(body).not.toMatch(/session\.(mode|productMode|agentPresetId) = /)
-    expect(body, '首条消息应沿用会话锁定值而不是输入框当前选中态').toContain('productMode: session.productMode, agentPresetId: session.agentPresetId')
+    // 1093 I-06：锁定值是 `agent/select` 事件，用户消息不再内嵌 productMode / agentPresetId
+    expect(body).not.toMatch(/productMode:/)
+    expect(body).not.toMatch(/agentPresetId:/)
   })
 
   test('提交面同样只定格不改写：落卡的消息带会话锁定值（1090 I-07 R-07）', () => {
@@ -223,14 +225,21 @@ describe('1089 R-12：起 run 被静默早退时确认卡不得消失', () => {
   })
 })
 
-describe('1089 R-08：水合时悬空 presetId 回退默认极简态', () => {
+describe('1089 R-08：水合时悬空 presetId 回退生效默认态', () => {
   test('selectSession 夹一次目录命中判断，未命中即清记忆并回默认形态', () => {
     const body = functionBody(VIEW, 'selectSession')
     const stale = body.indexOf('const staleAgent =')
     expect(stale, '水合处缺少悬空 presetId 判断').toBeGreaterThanOrEqual(0)
     expect(body).toContain('agentCatalog.some((item) => item.presetId === remembered?.presetId)')
     expect(body.indexOf('clearAgentContext(session.id)')).toBeGreaterThan(stale)
-    expect(body.indexOf('defaultComposerMode(false)')).toBeGreaterThan(stale)
+    /**
+     * 1094 帧 17 改判：清行后的回落值原先由 `defaultComposerMode()` 恒给（无参＝内置层），
+     * 本批把取数收进唯一入口 `resolveEffectiveMode(sessionId, workspaceId)`——判据跟着换成
+     * 「清行之后才取生效值」这条顺序，而不是继续钉一个函数名（函数改名不该让锁变红）。
+     */
+    const resolveAt = body.indexOf('resolveEffectiveMode(session.id, workspaceId)')
+    expect(resolveAt, '水合处未走生效默认值唯一入口').toBeGreaterThan(stale)
+    expect(body.indexOf('setComposerMode(restoredMode)')).toBeGreaterThan(resolveAt)
     // 目录未加载时不动，避免首屏误清用户的选择
     expect(body.slice(stale, stale + 260)).toContain('agentCatalog.length > 0')
   })

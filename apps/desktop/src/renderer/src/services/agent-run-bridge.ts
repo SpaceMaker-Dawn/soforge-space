@@ -5,7 +5,7 @@ import {
   promoteQueuedRun,
   refreshAgentRun,
 } from '@/services/agents'
-import type { AgentRunSnapshot } from '@desktop/shared/ipc'
+import type { AgentRunSnapshot, AgentStepSnapshot } from '@desktop/shared/ipc'
 import { isTerminalAgentRun } from '@/workspace/agentCard'
 
 /**
@@ -19,8 +19,14 @@ import { isTerminalAgentRun } from '@/workspace/agentCard'
 const POLL_INTERVAL_MS = 1200
 
 export interface AgentRunBridgeHandlers {
-  /** 运行进入 awaiting-confirmation；同一轮次至多回调一次，由调用方决定通知文案 */
+  /**
+   * 运行进入 awaiting-confirmation；同一轮次至多回调一次，由调用方决定通知文案。
+   * 1093 I-06：静态确认门退场后已无生产者触发该态（自主循环不再停在确认门），
+   * 保留回调只为协议态兼容，界面不再出现确认/续跑按钮。
+   */
   onNeedsAttention?(snapshot: AgentRunSnapshot): void
+  /** 1093 I-05：步骤事件并入快照后触发；计划卡据此按事件日志重读投影 */
+  onStep?(agentRunId: string, step: AgentStepSnapshot): void
 }
 
 let refCount = 0
@@ -84,7 +90,10 @@ export function startAgentRunBridge(handlers: AgentRunBridgeHandlers = {}): void
   refCount += 1
   if (refCount > 1) return
   activeHandlers = handlers
-  offStepEvents = bindAgentStepEvents((agentRunId, step) => applyAgentStep(agentRunId, step))
+  offStepEvents = bindAgentStepEvents((agentRunId, step) => {
+    applyAgentStep(agentRunId, step)
+    activeHandlers?.onStep?.(agentRunId, step)
+  })
   offStore = agentRunStore.subscribe(syncState)
   notifiedRunId = ''
   promotedRunId = ''

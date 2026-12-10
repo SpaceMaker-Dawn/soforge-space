@@ -34,7 +34,22 @@ export interface AuditService {
   writeRequired(entry: HarnessAuditEntry): void
 }
 
+/**
+ * 审批结果闭集（1093 I-02）：与工具管道的 `ToolApprovalOutcome` 同值。
+ * 本包不依赖能力包，这里是结构等价的独立声明，由宿主适配层对接。
+ */
+export type ConfirmOutcome =
+  | 'allowed-once'
+  | 'allowed-session'
+  | 'rejected'
+  | 'cancelled'
+  | 'unavailable'
+
 export interface ConfirmationRequest {
+  /** 一次审批的唯一键：桌面渲染层凭它回传决策 */
+  requestId: string
+  /** 触发审批的工具 id（工具名随 toolId 由宿主解析） */
+  toolId: string
   client: string
   skillId: string
   skillName: string
@@ -46,10 +61,13 @@ export interface ConfirmationRequest {
   cfg: string
   referenceName?: string
   referenceBytes?: number
+  reason: string
+  sessionId?: string
+  agentRunId?: string
 }
 
 export interface ConfirmService {
-  request(request: ConfirmationRequest): Promise<boolean>
+  request(request: ConfirmationRequest): Promise<ConfirmOutcome>
 }
 
 declare module 'cordis' {

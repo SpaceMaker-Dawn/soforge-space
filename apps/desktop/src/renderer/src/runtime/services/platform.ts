@@ -1,9 +1,12 @@
 import {
+  DEFAULT_CONFIRM_PREFS,
   DEFAULT_NOTIFICATION_PREFS,
   DEFAULT_TRAY_PREFS,
+  isExternalConfirmWait,
   type AppCommand,
   type AppInfo,
   type AppLocale,
+  type ConfirmPrefs,
   type NotificationCapabilities,
   type NotificationPrefs,
   type PluginDescriptor,
@@ -38,6 +41,7 @@ function isWebPreview(): boolean {
 export class PlatformService {
   private readonly webTrayPrefs: TrayPrefs = { ...DEFAULT_TRAY_PREFS }
   private readonly webNotificationPrefs: NotificationPrefs = { ...DEFAULT_NOTIFICATION_PREFS }
+  private readonly webConfirmPrefs: ConfirmPrefs = { ...DEFAULT_CONFIRM_PREFS }
 
   get available(): boolean {
     return hasDesktopBridge()
@@ -111,6 +115,23 @@ export class PlatformService {
       return { ...this.webNotificationPrefs }
     }
     return callBridge((bridge) => bridge.setNotificationPrefs(patch))
+  }
+
+  // 1097 第 14 轮：外部确认的等待形态（`never` / `5m` / `2m`）。落盘与合法性由宿主侧
+  // `confirm-prefs.ts` 收口；这里只为「无桌面桥」的形态保留一份同形偏好。
+  async confirmPrefs(): Promise<ConfirmPrefs> {
+    if (!this.available) return { ...this.webConfirmPrefs }
+    return callBridge((bridge) => bridge.confirmPrefs())
+  }
+
+  async setConfirmPrefs(patch: Partial<ConfirmPrefs>): Promise<ConfirmPrefs> {
+    if (!this.available) {
+      if (isExternalConfirmWait(patch.externalConfirmWait)) {
+        this.webConfirmPrefs.externalConfirmWait = patch.externalConfirmWait
+      }
+      return { ...this.webConfirmPrefs }
+    }
+    return callBridge((bridge) => bridge.setConfirmPrefs(patch))
   }
 
   async notificationCapabilities(): Promise<NotificationCapabilities> {

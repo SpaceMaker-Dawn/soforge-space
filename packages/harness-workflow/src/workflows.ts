@@ -694,6 +694,10 @@ function buildGraph(request: GenerationRequest, meta: WorkflowMeta, referenceNam
   return workflow
 }
 
+/**
+ * 1093 I-02：`prepareWorkflow` 的唯一调用点是 `harness-runtime` 的 `ToolExecutionPipeline`
+ * guard 段——运行时不再直接调用编译器，「策略 → 审批 → 准备」的顺序由管道保证。
+ */
 export function prepareWorkflow(
   request: GenerationRequest,
   customSkills: CustomSkillRecord[] = [],

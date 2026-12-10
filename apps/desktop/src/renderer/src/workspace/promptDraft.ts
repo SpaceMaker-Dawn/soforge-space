@@ -1,6 +1,7 @@
 import type { PromptIntent } from '@desktop/shared/ipc'
 import type { GenerationRequest } from '@/workspace/types'
 import type { ComposerDispatchFace, ComposerDispatchPlan, ComposerInputForm } from '@/workspace/composerMode'
+import { chainableComposerModeIds } from '@/workspace/composerModes'
 
 /** 1080：会话内待确认的提示词草稿；只存在于渲染层内存，不落库、不同步。 */
 export interface PendingPromptDraft {
@@ -60,8 +61,12 @@ function assertDraftChain(chain: ComposerDispatchPlan): ComposerDispatchPlan {
 
 export type PromptDraftCommand = 'confirm' | 'cancel'
 
-/** 链的形态字段取值域（与 `composerMode` 的 `ComposerInputForm` 对齐），供 `assertDraftChain` 运行期校。 */
-const CHAIN_MODES: readonly ComposerInputForm[] = ['analyze', 'create', 'minimal']
+/**
+ * 链的形态取值域：由注册表回答（`selectable` 项 + 不进智能体的内部直调标记），
+ * 不再在本文件手抄第二份值集——1094 会话态可扩展轮的判据是「加一行注册表，这里自动多一项」。
+ * 历史别名（`extract`）不在值域里：链快照落的是归一后的形态，见 `composerCanonicalMode`。
+ */
+const CHAIN_MODES: readonly ComposerInputForm[] = chainableComposerModeIds()
 
 const CONFIRM_WORDS: readonly string[] = [
   '确认',

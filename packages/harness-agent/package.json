@@ -30,7 +30,6 @@
     "node": ">=24"
   },
   "dependencies": {
-    "@soforge/harness-mode": "*",
     "@soforge/harness-protocol": "*",
     "@soforge/harness-skill": "*",
     "@soforge/harness-tool": "*"

@@ -34,6 +34,7 @@ import {
   reconcileInterruptedMessages,
   resolveSeed,
   sanitizeFileName,
+  sessionDocApplyMode,
   sessionGroup,
   sessionIsExpired,
   sessionNeedsRefresh,
@@ -224,6 +225,24 @@ describe('会话分组与列表', () => {
     expect(reconciled.interrupted).toBe(false)
     expect(reconciled.revision).toBe(7)
     expect(reconciled.messages[0]).toBe(doc.messages[0])
+  })
+
+  test('1093 fix-01：启动回读可改判；刷新时已装载会话只保留内存，不再当孤儿改判', () => {
+    // 启动装载（首次见到）：允许水合与孤儿改判——这是异常退出恢复的唯一入口。
+    expect(sessionDocApplyMode({ initial: true, live: false, loaded: false })).toBe('hydrate')
+    expect(sessionDocApplyMode({ initial: true, live: false, loaded: true })).toBe('hydrate')
+
+    // 启动后的刷新：已装载会话只同步元数据，不覆盖内存、不调 reconcile、不写回；
+    // 无论迟到文档是 running、queued 还是已成功，处置一致。
+    const late = sessionDoc({ revision: 5, messages: [generationDoc()] })
+    expect(reconcileInterruptedMessages(late).interrupted, '同一份迟到文档在启动路径会被改判').toBe(true)
+    expect(sessionDocApplyMode({ initial: false, live: false, loaded: true })).toBe('preserve')
+    expect(sessionDocApplyMode({ initial: false, live: false, loaded: false })).toBe('hydrate')
+
+    // 运行中且已有内存消息：内存权威，存档整体跳过（与既有 1088 口径一致）。
+    expect(sessionDocApplyMode({ initial: true, live: true, loaded: true })).toBe('skip')
+    expect(sessionDocApplyMode({ initial: false, live: true, loaded: true })).toBe('skip')
+    expect(sessionDocApplyMode({ initial: false, live: true, loaded: false })).toBe('hydrate')
   })
 
   test('会话标题折叠空白并在超长时截断', () => {

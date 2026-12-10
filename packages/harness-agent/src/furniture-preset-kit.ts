@@ -1,5 +1,4 @@
-import { IMAGE_TOOL_IDS } from '@soforge/harness-tool'
-import { composeTieredPreset, createMinimalPlan, planSummaries, type AgentPlanStep, type AgentPreset } from './preset.ts'
+import { composePreset, type AgentPlanStep, type AgentPreset } from './preset.ts'
 import type { FieldSpec } from './preset-kit.ts'
 
 /**
@@ -25,9 +24,6 @@ export const FURNITURE_SCENE_RATIOS = ['4:3', '3:4', '16:9'] as const
 export const FURNITURE_DETAIL_RATIOS = ['1:1', '4:3'] as const
 /** 成套系列比例：横构图画整组关系，方形用于系列九宫格，3:4 用于社媒竖版系列图。 */
 export const FURNITURE_SET_RATIOS = ['16:9', '4:3', '1:1', '3:4'] as const
-
-/** 能力工具白名单：家具配图只用文生图与参考图编辑。 */
-const FURNITURE_TOOL_WHITELIST = [IMAGE_TOOL_IDS.t2i, IMAGE_TOOL_IDS.edit] as const
 
 const JSON_ONLY = '除该 JSON 外不要输出任何其他文本。'
 
@@ -369,9 +365,8 @@ export function createFurniturePreset(spec: FurniturePresetSpec): AgentPreset {
     { kind: 'persist', key: 'archive', title: '产品卡归档' },
   ]
 
-  // 1090 I-03：四档图组的长任务计划本批仍是一份常量（逐档文案差异属 I-15），由 `composeTieredPreset`
-  // 装配成三套计划；极简档是单生成步短计划（N-08），条件步 `when` 不等于档位（B-20）。
-  return composeTieredPreset({
+  // 1093 I-06：能力面（技能作用域 / 工具白名单 / 技能绑定 / 计划摘要）全部由这份计划派生。
+  return composePreset({
     descriptor: {
       presetId: spec.presetId,
       name: spec.name,
@@ -379,12 +374,8 @@ export function createFurniturePreset(spec: FurniturePresetSpec): AgentPreset {
       capabilities: ['skills.invoke', 'llm.complete'],
       available: true,
       description: spec.description,
-      toolWhitelist: [...FURNITURE_TOOL_WHITELIST],
-      inputModes: ['extract', 'create', 'analyze', 'minimal'], // 1090 I-06（Q-12=A + N-08）：极简档同样经智能体，形态白名单只增 'minimal'
       inputHints: spec.inputHints,
-      plan: planSummaries(steps),
     },
-    longPlan: steps,
-    minimalPlan: createMinimalPlan({ title: '极简主图', ratio: spec.heroRatio, promptFallback: spec.heroPromptFallback }),
+    plan: steps,
   })
 }

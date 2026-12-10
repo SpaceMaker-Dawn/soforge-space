@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto'
 import {
   HarnessToolError,
   type HarnessAuditEntry,
+  type HarnessErrorCode,
   type HarnessInvokeArguments,
   type HarnessRunSnapshot,
 } from './contracts.ts'
@@ -15,21 +16,50 @@ import type {
 import type { PreparedWorkflow } from '@soforge/harness-workflow'
 import { MAX_CONCURRENT_RUNS, MAX_OUTPUT_COUNT, prepareWorkflow } from '@soforge/harness-workflow'
 import type { HarnessInvocationPlan, HarnessSkillCatalog } from './skills.ts'
-import { imageTool } from '@soforge/harness-tool'
+import {
+  imageTool,
+  isSkillLoadInput,
+  SKILL_LOAD_TOOL,
+  TOOL_ERROR_CODES,
+  type ToolPolicy,
+} from '@soforge/harness-tool'
+import {
+  SkillFsError,
+  type LoadedSkillPackage,
+  type SkillPackageProvider,
+} from '@soforge/harness-skill'
+import {
+  ToolExecutionPipeline,
+  type ToolApprovalOutcome,
+  type ToolConsentPort,
+  type ToolEventSink,
+  type ToolExecution,
+} from './tool-pipeline.ts'
 
 const HISTORY_INTERVAL_MS = 900
 const HISTORY_TIMEOUT_MS = 15_000
 const RUN_TIMEOUT_MS = 30 * 60 * 1000
+const APPROVAL_ERROR_CODES = new Set<HarnessErrorCode>([
+  'TOOL_APPROVAL_REJECTED',
+  'TOOL_APPROVAL_CANCELLED',
+  'TOOL_APPROVAL_UNAVAILABLE',
+])
 
 export interface HarnessRuntimeContext {
   client: string
   signal: AbortSignal
+  /** 事件写入键（I-01 session_events）；缺失时本次调用不落工具事件 */
+  sessionId?: string
+  /** agent 归因（agents 运行触发时由宿主传入） */
+  agentRunId?: string
+  /** 调用方策略覆盖（1093 I-05：规划态只读传 `deny`）；仍由同一条工具管道判定 */
+  policyOverride?: ToolPolicy
+  /** 覆盖拒绝的可读原因（写进错误与审批事件） */
+  policyReason?: string
 }
 
-export interface HarnessConfirmationRequest {
-  client: string
-  skillId: string
-  skillName: string
+/** 审批面展示摘要（不含凭据）；由 `tools/pre-execute` 之后的 approval 段下发 */
+export interface HarnessConfirmationDetail {
   prompt: string
   count: number
   ratio: string
@@ -38,6 +68,17 @@ export interface HarnessConfirmationRequest {
   cfg: string
   referenceName?: string
   referenceBytes?: number
+}
+
+export interface HarnessConfirmationRequest extends HarnessConfirmationDetail {
+  requestId: string
+  toolId: string
+  client: string
+  skillId: string
+  skillName: string
+  reason: string
+  sessionId?: string
+  agentRunId?: string
 }
 
 export interface HarnessComfyGateway {
@@ -58,7 +99,12 @@ interface HarnessRuntimeOptions {
   comfy: HarnessComfyGateway
   store: { audit(entry: HarnessAuditEntry): void; auditRequired(entry: HarnessAuditEntry): void }
   endpoint(): string
-  confirm(request: HarnessConfirmationRequest): Promise<boolean>
+  /** approval 端口（桌面渲染层对话框 / 其他客户端原生确认）；返回审批结果闭集 */
+  confirm(request: HarnessConfirmationRequest): Promise<ToolApprovalOutcome>
+  /** `tool/call`、审批、`tool/result` 与 `skill/load` 的落账入口；宿主映射到 session_events */
+  events?: ToolEventSink
+  /** 1093 I-03：磁盘技能包；缺失时 `skill_load` 以环境不可用拒绝 */
+  skillPackages?: SkillPackageProvider
 }
 
 interface ComfyHistoryEntry {
@@ -80,6 +126,8 @@ interface RunRecord {
   controller: AbortController
   snapshot: HarnessRunSnapshot
   artifacts: ComfyImageRef[]
+  /** 工具管道句柄：guard 段已备好工作流，执行段在其上跑 ComfyUI */
+  execution: ToolExecution<PreparedWorkflow>
   stopPromise?: Promise<void>
   detachRequest?: () => void
 }
@@ -89,7 +137,10 @@ export class HarnessRuntime {
   private readonly comfy: HarnessComfyGateway
   private readonly store: { audit(entry: HarnessAuditEntry): void; auditRequired(entry: HarnessAuditEntry): void }
   private readonly endpoint: () => string
-  private readonly confirm: (request: HarnessConfirmationRequest) => Promise<boolean>
+  private readonly confirm: (request: HarnessConfirmationRequest) => Promise<ToolApprovalOutcome>
+  private readonly events: ToolEventSink | undefined
+  private readonly skillPackages: SkillPackageProvider | undefined
+  private readonly pipeline = new ToolExecutionPipeline()
   private readonly runs = new Map<string, RunRecord>()
   private readonly queuePromises = new Set<Promise<ComfyQueueResult>>()
   private pendingInvocations = 0
@@ -102,10 +153,123 @@ export class HarnessRuntime {
     this.store = options.store
     this.endpoint = options.endpoint
     this.confirm = options.confirm
+    this.events = options.events
+    this.skillPackages = options.skillPackages
   }
 
   async listSkills(_context: HarnessRuntimeContext): Promise<ReturnType<HarnessSkillCatalog['listSkills']>> {
     return this.catalog.listSkills()
+  }
+
+  /**
+   * 1093 I-03：模型自加载技能包。装载动作同样从 `ToolExecutionPipeline` 进入
+   * （`skill_load` 的 policy 为 allow；guard 段完成根/包启停、信任与正文体积校验），
+   * 成功后再补一条 `skill/load` 会话事件。
+   */
+  async loadSkill(input: unknown, context: HarnessRuntimeContext): Promise<LoadedSkillPackage> {
+    this.assertAccepting()
+    this.catalog.currentUser()
+    const skillPackages = this.skillPackages
+    if (!skillPackages) {
+      throw new HarnessToolError('TOOL_ENVIRONMENT_UNAVAILABLE', '当前装配没有技能包目录')
+    }
+    if (!isSkillLoadInput(input)) {
+      throw new HarnessToolError(TOOL_ERROR_CODES.argsInvalid, 'skill_load 需要非空 name')
+    }
+    const name = input.name.trim()
+    let execution: ToolExecution<LoadedSkillPackage>
+    try {
+      execution = await this.pipeline.begin({
+        tool: SKILL_LOAD_TOOL,
+        input: { name },
+        client: context.client,
+        ...(context.sessionId ? { sessionId: context.sessionId } : {}),
+        ...(context.agentRunId ? { agentRunId: context.agentRunId } : {}),
+        signal: context.signal,
+        // 1097 第 18b 轮：档位覆盖同样管到技能包装载（用户口径「最严档也要问技能装载」）。
+        // 缺省档 `policy:null` ⇒ 渲染层不注入 ⇒ 这里同样零注入 ⇒ `SKILL_LOAD_TOOL` 的声明值
+        // `allow` 照旧生效，装载不问自走（与接线前逐字一致）。
+        ...(context.policyOverride ? { policyOverride: context.policyOverride } : {}),
+        ...(context.policyReason ? { policyReason: context.policyReason } : {}),
+        ...(this.events ? { events: this.events } : {}),
+        // 审批端口只在解析结果为 `ask` 时才会被管道调用（`tool-pipeline.ts:90`）⇒ `allow` 支路不进这里。
+        // 装载没有提示词/张数那类生成参数，故确认载荷取工具名 + 包名的最小形状（六枚生成参数留空）。
+        consent: (request) => withAbort(this.confirm({
+          requestId: request.requestId,
+          toolId: request.toolId,
+          client: request.client,
+          skillId: name,
+          skillName: name,
+          reason: request.reason,
+          ...(request.sessionId ? { sessionId: request.sessionId } : {}),
+          ...(request.agentRunId ? { agentRunId: request.agentRunId } : {}),
+          prompt: '',
+          count: 0,
+          ratio: '',
+          seed: '',
+          steps: 0,
+          cfg: '',
+        }), context.signal),
+        prepare: () => {
+          try {
+            return skillPackages.load(name)
+          } catch (error) {
+            if (error instanceof SkillFsError) {
+              if (error.code === 'SKILL_NOT_FOUND' || error.code === 'SKILL_BODY_TOO_LARGE') {
+                throw new HarnessToolError(error.code, error.message)
+              }
+              throw new HarnessToolError(TOOL_ERROR_CODES.argsInvalid, error.message)
+            }
+            throw error
+          }
+        },
+      })
+    } catch (error) {
+      // 被审批段拦下时也要留痕（与 `invoke()` 的 `APPROVAL_ERROR_CODES` 分支同形）：
+      // 否则「用户拒了这次装载」在 jsonl 里查无此行，而下面的记账又硬编 `confirmation:'allowed'`。
+      // 装载此刻尚未 `prepare`，只有请求里的包名可写 ⇒ `skillId` 取 `name`（`loaded.id` 还不存在）。
+      if (error instanceof HarnessToolError && APPROVAL_ERROR_CODES.has(error.code)) {
+        this.store.audit({
+          time: new Date().toISOString(),
+          client: context.client,
+          tool: 'skills.load',
+          skillId: name,
+          confirmation: 'denied',
+        })
+      }
+      throw error
+    }
+    const loaded = execution.prepared
+    try {
+      this.store.auditRequired({
+        time: new Date().toISOString(),
+        client: context.client,
+        tool: 'skills.load',
+        skillId: loaded.id,
+        confirmation: 'allowed',
+      })
+    } catch {
+      execution.settle('failed', 'execution_failed')
+      throw new HarnessToolError('execution_failed', '无法写入技能装载审计，已拒绝装载')
+    }
+    const bytes = Buffer.byteLength(loaded.content, 'utf8')
+    return execution.execute(
+      async () => loaded,
+      undefined,
+      (result) => ({ skillId: result.id, source: result.source, hash: result.hash, bytes }),
+    ).then((result) => {
+      if (this.events) {
+        try {
+          this.events(
+            { kind: 'skill/load', payload: { skillId: result.id, source: result.source, hash: result.hash, bytes } },
+            { ...(context.sessionId ? { sessionId: context.sessionId } : {}) },
+          )
+        } catch {
+          // 事件是观测面，写失败不回滚装载
+        }
+      }
+      return result
+    })
   }
 
   async invoke(args: HarnessInvokeArguments, context: HarnessRuntimeContext): Promise<HarnessRunSnapshot> {
@@ -117,40 +281,98 @@ export class HarnessRuntime {
     this.pendingInvocations += 1
 
     try {
+      const tool = imageTool(plan.toolId)
+      if (!tool) {
+        this.store.audit({
+          time: new Date().toISOString(),
+          client: context.client,
+          tool: 'skills.invoke',
+          skillId: plan.skill.skillId,
+          confirmation: 'denied',
+        })
+        throw new HarnessToolError('TOOL_UNKNOWN', `未注册的能力工具：${plan.toolId}`)
+      }
       const references = plan.references ?? []
-      const allowed = await withAbort(this.confirm({
-        client: context.client,
-        skillId: plan.skill.skillId,
-        skillName: plan.skill.name,
-        prompt: plan.request.prompt.length > 240 ? `${plan.request.prompt.slice(0, 240)}…` : plan.request.prompt,
-        count: plan.request.count,
-        ratio: plan.request.ratio.ratio,
-        seed: plan.request.seed || '自动',
-        steps: Number(plan.request.steps) || 0,
-        cfg: plan.request.cfg,
-        referenceName: references.length ? references.map((item) => item.source.name).join('、') : undefined,
-        referenceBytes: references.reduce((total, item) => total + item.bytes, 0) || undefined,
-      }), context.signal)
+      const consent: ToolConsentPort<HarnessConfirmationDetail> = (request) => withAbort(
+        this.confirm({
+          requestId: request.requestId,
+          toolId: request.toolId,
+          client: request.client,
+          skillId: plan.skill.skillId,
+          skillName: plan.skill.name,
+          reason: request.reason,
+          ...(request.sessionId ? { sessionId: request.sessionId } : {}),
+          ...(request.agentRunId ? { agentRunId: request.agentRunId } : {}),
+          ...(request.detail ?? {
+            prompt: '',
+            count: 0,
+            ratio: '',
+            seed: '',
+            steps: 0,
+            cfg: '',
+          }),
+        }),
+        context.signal,
+      )
+      let execution: ToolExecution<PreparedWorkflow>
+      try {
+        // 管道：tools/pre-execute（策略）→ approval → guard（prepareWorkflow 在此被调用）。
+        execution = await this.pipeline.begin({
+          tool,
+          input: plan.request,
+          client: context.client,
+          ...(context.sessionId ? { sessionId: context.sessionId } : {}),
+          ...(context.agentRunId ? { agentRunId: context.agentRunId } : {}),
+          signal: context.signal,
+          ...(context.policyOverride ? { policyOverride: context.policyOverride } : {}),
+          ...(context.policyReason ? { policyReason: context.policyReason } : {}),
+          detail: {
+            prompt: plan.request.prompt.length > 240 ? `${plan.request.prompt.slice(0, 240)}…` : plan.request.prompt,
+            count: plan.request.count,
+            ratio: plan.request.ratio.ratio,
+            seed: plan.request.seed || '自动',
+            steps: Number(plan.request.steps) || 0,
+            cfg: plan.request.cfg,
+            ...(references.length
+              ? {
+                  referenceName: references.map((item) => item.source.name).join('、'),
+                  referenceBytes: references.reduce((total, item) => total + item.bytes, 0),
+                }
+              : {}),
+          },
+          ...(this.events ? { events: this.events } : {}),
+          consent,
+          prepare: (request) => prepareWorkflow(request, plan.customSkills),
+        })
+      } catch (error) {
+        if (error instanceof HarnessToolError && APPROVAL_ERROR_CODES.has(error.code)) {
+          this.store.audit({
+            time: new Date().toISOString(),
+            client: context.client,
+            tool: 'skills.invoke',
+            skillId: plan.skill.skillId,
+            confirmation: 'denied',
+          })
+        }
+        throw error
+      }
       const confirmation: HarnessAuditEntry = {
         time: new Date().toISOString(),
         client: context.client,
         tool: 'skills.invoke',
         skillId: plan.skill.skillId,
-        confirmation: allowed ? 'allowed' : 'denied',
+        confirmation: 'allowed',
       }
-      if (allowed) {
-        try {
-          this.store.auditRequired(confirmation)
-        } catch {
-          throw new HarnessToolError('execution_failed', '无法写入调用审计，已拒绝执行')
-        }
-      } else {
-        this.store.audit(confirmation)
+      try {
+        this.store.auditRequired(confirmation)
+      } catch {
+        execution.settle('failed', 'execution_failed')
+        throw new HarnessToolError('execution_failed', '无法写入调用审计，已拒绝执行')
       }
-      if (!allowed) throw new HarnessToolError('permission_denied', '用户拒绝本次技能执行')
       throwIfAborted(context.signal)
       this.assertAccepting()
       if (this.catalog.currentUser() !== plan.ownerId) {
+        execution.settle('cancelled', TOOL_ERROR_CODES.aborted)
         throw new HarnessToolError('forbidden', '账号已切换，请重新调用')
       }
 
@@ -188,6 +410,7 @@ export class HarnessRuntime {
           images: [],
         },
         artifacts: [],
+        execution,
       }
       this.runs.set(runId, record)
       const onRequestAbort = () => {
@@ -235,6 +458,7 @@ export class HarnessRuntime {
   }
 
   cancelOwner(ownerId: string): void {
+    this.pipeline.clearSessionGrants()
     for (const record of this.runs.values()) {
       if (record.ownerId !== ownerId || isTerminal(record.snapshot.status)) continue
       this.markCancelled(record, 'desktop-account-change', 'account.change')
@@ -294,100 +518,98 @@ export class HarnessRuntime {
   }
 
   private async execute(record: RunRecord, plan: HarnessInvocationPlan): Promise<void> {
+    const execution = record.execution
     if (record.snapshot.status !== 'queued') {
+      execution.settle('cancelled', TOOL_ERROR_CODES.aborted)
       record.detachRequest?.()
       return
     }
     record.snapshot.status = 'running'
     record.snapshot.stage = plan.references?.length ? 'upload' : 'generate'
-    const tool = imageTool(record.toolId)
-    if (!tool) {
-      record.snapshot.status = 'failed'
-      record.snapshot.error = { code: 'execution_failed', message: `未注册的能力工具：${record.toolId}` }
-      this.auditTerminal(record)
-      record.detachRequest?.()
-      // 技能运行时没有排队，运行直接终结；这里不涉及并发槽释放
-      return
-    }
     let unsubscribe = () => {}
     let socketError = ''
-    let prepared: PreparedWorkflow | undefined
 
     try {
-      throwIfAborted(record.controller.signal)
-      const referenceNames: string[] = []
-      for (const [index, reference] of (plan.references ?? []).entries()) {
-        const source = reference.source
-        const extension = extensionOf(source.name) || extensionOfMime(source.type)
-        const filename = `harness-${record.snapshot.runId}-${index + 1}${extension}`
-        const bytes = await source.arrayBuffer()
+      // tools/execute：ComfyUI 上传→建图→排队→等待→收图；guard 段产出的 prepared 直接使用。
+      await execution.execute(async (prepared) => {
         throwIfAborted(record.controller.signal)
-        const uploaded = await this.comfy.upload(record.endpoint, filename, source.type, bytes)
-        referenceNames.push(uploaded.subfolder ? `${uploaded.subfolder}/${uploaded.filename}` : uploaded.filename)
-      }
-      throwIfAborted(record.controller.signal)
-      record.snapshot.stage = 'generate'
-      record.snapshot.progress = 2
-      // 1087 I-05：工具是能力标签 / 权限与观测单元，不编译工作流；
-      // 「请求 → ComfyUI 工作流」的唯一编译入口是 harness-workflow 的 prepareWorkflow。
-      prepared = prepareWorkflow(plan.request, plan.customSkills)
-      const workflow = prepared.build(referenceNames, record.snapshot.runId)
-      const meta = prepared.meta
-      unsubscribe = this.comfy.onEvent((event) => {
-        if (event.clientId !== record.clientId) return
-        const data = isRecord(event.data) ? event.data : {}
-        if (event.type === 'progress') {
-          if (record.snapshot.promptId && typeof data.prompt_id === 'string' && data.prompt_id !== record.snapshot.promptId) return
-          const node = typeof data.node === 'string' ? data.node : ''
-          const range = meta.progressNodes[node]
-          if (!range) return
-          const value = typeof data.value === 'number' ? data.value : 0
-          const max = typeof data.max === 'number' ? data.max : 0
-          const overall = max > 0 ? range[0] + (value / max) * (range[1] - range[0]) : range[0]
-          record.snapshot.progress = Math.min(99.5, Math.max(0, overall))
-          record.snapshot.step = value
-          record.snapshot.steps = max || record.snapshot.steps
-          const stage = meta.progressLabels[node]
-          if (stage) {
-            record.snapshot.stage = stage
-            const stageIndex = Object.values(meta.progressLabels).indexOf(stage)
-            if (stageIndex >= 0) record.snapshot.stageIndex = stageIndex
-          }
-        } else if (event.type === 'execution_error') {
-          if (!record.snapshot.promptId || data.prompt_id === record.snapshot.promptId) {
-            socketError = typeof data.exception_message === 'string' ? data.exception_message : 'ComfyUI 执行失败'
-          }
+        const referenceNames: string[] = []
+        for (const [index, reference] of (plan.references ?? []).entries()) {
+          const source = reference.source
+          const extension = extensionOf(source.name) || extensionOfMime(source.type)
+          const filename = `harness-${record.snapshot.runId}-${index + 1}${extension}`
+          const bytes = await source.arrayBuffer()
+          throwIfAborted(record.controller.signal)
+          const uploaded = await this.comfy.upload(record.endpoint, filename, source.type, bytes)
+          referenceNames.push(uploaded.subfolder ? `${uploaded.subfolder}/${uploaded.filename}` : uploaded.filename)
         }
+        throwIfAborted(record.controller.signal)
+        record.snapshot.stage = 'generate'
+        record.snapshot.progress = 2
+        const workflow = prepared.build(referenceNames, record.snapshot.runId)
+        const meta = prepared.meta
+        unsubscribe = this.comfy.onEvent((event) => {
+          if (event.clientId !== record.clientId) return
+          const data = isRecord(event.data) ? event.data : {}
+          if (event.type === 'progress') {
+            if (record.snapshot.promptId && typeof data.prompt_id === 'string' && data.prompt_id !== record.snapshot.promptId) return
+            const node = typeof data.node === 'string' ? data.node : ''
+            const range = meta.progressNodes[node]
+            if (!range) return
+            const value = typeof data.value === 'number' ? data.value : 0
+            const max = typeof data.max === 'number' ? data.max : 0
+            const overall = max > 0 ? range[0] + (value / max) * (range[1] - range[0]) : range[0]
+            record.snapshot.progress = Math.min(99.5, Math.max(0, overall))
+            record.snapshot.step = value
+            record.snapshot.steps = max || record.snapshot.steps
+            const stage = meta.progressLabels[node]
+            if (stage) {
+              record.snapshot.stage = stage
+              const stageIndex = Object.values(meta.progressLabels).indexOf(stage)
+              if (stageIndex >= 0) record.snapshot.stageIndex = stageIndex
+            }
+          } else if (event.type === 'execution_error') {
+            if (!record.snapshot.promptId || data.prompt_id === record.snapshot.promptId) {
+              socketError = typeof data.exception_message === 'string' ? data.exception_message : 'ComfyUI 执行失败'
+            }
+          }
+        })
+        await this.comfy.connect(record.endpoint, record.clientId)
+        throwIfAborted(record.controller.signal)
+        const queuePromise = this.comfy.queue(record.endpoint, workflow, record.clientId)
+        this.queuePromises.add(queuePromise)
+        let queued: ComfyQueueResult
+        try {
+          queued = await queuePromise
+        } finally {
+          this.queuePromises.delete(queuePromise)
+        }
+        record.snapshot.promptId = queued.promptId
+        if (record.controller.signal.aborted) {
+          await this.stopRecord(record)
+          throw new HarnessToolError('TOOL_ABORTED', '请求已取消')
+        }
+        const entry = await this.waitForHistory(record, () => socketError)
+        throwIfAborted(record.controller.signal)
+        const collected = collectImages(entry, prepared.meta.outputNodes)
+        if (!collected.length) throw new Error('ComfyUI 未返回生成图片')
+        throwIfAborted(record.controller.signal)
+        return collected
+      // tools/post-execute：产物落账（成功路径的唯一产物写点）。
+      }, (collected) => {
+        record.artifacts = collected
+        record.snapshot.images = collected.map((image, index) => ({
+          index,
+          filename: image.filename,
+          subfolder: image.subfolder ?? '',
+          type: image.type ?? 'output',
+          mimeType: mimeTypeOf(image.filename),
+          url: `/artifacts/${record.snapshot.runId}/${index}`,
+        }))
+        return collected
+      }, (collected) => ({ runId: record.snapshot.runId, imageCount: collected.length }), {
+        signal: record.controller.signal,
       })
-      await this.comfy.connect(record.endpoint, record.clientId)
-      throwIfAborted(record.controller.signal)
-      const queuePromise = this.comfy.queue(record.endpoint, workflow, record.clientId)
-      this.queuePromises.add(queuePromise)
-      let queued: ComfyQueueResult
-      try {
-        queued = await queuePromise
-      } finally {
-        this.queuePromises.delete(queuePromise)
-      }
-      record.snapshot.promptId = queued.promptId
-      if (record.controller.signal.aborted) {
-        await this.stopRecord(record)
-        return
-      }
-      const entry = await this.waitForHistory(record, () => socketError)
-      throwIfAborted(record.controller.signal)
-      const images = collectImages(entry, prepared.meta.outputNodes)
-      if (!images.length) throw new Error('ComfyUI 未返回生成图片')
-      throwIfAborted(record.controller.signal)
-      record.artifacts = images
-      record.snapshot.images = images.map((image, index) => ({
-        index,
-        filename: image.filename,
-        subfolder: image.subfolder ?? '',
-        type: image.type ?? 'output',
-        mimeType: mimeTypeOf(image.filename),
-        url: `/artifacts/${record.snapshot.runId}/${index}`,
-      }))
       if (record.controller.signal.aborted) return
       record.snapshot.status = 'succeeded'
       record.snapshot.progress = 100
@@ -551,7 +773,7 @@ function withAbort<T>(promise: Promise<T>, signal: AbortSignal): Promise<T> {
 }
 
 function sleep(ms: number, signal: AbortSignal): Promise<void> {
-  return new Promise((resolve, reject) => {
+  return new Promise<void>((resolve, reject) => {
     if (signal.aborted) {
       reject(new Error('Aborted'))
       return

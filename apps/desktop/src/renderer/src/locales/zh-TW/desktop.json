@@ -224,7 +224,6 @@
       "plugins": "擴充與外掛",
       "agents": "智慧代理管理",
       "prompts": "預設提示詞",
-      "modes": "模式管理",
       "tools": "工具管理",
       "workflows": "工作流模板"
     },
@@ -501,7 +500,34 @@
       },
       "paramsMovedTitle": "階段參數已移至工具管理",
       "paramsMovedBody": "預設參數改為在「工具管理」按工具檢視；技能頁仍可儲存，既有設定未被改寫。",
-      "paramsMovedCta": "前往工具管理"
+      "paramsMovedCta": "前往工具管理",
+      "packagesMono": "SKILL PACKAGES",
+      "packagesLoadFailed": "技能包列表載入失敗",
+      "packagesToggleFailed": "技能包狀態儲存失敗",
+      "hotUpdateHint": "放入或修改 SKILL.md 後自動重新整理，無需重新啟動。",
+      "hotUpdated": "已更新",
+      "rootsTitle": "來源根",
+      "sourceBuiltin": "內建",
+      "sourceProject": "專案技能",
+      "sourceCustom": "自訂目錄",
+      "sourceUser": "使用者目錄",
+      "rootFixed": "固定",
+      "rootNotScanned": "尚未掃描",
+      "rootSwitchAria": "啟用或停用 {source} 來源根",
+      "rootChoose": "選擇目錄",
+      "packageExecutable": "含可執行內容",
+      "packageUntrusted": "未信任",
+      "packageRevoke": "撤銷信任",
+      "packagesLoading": "正在讀取技能包…",
+      "packagesEmpty": "目前來源根下還沒有技能包。",
+      "trustTitle": "信任技能包「{name}」？",
+      "trustBody": "此技能包包含可執行內容（指令碼、模組或二進位檔）。確認後允許模型載入它；指令碼不會自動執行。",
+      "trustConfirm": "信任並啟用",
+      "trustCancel": "取消",
+      "trustSource": "來源根",
+      "trustFiles": "{count} 個附屬檔案 · 雜湊",
+      "trustNoExec": "信任只放行模型裝載正文；包內指令碼不會被本程序執行。",
+      "trustFailed": "信任操作失敗"
     },
     "connection": {
       "aria": "ComfyUI 設定",
@@ -735,7 +761,19 @@
       "disabled": "已停用",
       "note": "停用後不可發起新的執行；變更即時生效，無需重新啟動。",
       "explainLink": "智慧代理說明",
-      "howToLink": "如何使用"
+      "howToLink": "如何使用",
+      "defaultModeTitle": "本工作區預設會話態",
+      "defaultModeScope": "作用範圍：{name}",
+      "defaultModeScopeUnknown": "作用範圍：目前工作區",
+      "defaultModeLabel": "預設會話態",
+      "defaultModeNote": "只影響該工作區之後新建的會話；既有會話維持自己的會話態。",
+      "defaultModeReset": "恢復內建預設",
+      "defaultModeEffective": "目前生效值",
+      "defaultModeSourceWorkspace": "來源：本工作區預設值",
+      "defaultModeSourceBuiltin": "來源：內建預設",
+      "defaultModeSourceRegistry": "來源：註冊表首項",
+      "defaultModeStale": "儲存的「{value}」已失效，依註冊表降為{name}",
+      "defaultModeBuiltin": "內建：{name}"
     },
     "promptPresets": {
       "aria": "預設提示詞管理",
@@ -790,20 +828,6 @@
         "style": "風格",
         "other": "其他"
       }
-    },
-    "modes": {
-      "eyebrow": "PRODUCT // MODES",
-      "title": "模式管理",
-      "lead": "檔位是鏈路的第一層：決定可用智慧代理、輸入形態與預設模型槽位。內建分析、創作、極簡三檔。",
-      "builtinGroup": "內建檔位",
-      "customGroup": "自訂檔位",
-      "customCta": "建立自訂模式",
-      "customNotice": "自訂檔位尚未開放：模式表是編譯期常數，本頁只提供入口。",
-      "explainLink": "模式說明",
-      "howToLink": "如何使用",
-      "howToPending": "「如何使用」內容尚未接入，接入後在此處展開。",
-      "storagePending": "形狀先行：開關與單選僅為佔位控件，啟用狀態與預設檔的落庫面歸後續需求，此次不提供寫入通道。",
-      "ariaCard": "檔位卡片"
     },
     "tools": {
       "eyebrow": "CAPABILITY // TOOLS",
@@ -936,20 +960,21 @@
   "agents": {
     "action": {
       "run": "發起執行",
-      "cancel": "取消執行",
-      "confirm": "確認繼續",
-      "reject": "終止執行",
-      "resume": "從失敗步驟續跑"
+      "cancel": "取消執行"
+    },
+    "lock": {
+      "title": "會話已綁定智慧代理",
+      "body": "目前會話已綁定 {current}，無法切換為 {next}。新建會話後可使用 {next}。",
+      "confirm": "新建會話並使用 {next}",
+      "none": "無智慧代理"
     },
     "form": {
       "analyze": "分析模式",
-      "create": "創作模式",
-      "minimal": "極簡模式"
+      "create": "創作模式"
     },
     "formHint": {
       "analyze": "貼上資料，智慧代理分析後出圖",
-      "create": "填寫創作指令，智慧代理從零生成",
-      "minimal": "經智能代理單步出圖，選工具即確認"
+      "create": "填寫創作指令，智慧代理從零生成"
     },
     "minimal": {
       "organize": "LLM 整理",
@@ -967,11 +992,10 @@
       "needInstruction": "請填寫創作指令或章節文字",
       "disabled": "該智能體已在設定中停用"
     },
-    "gate": {
-      "hint": "等待確認：檢查設定與提示詞後繼續出圖"
-    },
     "card": {
       "stepsTitle": "執行步驟",
+      "progress": "第 {turn} 輪 · 本輪 {calls} 次呼叫",
+      "interruptedHint": "在途已終止：應用程式重啟時該執行被標記為中斷，既有產物保留。",
       "copyInput": "複製輸入內容",
       "imageMissing": "未在當前 ComfyUI 輸出目錄找到 {filename}",
       "formTitle": "輸入形態"
@@ -980,7 +1004,8 @@
       "llm": "創作",
       "skill": "技能",
       "persist": "歸檔",
-      "gate": "確認"
+      "gate": "確認",
+      "turn": "輪次"
     },
     "status": {
       "queued": "排隊中",
@@ -1025,18 +1050,13 @@
       "enqueued": "已加入佇列（第 {position} 位）"
     }
   },
-  "productModes": {
-    "analyze": {
-      "title": "分析模式",
-      "desc": "先分析資料再出圖：適合從長文字或設定資料裡梳理結構。"
-    },
-    "create": {
-      "title": "創作模式",
-      "desc": "從創作指令直接生成：適合已明確要畫什麼，無需前置分析。"
-    },
-    "minimal": {
-      "title": "極簡模式",
-      "desc": "選中出圖工具即確認，單步完成，不經智慧代理分析。"
-    }
+  "externalConfirm": {
+    "title": "外部確認",
+    "mono": "EXTERNAL CONFIRM",
+    "waitTitle": "外部確認等待形態",
+    "waitDesc": "MCP 等外部來源發起的技能確認會在系統彈窗裡等你應答。選「一直等待」時，未應答期間宿主佇列會一直被佔住，直到你應答或退出應用。",
+    "waitNever": "一直等待",
+    "wait5m": "等待 5 分鐘後取消",
+    "wait2m": "等待 2 分鐘後取消"
   }
 }

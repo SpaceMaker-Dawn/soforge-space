@@ -7,34 +7,34 @@
  * 的放行点行号在三批里从 2789 → 2817 → 2845 漂移。纯靠人肉复算不可靠，故把「引用旁标注的符号
  * 确实在那一行区间内」变成可执行检查。
  *
- * 扫描面（DEF-11 于 2026-12-06 扩面，由 targetDocs 定义）：1089 与 1091 两个五件套目录下的全部
- * Markdown、`docs/test-evidence` 下 1091 前缀的取证台账、2026-12-04 的极简模式变更说明。
- * 为什么不覆盖 1069–1090：那些目录里的行号是**当时的取证快照**，仓内文档纪律是「历史快照只做
- * 标注、不改写」（见 AGENTS.md 文档纪律与 1089 方案验收 §7.4 的同类约定）。一次性拉进闸门等于要求
- * 重写历史，也会让门禁在下一批代码位移后变成噪声源；本闸从 1089 起生效，1091 因仍在改锚而接入。
+ * 扫描面（DEF-11 于 2026-12-06 扩面、2026-12-08 再扩面，由 targetDocs 定义）：1089 与 1091 两个五件套目录下
+ * 的全部 Markdown、`docs/test-evidence` 下 1091 前缀的取证台账、`docs/变更说明-*.md` 里日期 **≥ 2026-12-04**
+ * 的当前迭代周期变更说明（含 `变更说明-2026-12-08-*.md`）与测试台账 `docs/test-report.md`。为什么不覆盖
+ * 1069–1090 与更早的变更说明：那些行号是**当时的取证快照**，仓内文档纪律是「历史快照只做标注、不改写」（见 AGENTS.md 文档纪律与 1089 方案验收 §7.4）；一次性拉进历史目录等于要求重写历史，也会在下一批位移后变噪声源。
  *
  * 判级：
  * - **强断言**：引用旁能识别出符号名（`符号:行` 形式由作者显式绑定；`路径:行` / `:行` 形式取同一行内
  *   **紧邻**（≤12 字符）的另一个行内代码），且该符号出现在目标区间的**可执行文本**里，且承载它的路径
  *   写法不带同名歧义 → 三条缺一即降为弱断言；区间内连符号都找不到则判失败并非 0 退出；
- * - **弱断言**：识别不出符号名 / 符号名在候选文件通篇不出现 / 符号只在注释里出现 / 路径只写到 basename
- *   或被尾缀匹配撑起多个候选 → 只校验目标文件存在且行号区间在文件长度内；三类降级分别单列计数，
- *   作为下一步收强的清单；
- * - **弱断言占比闸门**：弱 /（强 + 弱）> `DOC_REFS_MAX_WEAK`（默认 0.45）即整闸失败。
- *   第五批（丙-⑥）立项理由：此前只报数不判绿，"强跌弱涨"也能一直通过，闸门自身是假绿面；
+ * - **弱断言**：识别不出符号名 / 符号名在候选文件通篇不出现 / 符号只在注释里出现 / 尾缀写法撑起多个候选 → 只校验目标文件存在且行号区间在文件长度内；三类降级分别单列计数，作为下一步收强的清单；
+ * - **简写锚**（2026-12-08 第二轮抬闸，默认开启且无总闸）：`路径:行` 只写到 basename 且仓根无同名文件 → 判失败（仓根同名者按仓根解释），判定与死路径一样排在
+ *   `doc-ref:ignore` **之前**；豁免用 `<!-- doc-ref:short 全路径 原因 -->` 逐条点名，取值口径见 `shortCheck` 上方注释；
+ * - **弱断言占比闸门**：弱 /（强 + 弱）> `DOC_REFS_MAX_WEAK`（默认 0.45）即整闸失败——第五批（丙-⑥）立项理由：此前只报数不判绿，"强跌弱涨"也能一直通过，闸门自身是假绿面；
+ * - **死路径**（2026-12-08 抬闸，默认开启且无总闸）：书写的 `路径:行` 在本仓既不存在、也无任何尾缀匹配 → 判失败。
+ *   此前 `relPath()` 末尾退回「按 basename 另指一家」，把写死目录的死路径悄悄钉到另一份同名文件上（实测 12 份面的
+ *   997 条显式 `路径:行` 里 64 条书写路径不存在、扩到 14 份为 1068 条里 66 条，其中 2 条正靠该兜底被钉到仓内 22 份
+ *   `index.ts` 之一）。历史锚点用 `<!-- doc-ref:dead 路径 原因 -->` **逐条点名**豁免，不给目录 / 通配 / 环境变量总闸，且判定排在 `doc-ref:ignore` **之前**——整行豁免盖不住它（否则既有 393 行豁免会把它原样埋回去）。
  * - **无法定位文件**：`符号:行` / `:行` 形式在本行及同一段落内找不到任何文件路径 → 判失败（宁可要求作者补路径，
  *   也不要让门禁静默放过）。
  *
  * 上下文取法：`符号:行` 不带路径，故按「本行内距离最近（前置优于后置）→ 本段最近出现」排候选文件，
  * 逐个尝试直到某一候选的区间内确实出现该符号。这样既不会因为同段上一个文件把引用错钉过去（实测
  * `settleDraftGeneration:2789-2804` 紧跟在 `promptDraft.ts:27` 之后），也不会让同名路径（仓内有
- * 多份 `index.ts`）直接判失败——但多候选（或只写 basename）**不再算强断言**，只算"位置大概对得上"。
- * 判失败时会把「该符号在目标文件实际所在的行」一并打出来，避免再次人肉复算。
+ * 多份 `index.ts`）直接判失败——但多候选（或只写 basename）**不再算强断言**，只算"位置大概对得上"。判失败时会把「该符号在目标文件实际所在的行」一并打出来，避免再次人肉复算。
  *
- * 已知局限与代价：符号名只取「同一行」的邻近行内代码（跨行的散文式引用不参与收强，按弱断言计）；
- * 文件上下文允许跨行（同段）。`路径:行` 指向 Markdown 时按同样规则比对正文（文档自身互引也受检）。
- * 注释剥离按行判定（`//`、` * `、`/*`、`#`、HTML 注释、引号外的行尾 `//`），因此跨多行的块注释内部
- * 仍可能被判成可执行文本——够用，但别把它当解析器。豁免用 `<!-- doc-ref:ignore 原因 -->` 行内标记，
+ * 已知局限与代价：符号名只取「同一行」的邻近行内代码（跨行散文式引用按弱断言计），文件上下文允许跨行（同段）；
+ * `路径:行` 指向 Markdown 时按同样规则比对正文（文档互引也受检）；注释剥离按行判定（`//`、` * `、`/*`、`#`、HTML
+ * 注释、引号外的行尾 `//`），故跨多行的块注释内部仍可能被判成可执行文本——够用，但别把它当解析器。豁免用 `<!-- doc-ref:ignore 原因 -->` 行内标记，
  * 缺原因的豁免直接判失败；每条豁免都会打印出来，防止用它抹平整份文档。
  */
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
@@ -45,7 +45,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const SOURCE_EXT = new Set(['ts', 'tsx', 'js', 'jsx', 'mjs', 'cjs', 'json', 'css', 'md'])
 const SKIP_DIRS = new Set(['node_modules', '.git', 'dist', 'out', 'coverage', 'build', 'release', '.vite', '.cache'])
 
-/** 扫描面：1089 + 1091 五件套、1091 取证台账、2026-12-04 变更说明（DEF-11 扩面，行数与扩面前一致） */
+/** 扫描面：1089 + 1091 五件套、1091 取证台账、日期 ≥ 2026-12-04 的变更说明与 `docs/test-report.md`（2026-12-08 扩面） */
 const GATED_REQ_DIRS = ['1089-极简模式与分析模式', '1091-设置五层对齐与模式管理']
 function targetDocs() {
   const inDirs = GATED_REQ_DIRS.flatMap((req) => {
@@ -53,8 +53,8 @@ function targetDocs() {
     return readdirSync(dir).filter((n) => n.endsWith('.md')).map((n) => join(dir, n))
   })
   const ledgers = readdirSync(join(ROOT, 'docs', 'test-evidence')).filter((n) => /^1091-.+\.md$/.test(n)).map((n) => join(ROOT, 'docs', 'test-evidence', n))
-  const notes = readdirSync(join(ROOT, 'docs')).filter((n) => n.startsWith('变更说明-2026-12-04-') && n.endsWith('.md')).map((n) => join(ROOT, 'docs', n))
-  return [...inDirs, ...ledgers, ...notes]
+  const notes = readdirSync(join(ROOT, 'docs')).filter((n) => n.startsWith('变更说明-') && /^\d{4}-\d{2}-\d{2}-/.test(n.slice(5)) && n.slice(5, 15) >= '2026-12-04' && n.endsWith('.md')).map((n) => join(ROOT, 'docs', n))
+  return [...inDirs, ...ledgers, ...notes, join(ROOT, 'docs', 'test-report.md')].filter((p) => existsSync(p))
 }
 
 /** 仓内文件索引：basename → 仓库相对路径列表（用于把 `WorkspaceView.tsx` 补成完整路径） */
@@ -116,12 +116,12 @@ const STOP = new Set(['t', 'id', 'key', 'ref', 'css', 'json', 'md', 'tsx', 'app'
 
 function relPath(text) {
   const candidates = INDEX.get(text)
-  if (candidates && candidates.length) return [...new Set(candidates)]
+  if (candidates && candidates.length && (text.includes('/') || !existsSync(join(ROOT, text)))) return [...new Set(candidates)] // 2026-12-08 第二轮抬闸：不含 `/` 且仓根确有同名文件时不在这里返回，交给下一行按「仓根即全路径」解释（`package.json:23` 的 12 份同名（现树；`packages/harness-mode` 整包已随 1093 I-06 删除，HEAD 里是 13 份）从此只认根那一份）
   if (existsSync(join(ROOT, text))) return [text]
   // 「尾部写法」兜底：`locales/zh-TW/desktop.json` 这类省略前缀的路径按后缀唯一匹配
   const tail = ALL_PATHS.filter((rel) => rel.endsWith(`/${text}`))
   if (tail.length) return tail
-  return INDEX.get(text.split('/').pop()) ?? []
+  return [] // 2026-12-08 抬闸：原此处退回「按 basename 另指一家」，会把写死目录的死路径钉到仓内任意同名文件（`index.ts` 一家就有 22 份），路径存在性因此永远查不出来；解析失败现在就是失败，由调用方判「死路径」
 }
 
 /** 从行内代码里取一个可判定的符号名：优先整体标识符，其次剥掉调用括号 / 点号路径的末段 */
@@ -255,6 +255,33 @@ const MAX_SYMBOL_GAP = Number(process.env.DOC_REFS_GAP ?? 12)
  * 超上限即非 0 退出——否则「弱断年年涨、强断年年跌」也能一直"通过"。
  */
 const MAX_WEAK_RATIO = Number(process.env.DOC_REFS_MAX_WEAK ?? 0.45)
+/**
+ * 2026-12-08 抬闸：死路径的**逐条**点名豁免标记 `<!-- doc-ref:dead 路径 原因 -->`。必须写到带扩展名的
+ * 具体文件，不接受目录、通配或正则，也没有任何一键开关（`DOC_REFS_*` 只调阈值，关不掉路径存在校验）。
+ * 与 `doc-ref:ignore` 的分工：后者逐行免掉「符号/行号」判定，前者逐条免掉「路径在本仓不存在」判定。
+ */
+const DEAD_MARK = /<!--\s*doc-ref:dead\s+(?<target>\S+)\s+(?<reason>[^>]*?)\s*-->/g
+const DEAD_EXT = /\.(?:ts|tsx|js|jsx|mjs|cjs|json|css|md)$/
+/**
+ * 2026-12-08 第二轮抬闸：简写锚（`路径:行` 只写到 basename）的逐条点名豁免 `<!-- doc-ref:short 全路径 原因 -->`。
+ * 抬闸前的真实行为（不是「完全不解析文件」，比那更糟）：`relPath()` 用 INDEX 的 basename 键命中同名文件——
+ * ① 仓内同名唯一时被 `pinsUniquely` 认成「唯一钉住」→ 记 **强断言**，作者少写的目录前缀反而拿不到任何提示；
+ * ② 多同名时降成弱断言，只校「某一候选的行号在范围内」，靠 264 份 `index.ts` 之类的巧合也能过。
+ * 实测闸内 14 份面 203 条这类引用：唯一非根 158 / 多候选 28（含 6 条 `package.json:23`——2026-12-09 按闸门面复算为 6，原记 5，由下一条口径收编）/ 仓根同名 17 / 无同名 8
+ * （已随 1093 I-06 退场，那 8 条在 `deadCheck` 里就已结清）。抬闸后：不含 `/` 的写法若仓根确有同名文件（`AGENTS.md`、根 `package.json`）
+ * 即按仓根解释、等价于已写全路径；其余一律判失败。
+ * 豁免目标必须是**带目录前缀与扩展名的全路径**、且等于该 basename 在仓内的真实解析结果之一——写成 basename、
+ * 目录、通配、正则或不写原因都判失败；同样没有一键开关（`DOC_REFS_*` 只调阈值）。
+ */
+const SHORT_MARK = /<!--\s*doc-ref:short\s+(?<target>\S+)\s+(?<reason>[^>]*?)\s*-->/g
+/** 抬闸计数：简写锚条数、其中被逐条点名豁免的条数与清单（都进统计行，不给藏） */
+let shortFound = 0
+let shortExempt = 0
+const shortList = []
+/** 抬闸计数：书写路径不存在的条数、其中被逐条点名豁免的条数与清单（都进统计行，不给藏） */
+let deadFound = 0
+let deadExempt = 0
+const deadList = []
 /** 单行豁免允许盖住的引用条数上限（第五批丙-⑥：整行豁免粒度的假绿面） */
 const MAX_IGNORE_REFS = Number(process.env.DOC_REFS_MAX_IGNORE_PER_LINE ?? 20)
 /** 弱断言清单（仅 `DOC_REFS_DEBUG=1` 时打印，用于把弱项逐步收强） */
@@ -307,6 +334,44 @@ for (const docPath of targetDocs()) {
     )
     const hasIgnore = IGNORE_MARK.test(maskedLine)
     const ignoreReason = hasIgnore ? IGNORE_REASON.exec(maskedLine) : null
+    /** 本行的逐条死路径豁免（2026-12-08 抬闸）；`used` 用于抓「点名了却没人用」的空转标记 */
+    const deadMarks = [...maskedLine.matchAll(DEAD_MARK)].map((m) => ({
+      target: m.groups.target,
+      reason: (m.groups.reason ?? '').trim(),
+      used: false,
+    }))
+    for (const mark of deadMarks) {
+      if (!mark.reason) {
+        problems.push(`${docRel}:${i + 1} 的 \`doc-ref:dead\` 没有写原因（形如 \`<!-- doc-ref:dead 路径 已随 1093 I-06 退场 -->\`）`)
+        mark.bad = true
+      }
+      if (/[*?|\\[\]]/.test(mark.target) || !DEAD_EXT.test(mark.target)) {
+        problems.push(
+          `${docRel}:${i + 1} 的 \`doc-ref:dead\` 点名对象「${mark.target}」不是具体文件`
+            + '——只允许逐条点名带扩展名的路径，不接受目录、通配或正则（抬闸的意义上没有总闸）',
+        )
+        mark.bad = true
+      }
+    }
+    /** 本行的逐条简写锚豁免（2026-12-08 第二轮抬闸） */
+    const shortMarks = [...maskedLine.matchAll(SHORT_MARK)].map((m) => ({
+      target: m.groups.target,
+      reason: (m.groups.reason ?? '').trim(),
+      used: false,
+    }))
+    for (const mark of shortMarks) {
+      if (!mark.reason) {
+        problems.push(`${docRel}:${i + 1} 的 \`doc-ref:short\` 没有写原因（形如 \`<!-- doc-ref:short 全路径 台账按 locale 目录引用 -->\`）`)
+        mark.bad = true
+      }
+      if (/[*?|\\[\]]/.test(mark.target) || !DEAD_EXT.test(mark.target) || !mark.target.includes('/')) {
+        problems.push(
+          `${docRel}:${i + 1} 的 \`doc-ref:short\` 点名对象「${mark.target}」不是带目录前缀的全路径`
+            + '——简写锚的抬闸就是要补目录前缀，豁免写回 basename / 目录 / 通配 / 正则都没有意义',
+        )
+        mark.bad = true
+      }
+    }
     for (const span of spans) {
       const text = span.text.trim()
       const file = FILE_REF.exec(text)
@@ -342,12 +407,74 @@ for (const docPath of targetDocs()) {
             + (ignoreReason ? '' : '，且未写原因'),
         )
       }
+      for (const mark of deadMarks) {
+        if (!mark.used && !mark.bad) problems.push(`${docRel}:${i + 1} 的 \`doc-ref:dead ${mark.target}\` 是空转豁免（本行没有引用）`)
+      }
+      for (const mark of shortMarks) {
+        if (!mark.used && !mark.bad) problems.push(`${docRel}:${i + 1} 的 \`doc-ref:short ${mark.target}\` 是空转豁免（本行没有引用）`)
+      }
       continue
+    }
+
+    /**
+     * 死路径判定（2026-12-08 抬闸）**排在 `doc-ref:ignore` 之前**：整行豁免只免「符号/行号」判定，
+     * 免不掉「路径在本仓根本不存在」——否则 393 行既有豁免会把 64 条死跳原样埋回去，抬闸就成了纸面改动。
+     * 返回 true 表示这条引用已在此结清。
+     */
+    const deadCheck = (ref, lineNumber) => {
+      if (ref.kind !== 'file' || relPath(ref.path).length) return false
+      deadFound += 1
+      // 一枚点名标记可覆盖本行内对**同一路径**的多次引用；换路径就得再写一枚（逐条点名的意义在此）
+      const mark = deadMarks.find((m) => !m.bad && m.target === ref.path)
+      if (mark) {
+        mark.used = true
+        deadExempt += 1
+        deadList.push(`${docRel}:${lineNumber} \`${ref.span.text}\`（点名豁免：${mark.reason}）`)
+        return true
+      }
+      problems.push(
+        `${docRel}:${lineNumber} 引用 \`${ref.span.text}\` 的书写路径 \`${ref.path}\` 在本仓不存在`
+          + '（现树既无该文件、也没有任何文件以它作尾缀；本条不受同行 `doc-ref:ignore` 覆盖）——'
+          + `改锚到真实文件，或确属历史快照时就地逐条加 \`<!-- doc-ref:dead ${ref.path} 原因 -->\``,
+      )
+      return true
+    }
+
+    /**
+     * 简写锚判定（2026-12-08 第二轮抬闸）：`路径:行` 只写到 basename 就判失败，理由见 `SHORT_MARK` 上方注释——
+     * 这类写法在旧版里要么被当成强断言（仓内同名唯一）、要么被当成弱断言（多同名靠运气命中），都不追问作者指哪一份。
+     * 排在 `deadCheck` 之后：无同名的 basename 已经是死路径，不该再被算成两条问题。
+     * 返回 true 表示这条引用已在此结清（豁免或判失败）。
+     */
+    const shortCheck = (ref, lineNumber) => {
+      if (ref.kind !== 'file' || ref.path.includes('/')) return false
+      const rels = relPath(ref.path)
+      if (rels.length === 1 && rels[0] === ref.path) return false // 仓根同名文件（`AGENTS.md`、根 `package.json`）：relPath 已按仓根解释，等价于写全
+      shortFound += 1
+      const mark = shortMarks.find((m) => !m.bad && rels.includes(m.target))
+      if (mark) {
+        mark.used = true
+        shortExempt += 1
+        shortList.push(`${docRel}:${lineNumber} \`${ref.span.text}\`（点名豁免 → ${mark.target}：${mark.reason}）`)
+        return true
+      }
+      const tail = ref.to === ref.from ? `${ref.from}` : `${ref.from}-${ref.to}`
+      const hint = rels.length === 1
+        ? `改写为 \`${rels[0]}:${tail}\``
+        : `从 ${rels.length} 份同名文件里写定其一并复算行号（候选 ${rels.slice(0, 4).map((rel) => `\`${rel}\``).join(' / ')}${rels.length > 4 ? ' …' : ''}）`
+      problems.push(
+        `${docRel}:${lineNumber} 引用 \`${ref.span.text}\` 只写到 basename（书写里没有目录前缀，现树按该 basename 命中 ${rels.length} 份）`
+          + `——${hint}；确需保留历史写法就地逐条加 \`<!-- doc-ref:short ${rels[0] ?? '全路径'} 原因 -->\``
+          + '（本条不受同行 `doc-ref:ignore` 覆盖，也没有总闸可以关）',
+      )
+      return true
     }
 
     for (const ref of refs) {
       total += 1
       const lineNumber = i + 1
+      if (deadCheck(ref, lineNumber)) continue
+      if (shortCheck(ref, lineNumber)) continue
       if (hasIgnore) {
         if (!ignoreReason) {
           problems.push(`${docRel}:${lineNumber} 用了 \`doc-ref:ignore\` 却没写原因（形如 \`<!-- doc-ref:ignore 历史快照 -->\`）`)
@@ -369,16 +496,19 @@ for (const docPath of targetDocs()) {
       if (ref.kind === 'file') {
         target = relPath(ref.path)
         pathTexts = [ref.path]
-        if (!target.length) {
-          problems.push(`${docRel}:${lineNumber} 引用 \`${ref.span.text}\` 指向的本仓不存在路径`)
-          continue
-        }
+        // 死路径已在 `deadCheck` 里结清（判失败或逐条豁免），走到这里必然可解析
       } else {
         const found = candidatePaths(ref, linePaths, blockPaths)
         target = found.rels
         pathTexts = found.texts
         if (!target.length) {
-          problems.push(`${docRel}:${lineNumber} 引用 \`${ref.span.text}\` 无法定位文件（本行与本段都没有路径），请补成 \`路径:行\``)
+          const deadTexts = [...new Set(pathTexts.filter((text) => !relPath(text).length))]
+          problems.push(
+            deadTexts.length
+              ? `${docRel}:${lineNumber} 引用 \`${ref.span.text}\` 的候选路径 ${deadTexts.map((t) => `\`${t}\``).join(' / ')} 在本仓都不存在`
+                + '——补成真实的 `路径:行`，确属历史快照则逐条加 `<!-- doc-ref:dead 路径 原因 -->`'
+              : `${docRel}:${lineNumber} 引用 \`${ref.span.text}\` 无法定位文件（本行与本段都没有路径），请补成 \`路径:行\``,
+          )
           continue
         }
       }
@@ -487,6 +617,19 @@ for (const docPath of targetDocs()) {
       }
       if (!matched && lastError) problems.push(lastError)
     }
+    // 抬闸（2026-12-08）：逐条点名标记同样必须落在真实死路径上，点名仍可解析的路径＝空转豁免
+    for (const mark of deadMarks) {
+      if (!mark.used && !mark.bad) {
+        problems.push(`${docRel}:${i + 1} 的 \`doc-ref:dead ${mark.target}\` 没有覆盖任何死路径（本行未以该写法出现此路径，或它现树可解析）`)
+      }
+    }
+    // 第二轮抬闸：`doc-ref:short` 同理必须落在真实简写锚上——本行没有 basename 写法、或点名的路径并非该
+    // basename 的解析结果，说明豁免挂错了地方（挂在这里也不会被用到），一律判失败
+    for (const mark of shortMarks) {
+      if (!mark.used && !mark.bad) {
+        problems.push(`${docRel}:${i + 1} 的 \`doc-ref:short ${mark.target}\` 没有覆盖任何简写锚（本行没有以 basename 写法引用它）`)
+      }
+    }
   }
 }
 
@@ -523,13 +666,71 @@ function summarizeIgnore() {
   )
 }
 
+/** 抬闸（2026-12-08）：逐条点名豁免同样要打印出来——不给总闸，但也不许让豁免变成看不见的暗账 */
+function summarizeDead() {
+  if (!deadList.length) return '死路径点名豁免 0 条'
+  return `死路径点名豁免 ${deadList.length} 条：\n      ${deadList.join('\n      ')}`
+}
+
+/** 第二轮抬闸（2026-12-08）：简写锚的逐条点名豁免同样必须打印，不给暗账 */
+function summarizeShort() {
+  if (!shortList.length) return '简写锚点名豁免 0 条'
+  return `简写锚点名豁免 ${shortList.length} 条：\n      ${shortList.join('\n      ')}`
+}
+
+/**
+ * N-1（2026-12-09 第 4 轮）：`FILE_REF` 与 `PATH_SPAN` 都是「全匹配 + ASCII 字符类 + 固定扩展名集」，
+ * 于是**看着像 `路径:行` 却整类进不了判定**的写法既不记强/弱、也不算死路径或简写锚——静默漏判。现树两类：
+ * ① 目标名含非 ASCII 字符（本仓变更说明与需求文档基本是中文名，24 条），② 扩展名不在集内（`html` 2 条等）。
+ * 这里只清点、不扩判定集：扩判定集会把第 ① 类存量一次性引爆（要扩得先按数字单独拍板）。
+ * 口径与三条豁免一致：给条数也给逐条清单，不留暗账；本数不进阈值判定，永不因此非 0 退出。
+ */
+const OUTSIDE_REF = /^(?<p>[^\s`(]+?)\.(?<ext>[A-Za-z][A-Za-z0-9]{0,4}):\d+(?:-\d+)?$/
+let outsideRefs = 0
+let outsideBasename = 0
+const outsideList = []
+for (const docRel of docsScanned) {
+  const outsideLines = readFileSync(join(ROOT, docRel), 'utf8').split(/\r?\n/)
+  let outsideFenced = false
+  for (let i = 0; i < outsideLines.length; i += 1) {
+    if (/^\s*(```|~~~)/.test(outsideLines[i])) {
+      outsideFenced = !outsideFenced
+      continue
+    }
+    if (outsideFenced) continue
+    for (const match of outsideLines[i].matchAll(SPAN)) {
+      const text = match[1].trim()
+      if (FILE_REF.test(text)) continue
+      const shape = OUTSIDE_REF.exec(text)
+      if (!shape) continue
+      outsideRefs += 1
+      if (!shape.groups.p.includes('/')) {
+        outsideBasename += 1
+        outsideList.push(`${docRel}:${i + 1} \`${text}\``)
+      }
+    }
+  }
+}
+
+/** 判定集外的写法必须可见：总条数进统计行，basename 写法逐条点名 */
+function summarizeOutside() {
+  if (!outsideList.length) return `判定集外 ${outsideRefs} 条（其中 basename 写法 0 条）`
+  return `判定集外 ${outsideRefs} 条，其中 basename 写法逐条点名：\n      ${outsideList.join('\n      ')}`
+}
+
 function statsLine() {
   const judged = strong + weak
   const ratio = judged ? (weak / judged) * 100 : 0
+  const allRefs = strong + weak + ignored
+  const ratioAll = allRefs ? ((weak + ignored) / allRefs) * 100 : 0
   return (
-    `统计：强断言 ${strong} 条 / 弱断言 ${weak} 条（占已判定引用 ${ratio.toFixed(1)}%，上限 ${(MAX_WEAK_RATIO * 100).toFixed(0)}%）`
-    + `——降级明细：符号只在注释里 ${commentHit} 条、路径未写目录前缀或同名歧义 ${basenameHit} 条、`
+    `统计：强断言 ${strong} 条 / 弱断言 ${weak} 条（占已判定引用 ${ratio.toFixed(1)}%，上限 ${(MAX_WEAK_RATIO * 100).toFixed(0)}%；`
+    + `含豁免口径 (弱+豁免) ${weak + ignored}/${allRefs} = ${ratioAll.toFixed(1)}%）`
+    + `——降级明细：符号只在注释里 ${commentHit} 条、尾缀写法或同名歧义 ${basenameHit} 条、`
     + `符号不在候选文件内 ${mismatch} 条 / 豁免 ${ignored} 条 / 同名路径歧义 ${ambiguous} 条`
+    + `；死路径 ${deadFound} 条（其中逐条点名豁免 ${deadExempt} 条、判失败 ${deadFound - deadExempt} 条）`
+    + `；简写锚 ${shortFound} 条（其中逐条点名豁免 ${shortExempt} 条、判失败 ${shortFound - shortExempt} 条）`
+    + `；判定集外 basename 写法 ${outsideBasename} 处（判定集外行锚 ${outsideRefs} 条，FILE_REF 不认非 ASCII 名与 html 等扩展名，不计入上面任何一类）`
   )
 }
 
@@ -551,13 +752,20 @@ if (problems.length || ratioFailed) {
   console.error('  ' + statsLine())
   console.error(`  ${summarizeWeak()}`)
   console.error('  ' + summarizeIgnore())
+  console.error('  ' + summarizeDead())
+  console.error('  ' + summarizeShort())
+  console.error('  ' + summarizeOutside())
   process.exit(1)
 }
 
 console.log(
-  `文档引用检查通过：${docsScanned.length} 份文档（1089 + 1091 五件套、1091 取证台账、2026-12-04 变更说明），共 ${total} 条 `
-    + '`路径:行` / `符号:行` 引用——强断言（区间内可执行文本确现符号名）',
+  `文档引用检查通过：${docsScanned.length} 份文档（1089 + 1091 五件套、1091 取证台账、日期 ≥ 2026-12-04 的变更说明、docs/test-report.md），`
+    + `共 ${total} 条 路径:行 / 符号:行 引用——强断言判「区间内可执行文本确现符号名」，`
+    + `另校「书写路径在本仓确实存在」与「路径不得只写 basename」（死路径 ${deadFound} 条、简写锚 ${shortFound} 条，未逐条点名豁免即非 0 退出）`,
 )
 console.log('  ' + statsLine())
 console.log(summarizeWeak())
 console.log(summarizeIgnore())
+console.log(summarizeDead())
+console.log(summarizeShort())
+console.log('  ' + summarizeOutside())

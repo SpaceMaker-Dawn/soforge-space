@@ -12,6 +12,7 @@ import type { AuthService, HarnessContext } from '@soforge/harness-core'
 import type { AgentExecutor } from '@soforge/harness-agent'
 import { AgentError } from '@soforge/harness-agent'
 import { HarnessToolError, type HarnessComfyGateway, type HarnessRuntime } from '@soforge/harness-runtime'
+import type { SkillPackageProvider } from '@soforge/harness-skill'
 import { LlmError, type LlmService } from '@soforge/harness-llm'
 import type { AuthStore } from '../../auth-store'
 import type { HarnessEngineService } from '../../harness-plugins'
@@ -19,7 +20,7 @@ import type { ModelConnectionService } from '../../model-connection-service'
 import type { TrayController } from '../../tray'
 import type { NotificationController } from '../../notifications'
 import type { WorkbenchLicenseManager } from '../../workbench-license'
-import type { WorkspaceDb } from '../../workspace-db'
+import type { WorkspaceDb, WorkspaceStartupNotice } from '../../workspace-db'
 import { localWorkspaceUser, requireLocalWorkspaceSession } from '../../workspace-access'
 
 export type IpcInvokeEvent = IpcMainInvokeEvent & { signal: AbortSignal }
@@ -40,6 +41,12 @@ export interface IpcHostBindings {
   db: WorkspaceDb
   tray(): TrayController | null
   notifications(): NotificationController | null
+  /**
+   * 1093 IX-09：本轮启动的存档告知暂存（`app:startup-notice` 的取数口）。
+   *
+   * 可选：装配点未注入即视为「本轮无告知」，通道返回 `null`，不影响其余 app 面。
+   */
+  startupNotice?(): WorkspaceStartupNotice | null
   /**
    * 1070：请求期解析内核服务（内核根上下文）。
    *
@@ -67,6 +74,8 @@ export interface IpcServices extends IpcHostBindings {
   agents(): AgentExecutor
   /** 1076：模型连接（内核服务，调用期解析） */
   models(): ModelConnectionService
+  /** 1093 I-03：磁盘技能包（内核服务，调用期解析） */
+  skillPackages(): SkillPackageProvider
 }
 
 /** workspace/session/skill/data 的归属与许可门禁（与原 index.ts 语义逐字一致）。 */
@@ -126,6 +135,7 @@ export function createIpcTransportPlugin(bindings: IpcHostBindings, modules: rea
           engine: () => requireService<HarnessEngineService>('engine', '引擎服务'),
           agents: () => requireService<AgentExecutor>('agents', '智能体服务'),
           models: () => requireService<ModelConnectionService>('models', '模型连接服务'),
+          skillPackages: () => requireService<SkillPackageProvider>('skillPackages', '技能包服务'),
         }
         const channels: string[] = []
         const removeRegistered = (channel: string) => {

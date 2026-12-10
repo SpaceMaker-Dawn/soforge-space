@@ -151,7 +151,7 @@ describe('内置视觉智能体预设结构', () => {
     expect(registry.list().length, '撤销预设来源后注册表应回基线').toBe(0)
   })
 
-  it('描述符字段完整：名称/版本/能力/可用性/描述/技能作用域/工具白名单/输入形态/六步计划（含确认门）', () => {
+  it('描述符字段完整：名称/版本/能力/可用性/描述/技能作用域/工具白名单/六步计划（含确认门）', () => {
     for (const { preset, presetId, name } of EXPECTED) {
       const { descriptor } = preset
       expect(descriptor.presetId).toBe(presetId)
@@ -169,7 +169,8 @@ describe('内置视觉智能体预设结构', () => {
         { skillId: 't2i', toolId: 'image.t2i', responsibilities: ['main-visual'] },
         { skillId: 'edit', toolId: 'image.edit', responsibilities: ['detail'] },
       ])
-      expect(descriptor.inputModes).toEqual(['extract', 'create', 'analyze', 'minimal']) // 1090 I-06（Q-12=A）：只增 'minimal'，历史别名 extract 仍在
+      // 1095 A1（方案 ②，用户 2026-12-08 授权）：8 条内置预设的形态白名单随协议字段一并退场，唯一事实源是 src/run-modes.ts 声明表
+      expect('inputModes' in descriptor).toBe(false)
       expect(descriptor.plan?.length).toBe(6)
     }
   })
@@ -219,7 +220,11 @@ describe('内置视觉智能体预设结构', () => {
       const { presetId } = preset.descriptor
       const step = llmStepOf(preset, 'create')
       expect(step.expect).toBe('json')
-      expect(step.instruction, `${presetId} create 应引用提取结果`).toContain('{{steps.extract.parsed}}')
+      // 1094 Q-19 / P-1：引用带显式兜底（提取步被 `when` 跳过时落兜底文案），裸占位随之下岗
+      expect(step.instruction, `${presetId} create 应引用提取结果并带空提取兜底`).toMatch(
+        /\{\{steps\.extract\.parsed\s*\?\?[^{}]*未执行[^{}]*\}\}/,
+      )
+      expect(step.instruction, `${presetId} create 仍是无兜底的裸占位`).not.toContain('{{steps.extract.parsed}}')
       expect(step.instruction, `${presetId} create 应引用创作指令`).toContain('{{input.instruction}}')
       expect(step.instruction, `${presetId} create 输出应含 info 对象`).toMatch(/"info":\s*\{/)
       for (const field of ['mainPrompt', 'detailPrompt', 'negativePrompt']) {

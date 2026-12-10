@@ -1,5 +1,6 @@
 export * from './contracts.ts'
 export * from './tools.ts'
 export * from './skills.ts'
+export * from './tool-pipeline.ts'
 export * from './runtime.ts'
 export * from './mcp.ts'

@@ -5,11 +5,6 @@ name: 电商智能体
 package: "@soforge/harness-agent"
 plugin: agent-ecommerce
 version: 1.0.0
-inputModes:
-  - extract
-  - create
-  - analyze
-  - minimal
 skills:
   - t2i
   - edit

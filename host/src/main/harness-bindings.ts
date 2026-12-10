@@ -1,6 +1,7 @@
 import type {
   AuditService,
   AuthService,
+  ConfirmOutcome,
   ConfirmService,
   ConfirmationRequest,
   HarnessAuditEntry,
@@ -16,7 +17,7 @@ export interface InfrastructureBindings {
   authStore: { currentUserId(): string | null }
   license: { requireAccess(userId: string): { userId: string } }
   auditStore: Pick<HarnessAuditStore, 'audit' | 'auditRequired'>
-  confirm(request: ConfirmationRequest): Promise<boolean>
+  confirm(request: ConfirmationRequest): Promise<ConfirmOutcome>
 }
 
 /** ctx.store 的宿主端口：技能目录消费的存储读取面；B5 接入 IPC handler 后在此加宽。 */

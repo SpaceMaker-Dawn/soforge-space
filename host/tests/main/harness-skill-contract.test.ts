@@ -21,8 +21,8 @@ import type { CustomSkillRecord, SkillConfig } from '@desktop/shared/workspace'
  * 断言四件事：
  * 1. `skills.list` 返回体只含 `HARNESS_SKILL_DESCRIPTOR_FIELDS` 冻结字段集内的键；
  * 2. 产出上限/参考图要求由内置技能声明派生，改声明即改运行时；
- * 3. 计划分派键 `plan.toolId` 与唯一映射 `skillToolId` 一致（含 custom-*）；
- * 4. 来源返回与唯一映射分叉时计划构造处直接失败，不静默错位。
+ * 3. 1093 I-03（Z-07）起技能 → 工具允许多对一，描述符与计划仍须指向同一工具；
+ * 4. 未登记的 skillId 以 `SKILL_NOT_FOUND` 拒绝，不静默错位。
  */
 
 const FROZEN_FIELDS = [...HARNESS_SKILL_DESCRIPTOR_FIELDS].sort()
@@ -160,7 +160,7 @@ describe('声明字段驱动运行时（1087 I-02）', () => {
   })
 })
 
-describe('单一分派键断言（1087 I-01/I-05）', () => {
+describe('技能分派与未登记拒绝（1087 I-01/I-05，1093 I-03 Z-07）', () => {
   function combinedCatalog() {
     const db = {
       listSkills: () => [skillRow('t2i'), skillRow('edit'), skillRow('archive')],
@@ -198,7 +198,34 @@ describe('单一分派键断言（1087 I-01/I-05）', () => {
     expect(skillToolId(plan.request.mode)).toBe(IMAGE_TOOL_IDS.custom)
   })
 
-  it('来源返回与唯一映射分叉时，计划构造处抛 invalid_arguments', () => {
+  it('多个技能可指向同一能力工具（多对一），计划原样返回', () => {
+    const planOf = (skillId: string): HarnessInvocationPlan => ({
+      ownerId: 'user-1',
+      skill: {
+        skillId,
+        kind: 'custom',
+        name: skillId,
+        description: '',
+        acceptsReference: false,
+        parameters: [],
+        toolId: IMAGE_TOOL_IDS.custom,
+      },
+      toolId: IMAGE_TOOL_IDS.custom,
+      request: {} as HarnessInvocationPlan['request'],
+      customSkills: [],
+    })
+    const catalog = new HarnessSkillCatalog({
+      currentUserId: () => 'user-1',
+      requireAccess: (userId) => ({ userId }),
+    })
+    catalog.registerSource({ listSkills: () => [], prepare: (_owner, args) => planOf(args.skillId) })
+    const first = catalog.prepare({ skillId: 'custom-a', prompt: 'p' })
+    const second = catalog.prepare({ skillId: 'custom-b', prompt: 'p' })
+    expect(first.toolId).toBe(IMAGE_TOOL_IDS.custom)
+    expect(second.toolId).toBe(IMAGE_TOOL_IDS.custom)
+  })
+
+  it('描述符与计划指向不同工具时，计划构造处抛 invalid_arguments', () => {
     const wrongSource: HarnessSkillSource = {
       listSkills: () => [],
       prepare: () => ({
@@ -210,7 +237,7 @@ describe('单一分派键断言（1087 I-01/I-05）', () => {
           description: '',
           acceptsReference: false,
           parameters: [],
-          toolId: IMAGE_TOOL_IDS.archive,
+          toolId: IMAGE_TOOL_IDS.t2i,
         },
         toolId: IMAGE_TOOL_IDS.archive,
         request: {} as HarnessInvocationPlan['request'],
@@ -225,5 +252,16 @@ describe('单一分派键断言（1087 I-01/I-05）', () => {
       code = (error as { code?: string }).code
     }
     expect(code).toBe('invalid_arguments')
+  })
+
+  it('未登记的 skillId 以 SKILL_NOT_FOUND 拒绝', () => {
+    const catalog = catalogOf({ listSkills: () => [], prepare: () => undefined })
+    let code: string | undefined
+    try {
+      catalog.prepare({ skillId: 'missing-skill', prompt: 'p' })
+    } catch (error) {
+      code = (error as { code?: string }).code
+    }
+    expect(code).toBe('SKILL_NOT_FOUND')
   })
 })

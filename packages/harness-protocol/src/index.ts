@@ -58,7 +58,7 @@ export type HarnessErrorCode =
   | 'execution_failed'
   | 'service_unavailable'
   | 'plugin_unavailable'
-  | 'forbidden'
+  | 'forbidden' | 'TOOL_APPROVAL_REJECTED' | 'TOOL_APPROVAL_CANCELLED' | 'TOOL_APPROVAL_UNAVAILABLE' | 'TOOL_ABORTED' | 'TOOL_UNKNOWN' | 'TOOL_ARGS_INVALID' | 'TOOL_ENVIRONMENT_UNAVAILABLE' | 'SKILL_NOT_FOUND' | 'SKILL_BODY_TOO_LARGE' // 1093 I-02：DSH 工具调用失败实名，取值只增
 
 export type HostKind = 'desktop' | 'headless' | 'remote'
 
@@ -66,7 +66,7 @@ const HARNESS_ERROR_CODES: readonly HarnessErrorCode[] = [
   'invalid_arguments', 'not_authenticated', 'access_denied', 'skill_disabled',
   'permission_denied', 'capability_denied', 'extension_disabled', 'confirmation_denied',
   'run_limit', 'quota_exceeded', 'engine_offline', 'provider_offline', 'run_not_found',
-  'parent_cancelled', 'execution_failed', 'service_unavailable', 'plugin_unavailable', 'forbidden',
+  'parent_cancelled', 'execution_failed', 'service_unavailable', 'plugin_unavailable', 'forbidden', 'TOOL_APPROVAL_REJECTED', 'TOOL_APPROVAL_CANCELLED', 'TOOL_APPROVAL_UNAVAILABLE', 'TOOL_ABORTED', 'TOOL_UNKNOWN', 'TOOL_ARGS_INVALID', 'TOOL_ENVIRONMENT_UNAVAILABLE', 'SKILL_NOT_FOUND', 'SKILL_BODY_TOO_LARGE',
 ]
 
 export function isHarnessErrorCode(value: unknown): value is HarnessErrorCode {
@@ -220,6 +220,15 @@ export type AgentRunStatus =
 // 1070：枚举只增——'llm' 为计划内文本步骤（提示词模板 + 输出解析），'gate' 仍为策略批次预留
 export type AgentStepKind = 'skill' | 'gate' | 'persist' | 'llm'
 
+/**
+ * 1093 I-06：模型槽位引用名（形如 `user.active`）。
+ *
+ * 1090 随档位表放在 `@soforge/harness-mode`；档位轴取消后槽位声明退场，只剩这一个引用类型，
+ * 故迁入协议层。执行面交出引用名，宿主 `resolveSlotModel` 按
+ * `user.active → config.fallback → none` 的生效链解析成具体模型——不得出现第二份档位词表。
+ */
+export type ModelSlot = string
+
 export interface AgentPresetDescriptor {
   presetId: string
   name: string
@@ -232,7 +241,6 @@ export interface AgentPresetDescriptor {
   icon?: string
   skillScope?: readonly string[]
   toolWhitelist?: readonly string[]
-  inputModes?: readonly AgentRunInputMode[]
   plan?: readonly AgentPlanStepSummary[]
   /** 1084 只增：运行弹窗输入位文案（预设自带中文，缺省回退界面词条） */
   inputHints?: AgentInputHints
@@ -273,26 +281,25 @@ export interface AgentInputHints {
 }
 
 /**
- * 1070：智能体运行输入形态（资料分析 / 从零创作）。1089 只增：书写面统一用 `'analyze'`（界面称「分析模式」）。
- * `@deprecated` `'extract'` 降级为历史别名——枚举不改义、不删除，仍接受历史调用方与历史快照；归一化收口在宿主
- * `agents:run` 边界与渲染层水合点两处（不迁移、不改写已存数据）。1090 I-06 只增（Q-12=A + N-04）：`'minimal'`
- * ——极简档的提交同样进 `agents:run`，该形态值因此进协议；它仍是**输入形态轴**取值，与档位轴 `ProductModeId`
- * （`packages/harness-mode/src/product-mode.ts:24`）同名不同义（B-19），换算只发生在 `harness-agent` 的 `resolveRunTier`。
+ * 1070：智能体运行输入形态（资料分析 / 从零创作）。1089 只增书写面统一 `'analyze'`，`'extract'` 降为
+ * `@deprecated` 历史别名（不改义、不删除，仍接受历史调用方与历史快照；归一化收口在宿主 `agents:run` 边界
+ * 与渲染层水合点两处，不迁移、不改写已存数据）。1093 I-06：档位轴取消后本类型是**唯一的形态轴**，
+ * 原 `'minimal'` 随极简档退场（用户面形态只剩 analyze/create，历史别名 extract 保留）。
+ * 1094 会话态可扩展轮（路线 (b)，用户当次授权枚举增员）：**协议侧唯一增员点是下面这行元组**——宿主白名单与
+ * 执行器声明表都按它派生/对齐；渲染层与领域联合另有两处，全量口径见 `docs/CONTRACTS.md`「新增会话态」。本批不新增成员（还没有第三个真实会话态），只把增员面收成一处。
  */
-export type AgentRunInputMode = 'analyze' | 'create' | 'extract' | 'minimal'
+export const AGENT_RUN_MODES = ['analyze', 'create', 'extract'] as const
+export type AgentRunInputMode = (typeof AGENT_RUN_MODES)[number]
 
 export interface AgentRunInput {
-  mode: AgentRunInputMode
+  mode: AgentRunInputMode; sessionId?: string // 1093 I-02 只增：会话归属（只进桌面 IPC 面，不进 MCP 工具快照）
   /** 分析形态（1089 前名 extract）粘贴的资料文本；字段名与语义按「只增」约定不动 */
   chapterText?: string
   /** create 模式的自由创作指令 */
   instruction?: string
   /**
-   * 1090 I-06 只增（N-08）：极简档唯一生成步的出图工具身份（`image.t2i` / `image.edit`）。**`mode === 'minimal'`
-   * 时必填**、其它档位忽略；取值域 = 该预设的 `descriptor.toolWhitelist`，越界由既有强制点拒绝（执行器
-   * `validateInput` 管必填、技能步骤的工具白名单执行点管越界），不新增第二条校验入口。极简短计划把它写成
-   * `{{input.toolId}}` 占位（`MINIMAL_TOOL_REF`），故本字段属**桌面 IPC 面**：`agents:run` 不进 MCP 工具快照
-   * （快照源是 `packages/harness-runtime/src/mcp.ts` 的 `toolDefinitions()`），Q-05 四工具面零 diff 不受影响。
+   * 1090 历史字段（N-08）：极简档唯一生成步的出图工具身份（`image.t2i` / `image.edit`）。
+   * 1093 I-06 档位轴取消后极简档不再存在，字段保留为历史书写面（旧调用方仍可携带，执行面零消费）。
    */
   toolId?: string
   /** 管理页按触发词解析后的正向预设提示词；执行器会原样追加到技能正向提示词。 */
@@ -352,6 +359,9 @@ export interface AgentStepSnapshot {
   startedAt?: string
   endedAt?: string
   durationMs?: number
+  /** 1093 I-04：轮次/调用语义。turnIndex 从 1 起；callIndex 仅工具调用记录携带（轮次记录缺省）。 */
+  turnIndex?: number
+  callIndex?: number
 }
 
 export interface AgentRunSnapshot {
@@ -609,3 +619,24 @@ export interface ComfyEvent {
   type: string
   data: unknown
 }
+
+/* ------------------------------------------------------------------ *
+ * 1097 L2-②（已授权 2026-12-09）：**运行启动载荷的策略面**。
+ *
+ * 这里是 `AgentRunParams` 的第二次同名声明（interface declaration merging），形状等价于把两枚
+ * 可选字段写在 :341 那一处——之所以开在文件末尾：闸文档把 `index.ts:505-525` 钉成锚段，字段插在
+ * 341 行会把整段往下推（「不搬红锚」优先）。字段 append-only，既有字段语义一字未动。
+ *
+ * 传**已解析出的策略值**而不是档位名：档位词表只活在渲染层注册表 `workspace/authTiers.ts`，
+ * 协议包出现档名即越界（串锁用例 `tests/renderer/protocol-auth-tier-terms.test.ts`）。
+ * 缺省＝不注入：判定核仍走 `tool-pipeline.ts` 的 `run.policyOverride ?? resolveToolPolicy(...)` 原链。
+ * ------------------------------------------------------------------ */
+export interface AgentRunParams {
+  /** 授权档位解析出的策略覆盖：闭集三值原样复用（不抬枚举、不增成员） */
+  policyOverride?: 'allow' | 'ask' | 'deny'
+  /** 覆盖值的机器码来源（`auth.tier.*` 这一类）：会进管道事件与审计，非文案、非路径、非凭据 */
+  policyReason?: string
+}
+
+/** 1097 L2-②：宿主收口后一路透传的形状（执行器 → 自主循环 → 网关 token） */
+export type AgentRunPolicy = Pick<AgentRunParams, 'policyOverride' | 'policyReason'>

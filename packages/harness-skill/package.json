@@ -9,6 +9,7 @@
   "exports": {
     ".": {
       "types": "./src/index.ts",
+      "browser": "./src/skill-specs.ts",
       "import": "./src/index.ts"
     },
     "./package.json": "./package.json"

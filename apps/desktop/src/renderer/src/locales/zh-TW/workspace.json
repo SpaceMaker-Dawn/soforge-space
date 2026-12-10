@@ -1,4 +1,38 @@
 {
+  "plan": {
+    "chip": {
+      "planning": "規劃中",
+      "review": "待評審",
+      "locked": "已批准"
+    },
+    "untitled": "未命名計畫",
+    "bodyAria": "計畫正文",
+    "bodyPlaceholder": "# 計畫標題\n\n用 Markdown 寫下步驟，可用 - [ ] 勾選清單…",
+    "titleMissing": "缺少標題：計畫正文首行必須是「# 標題」",
+    "saving": "儲存中…",
+    "save": "儲存",
+    "submit": "提交評審",
+    "openReview": "開啟評審",
+    "reviewTitle": "計畫評審",
+    "keepPlanning": "繼續規劃",
+    "approve": "批准",
+    "enter": "進入規劃",
+    "exit": "退出規劃",
+    "viewReview": "查看評審",
+    "replan": "重新規劃"
+  },
+  "todo": {
+    "title": "執行清單",
+    "count": "{done}/{total} 完成",
+    "goal": {
+      "active": "目標進行中",
+      "paused": "目標已暫停",
+      "blocked": "目標受阻",
+      "complete": "目標已完成",
+      "none": "未設定目標"
+    },
+    "empty": "暫無清單項目"
+  },
   "skills": {
     "t2i": {
       "title": "文生圖",
@@ -98,7 +132,6 @@
     "remove": "移除",
     "attachTitle": "掛載參考圖（參考圖編輯必需）",
     "customAttachTitle": "掛載參考圖（此技能工作流含參考圖輸入）",
-    "addReference": "新增參考圖",
     "archiveFixed": "固定 3 張 · 主視覺 / 三視圖 / 解構圖",
     "sizeAria": "生成尺寸",
     "countTitle": "生成張數",
@@ -150,22 +183,11 @@
       "maxReferences": "參考圖最多 {max} 張",
       "attached": "參考圖已掛載",
       "running": "目前仍有鑄造任務在執行",
+      "noChapterStep": "本輪不跑章節擷取步：沒有章節文字，已依創作指令送出",
       "emptyPrompt": "先寫一句提示詞，再開始鑄造",
       "needReference": "參考圖編輯需要先掛載參考圖",
-      "megapixel": "1 MP 按比例換算，像素以 8 取整"
-    },
-    "palette": {
-      "title": "智能體",
-      "hint": "輸入以篩選智能體，↑↓ 選擇，Enter 確認，Esc 關閉",
-      "empty": "未找到符合的智能體",
-      "noAgents": "暫無可調用的智能體",
-      "loading": "正在載入智能體…"
-    },
-    "agentChip": {
-      "label": "智能體",
-      "clear": "移除智能體，恢復預設生成",
-      "openTitle": "點擊選擇智能體（輸入 / 也可喚出）",
-      "resetSkill": "恢復預設生成（文生圖）"
+      "megapixel": "1 MP 按比例換算，像素以 8 取整",
+      "unknownMode": "未辨識的會話態「{value}」，本輪依{name}處理"
     },
     "context": {
       "local": "本機",
@@ -183,6 +205,55 @@
       "unsetHint": "在「設定 → 模型設定」中設定模型",
       "settings": "模型設定…",
       "settingsHint": "開啟設定 → 模型設定"
+    },
+    "agentSeat": {
+      "label": "智慧代理座位",
+      "auto": "自動（依需求）",
+      "autoHint": "依輸入內容自動分派智慧代理",
+      "generate": "直接產生（不歸屬智慧代理）",
+      "generateHint": "僅用基礎出圖工具，不走智慧代理",
+      "pending": "待定（多個相符）",
+      "pickManual": "手動指定此智慧代理",
+      "badgeAuto": "自動分派",
+      "badgeManual": "手動変更",
+      "badgeUnassigned": "未分派"
+    },
+    "routing": {
+      "hit": "已分派給 {name}",
+      "manual": "本框固定為 {name}",
+      "tie": "多個智慧代理同分，無法自動定奪：{name}",
+      "miss": "未辨識到相符的智慧代理，依純產生執行",
+      "manualGenerate": "已依純產生執行",
+      "words": "相符詞 {words}",
+      "hitWeak": "依弱線索分派給 {name}",
+      "tieWeak": "只有弱線索且多個智慧代理同分，無法自動定奪：{name}",
+      "weakWords": "弱線索 {words}",
+      "switchAgent": "改選",
+      "useGenerate": "依純產生",
+      "restoreAuto": "回復自動分派",
+      "pickAgent": "選智慧代理"
+    },
+    "addMenu": {
+      "title": "新增內容或指令",
+      "referenceGroup": "引用",
+      "commandGroup": "指令",
+      "attach": "新增引用（附件 / 圖片）",
+      "chapter": "匯入章節文字",
+      "chapterHint": "讀入章節文字，替換框裡內容並切到分析模式",
+      "chapterDone": "已匯入 {name}，框裡內容已替換",
+      "chapterOff": "改用創作指令",
+      "chapterOffHint": "本文保留並改依創作指令提交，回到預設會話態",
+      "chapterOffIdle": "輸入框沒有章節文字，本輪不跑章節擷取步",
+      "organizeHint": "先讓模型整理提示詞再出圖",
+      "pickAgent": "指定智慧代理",
+      "pickAgentHint": "跳到上方座位改選歸屬",
+      "hint": "附件與指令只影響本輪，不改會話歸屬",
+      "modeGroup": "會話態",
+      "modeCurrent": "目前"
+    },
+    "modeUndo": {
+      "text": "已切到{name}，正文仍保留",
+      "undo": "還原"
     }
   },
   "generation": {
@@ -232,7 +303,8 @@
   "stageState": {
     "generating": "生成中",
     "regenerating": "重新生成中",
-    "done": "已完成"
+    "done": "已完成",
+    "awaitingApproval": "等待審批"
   },
   "stageAria": "生圖工作台",
   "scrollToLatest": "回到最新訊息",
@@ -366,7 +438,7 @@
     "syncBusy": "正在同步，請稍後再試",
     "syncGenerating": "生成進行中，完成後再同步",
     "syncConflict": "本機版本已保留，對端改動另存為 {count} 個副本",
-    "sessionLocked": "該會話的模式已固定，本次改動未儲存；要換模式請建立新會話",
+    "sessionLocked": "該會話已綁定智慧代理，本次改動未儲存；要換智慧代理請建立新會話",
     "syncFailed": "同步失敗，請稍後重試",
     "syncQuotaSession": "會話數已達上限，請先刪除部分會話",
     "syncQuotaMedia": "雲端圖片空間已滿",
@@ -397,5 +469,59 @@
   },
   "sync": {
     "copySuffix": "（本機副本）"
+  },
+  "tools": {
+    "approval": {
+      "title": "工具呼叫審批",
+      "toolLabel": "工具：{name}",
+      "reason": {
+        "policyAsk": "此工具預設需要你的確認後才會執行。"
+      },
+      "allowOnce": "僅本次允許",
+      "allowSession": "本次工作階段允許",
+      "reject": "拒絕",
+      "rejectedNotice": "已拒絕本次工具呼叫；該工具未執行，可於需要時重新發起。"
+    }
+  },
+  "authTier": {
+    "chip": {
+      "aria": "自動化工作授權層級"
+    },
+    "menu": {
+      "aria": "授權層級",
+      "title": "自動化工作授權",
+      "unstored": "本次選擇只記在本機記憶體裡，重新整理即回到預設（寫入資料庫待授權）",
+      "stale": "已忽略失效層級「{value}」，目前依「{name}」執行"
+    },
+    "runScopedHint": "本次執行已開始，新層級自下一次工具呼叫起生效",
+    "confirmInline": {
+      "title": "確認授予「完全存取」？",
+      "cancel": "取消",
+      "ok": "確認授予"
+    },
+    "ask-every-time": {
+      "label": "每次詢問",
+      "desc": "工具呼叫一律先詢問（含自行宣告免確認的工具）；命令與寫入類操作尚未納入層級治理",
+      "announce": "已切到「每次詢問」：工具呼叫一律先詢問；命令與寫入類操作尚未納入層級治理"
+    },
+    "auto-approve": {
+      "label": "自動核准",
+      "desc": "僅在工具自行宣告需確認時詢問（文生圖、參考圖編輯、自訂工作流）",
+      "announce": "已切到「自動核准」：僅在工具自行宣告需確認時詢問；憑證與紅線不受影響"
+    },
+    "full-access": {
+      "label": "完全存取",
+      "desc": "不再詢問工具呼叫授權；外部 AI 技能呼叫同樣不詢問；憑證、資料移轉與 commit/push、部署紅線不受影響；命令類操作尚未納入層級治理",
+      "announce": "已切到「完全存取」：工具呼叫授權不再詢問；外部 AI 技能呼叫同樣不詢問；計畫確認門與憑證、資料移轉、commit/push、部署紅線不受影響；命令類操作尚未納入層級治理"
+    },
+    "settings": {
+      "title": "預設授權層級",
+      "desc": "本次執行內，未單獨選層級的工作階段採用的層級",
+      "scope": "本次執行內設定（未寫入資料庫）",
+      "effective": "預設層級生效",
+      "effectiveSource": "來源：本機記憶體（未設定時取內建預設，復原鈕置灰）",
+      "builtin": "內建：{name}（未設定時生效）",
+      "reset": "回復內建預設"
+    }
   }
 }

@@ -1,6 +1,10 @@
 import type { WorkflowStage, WorkspaceGenerationStatus } from '@soforge/harness-domain'
 
-/** 同时进行的生成上限：第 3 个请求直接拒绝而不是排队（1048 定案） */
+/**
+ * 同时进行的**生成执行**上限：第 3 个生成请求直接拒绝而不是排队（1048 定案）。
+ * 1093 I-04：自主循环同一轮内的多个工具调用按序执行，不消耗本额度；
+ * 本常量不被 loop 用作并行度，也不得为并行调用而绕过 runtime 的并发限制。
+ */
 export const MAX_CONCURRENT_RUNS = 2
 
 export const MAX_OUTPUT_COUNT = 4

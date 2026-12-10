@@ -151,10 +151,11 @@ export function same(checker, file, label, actual, expected) {
 /** 智能体职责词表（协议 `AgentSkillResponsibility` 的枚举值） */
 const RESPONSIBILITIES = ['main-visual', 'detail', 'scene', 'variant', 'proof']
 /**
- * 1089 只增：`analyze`（界面「分析模式」）加入受控枚举，`extract` 保留为历史别名——
- * 8 份 `AGENT.md` 的 frontmatter 与 `descriptor.inputModes` 仍逐值相等，未知值照旧失败。
+ * 1095 A1（方案 ②，用户 2026-12-08 授权）：按预设的形态白名单整体退场——`descriptor.inputModes` 与
+ * 8 份 `AGENT.md` frontmatter 的 `inputModes` 键都不再存在，形态的唯一事实源是声明表
+ * `packages/harness-agent/src/run-modes.ts:37`（由协议元组 `AGENT_RUN_MODES` 派生）。
  */
-const INPUT_MODES = ['extract', 'create', 'analyze', 'minimal'] // 1090 I-06（Q-12=A）：形态轴只增 minimal
+const INPUT_MODES = ['extract', 'create', 'analyze']
 
 /**
  * 校验单个智能体包的 `AGENT.md`。
@@ -182,9 +183,6 @@ export function checkAgentPackage(options) {
   // --- 代码侧可判定事实（不依赖文档，用于发现「代码本身写错」） ---
   const descriptor = preset.descriptor
   if (!preset.steps.length) checker.fail(rel, '预设没有步骤（代码本身为空）')
-  for (const mode of descriptor.inputModes ?? []) {
-    if (!INPUT_MODES.includes(mode)) checker.fail(rel, `inputModes 含未知枚举 ${mode}`)
-  }
   const ratioSet = new Set(allowedRatios)
   for (const step of preset.steps) {
     if (step.kind !== 'skill') continue
@@ -229,7 +227,7 @@ export function checkAgentPackage(options) {
     package: 'string',
     plugin: 'string',
     version: 'string',
-    inputModes: 'array',
+    // 1095 A1（方案 ②）：inputModes 已退场，不再列入必填键——出现即按未知键失败，见 :238
     skills: 'array',
     tools: 'array',
     responsibilities: 'array',
@@ -237,13 +235,16 @@ export function checkAgentPackage(options) {
   })
   if (data.kind !== 'agent') checker.fail(rel, 'kind 必须是 agent')
   requireSections(checker, rel, body, AGENT_SECTIONS)
+  if ('inputModes' in data) {
+    checker.fail(rel, `frontmatter 键 inputModes 不在闭集内（1095 A1 方案 ②：唯一事实源是 run-modes.ts 声明表，历史词表 ${INPUT_MODES.join('/')}）`)
+  }
 
   same(checker, rel, 'id', data.id, descriptor.presetId)
   same(checker, rel, 'name', data.name, descriptor.name)
   same(checker, rel, 'package', data.package, packageName ?? '@soforge/' + pkg)
   same(checker, rel, 'plugin', data.plugin, descriptor.presetId)
   same(checker, rel, 'version', data.version, descriptor.version)
-  same(checker, rel, 'inputModes', data.inputModes, descriptor.inputModes)
+  if ('inputModes' in descriptor) checker.fail(rel, 'descriptor 不应再声明 inputModes（1095 A1 方案 ②：按预设的形态白名单已退场）')
   same(checker, rel, 'skills', data.skills, descriptor.skillScope)
   same(checker, rel, 'tools', data.tools, descriptor.toolWhitelist)
 
@@ -314,11 +315,13 @@ export function checkAgentPackage(options) {
  * @param {string} options.root 仓库根目录
  * @param {ReadonlyArray<object>} options.specs 内置技能声明（BUILTIN_SKILL_SPECS）
  * @param {ReadonlyArray<string>} [options.toolIds] 能力工具 id 词表
+ * @param {ReadonlyArray<string>} [options.frontmatterKeys] `SKILL.md` frontmatter 闭集（1093 I-03；不传则只做类型校验）
  * @param {string} [options.skillsDir] 技能文档目录（相对仓库根；1092 I-03 起可传入，默认 `packages/harness-skill/skills`）
  */
 export function checkSkillDocs(options) {
-  const { root, specs, toolIds = [], skillsDir: skillsDirOption } = options
+  const { root, specs, toolIds = [], frontmatterKeys = [], skillsDir: skillsDirOption } = options
   const checker = createChecker()
+  const allowedKeys = new Set(frontmatterKeys)
   const skillsDirRel = skillsDirOption ?? 'packages/harness-skill/skills'
   const skillsDir = join(root, skillsDirRel)
   const dirs = readdirSync(skillsDir)
@@ -360,6 +363,13 @@ export function checkSkillDocs(options) {
       agentCallable: 'boolean',
     })
     if (data.kind !== 'skill') checker.fail(rel, 'kind 必须是 skill')
+    if (allowedKeys.size) {
+      for (const key of Object.keys(data)) {
+        if (!allowedKeys.has(key)) {
+          checker.fail(rel, `frontmatter 键 ${key} 不在闭集内；允许：${[...allowedKeys].join(', ')}`)
+        }
+      }
+    }
     requireSections(checker, rel, body, SKILL_SECTIONS)
     same(checker, rel, 'id', data.id, spec.skillId)
     same(checker, rel, 'name', data.name, spec.name)

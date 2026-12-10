@@ -9,8 +9,10 @@ import type {
   AgentStepSnapshot,
 } from '@desktop/shared/ipc'
 import { authService, authStore } from '@/services/auth'
+import { authTierRunPolicy } from '@/services/auth-tier-prefs'
 import { hasDesktopBridge } from '@/services/desktop'
 import { desktopBridge } from '@/runtime/adapters/electron/bridge'
+import { isActiveAgentRun } from '@/workspace/agentCard'
 
 /**
  * 1070：智能体服务（渲染层）。运行走 harness 协议（agents.*），启停按账号持久化；
@@ -138,17 +140,29 @@ export async function startAgentRun(agentId: string, input: AgentRunInput): Prom
       presetId: agentId,
       input: input as unknown as Readonly<Record<string, unknown>>,
       requestId: `req-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+      // 1097 L2-②：只送「已解析出的策略」，档位名不出渲染层；无覆盖的档产物是空对象 ⇒ 载荷零字段
+      ...authTierRunPolicy(typeof input.sessionId === 'string' ? input.sessionId : null),
     }),
   )
   assertCurrent(scope)
   const state = agentRunStore.get()
-  // 已有在途运行时，新提交进入队列；否则直接成为当前运行
-  if (snapshot.status === 'queued' && state.active) {
+  const activeBusy = Boolean(state.active && isActiveAgentRun(state.active.status))
+  // fix-03：排队提交按 FIFO 入队——在途运行或已有队首时不越队；只有槽空闲且队空才直接成为当前运行
+  if (snapshot.status === 'queued' && (activeBusy || state.queue.length > 0)) {
     agentRunStore.set({ ...state, queue: [...state.queue, snapshot] })
+    // 槽已空闲但队里还有更早的提交：本次不越队，补一次安全推进让队首不干等（在途推进会去重）
+    if (!activeBusy) await promoteQueuedRun().catch(() => null)
   } else {
     agentRunStore.set({ ...state, active: snapshot })
   }
   return snapshot
+}
+
+/** fix-02：按运行号取当前快照（当前运行或排队中）；卡片登记晚于快照到达时用它补同步 */
+export function agentRunSnapshotOf(agentRunId: string): AgentRunSnapshot | undefined {
+  const state = agentRunStore.get()
+  if (state.active?.agentRunId === agentRunId) return state.active
+  return state.queue.find((item) => item.agentRunId === agentRunId)
 }
 
 export async function refreshAgentRun(agentRunId: string): Promise<AgentRunSnapshot> {
@@ -172,23 +186,42 @@ export async function cancelAgentRun(agentRunId: string): Promise<void> {
   agentRunStore.set({ ...state, queue, active: state.active?.agentRunId === agentRunId ? snapshot : state.active })
 }
 
+/** fix-03：同一运行只允许一个在途推进；并发调用（桥与提交侧）不重复取快照、不互相覆盖 active */
+const promotingAgentRunIds = new Set<string>()
+
 /** 2026-12-02：当前运行结束后推进队列——取最新快照作为当前运行，其余保留排队 */
 export async function promoteQueuedRun(): Promise<AgentRunSnapshot | null> {
   const state = agentRunStore.get()
   const next = state.queue[0]
   if (!next) return null
+  if (promotingAgentRunIds.has(next.agentRunId)) return null
   const b = bridge()
   if (!b) return null
-  const scope = accountScope()
-  const snapshot = unwrap<AgentRunSnapshot>(await b.agentsRunGet(next.agentRunId))
-  assertCurrent(scope)
-  const latest = agentRunStore.get()
-  agentRunStore.set({
-    ...latest,
-    active: snapshot,
-    queue: latest.queue.filter((item) => item.agentRunId !== next.agentRunId),
-  })
-  return snapshot
+  promotingAgentRunIds.add(next.agentRunId)
+  try {
+    const scope = accountScope()
+    const snapshot = unwrap<AgentRunSnapshot>(await b.agentsRunGet(next.agentRunId))
+    assertCurrent(scope)
+    const latest = agentRunStore.get()
+    // fix-02/fix-03：槽被其他在途运行占用时不覆盖 active；把已取回的队首快照写回队列，卡片按真实状态收敛
+    if (latest.active && latest.active.agentRunId !== next.agentRunId && isActiveAgentRun(latest.active.status)) {
+      if (latest.queue.some((item) => item.agentRunId === next.agentRunId)) {
+        agentRunStore.set({
+          ...latest,
+          queue: latest.queue.map((item) => (item.agentRunId === next.agentRunId ? snapshot : item)),
+        })
+      }
+      return null
+    }
+    agentRunStore.set({
+      ...latest,
+      active: snapshot,
+      queue: latest.queue.filter((item) => item.agentRunId !== next.agentRunId),
+    })
+    return snapshot
+  } finally {
+    promotingAgentRunIds.delete(next.agentRunId)
+  }
 }
 
 /** 2026-12-02：人工确认门裁决——approve 继续出图，reject 终止运行。 */
@@ -248,4 +281,19 @@ export function applyAgentStep(agentRunId: string, step: AgentStepSnapshot): voi
 
 export function currentUserId(): string {
   return authStore.get().session?.user.id ?? ''
+}
+
+/**
+ * 1097 第 7 轮 F5（V5-02）：智能体链是否有运行在途（在途 = `queued` / `running` / `awaiting-confirmation`，
+ * 判据与桥的轮询、队列推进同取 `isActiveAgentRun`，不在这里另立一套状态集）。
+ *
+ * 做成非 hook 的即时读法而不是第四枚 store：档位只接智能体链，而 composer 的 `running` 是直调出图态
+ * （见 `WorkspaceComposer.tsx` 提交分支的注释），把两者混用会让「自下一次工具调用起生效」那行永不出现。
+ * 反应性由调用侧保证——`WorkspaceView` 已 `useAgentRunState()` 订阅同一枚 store，运行态一变整棵视图
+ * （含非 memo 的 composer）随之重渲染，composer 渲染期现取本函数即拿到最新值，不缓存。
+ */
+export function agentRunInFlight(): boolean {
+  const state = agentRunStore.get()
+  if (state.active && isActiveAgentRun(state.active.status)) return true
+  return state.queue.some((run) => isActiveAgentRun(run.status))
 }

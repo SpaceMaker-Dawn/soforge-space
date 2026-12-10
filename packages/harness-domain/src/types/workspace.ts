@@ -4,8 +4,6 @@
 // 字段只增不删，枚举只增不改义。服务端 payload 与本地存档使用同一形状，
 // 差异只体现在服务端会覆盖 id/userId/workspaceId/updatedAt/revision 与 sync。
 
-import type { ProductModeId } from '@soforge/harness-mode'
-
 /** 账号默认工作区；所有账号都有，且不可归档。 */
 export const WORKSPACE_DEFAULT_ID = 'cloud'
 /** @deprecated 使用 WORKSPACE_DEFAULT_ID；保留别名避免一次性改完调用方 */
@@ -244,12 +242,12 @@ export interface WorkspaceAgentStepDoc {
   status: WorkspaceAgentStepStatus
   durationMs?: number
   error?: string
+  /** 1093 I-04：轮次/调用语义（只增）；轮次记录缺 callIndex。 */
+  turnIndex?: number
+  callIndex?: number
 }
 
-/**
- * 1088：智能体产物图只存 ComfyUI 引用，不存 URL——
- * 模型/引擎端点可变，展示时按当前端点重新解析，历史文档因此不含本机地址。
- */
+/** 1088：智能体产物图只存 ComfyUI 引用，不存 URL——展示时按当前端点重新解析，历史文档因此不含本机地址。 */
 export interface WorkspaceAgentImageRefDoc {
   index: number
   filename: string
@@ -287,6 +285,8 @@ export type WorkspaceMessageDoc =
   | WorkspaceUserMessageDoc
   | WorkspaceGenerationMessageDoc
   | WorkspaceAgentMessageDoc
+  | WorkspacePlanMessageDoc
+  | WorkspaceTodoMessageDoc
 
 export type WorkspaceSyncStatus = 'local' | 'pending' | 'synced'
 
@@ -406,14 +406,15 @@ export interface WorkspaceSyncErrorData {
  * 1089 文档正按行引用本文件（`:260/:267/:268-271/:302/:341` 等 14 处锚点），新增字段若插进
  * 声明体内部会把它们整体推下去。字段本身仍是普通只增字段，位置不影响序列化与校验。
  *
- * 权威载体是**首条用户消息**的内嵌值：定格后任何路径不得改写（判定与拒绝见 `./session-lock.ts`）。
- * 两处不一致时以消息派生值为准，「数据不一致」的审计与提示属 I-08c。
+ * 1093 I-06 起这两个字段**保留形状但不参与判定**：档位轴取消，会话锁定载体迁到会话事件
+ * `agent/select`（读路径见 `./session-lock.ts` 与 `session-projection.ts`）。历史存档里的内嵌值
+ * 不回填、不迁移、不再读写；`productMode` 收成不透明字符串，避免为历史字段复活档位词表。
  * `schemaVersion` 不递增（仍为 1）：字段只增不删，旧客户端读未知字段即忽略（AC-22 / AC-28）。
  */
 export interface WorkspaceUserMessageDoc {
-  /** 首条用户消息落库时定格的档位；此后不得换值、不得抹掉 */
-  productMode?: ProductModeId
-  /** 定格的首个可用智能体（`presetId`）；无智能体归属时为 `null`（只增，不改语义） */
+  /** @deprecated 1090 历史字段（1093 I-06 起不读不写）：旧存档可能仍带档位字面量，按不透明字符串保留 */
+  productMode?: string
+  /** @deprecated 1090 历史字段（1093 I-06 起不读不写）：锁定改由 `agent/select` 事件投影承载 */
   agentPresetId?: string | null
 }
 
@@ -430,3 +431,84 @@ export interface WorkspaceUserMessageDoc {
  *    I-07b 的冲突副本（`cloneDoc` 整篇照搬）与上行 payload。
  * 兼容性由用例把住：仍携带 `mode` 的旧文档读得回来、派生档位取消息内嵌值（未知字段即忽略）。
  */
+
+/** 计划步态封闭集；词表是 `WorkspaceAgentStepStatus` 的同义子集（投影只用这五枚）。 */
+export const WORKSPACE_PLAN_STEP_STATUSES = ['queued', 'running', 'succeeded', 'failed', 'skipped'] as const
+
+export type WorkspacePlanStepStatus = (typeof WORKSPACE_PLAN_STEP_STATUSES)[number]
+
+/** 目标相位封闭集（对齐 DSH `packages/goal` 的 `GoalPhase`，枚举只增不改义）。 */
+export const WORKSPACE_GOAL_PHASES = ['active', 'paused', 'blocked', 'complete'] as const
+
+export type WorkspaceGoalPhase = (typeof WORKSPACE_GOAL_PHASES)[number]
+
+/**
+ * 1093 I-01（D-14=B）：规划投影在会话流里的两张卡。
+ *
+ * 消息 kind 的封闭集合由 `user | generation | agent` 扩到再加 `plan | todo`（只增不改义，
+ * `schemaVersion` 仍为 1：未知字段与未知 kind 在旧客户端即忽略，同 AC-22 / AC-28 的读边界口径）。
+ * 两张卡都是**投影物化结果**，权威在 `session_events` 表（折叠函数见 `../session-projection.ts`）——
+ * 投影不落库、不回写事件，所以卡上的数字随时可由事件重放复现（R-10 / P-10）。
+ * 计数自洽由构造保证：`done` 一律由 `steps` / `items` 现算，恒 `done <= total`；
+ * `derivedFromSeq` 是该卡的折叠上界（IX-01 第七轮改判后的口径），跨卡计数不声明恒等。
+ */
+export interface WorkspacePlanStepDoc {
+  key: string
+  title: string
+  status: WorkspacePlanStepStatus
+}
+
+/** 计划评审态（1093 I-05）：`pending` 即「待评审」，`approved` 后计划锁定。 */
+export const WORKSPACE_PLAN_REVIEWS = ['none', 'pending', 'approved'] as const
+
+export type WorkspacePlanReview = (typeof WORKSPACE_PLAN_REVIEWS)[number]
+
+/** 计划三相位（1093 I-05）：规划中 / 待评审 / 已批准（锁定）。 */
+export const WORKSPACE_PLAN_PHASES = ['planning', 'review', 'locked'] as const
+
+export type WorkspacePlanPhase = (typeof WORKSPACE_PLAN_PHASES)[number]
+
+export interface WorkspacePlanMessageDoc {
+  kind: 'plan'
+  /** 稳定标识 `plan-<会话 id>`：同一会话只渲染一枚计划卡，刷新不新建（「不跳位」） */
+  id: string
+  time: string
+  /** 计划归属的运行标识；事件载荷未带时为 `null` */
+  runId: string | null
+  title: string
+  /** 规划态（`plan/mode` 的 `active`）：`true` 表示仍在规划、未进入执行 */
+  planning: boolean
+  /** 计划正文（完整 Markdown；首行为 `# 标题`）；I-05 起随 `plan/set` 载荷保存 */
+  body: string
+  /** 评审态：`none` 无评审、`pending` 待评审、`approved` 已批准 */
+  review: WorkspacePlanReview
+  /** 三相位投影；未知态不产出卡片，故卡上恒有值 */
+  phase: WorkspacePlanPhase
+  /** 步数 m */
+  total: number
+  /** 成功步数 n，恒 `n <= m` */
+  done: number
+  steps: WorkspacePlanStepDoc[]
+  /** 折叠上界：本卡据到哪一条事件算出 */
+  derivedFromSeq: number
+}
+
+export interface WorkspaceTodoItemDoc {
+  key: string
+  title: string
+  done: boolean
+}
+
+export interface WorkspaceTodoMessageDoc {
+  kind: 'todo'
+  /** 稳定标识 `todo-<会话 id>`（同上，FE-10 的清单卡） */
+  id: string
+  time: string
+  total: number
+  done: number
+  /** 条目顺序即最后一次 `todo/write` 的数组序（事件序即展示序） */
+  items: WorkspaceTodoItemDoc[]
+  /** 目标相位指示（FE-10 与清单卡同区展示）；无目标事件时为 `null` */
+  goalPhase: WorkspaceGoalPhase | null
+  derivedFromSeq: number
+}

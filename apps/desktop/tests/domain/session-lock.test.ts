@@ -1,200 +1,120 @@
+import { readFileSync } from 'node:fs'
+import { dirname, join, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { describe, expect, test } from 'vitest'
 import {
-  INPUT_FORM_TIERS,
-  isProductModeId,
-  tierOfInputForm,
-  type ProductModeId,
-} from '@desktop/shared/workspace'
-import {
   assertSessionLock,
-  deriveSessionTier,
-  sessionLockCarrier,
-  type WorkspaceMessageDoc,
-  type WorkspaceSessionDoc,
-  type WorkspaceUserMessageDoc,
+  foldSessionEvents,
+  projectSession,
+  type SessionEventRecord,
+  type SessionSelectionProjection,
 } from '@desktop/shared/workspace'
 
 /**
- * 1090 I-07（AC-23 领域写函数半段、AC-29 载体与读路径单源、AC-13 历史会话）。
+ * 1093 I-06：会话锁领域半段（AC-41 / AC-23）。
  *
- * 这一层只碰 `packages/harness-domain/src/session-lock.ts` 的纯函数：
- * 锁定载体 = 首条用户消息的内嵌只增字段（N-01）；会话级 `mode` 缓存已随 I-07c 评审 M1 删净，本层把它当旧文档残留字段照样兼容。
- * 宿主写入口与渲染层的负向用例分别在 `host/tests/main/workspace-db-session-lock.test.ts`
- * 与 `tests/renderer/session-lock-view.test.ts`——三段各自可独立转红（AC-23 要求 ≥3 处）。
+ * 锁定载体已从「首条用户消息内嵌 productMode/agentPresetId」迁到会话事件
+ * `agent/select` 的折叠投影 `SessionSelectionProjection`（首值权威）。
+ * 这一层只碰两个纯函数：
+ * - `foldSessionEvents` 的 `selection` 投影（首值生效、同值推进上界、异值/脏值忽略）；
+ * - `assertSessionLock` 的写门禁矩阵（未定格放行、同值幂等、异值拒绝、空值放行）。
+ * 宿主写入口与渲染层的负向用例分别在
+ * `host/tests/main/workspace-db-session-lock.test.ts` 与 `tests/renderer/session-lock-view.test.ts`。
  */
 
-function userMessage(
-  id: string,
-  lock: { productMode?: ProductModeId | string | null; agentPresetId?: string | null } = {},
-): WorkspaceUserMessageDoc {
-  const message: WorkspaceUserMessageDoc = { kind: 'user', id, text: `提示词 ${id}`, time: '10:00' }
-  if ('productMode' in lock) message.productMode = lock.productMode as ProductModeId | undefined
-  if ('agentPresetId' in lock) message.agentPresetId = lock.agentPresetId
-  return message
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..')
+
+function event(seq: number, kind: string, payload: Record<string, unknown> = {}): SessionEventRecord {
+  return { seq, kind, payload, createdAt: `2026-12-07T00:00:${String(seq).padStart(2, '0')}Z` }
 }
 
-function agentMessage(id: string, mode: 'analyze' | 'create' | 'extract' = 'extract'): WorkspaceMessageDoc {
-  return {
-    kind: 'agent',
-    id,
-    time: '10:01',
-    agentRunId: `run-${id}`,
-    presetId: 'agent-character',
-    agentName: '角色设定',
-    mode,
-    input: '章节文本',
-    status: 'succeeded',
-    steps: [],
-    images: [],
-  }
-}
+const select = (seq: number, agentPresetId: unknown) => event(seq, 'agent/select', { agentPresetId })
 
-function sessionDoc(
-  messages: WorkspaceMessageDoc[],
-  topMode?: ProductModeId,
-): WorkspaceSessionDoc {
-  return {
-    schemaVersion: 1,
-    id: '01K00000000000000000000001',
-    userId: 'user-1',
-    workspaceId: 'cloud',
-    skill: 't2i',
-    title: '会话',
-    cover: null,
-    imageCount: 0,
-    messages,
-    createdAt: 1,
-    updatedAt: 2,
-    revision: 1,
-    deletedAt: null,
-    sync: { state: 'local', lastSyncedAt: null, remoteRevision: null },
-    // 旧存档/旧副本可能仍带着已删的会话级缓存（评审 M1）：按多余字段的形状注入，验证判定不受它影响
-    ...(topMode === undefined ? {} : ({ mode: topMode }) as unknown as WorkspaceSessionDoc),
-  }
-}
+const UNKNOWN: SessionSelectionProjection = { known: false, agentPresetId: null, derivedFromSeq: 0 }
 
-describe('1090 I-07 session-lock 载体：首条用户消息内嵌值是唯一权威（AC-29）', () => {
-  test('session-lock 派生只读消息内嵌值：会话级 mode 缓存滞后、缺失或残留都不改变判定（I-07c M1 兼容面）', () => {
-    const doc = sessionDoc([userMessage('m1', { productMode: 'analyze', agentPresetId: 'agent-character' })], 'minimal')
-    expect(deriveSessionTier(doc)).toBe('analyze')
-    // 服务端按字段重建、宿主按白名单列落库都可能丢掉顶层缓存——权威值必须仍在消息面读得到
-    const cached = { ...doc }
-    delete cached.mode
-    expect(deriveSessionTier(cached)).toBe('analyze')
-    expect(sessionLockCarrier(cached)).toEqual({
-      productMode: 'analyze',
+describe('1093 I-06 agent/select 折叠：首值权威', () => {
+  test('无事件 = 未知态；历史会话据此允许补齐', () => {
+    const projection = projectSession([])
+    expect(projection.selection).toEqual(UNKNOWN)
+    expect(assertSessionLock(projection.selection, 'agent-character')).toBeNull()
+  })
+
+  test('首个 agent/select 落值；异值事件被忽略，不回写锁定', () => {
+    const projection = foldSessionEvents([
+      select(1, 'agent-character'),
+      select(2, 'agent-ecommerce'),
+      event(3, 'plan/mode', { active: true }),
+    ])
+    expect(projection.selection).toEqual({
+      known: true,
       agentPresetId: 'agent-character',
-      inconsistent: false,
+      derivedFromSeq: 1,
+    })
+    expect(projection.watermark).toBe(3)
+  })
+
+  test('同值事件只推进 derivedFromSeq，不产生第二个真值', () => {
+    const projection = foldSessionEvents([
+      select(1, 'agent-character'),
+      select(4, '  agent-character  '),
+    ])
+    expect(projection.selection).toEqual({
+      known: true,
+      agentPresetId: 'agent-character',
+      derivedFromSeq: 4,
     })
   })
 
-  test('session-lock 往返：经 messages_json 序列化再读回，派生值仍等于首条消息内嵌值', () => {
-    const doc = sessionDoc([
-      userMessage('m1', { productMode: 'create', agentPresetId: 'agent-ecommerce' }),
-      agentMessage('a1'),
-      userMessage('m2', { productMode: 'create', agentPresetId: 'agent-ecommerce' }),
-    ])
-    // 与宿主同一形状：消息整列 JSON 往返（putSession 落 messages_json，会话级 mode 既无声明也无列）
-    const roundTripped = sessionDoc(
-      JSON.parse(JSON.stringify(doc.messages)) as WorkspaceMessageDoc[],
-    )
-    expect(deriveSessionTier(roundTripped)).toBe('create')
-    expect((roundTripped as unknown as Record<string, unknown>).mode).toBeUndefined()
-    expect(deriveSessionTier(JSON.parse(JSON.stringify({ ...doc, mode: undefined })) as WorkspaceSessionDoc)).toBe('create')
+  test('乱序重放与重复投递：按 seq 折叠后结果稳定，首值仍是最早事件', () => {
+    const ordered = [select(1, 'agent-scene'), select(2, 'agent-character'), select(3, 'agent-scene')]
+    const once = foldSessionEvents(ordered)
+    expect(once.selection).toMatchObject({ known: true, agentPresetId: 'agent-scene', derivedFromSeq: 3 })
+    expect(foldSessionEvents([...ordered].reverse())).toEqual(once)
+    expect(foldSessionEvents([...ordered, ...ordered])).toEqual(once)
   })
 
-  test('session-lock 只认首个合法值：后续消息的脏值不覆盖首值，同字段多值标 inconsistent', () => {
-    const doc = sessionDoc([
-      userMessage('m1', { productMode: 'analyze' }),
-      userMessage('m2', { productMode: 'minimal' }),
-    ])
-    expect(deriveSessionTier(doc)).toBe('analyze')
-    expect(sessionLockCarrier(doc).inconsistent).toBe(true)
-  })
-
-  test('历史会话没有内嵌锁定值：派生返回 null、含 extract 别名与空脏值也不抛错（AC-13）', () => {
-    // 1088 及更早的存档：agent 消息带 'extract' 历史别名，user 消息没有内嵌字段
-    const legacy = sessionDoc([userMessage('m1'), agentMessage('a1', 'extract')])
-    expect(() => deriveSessionTier(legacy)).not.toThrow()
-    expect(deriveSessionTier(legacy)).toBeNull()
-    expect(sessionLockCarrier(legacy).agentPresetId).toBeNull()
-    // 脏值一律不进锁定比较（空串、空白、形态轴字面量、非字符串）；`agentPresetId` 是不透明
-    // 字符串，只有空/非字符串算「未定格」——不能按档位词表去判它，否则历史 presetId 会被误清
-    for (const dirty of [undefined, null, '', '   ', 'extract', 'ANALYZE', 1, {}]) {
-      const doc = sessionDoc([userMessage('m1', { productMode: dirty, agentPresetId: dirty as unknown })])
-      expect(sessionLockCarrier(doc).productMode, `${String(dirty)} 不该被当成档位`).toBeNull()
-      const preset = typeof dirty === 'string' && dirty.trim() ? dirty : null
-      expect(sessionLockCarrier(doc).agentPresetId).toBe(preset)
-      expect(assertSessionLock(null, doc)).toBeNull()
-    }
-    expect(isProductModeId('extract')).toBe(false)
-    expect(isProductModeId('minimal')).toBe(true)
-  })
-
-  test('session-lock 视图缺省与数组外形状按空会话处理，不猜档位', () => {
-    for (const view of [undefined, null, {}, { messages: null }, { messages: 'x' }]) {
-      expect(deriveSessionTier(view as unknown)).toBeNull()
-      expect(assertSessionLock(view as unknown, sessionDoc([]))).toBeNull()
+  test('脏载荷不锁定：空串、纯空白、非字符串都只前进水位', () => {
+    for (const dirty of [undefined, null, '', '   ', 1, {}, ['agent-character']]) {
+      const projection = foldSessionEvents([select(1, dirty), event(2, 'plan/mode', { active: true })])
+      expect(projection.selection, `${String(dirty)} 被当成锁定值`).toEqual(UNKNOWN)
+      expect(projection.watermark).toBe(2)
     }
   })
 })
 
-describe('1090 I-07 session-lock 写门禁：锁定后不得改写（AC-23 负向）', () => {
-  test('sessionLocked：把已定格档位原地改掉即拒绝——即 session.mode = request.mode 的文档形状', () => {
-    const stored = sessionDoc([userMessage('m1', { productMode: 'analyze', agentPresetId: 'agent-character' })])
-    // 旧行为复刻：同一条首消息换成另一档（原地改写后落盘的形状）
-    const rewritten = sessionDoc([userMessage('m1', { productMode: 'minimal', agentPresetId: 'agent-character' })])
-    expect(assertSessionLock(stored, rewritten)).toBe('sessionLocked')
-    // 智能体同理：只改 presetId 也是改写
-    expect(assertSessionLock(stored, sessionDoc([userMessage('m1', { productMode: 'analyze', agentPresetId: 'agent-ecommerce' })]))).toBe('sessionLocked')
-    // 原样写回（同步引擎每轮都会这么做）不得被误判
-    expect(assertSessionLock(stored, sessionDoc(stored.messages))).toBeNull()
+describe('1093 I-06 assertSessionLock 写门禁矩阵', () => {
+  const locked: SessionSelectionProjection = { known: true, agentPresetId: 'agent-character', derivedFromSeq: 7 }
+
+  test('未定格放行；已定格同值放行（含首尾空白归一）', () => {
+    expect(assertSessionLock(UNKNOWN, 'agent-character')).toBeNull()
+    expect(assertSessionLock(locked, 'agent-character')).toBeNull()
+    expect(assertSessionLock(locked, '  agent-character  ')).toBeNull()
   })
 
-  test('sessionLocked：新版本自身多值即拒绝——同一条链塞进两个档位只来自改写', () => {
-    const incoming = sessionDoc([
-      userMessage('m1', { productMode: 'analyze' }),
-      userMessage('m2', { productMode: 'create' }),
-    ])
-    expect(assertSessionLock(null, incoming)).toBe('sessionLocked')
-    expect(assertSessionLock(sessionDoc([userMessage('m1', { productMode: 'analyze' })]), incoming)).toBe('sessionLocked')
+  test('已定格异值拒绝', () => {
+    expect(assertSessionLock(locked, 'agent-ecommerce')).toBe('sessionLocked')
   })
 
-  test('未定格的历史会话允许补齐；不带锁定字段按兼容放行（不留第二处猜测性判定）', () => {
-    const stored = sessionDoc([userMessage('m1')])
-    expect(assertSessionLock(stored, sessionDoc([userMessage('m1', { productMode: 'analyze' })]))).toBeNull()
-    // 旧客户端 / Web C 端文档没有内嵌字段：与「主动抹掉」在数据上不可区分，按兼容放行
-    expect(assertSessionLock(sessionDoc([userMessage('m1', { productMode: 'analyze' })]), stored)).toBeNull()
-    // 补齐后立刻变严格：再改一次即拒
-    const filled = sessionDoc([userMessage('m1', { productMode: 'analyze' })])
-    expect(assertSessionLock(filled, sessionDoc([userMessage('m1', { productMode: 'create' })]))).toBe('sessionLocked')
-  })
-
-  test('session-lock 门禁只认这两个字段：技能位与标题照常改写', () => {
-    const stored = sessionDoc([userMessage('m1', { productMode: 'analyze', agentPresetId: 'agent-character' })])
-    const edited: WorkspaceSessionDoc = {
-      ...sessionDoc([userMessage('m1', { productMode: 'analyze', agentPresetId: 'agent-character' })], 'analyze'),
-      skill: 'edit',
-      title: '改名',
-      revision: 9,
-      updatedAt: 123,
+  test('空/非字符串新值按「未携带选择」放行，不是改写', () => {
+    for (const empty of [null, undefined, '', '   ']) {
+      expect(assertSessionLock(locked, empty)).toBeNull()
     }
-    expect(assertSessionLock(stored, edited)).toBeNull()
+    expect(assertSessionLock(locked, 1 as unknown as string)).toBeNull()
   })
 })
 
-describe('1090 I-07 session-lock 换算单源：不留第二处定档真值', () => {
-  test('形态轴 → 档位轴只有 INPUT_FORM_TIERS 一张表，create 落创作档、extract 落分析档（B-19 / I-07c S1）', () => {
-    expect(Object.keys(INPUT_FORM_TIERS).sort()).toEqual(['analyze', 'create', 'extract', 'minimal'])
-    expect(tierOfInputForm('extract')).toBe('analyze')
-    expect(tierOfInputForm('analyze')).toBe('analyze')
-    // 1090 I-07c：形态 `create` = 自由创作指令 → 创作档；压成 analyze 会让三档在执行面缺一档
-    expect(tierOfInputForm('create')).toBe('create')
-    expect(tierOfInputForm('minimal')).toBe('minimal')
-    // 表里的每个取值都必须是合法档位——换算表与锁定载体共用同一个值域
-    for (const tier of Object.values(INPUT_FORM_TIERS)) {
-      expect(isProductModeId(tier)).toBe(true)
-      expect(deriveSessionTier(sessionDoc([userMessage('m1', { productMode: tier })]))).toBe(tier)
-    }
+describe('1093 I-06 旧载体退场：锁定判定不再读消息内嵌字段', () => {
+  test('session-lock 源不引用消息文档或 productMode', () => {
+    const source = readFileSync(join(ROOT, 'packages/harness-domain/src/session-lock.ts'), 'utf8')
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .replace(/\/\/[^\n]*/g, '')
+    expect(source).not.toMatch(/productMode|WorkspaceSessionDoc|WorkspaceUserMessageDoc|\.messages/)
+    expect(source).toContain('SessionSelectionProjection')
+  })
+
+  test('宿主写入口只经事件投影判定（生产唯一读点）', () => {
+    const source = readFileSync(join(ROOT, 'host/src/main/workspace-db.ts'), 'utf8')
+    expect(source.match(/assertSessionLock\(/g) ?? []).toHaveLength(1)
+    expect(source).toContain('this.projectSession(userId, sessionId).selection')
   })
 })

@@ -106,15 +106,15 @@ export class HarnessSkillCatalog {
     for (const source of this.sources) {
       const plan = source.prepare(ownerId, args)
       if (!plan) continue
-      // 1087 I-05：单一分派键断言。白名单依据（智能体 skillBindings）与运行时真实分派键
-      // （plan.toolId）必须由同一份 skill→tool 映射派生；分叉即失败，不静默错位。
-      const expectedToolId = skillToolId(args.skillId)
-      if (!expectedToolId || plan.toolId !== expectedToolId || plan.skill.toolId !== expectedToolId) {
+      // 1093 I-03（Z-07）：技能 → 工具允许**多对一**（`custom-*` 已统一落到 image.custom），
+      // 不再要求「分派键唯一」；但描述符与计划必须指向同一工具，未登记的工具在运行时
+      // 由 `imageTool(plan.toolId)` 以 TOOL_UNKNOWN 拒绝（fail closed）。
+      if (!plan.toolId || plan.skill.toolId !== plan.toolId) {
         invalid(`技能与能力工具绑定不一致：${args.skillId}`)
       }
       return plan
     }
-    invalid(`技能不存在: ${args.skillId}`)
+    throw new HarnessToolError('SKILL_NOT_FOUND', `技能不存在: ${args.skillId}`)
   }
 }
 
@@ -322,7 +322,7 @@ export class CustomSkillSource implements HarnessSkillSource {
     customSkills: CustomSkillRecord[],
   ): HarnessInvocationPlan {
     const skill = customSkills.find((item) => item.skillId === args.skillId)
-    if (!skill) invalid(`技能不存在: ${args.skillId}`)
+    if (!skill) throw new HarnessToolError('SKILL_NOT_FOUND', `技能不存在: ${args.skillId}`)
     if (!skill.enabled) throw new HarnessToolError('skill_disabled', '该技能已停用')
     for (const key of ['count', 'ratio', 'seed', 'steps', 'cfg'] as const) {
       if (args[key] !== undefined) invalid(`自定义技能不接受 ${key}，请使用 params`)

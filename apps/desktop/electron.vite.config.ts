@@ -7,7 +7,7 @@ const resolve = (path: string) => fileURLToPath(new URL(path, import.meta.url))
 
 export default defineConfig({
   main: {
-    plugins: [externalizeDepsPlugin({ exclude: ['@soforge/harness-core', '@soforge/harness-domain', '@soforge/harness-runtime', '@soforge/harness-llm', '@soforge/harness-protocol', '@soforge/harness-mode', '@soforge/harness-skill', '@soforge/harness-tool', '@soforge/harness-workflow'] })],
+    plugins: [externalizeDepsPlugin({ exclude: ['@soforge/harness-core', '@soforge/harness-domain', '@soforge/harness-runtime', '@soforge/harness-llm', '@soforge/harness-protocol', '@soforge/harness-skill', '@soforge/harness-tool', '@soforge/harness-workflow'] })],
     resolve: {
       alias: [{ find: '@desktop/shared', replacement: resolve('./src/shared') }],
     },

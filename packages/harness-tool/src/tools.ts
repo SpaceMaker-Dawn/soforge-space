@@ -27,7 +27,7 @@ export interface ImageToolDefinition {
   description: string
 }
 
-export const IMAGE_TOOLS: readonly ImageToolDefinition[] = [
+export const IMAGE_TOOLS: readonly ImageToolDefinition[] = withSchemas([
   {
     id: IMAGE_TOOL_IDS.t2i,
     name: '文生图工作流',
@@ -48,10 +48,77 @@ export const IMAGE_TOOLS: readonly ImageToolDefinition[] = [
     name: '自定义工作流',
     description: '按账号自定义技能的参数模板构建工作流；参数封闭，不支持内置生成参数。',
   },
-]
+])
 
 const BY_ID = new Map(IMAGE_TOOLS.map((tool) => [tool.id, tool]))
 
 export function imageTool(id: string): ImageToolDefinition | undefined {
   return BY_ID.get(id as ImageToolId)
+}
+
+/**
+ * 1093 I-02：执行面清单（入参 schema + 策略 + 可用性）由本函数注入。
+ *
+ * 函数声明放尾部是刻意的：`1091` 取证按行锚引用本文件 `IMAGE_TOOLS` / `imageTool`，
+ * 内联字段会让 `IMAGE_TOOLS` 整体下移（并行批次纪律要求零行位位移）。
+ */
+interface ImageToolManifest {
+  readonly inputSchema: Readonly<Record<string, unknown>>
+  readonly policy: 'allow' | 'ask' | 'deny'
+  readonly available: boolean
+}
+
+function manifestOf(id: ImageToolId): ImageToolManifest {
+  const prompt = {
+    prompt: { type: 'string', description: '正向提示词' },
+    negativePrompt: { type: 'string', description: '负向提示词' },
+  }
+  const sampling = { seed: { type: 'string' }, steps: { type: 'integer', minimum: 1, maximum: 150 }, cfg: { type: 'number', minimum: 0, maximum: 30 } } // V5-06/N3：声明跟校验走——cfg 对 numberOption(cfg,0,30)，steps 对 skills.ts 的 integerOption(steps,1,150)（旧 `number` 会让模型送 24.5 而在进审批前就失败）
+  const schema = (extra: Record<string, unknown>) => ({
+    type: 'object',
+    properties: { ...prompt, ...extra, ...sampling },
+    required: ['prompt'],
+    additionalProperties: false,
+  })
+  switch (id) {
+    case IMAGE_TOOL_IDS.t2i:
+      return { inputSchema: schema({ count: { type: 'integer', minimum: 1, maximum: 4 }, ratio: { type: 'string' } }), policy: 'ask', available: true }
+    case IMAGE_TOOL_IDS.edit:
+      return {
+        inputSchema: schema({
+          count: { type: 'integer', minimum: 1, maximum: 4 },
+          ratio: { type: 'string' },
+          reference: {
+            type: 'array',
+            items: { type: 'object', properties: { name: { type: 'string' }, mimeType: { type: 'string' } } },
+            minItems: 1,
+            maxItems: 4,
+          },
+        }),
+        policy: 'ask',
+        available: true,
+      }
+    case IMAGE_TOOL_IDS.archive:
+      // 工作台直连（档案上传）由用户点击发起，不需要二次审批；智能体面由 skill.agentCallable 关死。
+      return { inputSchema: schema({ stagePrompts: { type: 'object' } }), policy: 'allow', available: true }
+    case IMAGE_TOOL_IDS.custom:
+      return {
+        inputSchema: {
+          type: 'object',
+          properties: { ...prompt, params: { type: 'object', description: '自定义技能参数模板值' } },
+          required: ['prompt'],
+          additionalProperties: false,
+        },
+        policy: 'ask',
+        available: true,
+      }
+  }
+}
+
+type ImageToolBase = { id: ImageToolId; name: string; description: string }
+
+export interface ImageToolDefinition extends ImageToolManifest {}
+
+function withSchemas(tools: readonly ImageToolBase[]): readonly ImageToolDefinition[] {
+  return tools.map((tool) => ({ ...tool, ...manifestOf(tool.id) }))
 }

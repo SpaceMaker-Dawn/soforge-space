@@ -5,11 +5,6 @@ name: 怪物智能体
 package: "@soforge/harness-agent"
 plugin: agent-monster
 version: 1.0.0
-inputModes:
-  - extract
-  - create
-  - analyze
-  - minimal
 skills:
   - t2i
   - edit
