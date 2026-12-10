@@ -10,7 +10,7 @@ import { BUILTIN_DEFAULT_TIER } from '@/workspace/authTier'
  * 它与 `auth-tier-storage.test.ts` ⑤ 组的装配线源码锁**成对**：源码锁证「那七枚写点各自都挂了
  * `syncAuthTierMirror()`」，本文件证「挂上之后确实会把宿主位推到**新作用域**的生效档」——
  * 只测前者会漏掉「函数体被掏空」这一类（串还在、调用点还在、什么都不推），所以本文件刻意不读源文件，
- * 只走假件计数；反向探针 P-R36f 把 `syncAuthTierMirror()` 的函数体清空，三例效力断言必须齐红。
+ * 只走假件计数；反向探针共九条 P-R36a…i（五枚逐腿 + 全摘 + 顺序反钉 + 掏空函数体 + 回收面回归对照，脚本 `docs/test-evidence/1097-accept-r36/scripts/e36-00-probes.mjs`），其中 P-R36f 把 `syncAuthTierMirror()` 的函数体清空——⑤ 组源码锁（第 36 轮 N-1 加固后只在「代码面」上比）不红，本文件的效力断言必须红。
  *
  * 五枚新腿逐枚过一遍（第 34 轮 M-2 只挂了 `:824` 与 `:2443`）：
  * `:1452` 换账号重载后重设指针 / `:1565` 可见集重排后的回落（含落空成 `null`）/

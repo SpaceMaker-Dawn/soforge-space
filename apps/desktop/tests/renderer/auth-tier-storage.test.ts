@@ -375,7 +375,7 @@ describe('1097 第 34 轮 · 落盘 ⑤：装配线源码锁（写侧、回收�
   })
 
   test('M-2/R-36 装配线锁：七处工作区指针写点各自真的重镜像（第 34 轮只挂两枚，第 36 轮补到七枚）', () => {
-    const workspace = read(WORKSPACE)
+    const workspace = read(WORKSPACE).split(/\r?\n/).filter((line) => !line.trimStart().startsWith('//')).join('\n') // N-1：先剔「整行注释」再比——needle 是子串、旧计数是全文本口径，把某枚写点连同原行一起注释掉时两层仍 7/7 齐绿（r36-review.md N-1）。只剔 trimStart 后以 // 开头的整行，不剥「// 到行尾」：WV 里有含 // 的串，剥到行尾会误剔真代码
     const WRITES = ['writeLastWorkspace(userIdRef.current, next)', 'writeLastWorkspace(targetUserId, activeId)', 'writeLastWorkspace(targetUserId, next?.id ?? null)', 'writeLastWorkspace(userIdRef.current, workspace.id)', 'writeLastWorkspace(userIdRef.current, record.id)', 'writeLastWorkspace(userIdRef.current, activeWorkspaceIdRef.current)', 'writeLastWorkspace(userIdRef.current, session.workspaceId)'] // 逐枚点名 `:824` / `:1452` / `:1565` / `:2443` / `:2475` / `:2573` / `:2639`——少一枚即红，不接受「反正都挂过」
     for (const write of WRITES) expect(workspace, `${write} 之后没挂 syncAuthTierMirror()`).toContain(`${write}; syncAuthTierMirror()`)
     expect(workspace.match(/writeLastWorkspace\(/g), '生产写点仍恰好七枚（没少写指针，也没多挂镜像）').toHaveLength(7); expect(workspace.match(/; syncAuthTierMirror\(\)/g), '触发面必须正好七枚，多一处少一处都算漂').toHaveLength(7); expect(workspace, '顺序反了等于没挂（先按旧作用域推一次、再把指针挪走）').not.toContain('syncAuthTierMirror(); writeLastWorkspace(')

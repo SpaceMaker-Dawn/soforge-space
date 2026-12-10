@@ -361,7 +361,7 @@ export function hasTierScope(): boolean {
  * 「逐次确认」，宿主位仍停在上一工作区推上去的 `{ policyOverride: 'allow' }`，外部技能链继续免应答（fail-open）。
  *
  * 形制照模式轴同源做法（`WorkspaceView.tsx:2355` 在换线程态时重取 `defaultComposerMode(activeWorkspaceIdRef.current)`）：
- * 谁动指针谁就地重取生效层。调用点是等行扩写，装配线源码锁见 `tests/renderer/auth-tier-storage.test.ts` 的 ⑥ 组。
+ * 谁动指针谁就地重取生效层。调用点是等行扩写，装配线源码锁见 `tests/renderer/auth-tier-storage.test.ts` 的 ⑤ 组（describe `:328`「落盘 ⑤」，七枚 needle 在 `:377` 那例；⑥ 组是效力层）。
  */
 export function syncAuthTierMirror(): void {
   pushExternalConfirmPolicy(resolveEffectiveTier(null).tier)
