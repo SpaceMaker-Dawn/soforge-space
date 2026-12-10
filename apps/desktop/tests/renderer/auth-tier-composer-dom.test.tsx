@@ -504,9 +504,9 @@ describe('1097 L1-3 两个弹层互斥', () => {
  * ③ 提交的 `sessionId` 取自这枚会话，且 `startAgentRun` 用它解析档位。
  */
 describe('1097 V5-05 装配守卫：芯片作用域会话与提交载荷会话同源', () => {
-  const workspaceView = readFileSync(join(RENDERER, 'components/WorkspaceView.tsx'), 'utf8')
-  const composer = readFileSync(join(RENDERER, 'components/WorkspaceComposer.tsx'), 'utf8')
-  const agentsService = readFileSync(join(RENDERER, 'services/agents.ts'), 'utf8')
+  const workspaceView = readFileSync(join(RENDERER, 'components/WorkspaceView.tsx'), 'utf8').split(/\r?\n/).filter((line) => !line.trimStart().startsWith('//')).join('\n') // 第 36 轮 N-4：V5-05 三枚源码锁改走「代码面」（只剔 trimStart 后以 // 开头的整行，不剥「// 到行尾」——真源里有含 // 的串）。旧口径下把接线整行加 // 前缀，needle 仍是子串、计数仍是全文本 ⇒ 摘掉装配也全绿；口径同 auth-tier-storage.test.ts 读侧
+  const composer = readFileSync(join(RENDERER, 'components/WorkspaceComposer.tsx'), 'utf8').split(/\r?\n/).filter((line) => !line.trimStart().startsWith('//')).join('\n') // 同 :507 口径（本件无可复用的读侧助句，插一行即漂自身锚 ⇒ 三枚各自等行扩写）
+  const agentsService = readFileSync(join(RENDERER, 'services/agents.ts'), 'utf8').split(/\r?\n/).filter((line) => !line.trimStart().startsWith('//')).join('\n') // 同 :507 口径
 
   test('芯片挂在 `activeSessionId` 上，无会话时不渲染（无会话选档 = 写不进去的档位，本批不存在这条路径）', () => {
     expect(workspaceView).toContain('authTierSessionId={activeSessionId}')
@@ -696,7 +696,7 @@ describe('1097 第 34 轮 S-1 · 无作用域态：落盘承诺与下拉可用�
   })
 
   test('组件源码锁：判据来自 `hasTierScope()`，可用性判据与承诺句判据同一枚 `scoped`（不是各处硬编码）', () => {
-    const source = readFileSync(join(RENDERER, 'components/settings/SettingsAuthTierSection.tsx'), 'utf8')
+    const source = readFileSync(join(RENDERER, 'components/settings/SettingsAuthTierSection.tsx'), 'utf8').split(/\r?\n/).filter((line) => !line.trimStart().startsWith('//')).join('\n') // 同 :507 口径：本例五枚同形串锁 + 一枚反证计数都走代码面（`:702` 的注释已自陈「裸串锁会因注释里还在而假绿」，整行注释化是同一件事的另一形制）
     expect(source).toContain('  hasTierScope, hasWorkspaceDefaultTier,')
     expect(source).toContain('const stored = hasWorkspaceDefaultTier(); const scoped = hasTierScope()')
     expect(source).toContain('value={resolution.tier} disabled={!scoped}') // 取整句而非裸 `disabled={!scoped}`：后者在本文件 :54 的说明注释里也出现一次，裸串锁会「注释里还在」而假绿

@@ -59,7 +59,7 @@ vi.mock('@/services/prefs', () => ({
 import { authTierMemorySize, pruneSessionTiers, resetAuthTierMemory, resolveEffectiveTier, syncAuthTierMirror, writeSessionTier, writeWorkspaceDefaultTier } from '@/services/auth-tier-prefs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..')
-const read = (rel: string) => readFileSync(join(ROOT, rel), 'utf8')
+const read = (rel: string) => readFileSync(join(ROOT, rel), 'utf8').split(/\r?\n/).filter((line) => !line.trimStart().startsWith('//')).join('\n') // 第 36 轮 N-4：本件「顺序源码锁」的四枚 needle 走代码面（剔 trimStart 后以 // 开头的整行，不剥「// 到行尾」），与 `auth-tier-storage.test.ts` 的读侧同口径。整行注释化后旧口径仍命中 ⇒ 顺序锁会替一条已被摘掉的接线作证；跨行 needle 还顺带得到行尾统一（`join('\n')`）
 const SRC = 'apps/desktop/src/renderer/src'
 const WORKSPACE = `${SRC}/components/WorkspaceView.tsx`
 const PREFS = `${SRC}/services/auth-tier-prefs.ts`

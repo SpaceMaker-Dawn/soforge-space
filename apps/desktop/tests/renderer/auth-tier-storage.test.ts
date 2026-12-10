@@ -81,7 +81,7 @@ import {
 } from '@/services/auth-tier-prefs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..')
-const read = (rel: string) => readFileSync(join(ROOT, rel), 'utf8')
+const read = (rel: string) => readFileSync(join(ROOT, rel), 'utf8').split(/\r?\n/).filter((line) => !line.trimStart().startsWith('//')).join('\n') // 第 36 轮 N-4：读侧统一走「代码面」（只剔 trimStart 后以 // 开头的整行，不剥「// 到行尾」——真源里有含 // 的串，剥到行尾会误剔代码）。上批只在 `:378` 一处收口，本件 ⑤ 组其余例仍是全文本口径：整行注释化后 needle 仍是子串、计数仍是全文本 ⇒ 同族假绿。六语 JSON 实测零枚整行注释行 ⇒ 过滤对本件的 JSON 读侧是恒等（读数见 e36-07）
 const SRC = 'apps/desktop/src/renderer/src'
 const CHIP = `${SRC}/components/workspace/AuthTierChip.tsx`
 const SETTINGS = `${SRC}/components/settings/SettingsAuthTierSection.tsx`

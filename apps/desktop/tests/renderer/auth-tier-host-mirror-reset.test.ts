@@ -40,7 +40,7 @@ import { authTierPolicyOverride, BUILTIN_DEFAULT_TIER, type AuthTierId } from '@
 
 // tests/renderer → apps/desktop → apps → 仓根：四跳（上跳数同 `tests/renderer/external-confirm-wait.test.ts`、`tests/renderer/auth-tier-registry.test.ts` 的 ROOT）
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..')
-const read = (rel: string) => readFileSync(join(ROOT, rel), 'utf8')
+const read = (rel: string) => readFileSync(join(ROOT, rel), 'utf8').split(/\r?\n/).filter((line) => !line.trimStart().startsWith('//')).join('\n') // 第 36 轮 N-4：本件五枚源码锁（锁①②③④⑤）的 `toContain` 与全文本计数一律改走「代码面」——把 `App.tsx:501` 或 `WorkspaceView.tsx:1100` 整行加 `// ` 前缀，旧口径下文本仍在：计数不掉、同形串仍命中 ⇒ 接线被注释掉也全绿。口径同 `auth-tier-storage.test.ts`：只剔 trimStart 后以 // 开头的整行，不剥「// 到行尾」
 const APP = 'apps/desktop/src/renderer/src/App.tsx'
 const WORKSPACE = 'apps/desktop/src/renderer/src/components/WorkspaceView.tsx'
 
