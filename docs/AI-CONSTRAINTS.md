@@ -92,7 +92,7 @@
 | `package` | string | 是 | 包名 `@soforge/harness-agent` | 文档路径与包名 |
 | `plugin` | string | 是 | Cordis 插件 id | `descriptor.presetId` |
 | `version` | string | 是 | 预设版本 | `descriptor.version` |
-| `inputModes` | string[] | 是 | `analyze` / `create`（`extract` 为 1089 后的只读历史别名） | `descriptor.inputModes` |
+| `inputModes` | ~~string[]~~ | **否——1095 A1（方案 ②）已退场** | 8 份 `AGENT.md` 与描述符都不得再带该键（出现即按未知键判失败）；形态一律由全局声明表判定，`extract` 仍是 `analyze` 的只读历史别名 | `packages/harness-agent/src/run-modes.ts:37` 声明表（由协议元组 `AGENT_RUN_MODES` 派生） |
 | `skills` | string[] | 是 | 可调用的技能 | `descriptor.skillScope` |
 | `tools` | string[] | 是 | 可使用的工具 | `descriptor.toolWhitelist` |
 | `responsibilities` | string[] | 是 | 技能职责集合 | `skillBindings[].responsibilities` 去重排序 |

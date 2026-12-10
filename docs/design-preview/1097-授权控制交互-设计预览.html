@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1097 授权控制交互 · 设计预览（签页摘要 + 取证更正 + 矩阵 + 注册表 + 帧 F-01…F-17 + 拍板状态（已签 11 · 预置 0）+ 落码范围切分（L2-②a 已交付）+ 页末冲突三条已裁定 · 默认档语义已裁定（第 9 轮四项全闭合）</title>
+<style>
+:root{
+  /* 下列值逐条抄自 ui/react-ui/src/styles/tokens.css，本页不自造色值 */
+  --bg:#f7f8fa; --panel:#fff; --ink:#1f2328; --muted:#6b7280; --line:#e3e6ea;
+  --warning:#f39c12; --danger:#dc2626; --cyan:#0891b2; --await:#b45309;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+[data-theme="dark"]{ --bg:#12151a; --panel:#171b21; --ink:#e6e9ef; --muted:#9aa4b2; --line:#262c35;
+  --warning:#f59e0b; --danger:#ef4444; --cyan:#22d3ee; --await:#fbbf24; }
+*{box-sizing:border-box}
+body{margin:0;padding:26px 22px 90px;background:var(--bg);color:var(--ink);
+  font:13px/1.65 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+main{max-width:1180px;margin:0 auto}
+h1{font-size:20px;margin:0 0 4px}
+h2{font-size:15px;margin:30px 0 8px;padding-bottom:5px;border-bottom:1px solid var(--line)}
+h3{font-size:13px;margin:16px 0 6px;color:var(--muted);font-weight:650}
+p{margin:6px 0}
+ul,ol{margin:6px 0 6px 18px;padding:0}
+li{margin:3px 0}
+.sec{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-top:12px}
+table{width:100%;border-collapse:collapse;margin:8px 0 2px;font-size:12.2px}
+th,td{border:1px solid var(--line);padding:5px 7px;text-align:left;vertical-align:top}
+th{background:rgba(127,127,127,.07);font-weight:650;white-space:nowrap}
+.mono{font-family:var(--mono);font-size:11.2px}
+b.t{white-space:nowrap}
+.yes{color:var(--cyan);font-weight:650}.no{color:var(--muted)}
+.warn{color:var(--warning);font-weight:650}.red{color:var(--danger);font-weight:650}
+.k{display:inline-block;padding:0 5px;border:1px solid var(--line);border-radius:4px;background:rgba(127,127,127,.08);font-family:var(--mono);font-size:11px}
+pre{margin:8px 0;padding:10px 12px;border-radius:8px;background:rgba(127,127,127,.09);
+  font-family:var(--mono);font-size:11.2px;line-height:1.6;overflow:auto;white-space:pre}
+.note{border-left:3px solid var(--cyan);padding:6px 10px;margin:8px 0;background:rgba(8,145,178,.06);font-size:12.3px}
+.warnbox{border-left:3px solid var(--danger);padding:6px 10px;margin:8px 0;background:rgba(220,38,38,.07)}
+.pick{border-left:3px solid var(--warning);padding:6px 10px;margin:8px 0;background:rgba(243,156,18,.08)}
+/* 参考图字面对标用的最小实体件：芯片 + 向上弹层，行形制抄 .composer-add-item */
+.tier-chip{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 8px;border-radius:999px;
+  border:1px solid color-mix(in srgb,var(--danger) 42%,transparent);background:color-mix(in srgb,var(--danger) 10%,transparent);
+  color:var(--danger);font-size:11.5px;font-weight:600;white-space:nowrap}
+.tier-chip.neutral{border-color:var(--line);background:transparent;color:var(--ink);font-weight:500}
+.tier-pop{width:min(560px,86vw);border:1px solid var(--line);border-radius:10px;background:var(--panel);
+  box-shadow:0 10px 26px rgba(0,0,0,.14);padding:4px}
+.tier-row{display:grid;grid-template-columns:16px 1fr 16px;gap:8px;padding:7px 10px;border-radius:6px;align-items:start}
+.tier-row+.tier-row{margin-top:1px}
+.tier-row.sel{background:rgba(127,127,127,.08)}
+.tier-row .nm{font-size:12.5px;font-weight:650}
+.tier-row .ds{font-size:11.5px;color:var(--muted)}
+.tier-row.danger .nm,.tier-row.danger .ds{color:var(--danger)}
+.ico{font-family:var(--mono);font-size:11px;color:var(--muted)}
+/* 帧舞台：.shot 上打 data-theme="dark" 即整帧换暗色变量（CSS 自定义属性局部覆盖，无需两套类） */
+.stage{border:1px solid var(--line);border-radius:10px;background:var(--panel);overflow:hidden;margin:10px 0 2px}
+.shot{position:relative;display:flex;flex-direction:column;height:262px;padding:9px 11px;background:var(--bg);color:var(--ink)}
+.shot.narrow{height:214px}
+.hero{display:flex;align-items:center;gap:7px;font-size:11.5px;color:var(--muted)}
+.hero .sel{padding:1px 7px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);font-size:11px;white-space:nowrap}
+.ta{flex:1;margin:8px 0;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--muted);font-size:11.5px}
+.shot .tier-pop{position:absolute;left:11px;bottom:52px}
+.shot .bar{margin-top:auto}
+.cap{font-size:11.5px;color:var(--muted);margin:4px 0 10px}
+.announce{border:1px solid color-mix(in srgb,var(--danger) 40%,transparent);background:color-mix(in srgb,var(--danger) 8%,transparent);
+  color:var(--danger);border-radius:8px;padding:5px 8px;font-size:11.5px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.flow{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:8px 0}
+.flow>div{border:1px solid var(--line);border-radius:8px;padding:7px 8px;font-size:11px;background:var(--panel);line-height:1.5}
+.flow .core{border-color:var(--cyan)}
+.flow .no{border-color:color-mix(in srgb,var(--danger) 45%,transparent)}
+.tag{display:inline-block;padding:0 5px;border-radius:4px;font-size:10.5px;border:1px solid var(--line);color:var(--muted)}
+.tag.gate{border-color:var(--cyan);color:var(--cyan)}.tag.none{border-color:var(--danger);color:var(--danger)}
+/* 对话框与设置行的最小形制：按钮=内容宽度，与仓内 UiButton size="small" 同密度 */
+.dlg{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:10px 12px;width:min(470px,94%);margin:0 auto}
+.dlg h4{margin:0 0 5px;font-size:12.5px}
+.dlg p{margin:3px 0;font-size:11.5px}
+.btns{display:flex;gap:6px;justify-content:flex-end;margin-top:9px}
+.btn{padding:2px 9px;border:1px solid var(--line);border-radius:6px;font-size:11.5px;background:var(--panel);color:var(--ink)}
+.btn.d{border-color:color-mix(in srgb,var(--danger) 45%,transparent);color:var(--danger);background:color-mix(in srgb,var(--danger) 14%,transparent)}
+.btn.c{border-color:var(--cyan);color:var(--cyan)}
+.btn.off{opacity:.45}
+.srow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);margin-top:5px;font-size:11.5px}
+.srow small{display:block;color:var(--muted);font-size:10.5px}
+.sel-box{display:inline-flex;align-items:center;gap:5px;padding:1px 7px;border:1px solid var(--line);border-radius:6px;font-size:11px;background:var(--panel);color:var(--ink)}
+.badge{display:inline-block;padding:0 6px;border-radius:999px;font-size:10.5px;border:1px solid var(--line);color:var(--muted)}
+.badge.acc{border-color:var(--cyan);color:var(--cyan)}
+.bar{display:flex;align-items:center;gap:8px;padding:8px;border:1px dashed var(--line);border-radius:10px;background:rgba(127,127,127,.04)}
+.plus{width:32px;height:32px;border-radius:999px;border:1px solid var(--cyan);color:var(--cyan);
+  display:flex;align-items:center;justify-content:center;font-size:16px;background:transparent}
+.wire{font-family:var(--mono);font-size:11px;color:var(--muted)}
+nav.toc{font-size:12px;color:var(--muted);margin-top:8px}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>1097 · 授权控制（档位）交互 —— 设计预览 <span class="wire">17 帧全绘 · 拍板已签 11 / 预置 0（2026-12-09 两批）· §8 落码范围切分 · <b class="yes">L1 已落码，L2-②a 生效链已交付</b> / <b class="red">L2-①·②b·③ 未落码</b>（18:2x 实测）· <b class="yes">第 7 轮：页末冲突三条已按裁定落笔</b> · <b class="yes">内置默认档语义已于第 9 轮裁定，四项分歧全闭合</b> · <b class="yes">第 18b/18d 轮已落码：档位管到外部 MCP 技能链、外部链进入判定核的 `client` 带 `mcp:` 前缀、装载档位透传落在运行时侧</b>（<b class="yes">第 20 轮：装载档位已挂应用链</b>——<span class="mono">host/src/main/harness-agent-host.ts:219</span> 按同文件 <span class="mono">host/src/main/harness-agent-host.ts:245</span> 同形补 <span class="mono">policyOverride</span> 双 spread，装配锁 <span class="mono">host/tests/main/agent-load-skill-tier.test.ts</span> 6 枚、回退该行透传 4 枚变红；口径并列：<b class="t">默认档（auto-approve = policy:null）仍零注入零新问，唯一新增询问面 = ask-every-time</b>。现状与残余见 <b class="mono">docs/CONTRACTS.md</b>「授权档位与确认面」节）· 顶部 §0 可直接签页</span></h1>
+  <p>用户原话：<b class="t">「我需要你帮我提供类似参考图中的授权控制交互选择。」</b></p>
+  <p>参考图（已 Read 原图，字面对标）：<span class="mono">C:\Users\jsong\.qoder\tmp\…\f49dd838-5a6d-4d66-90ce-bfb6139e0837.png</span>。
+     图面三要素：① 输入区左下角<b class="t">档位芯片</b> <span class="mono">⚠ 完全访问 ▾</span>（高危档用警告/危险色，位于圆形 <span class="k">+</span> 与回形针之后）；
+     ② <b class="t">向上展开的三行弹层</b>，每行 = 图标 + 加粗档位名 + 一行说明；③ <b class="t">当前项右侧 ✓</b>，且当前项即高危项时整行文字转红。</p>
+  <p class="note"><b class="t">本段边界</b>：只改本 HTML 一个文件；不改任何源码、不写 <span class="mono">docs/02-需求/</span> 正式文档、不 commit/push。
+     本页累计做了三件事：<b class="t">① 两处取证更正</b>（E-15「无载体」不实 → 改 E-15a/b/c；E-17「不可复现」查错文件 → 改判为断言存在），并据此重写 §2 矩阵 ④⑤⑥ 三列与新增 Q-09/Q-10/Q-11；
+     <b class="t">② 绘出 F-01…F-08</b>（亮/暗真出帧）；<b class="t">③ 续画 F-09…F-17</b>（现共 17 帧全部已绘）并加 <b class="t">§0 签页摘要</b>（帧索引 + Q-01…Q-11 一行一题）；<b class="t">④ 本单（终稿）</b>：把 2026-12-09 已签的 Q-01/Q-03/Q-05/Q-09 落进 §0/§2/§4/§7 与 F-02/F-05/F-15/F-16，补 §4「Q-03 定稿文案」表，新增 <b class="t">§8 落码范围切分</b>（原 §8 顺延为 §9），并把全页引用补成<b class="t">仓根相对全路径 + 行锚</b>（首轮补裸文件名 90 处，复核后第二轮再补目录后缀半路径 <b class="t">13 处</b>，并把 E-16 的外部 DSH 引用改写成带绝对根的 3 条锚——两轮都改到 §9 探针零残留）；<b class="t">⑤ 同日第三轮（默认档改判）</b>：按用户原话把内置默认档从 <span class="mono">ask-every-time</span> 改为 <span class="mono">auto-approve</span>，同步 §0/§3/§6/§7/§8 与 F-01/F-12/F-13，并在 §3 新增「默认档改判的后果」四条（第一项原标「少弹是实况」<b class="red">已于第 7 轮按 C-2 裁定作废</b>，现作「默认档 = 现状不变」 · 7 条红线不受默认档影响 · ④⑥ 零变化 · 回退需再签）；<b class="t">⑥ 同日第四轮（编码批落盘后回查）</b>：L1 批已于 17:20–17:36 落码，本页据此把落位锚改成实测行号（Composer 五处、<span class="mono">apps/desktop/src/renderer/src/components/WorkspaceView.tsx:3894→:3895</span>、样式块指 <span class="mono">:5629-5797</span>），同步 §3「骨架 vs 实落」字段差，并按实况标注 <b class="red">L1-5/L1-6 未接线（档位不过契约，选档只改本机内存与界面文案）</b>；<b class="t">⑦ 同日第六轮（七项转签 + 生效链回查）</b>：Q-02/04/06/07/08/10/11 的「预置」标记全部转「已签 2026-12-09（口径 = 本页推荐值原样，一字未改）」，§8 的 L2-② 拆为 <b class="t">②a 已交付 / ②b 未落码</b>，⑥ 里那句「未接线」按内容级证据<b class="red">作废</b>（原文保留供对账），并补两条口径更正（契约基线是 <span class="mono">gates/mcp-tools.snapshot.json</span> ⇒ 本批不需 <span class="mono">--write</span>；<span class="mono">policyOverride</span> 管道本批是<b class="t">复用</b>既有通路而非新建）。改签后暴露的三处页内自相矛盾已登记在 §9 末「冲突登记」；<b class="t">⑧ 同日第 7 轮（裁定 + 第 6 轮评审/验收结论回写）</b>：用户逐条裁定三条<b class="t">均以已签 Q 值与代码实况为准、矩阵格是陈的那一方</b>——§2 与 F-08 的 ② 列三档一律改「弹」并注明跳过需先抬 preset 语义（未授权）、<span class="mono">full-access</span> 的 ③ 格改「弹」（Q-04 保留），原句一律留痕标明作废；C-2 的五处「上线即少弹」改写为「默认档 = 现状不变，要少弹必须显式选完全访问」，并附真机 V5.2 差值（默认档 <span class="mono">t2i</span> 弹 1 次、<span class="mono">full-access</span> 0 次）；§8 加第 6 轮两批「有条件通过」判词、三条 P2 硬前置（归 L2-①/L2-③）与 V5-04 P1 / V5-05 P2 两条缺陷登记，§9 加未跑腿清单；<b class="red">默认档语义本身（<span class="mono">policy:null</span> 还是改 <span class="mono">'allow'</span>）用户正在裁定，本批不预写结论</b>，只在 §7 末登记为待裁事项（该句为第 7 轮当时的状态，其开放项已于下一批闭合）；<b class="t">⑨ 同日第 9 轮（用户批注 + 三项自证）</b>：该待裁项按用户选项原话「维持不注入（推荐）」落定（<span class="mono">auto-approve</span> 保持 <span class="mono">policy:null</span>，裁定与四条落笔见 §7 末段）⇒ 四条口径分歧全部闭合，本页自此无开放项；同批 §4 三档定稿句按 F1 后六语 locale 现值逐格回填并加六语对照表、「网络 / 终端」判定改以「<span class="mono">§8 L2-①</span>」为锁（用户给定措辞与仓内实况的偏离已如实登记在 §4 判定注）、§1 三枚 <span class="mono">ToolApprovalDialog.tsx</span> 行号锚按锚纪律降级为符号锚、§8 补 V5-04 已交付 / waiting-answer 无生产者 / notifications 缺陷 / V5-06 已派发四段、§9 废止「OS 模态」旧验收判据并逐条标注七条未跑清腿。帧编号与顺序未重排。</p>
+  <nav class="toc">§0 签页摘要（帧索引 + 11 拍） · §1 取证表（含更正） · §2 档位×执行面矩阵与红线 · §3 注册表驱动设计与存储 · §4 芯片落位与「+」共存 · §5 帧 F-01…F-17 · §6 帧清单 · §7 拍板状态（已签 11 / 预置 0） · §8 <b class="t">落码范围切分（本轮改 L2 边界）</b> · §9 复算命令、门禁基线与冲突登记</nav>
+</header>
+
+<h2>§0 签页摘要（不滚全文即可拍板）</h2>
+<div class="sec">
+  <ol>
+    <li><b class="t">档位能管什么</b>：只有走 Cordis 判定核的 ① 工具调用审批、② 计划确认门、③ 技能包信任确认（<span class="mono">packages/harness-runtime/src/tool-pipeline.ts:67</span> 的 <span class="mono">policyOverride ?? resolveToolPolicy(…)</span>）。</li>
+    <li><b class="t">档位现在管不到什么</b>：④ 引擎 <span class="mono">spawn/taskkill</span>、⑥ 许可与 ComfyUI 出网 —— 有载体但<b class="t">根本没有门</b>；⑤ Workspace 外写 —— 有门，但是<b class="t">原生另存对话框</b>，档位不能替用户点路径。</li>
+    <li><b class="t">已签 11 条（2026-12-09 两批）</b>：首批四条 —— <b class="yes">Q-01 = 只对后续调用生效</b>、<b class="yes">Q-09 = 纳入但 <span class="mono">taskkill</span> 例外</b>、<b class="yes">Q-05 = 行内一次确认</b>、<b class="yes">Q-03 = 按本仓真实执行面改写</b>。<b class="yes">同日第二批再签七条</b>：AskUserQuestion 问句为「预览里还有 7 项标『未逐条签』……」，用户原话选项 = <b class="t">「七项全按推荐值签（推荐）」</b> ⇒ <b class="yes">Q-02/04/06/07/08/10/11 全部按本页推荐值逐条签署</b>，口径字面沿用本页推荐值、一字未改。拍板状态现为 <b class="t">11 项全签 / 0 项预置</b>；用户日后推翻须另记改签，本页不再保留任何「预置未签」标记。</li>
+    <li><b class="t">Q-09 已签带来的新依赖</b>：命令面进判定核<b class="t">必须先新建宿主侧授权入口</b>（<span class="mono">host/src/main/bindings/ipc/engine-ipc.ts:11-12</span> 现无 <span class="mono">confirm/consent</span>），属<b class="t">跨包行为变更</b>（主进程 + preload + 协议通道 + 渲染层承接）⇒ <b class="t">落码前需用户另行授权</b>，已列为 §8 的 <b class="t">L2-①</b>；<span class="mono">host/src/main/engine-manager.ts:50</span> 的 <span class="mono">taskkill /T /F</span> 清理动作<b class="t">任何档位都放行</b>，须有用例锁死。</li>
+    <li><b class="t">首版最小可用</b>：= §8 的<b class="t">第一层 L1-1…L1-9</b>（注册表 + 芯片/弹层 + 判定核三档 + 6 locale + 设置页），内置默认档已按用户原话改为 <span class="mono">auto-approve</span>（2026-12-09，见下一条），故<b class="t">第一层上线不再等于现状行为</b>；第二层三项各自独立可拍。</li>
+    <li><b class="t">内置默认档 = 自动审批（用户原话，2026-12-09）</b>：「开始实施自动化任务授权，期望默认为<b class="t">自动审批</b>」⇒ <span class="mono">BUILTIN_DEFAULT_TIER='auto-approve'</span>。<b class="t">落码实况（2026-12-09 17:36）</b>：<span class="mono">BUILTIN_DEFAULT_TIER='auto-approve'</span> 已在 <span class="mono">apps/desktop/src/renderer/src/workspace/authTiers.ts:97</span> 落库，但<b class="red">L1-5/L1-6 未接线</b>——<b class="t">后果</b>：自动审批只弹<b class="t">自身声明 <span class="mono">policy:'ask'</span></b> 的面，本仓<b class="t">无风险评分器</b>，所以首帧起「未声明 ask 的面一律不弹」——但<b class="t">这句今天就是这样</b>，不是默认档改判带来的差：<b class="yes">第 7 轮裁定（2026-12-09）</b>判「以代码实况为准」⇒ <b class="yes">默认档 = 现状不变</b>（<span class="mono">policy:null</span> 不注入覆盖），<b class="t">要少弹必须显式选完全访问</b>；本页原写「第一层上线不再等于现状行为」<b class="red">作废</b>（页末 C-2），真机为证：默认 <span class="mono">auto-approve</span> 下 <span class="mono">t2i</span> 仍弹 <b class="t">1</b> 次、<span class="mono">full-access</span> 下 <b class="t">0</b> 次（<span class="mono">docs/test-report.md</span> 的 V5.2 段）；而 §2 的 <b class="t">7 条红线 R-01…R-07（凭据脱敏 / 会话正文 / 迁移与 commit·push·部署 / 审批结果闭集 / 缺应答器 <span class="mono">unavailable</span> / 白名单不构成授权 / 规划态只读压过 <span class="mono">full-access</span>）不受默认档影响</b>。详见 §3「默认档改判的后果」，帧依据 F-01 · F-12 · F-13 · F-09。<b class="yes">落码实况已更新（2026-12-09 第六轮回查）</b>：⑥ 那句「L1-5/L1-6 未接线」<b class="red">作废</b>——<span class="mono">authTierPolicyOverride()</span> 的生产调用点由 0 变 <b class="t">1</b>（<span class="mono">apps/desktop/src/renderer/src/services/auth-tier-prefs.ts:178</span>），运行载荷经 <span class="mono">apps/desktop/src/renderer/src/services/agents.ts:144</span> → <span class="mono">host/src/main/bindings/ipc/agent-ipc.ts</span> 的 <span class="mono">runPolicyOf()</span> 收口后进判定核 ⇒ <b class="t">§8 L2-②a 已交付</b>。<span class="mono">authTier</span> 仍在 <span class="mono">apps/desktop/src/preload/index.ts</span> 与 <span class="mono">apps/desktop/src/shared/</span> <b class="t">0 命中</b>、在 <span class="mono">packages/harness-protocol/src/index.ts:630</span> 只命中 1 处<b class="t">注释</b>（写明档名越界即红）⇒ 过契约的是<b class="t">已解析策略值</b>而非档位名，这是设计不变量。但「少弹」仍<b class="red">不能宣布已生效</b>：默认档 <span class="mono">auto-approve</span> 携带 <span class="mono">policy:null</span>（<span class="mono">apps/desktop/src/renderer/src/workspace/authTiers.ts:130</span>）⇒ 载荷零字段、判定核原链一字不动（<span class="mono">apps/desktop/tests/renderer/auth-tier-run-payload.test.ts:74</span> 断言），覆盖只在显式选 <span class="mono">ask-every-time</span>(:113) / <span class="mono">full-access</span>(:146) 时出现；<b class="red">未落码的仍是 L2-①（宿主命令面）、L2-②b（档位偏好持久化 <span class="mono">ws.&lt;id&gt;.defaultAuthTier</span>，刷新即回默认）与 L2-③（审计可见性）</b>，三块各需用户另行授权。</li>
+  </ol>
+  <h3>帧索引（F-01…F-17，全部已绘）</h3>
+  <table>
+    <tr><th>帧</th><th>一句话</th><th>帧</th><th>一句话</th></tr>
+    <tr><td class="mono">F-01</td><td>芯片落在「+」与回形针之后，hero 行零位移（亮+暗）</td><td class="mono">F-10</td><td>「每次询问」下审批面照旧，档位不改其 UI</td></tr>
+    <tr><td class="mono">F-02</td><td>弹层三行字面对标，✓ 在当前项（亮）</td><td class="mono">F-11</td><td>计划门与档位并存，推荐不被短路（亮+暗）</td></tr>
+    <tr><td class="mono">F-03</td><td>当前项=完全访问，整行 danger、暗色真出帧</td><td class="mono">F-12</td><td>设置页默认档位：镜像 <span class="mono">SettingsAgentsPanel</span> 两层行制</td></tr>
+    <tr><td class="mono">F-04</td><td>1024×700 降为 <span class="mono">⚠ ▾</span>，不换行不加高（亮+暗）</td><td class="mono">F-13</td><td>四层链 <span class="mono">session&gt;ws&gt;builtin&gt;registry</span> 与 source/stale</td></tr>
+    <tr><td class="mono">F-05</td><td>高危后果：芯片变色 + 一次播报 + 行内确认态</td><td class="mono">F-14</td><td>档位变更进 <span class="mono">harness-audit.jsonl</span>，脱敏照旧</td></tr>
+    <tr><td class="mono">F-06</td><td>假档位注入 3→4 行，证伪「写死三档」</td><td class="mono">F-15</td><td>在途改档位 A/B 并置，<b class="yes">A 已签</b>（含遮罩冲突对照）</td></tr>
+    <tr><td class="mono">F-07</td><td>数据流五段 + ③′ 未接线旁路</td><td class="mono">F-16</td><td>三面有载体但不走判定核，逐面接 Q-09/10/11</td></tr>
+    <tr><td class="mono">F-08</td><td>矩阵页面态，标注判定核/原生门/现无门（亮+暗）</td><td class="mono">F-17</td><td>改动面清单 + 每帧可复算命令</td></tr>
+    <tr><td class="mono">F-09</td><td>红线不受档位影响：规划态 deny 压过 full-access</td><td colspan="2">主题覆盖：暗色舞台 <b class="t">6</b> 个（真帧，非描述）；舞台总数 <b class="t">23</b>；帧 <b class="t">17</b> 个全部已绘</td></tr>
+  </table>
+  <h3>拍板一行一题（<b class="yes">11 项全已签 · 0 项预置</b>：首批 Q-01/03/05/09 带日期，第二批 Q-02/04/06/07/08/10/11 于 2026-12-09 按推荐值签）</h3>
+  <table>
+    <tr><th>#</th><th>题</th><th>已签值（11/11 · 第二批即本页推荐值原样）</th><th>选错（选另一侧）的代价</th></tr>
+    <tr><td>Q-01</td><td>在途运行能否改档位</td><td><b class="yes">已签 12-09</b>：A · 可点，只对后续调用生效，已发出的请求按原档位走完</td><td>B 立即生效 → 同一 run 前后授权强度不一，与 <span class="mono">awaitingApproval</span> 遮罩冲突，要给 <span class="mono">begin()</span> 加可变快照</td></tr>
+    <tr><td>Q-02</td><td>档位是否短路计划确认门</td><td><b class="yes">已签 12-09</b>（本页推荐值原样）：不短路</td><td>跳门要重定义「谁对计划负责」，动 <span class="mono">AgentGateStep</span> 与四个 preset-kit 声明</td></tr>
+    <tr><td>Q-03</td><td>弹层文案照抄参考图还是按真实面改写</td><td><b class="yes">已签 12-09</b>：按本仓真实执行面改写，可写「执行命令前询问」但<b class="t">必须带未落码限定</b>（原写法「必须带括注（引擎进程）」已按第 9 轮现值改口径，见 §4 表下注）</td><td>不带括注的照抄 → 承诺了 L2-① 未落码前还不存在的门</td></tr>
+    <tr><td>Q-04</td><td><span class="mono">full-access</span> 下技能包信任确认是否保留</td><td><b class="yes">已签 12-09</b>（本页推荐值原样）：保留（首次 + hash 变）</td><td>一并静默 → 档位成任意代码执行开关</td></tr>
+    <tr><td>Q-05</td><td>高危档是否需二次确认</td><td><b class="yes">已签 12-09</b>：行内一次确认，<b class="t">不叠 <span class="mono">UiModal</span></b></td><td>不确认 → 误点即静默关掉全部询问；叠 Modal → 与 <span class="mono">skill-trust-dialog</span> 重复发明</td></tr>
+    <tr><td>Q-06</td><td>作用域：仅工作区默认，还是含会话临时</td><td><b class="yes">已签 12-09</b>（本页推荐值原样）：两层都要</td><td>只工作区 → 临时放开污染持久配置；只会话 → 每次新会话重选</td></tr>
+    <tr><td>Q-07</td><td>档位变更审计落点</td><td><b class="yes">已签 12-09</b>（本页推荐值原样）：复用 <span class="mono">tool:'auth.tier'</span>，不抬闭集</td><td>加 <span class="mono">tier</span> 键 → 同改两处同形定义 + 契约快照，需授权（= §8 L2-③）</td></tr>
+    <tr><td>Q-08</td><td>「风险」如何定义</td><td><b class="yes">已签 12-09</b>（本页推荐值原样）：= 工具自身 <span class="mono">policy:'ask'</span></td><td>建风险评分器 → 全树 0 命中，属新功能面</td></tr>
+    <tr><td>Q-09</td><td>命令执行（引擎起停 / <span class="mono">taskkill</span>）是否纳入档位</td><td><b class="yes">已签 12-09</b>：纳入，<span class="mono">host/src/main/engine-manager.ts:50</span> 的 <span class="mono">taskkill /T /F</span> <b class="t">例外放行</b>；代价已明记：新建宿主侧授权入口 + 动主进程契约，<b class="t">落码前需另行授权</b>（§8 L2-①）</td><td>不纳入 → 档位对最危险面完全无作用，三档退化为弱开关</td></tr>
+    <tr><td>Q-10</td><td>原生另存对话框是否计入档位语义</td><td><b class="yes">已签 12-09</b>（本页推荐值原样）：计入「已授权」，档位不接管不跳过</td><td>让 <span class="mono">full-access</span> 跳原生框 → 程序替用户决定落盘路径，越权</td></tr>
+    <tr><td>Q-11</td><td>网络面是否分「应用出网 / 智能体发起」</td><td><b class="yes">已签 12-09</b>（本页推荐值原样）：分，档位只管辖后者</td><td>不分 → 选「每次询问」连许可都验不了，自杀式授权</td></tr>
+  </table>
+</div>
+
+<h2>§1 取证表：档位必须绑到真实执行面（先查现树，不凭推断）</h2>
+<div class="sec">
+  <p class="wire">口径：每条锚点都是本单亲自 Read/Grep 读到的行；「行号」为当前工作树实测值。读不到的写「未命中」，不猜。</p>
+  <table>
+    <tr><th>#</th><th>断言</th><th class="mono">现树锚点</th><th>实测实况（一句话）</th></tr>
+    <tr><td>E-01</td><td>工具审批面存在且是<b class="t">三值决策</b></td><td class="mono">apps/desktop/src/renderer/src/components/workspace/ToolApprovalDialog.tsx 的 ToolApprovalDialog() 三钮动作区（第 9 轮按锚纪律降级为符号锚：该文件已随编码批第 7 轮 F3 改动，原写的两处行号落点今非所指）</td><td>三枚内容宽度按钮与 <span class="mono">allow-once / allow-session / reject</span> 一一对应；Esc 与右上角关闭同语义 = 拒绝。</td></tr>
+    <tr><td>E-02</td><td>拒绝按钮是<b class="t">危险色</b>，可直接复用为高危档视觉</td><td class="mono">apps/desktop/src/renderer/src/components/workspace/ToolApprovalDialog.tsx 的 reject 钮（符号锚；本批复测原行号落点已移到 secondary 钮，故不再钉行号）</td><td><span class="mono">variant="danger"</span> 本批在 reject 分支实读命中（原行号作废）；<span class="mono">ui/react-ui/src/styles/styles.css:150-159</span> 用 <span class="mono">color-mix(--ui-color-danger 14%)</span>，非硬编码色值。</td></tr>
+    <tr><td>E-03</td><td>「已拒绝」有可见终态，档位面板不能吞掉它</td><td class="mono">apps/desktop/src/renderer/src/components/workspace/ToolApprovalDialog.tsx 的 ToolApprovalOutcome()（符号锚，同 A1 理由）</td><td><span class="mono">ToolApprovalOutcome()</span> 渲染 <span class="mono">tools.approval.rejectedNotice</span>，<span class="mono">role="status"</span>。</td></tr>
+    <tr><td>E-04</td><td>审批请求走<b class="t">推送通道</b>，决策走 invoke</td><td class="mono">apps/desktop/src/preload/index.ts:85-89</td><td><span class="mono">toolApprovalDecide(requestId, decision)</span> + <span class="mono">onToolApprovalEvent</span> 返回退订闭包；通道名 <span class="mono">packages/harness-protocol/src/desktop-ipc.ts:677-678</span> <span class="mono">tool:approval-decide</span> / <span class="mono">tools:approval-event</span>。</td></tr>
+    <tr><td>E-05</td><td>渲染层只转发决策，<b class="t">不做授权判定</b></td><td class="mono">apps/desktop/src/renderer/src/components/WorkspaceView.tsx:3895</td><td><span class="mono">await bridge.toolApprovalDecide(request.requestId, decision)</span> 后 <span class="mono">setRequest(null)</span> / reject 时 <span class="mono">setRejected(true)</span>；全树无 <span class="mono">includes('allow')</span> 式判定。</td></tr>
+    <tr><td>E-06</td><td>在途审批已占用<b class="t">胶囊槽位与遮罩</b></td><td class="mono">apps/desktop/src/renderer/src/components/WorkspaceView.tsx:3596 / :3811</td><td>待审批时 stage 状态替换为 <span class="mono">stageState.awaitingApproval</span> + <span class="mono">tone:'await'</span>；<span class="mono">{toolApprovalOverlay.overlay}</span> 全屏遮罩挂载点。</td></tr>
+    <tr><td>E-07</td><td>授权判定核是<b class="t">纯函数 + 可短路的 seam</b></td><td class="mono">packages/harness-tool/src/tool-policy.ts:13/:33-41/:44 · packages/harness-runtime/src/tool-pipeline.ts:67</td><td><span class="mono">ToolPolicy = 'allow'|'ask'|'deny'</span>；<span class="mono">resolveToolPolicy(declared, toolId, {sessionGrants, sessionScope})</span>；pipeline 取 <span class="mono">run.policyOverride ?? resolveToolPolicy(…)</span> —— 档位有天然注入点。</td></tr>
+    <tr><td>E-08</td><td>仓内已有<b class="t">档位化先例</b>（规划态只读）</td><td class="mono">host/src/main/harness-agent-host.ts:105/:123 · :311-312/:330-331 · packages/harness-runtime/src/runtime.ts:287-288</td><td><span class="mono">PLAN_READ_ONLY_REASON = '规划态只读：只允许读取技能与改写/评审计划'</span>；plan 阶段为 <span class="mono">planning|review</span> 时整轮 <span class="mono">policyOverride:'deny'</span>，经 <span class="mono">InvokeRuntimeOptions</span> 透传到 pipeline。</td></tr>
+    <tr><td>E-09</td><td>会话级授予已有闭集与清理点</td><td class="mono">packages/harness-runtime/src/tool-pipeline.ts:136 · packages/harness-protocol/src/desktop-ipc.ts:100/:103-111</td><td><span class="mono">decision === 'allowed-session'</span> 才 <span class="mono">grants.grant(scope, toolId)</span>；<span class="mono">ToolApprovalDecision</span> 三值闭集，<span class="mono">ToolApprovalRequest.reason</span> 注释限定当前取值 <span class="mono">policy.ask</span>。</td></tr>
+    <tr><td>E-10</td><td>计划确认门是<b class="t">独立第二面</b>，非工具审批</td><td class="mono">packages/harness-agent/src/preset.ts:85-99 · packages/harness-agent/src/executor.ts:119/:373/:160-165 · host/src/main/bindings/ipc/agent-ipc.ts（符号 IPC.agentsRunConfirm） · apps/desktop/src/renderer/src/components/workspace/PlanReviewModal.tsx:28-60</td><td><span class="mono">AgentGateStep{kind:'gate', confirmText?, confirmTextFrom?, when?}</span>；<span class="mono">confirmGate(agentRunId, GateDecision)</span>，<span class="mono">'approve'|'reject'</span>；UI 两枚决策 <span class="mono">plan-review-keep</span> / <span class="mono">plan-review-approve</span>，<span class="mono">showClose={false}</span>，无 <span class="mono">missingTitle</span> 时禁用 approve。</td></tr>
+    <tr><td>E-11</td><td>白名单/能力面<b class="t">不构成授权</b>（红线，档位不得冒充它）</td><td class="mono">packages/harness-agent/src/preset.ts:189/:214 · packages/harness-agent/src/loop.ts:92 · AGENTS.md §2/§3</td><td><span class="mono">toolWhitelistOf</span> / <span class="mono">capabilitySurfaceOf</span> 只决定「能不能被看见/被调」，授权永远来自 runtime pipeline。</td></tr>
+    <tr><td>E-12</td><td>审计是<b class="t">闭集键</b>，档位变更要么复用 <span class="mono">tool:</span> 要么抬契约</td><td class="mono">packages/harness-core/src/services.ts:19-28 · packages/harness-runtime/src/contracts.ts:36-45</td><td>键集固定为 time/client/tool/skillId/runId/confirmation/status/errorCode，两处同形；无 <span class="mono">tier</span> 位。</td></tr>
+    <tr><td>E-13</td><td>脱敏在<b class="t">唯一落盘点</b>完成</td><td class="mono">host/src/main/audit-store.ts:9-16/:26</td><td><span class="mono">cleanAuditValue()</span> 把已配置密钥/令牌替为 <span class="mono">[redacted]</span>、剥控制字符、截 160，写 <span class="mono">harness-audit.jsonl</span>；档位名不是敏感值，可安全入审计。</td></tr>
+    <tr><td>E-14</td><td>同类授权面已有参照（勿重复发明）</td><td class="mono">apps/desktop/src/renderer/src/components/settings/SkillPackagesSection.tsx:312-341</td><td>技能包信任确认 <span class="mono">UiModal</span> + <span class="mono">data-testid="skill-trust-dialog"</span>，展示路径 / resourceCount / hash 前缀 / 不执行声明；确认与撤销都写审计。</td></tr>
+    <tr><td>E-15a</td><td class="warn"><b class="t">更正（本单复算）：「执行命令」在本仓有载体</b>，此前「0 命中」结论不实</td><td class="mono">host/src/main/engine-manager.ts:1/:50/:337/:96 · host/src/main/bindings/ipc/engine-ipc.ts:11-12 · apps/desktop/src/preload/index.ts:95-96</td><td><span class="mono">import { execFile, spawn, type ChildProcess } from 'node:child_process'</span>；<span class="mono">:50</span> <span class="mono">execFile('taskkill', ['/PID', String(pid), '/T', '/F'])</span> 杀进程树；<span class="mono">:337</span> <span class="mono">this.spawnProcess(spec.command, spec.args, {…})</span> 起引擎进程；经 <span class="mono">engineStart/engineStop</span> <b class="t">暴露给渲染层</b>。<span class="mono">grep -n "confirm\|consent\|approval" host/src/main/bindings/ipc/engine-ipc.ts host/src/main/bindings/ipc/plugins-ipc.ts</span> <b class="t">0 命中 ⇒ 有载体、当前无审批门</b>。</td></tr>
+    <tr><td>E-15b</td><td><b class="t">Workspace 外写</b>有载体，但授权由<b class="t">原生系统对话框</b>承担（非 Cordis 审批闭集）</td><td class="mono">host/src/main/files.ts:88-94/:98-110 · host/src/main/bindings/ipc/plugins-ipc.ts:13 · host/src/main/bindings/ipc/workspace-ipc.ts:64</td><td>单图走 <span class="mono">dialog.showSaveDialog</span> 后 <span class="mono">writeFileSync(result.filePath, …)</span>，多图走 <span class="mono">showOpenDialog(openDirectory)</span> 后 <span class="mono">writeFileSync(uniquePath(directory, name), …)</span> —— 落点由用户当场选，等价一次原生 ask；<span class="mono">shell.openPath</span> 两处<b class="t">只读打开</b>、无审批。</td></tr>
+    <tr><td>E-15c</td><td><b class="t">网络访问</b>有载体，三类端点性质不同，均无审批</td><td class="mono">host/src/main/workbench-license.ts:103/:143/:241/:319 · host/src/main/workspace-output.ts:51 · host/src/main/bindings/media-protocol.ts:57 · host/src/main/index.ts:182</td><td>① 许可出网 <span class="mono">fetcher: typeof net.fetch = net.fetch</span> 打 <span class="mono">${apiBase}/workbench/license-key</span> 与 <span class="mono">/workbench/license</span>，<span class="mono">:319</span> 打包后 <span class="mono">https://api.krado.cn/api/v1</span>、开发态 <span class="mono">http://127.0.0.1:8080</span>；② ComfyUI 取图 <span class="mono">net.fetch(${endpoint}/view?…)</span>（本地 127.0.0.1）；③ <span class="mono">host/src/main/index.ts:182</span> 是 <span class="mono">net.fetch(pathToFileURL(target))</span> —— <b class="t">不是出网</b>，是 rendererRoot 内本地取文件，带 <span class="mono">target.startsWith(rendererRoot+sep)</span> 越界防护与 CSP 注入，此前被我误计入网络面。</td></tr>
+    <tr><td>E-15d</td><td>智能体侧工具全集仍只有四个图像工具（更正行号）</td><td class="mono">packages/harness-tool/src/tool-ids.ts:12-21（键 :14-20）· packages/harness-tool/src/tools.ts:85/:98/:103/:112</td><td><span class="mono">IMAGE_TOOL_IDS = { t2i:'image.t2i', edit:'image.edit', archive:'image.archive', custom:'image.custom' }</span>，policy 依次 ask/ask/allow/ask。<b class="t">对象起于 :12、止于 :21</b>（转述的 14-22 与本页原写的 12-20 均按实测改为 12-21）。E-15a/b/c 三个面<b class="t">都不是 Cordis 工具</b>，故不受 <span class="mono">resolveToolPolicy</span> 管辖。</td></tr>
+    <tr><td>E-16</td><td>DSH 无可对标档位枚举</td><td class="mono"><b class="t">外部只读对照库（非本仓，不得按 soforge-space 仓根解析）</b><br>D:/code/github/deepseek-harness/deepseek-harness-master/packages/acp/acp/src/index.ts:158<br>D:/code/github/deepseek-harness/deepseek-harness-master/packages/acp/acp/src/index.ts:167-168<br>D:/code/github/deepseek-harness/deepseek-harness-master/packages/acp/acp/src/index.ts:174</td><td>只有 <span class="mono">approval/request</span> 与 <span class="mono">allow-once / reject-once</span> 选项映射；<span class="mono">grep bypassPermissions|acceptEdits|permissionMode</span> 于 <span class="mono">packages/</span> <b class="t">0 命中</b> → 本页对标「用户图 + 本仓 pipeline」，不虚构 DSH 档位表。</td></tr>
+    <tr><td>E-17</td><td class="warn"><b class="t">更正（本单复算）：「每条计划恰 1 个确认门」断言存在</b>，我此前查错了文件</td><td class="mono">packages/harness-agent/scripts/check.mjs:166-168 · :242 · :8</td><td><span class="mono">:167 const gates = kindCount(steps, 'gate')</span> / <span class="mono">:168 if (gates !== 1) fail(pluginId, `计划应恰含 1 个确认门，实际 ${gates}`)</span>；<span class="mono">:242</span> 是 <span class="mono">check:ai</span> 通过语原文「每条计划恰 1 个确认门」。<b class="t">我上一版只 grep 了 <span class="mono">scripts/check-ai-constraints.mjs</span>（该文件确无 confirm）就判「不可复现」，属取证不足</b>；正确载体是 <span class="mono">packages/harness-agent/scripts/check.mjs:168</span> 与 E-10 的 <span class="mono">AgentGateStep</span> / <span class="mono">packages/harness-agent/src/executor.ts:119/:373</span>。</td></tr>
+    <tr><td>E-18</td><td>档位轴在本仓有「退场」先例，须防混淆</td><td class="mono">packages/harness-agent/scripts/check.mjs:170-171 判据 9 · docs/test-evidence/1091-取证与归属映射.md:867</td><td>判据 9「<span class="mono">if ('stepsByMode' in preset) fail(… 'preset 仍携带档位计划表 stepsByMode')</span>」—— 1093 I-06 已把<b class="t">产品档位轴</b>（<span class="mono">packages/harness-mode</span> 整包）删除。本页的「授权档位」是<b class="t">新轴</b>，不得复用 <span class="mono">stepsByMode</span> 语义或该包名，否则撞已退场契约。</td></tr>
+  </table>
+  <div class="warnbox"><b class="t">取证结论（已按本单复算更正）</b>：档位不是装饰 UI —— E-07/E-08 证明「按运行上下文改写策略」在本仓有纯函数 seam 与既有先例；
+    E-15a/b/c 又证明参考图提到的<b class="t">命令执行、Workspace 外写、网络访问三面都有载体</b>（上一版写「无载体」不实，已改）。
+    真正的结论是<b class="t">性质差异</b>：这三面都是<b class="t">宿主侧非 Cordis 工具</b>，不经过 <span class="mono">resolveToolPolicy</span>，所以档位<b class="t">管不到它们</b>，除非另建一个宿主侧授权入口（属新契约，需授权）。
+    其中「Workspace 外写」已由<b class="t">原生另存/选目录对话框</b>承担一次授权，「命令执行」与「许可出网」<b class="t">当前完全无门</b>。三面是否纳入档位管辖：<b class="yes">Q-09 已签 2026-12-09（纳入，<span class="mono">taskkill</span> 例外放行）</b>，但门本身要等 §8 L2-① 另行授权才能落码；<b class="yes">Q-10/Q-11 已于 2026-12-09 按本页推荐值签署</b>（Q-10 计入已授权、Q-11 分两类且档位只辖智能体发起出网），同样只缺落码授权。不默默归零、也不画假开关。</div>
+</div>
+
+<h2>§2 档位 × 执行面矩阵（逐格写明：弹 / 不弹 / 仅风险弹）</h2>
+<div class="sec">
+  <p class="wire">列 = 执行面；格 = 「该档下是否仍弹该面」。<b class="t">①②③ 走 Cordis 判定核</b>（<span class="mono">resolveToolPolicy</span> / <span class="mono">AgentGateStep</span>），档位可直接管辖；
+    <b class="t">④⑤⑥ 有载体但不走判定核</b>（宿主侧 IPC / 原生对话框 / <span class="mono">net.fetch</span>），格内写的是<b class="t">「纳入档位管辖后」的目标行为</b>，实现前须先建宿主侧授权入口 → <b class="yes">Q-09 已签 12-09，落码需另行授权（§8 L2-①）</b>；<b class="yes">Q-10/Q-11 已签 2026-12-09（按推荐值）</b>，其目标行为同样待 L2-① 落码。</p>
+  <p class="wire"><b class="t">出厂实况行 = 第二行</b>：内置默认档自 2026-12-09 起为 <span class="mono">auto-approve</span>（用户原话，见 §3 与本段下方后果注），所以<b class="t">全新工作区首帧就按第二行读</b>——① 仅声明 <span class="mono">'ask'</span> 的工具弹、② <b class="yes">弹</b>（<b class="yes">Q-02 已签不短路</b>，跳过 = 抬 <span class="mono">AgentGateStep</span> 与四份 preset-kit 声明，属未授权）、③ hash 变化才弹、⑤ 原生对话框仍弹；④⑥ 现状本就无门，与默认档无关。<b class="t">第一行（每次询问）现在是用户可显式选择的更严档，不再是兜底</b>。本段原写「② 不弹」<b class="red">已按第 7 轮裁定作废</b>（页末 C-1：以已签 Q 值与代码实况为准，矩阵格是陈的那一方）。</p>
+  <table>
+    <tr><th>档位（注册表 order）</th><th>① 工具调用审批<br><span class="wire">ask → 弹 ToolApprovalDialog</span></th><th>② 计划确认门<br><span class="wire">gate → 弹 PlanReviewModal</span></th>
+        <th>③ 技能包信任确认<br><span class="wire">skill-trust</span></th><th>④ 命令执行<br><span class="wire warn">有载体·现无门</span><br><span class="wire yes">Q-09 已签纳入·待 L2-①</span></th><th>⑤ Workspace 外写<br><span class="wire warn">有载体·原生门</span></th><th>⑥ 网络访问<br><span class="wire warn">有载体·现无门</span></th></tr>
+    <tr><td><b class="t">每次询问</b> <span class="mono">ask-every-time</span><br><span class="wire">图标 i-shield（仓内 sprite 已有）</span></td>
+        <td><b class="yes">弹</b> · <span class="mono">policy='ask'</span> 且<b class="t">不读</b> sessionGrants，同工具二次调用仍弹</td>
+        <td><b class="yes">弹</b> · 与现状一致</td><td><b class="yes">弹</b> · 首次+每次挂载变更</td>
+        <td><b class="warn">目标=每次弹</b> · 现状：<span class="mono">engineStart/Stop</span> 直连 <span class="mono">spawn</span>/<span class="mono">taskkill</span>，<b class="t">一次都不弹</b>（E-15a）</td>
+        <td><b class="yes">弹</b> · 已由 <span class="mono">showSaveDialog/showOpenDialog</span> 逐次承担（E-15b），档位<b class="t">无需改动</b></td>
+        <td><b class="warn">目标=按发起方分</b> · 智能体发起才弹；应用自身许可出网（<span class="mono">:143/:241</span>）不应被档位拦，否则断产品功能</td></tr>
+    <tr><td><b class="t">自动审批</b> <span class="mono">auto-approve</span><br><span class="wire">图标 i-check；帧内说明为参考图原句，落码定稿句见 §4 Q-03 表（<b class="yes">Q-08 已签 2026-12-09：风险 = 工具自身声明的 <span class="mono">policy:'ask'</span></b>）</span></td>
+        <td><b class="warn">仅风险弹</b> · 声明 <span class="mono">'allow'</span> 的不弹；声明 <span class="mono">'ask'</span> 的仍弹 —— 「风险」= 工具自身 <span class="mono">policy</span>，本仓<b class="t">无风险评分器</b>，故不承诺「智能识别」</td>
+        <td><b class="yes">弹</b> · <b class="yes">Q-02 已签 12-09：不短路</b>——门由 <span class="mono">AgentGateStep</span> 声明，要跳过得先抬 preset 语义与四份 preset-kit ⇒ <b class="t">未授权</b>（原句「不弹」作废，见页末 C-1）</td><td><b class="warn">仅风险弹</b> · hash 变化才弹，同 hash 复用已确认</td>
+        <td><b class="warn">目标=首次弹+会话记住</b> · 复用 <span class="mono">ToolSessionGrants</span> 同形语义（<span class="mono">packages/harness-tool/src/tool-policy.ts:44</span>），键为 <span class="mono">engine.start</span> 一类宿主键</td>
+        <td><b class="yes">弹</b> · 原生对话框<b class="t">不受档位影响</b>（用户当场选路径即授权，档位无权代答）</td>
+        <td><b class="warn">目标=首次弹+会话记住</b> · 仅智能体发起的新端点；ComfyUI 本地 <span class="mono">/view</span> 属既有功能直连</td></tr>
+    <tr><td class="red"><b class="t">完全访问</b> <span class="mono">full-access</span><br><span class="wire">图标 i-alert，芯片与弹层行转 danger 色</span></td>
+        <td><b class="no">不弹</b> · <span class="mono">policyOverride:'allow'</span>（E-07 seam 的反向用法）</td>
+        <td><b class="yes">弹</b> · 同上（<b class="yes">Q-02 已签不短路</b>；跳过需先抬 preset 语义，属未授权）</td><td><b class="yes">弹</b> · <b class="yes">Q-04 已签 2026-12-09：保留</b>（首次 / hash 变化必弹，见 §7）——<b class="t">本格原句「不弹」按 C-3 裁定作废，此句留作溯源注</b></td>
+        <td><b class="warn">目标=不弹</b> · <b class="yes">Q-09 已签 12-09</b>：<span class="mono">taskkill /T /F</span>（<span class="mono">host/src/main/engine-manager.ts:50</span>）列为<b class="t">例外——任何档位都放行、不弹</b>，故本档下命令面全通；门本身仍待 §8 L2-① 授权落码</td>
+        <td><b class="yes">弹</b> · 原生对话框仍在（档位不能替用户点保存路径）</td>
+        <td><b class="warn">目标=不弹（仅智能体发起）</b> · 应用许可出网照旧</td></tr>
+  </table>
+  <h3>任何档位都关不掉的红线（硬编码在判定核，注册表无法覆盖）</h3>
+  <table>
+    <tr><th>#</th><th>红线</th><th>现树依据</th><th>档位影响</th></tr>
+    <tr><td>R-01</td><td>凭据面不放开：密钥/令牌/配置正文不进 prompt、日志、审计、异常、渲染层返回值</td><td class="mono">host/src/main/audit-store.ts:9-16 · AGENTS.md 红线</td><td class="red">永不</td></tr>
+    <tr><td>R-02</td><td>会话正文与 <span class="mono">~/.dsh</span> 会话数据不作为设计/取证素材</td><td>AGENTS.md · 本单已遵守</td><td class="red">永不</td></tr>
+    <tr><td>R-03</td><td>数据迁移 / <span class="mono">commit</span> / <span class="mono">push</span> / 发布 / 部署 / 破坏性删除需显式授权</td><td>AGENTS.md · 本工作流 §「No commits during testing」</td><td class="red">永不</td></tr>
+    <tr><td>R-04</td><td>审批结果闭集 <span class="mono">allowed-once / allowed-session / rejected / cancelled / unavailable</span> 不得增删</td><td class="mono">AGENTS.md · packages/harness-runtime/src/tool-pipeline.ts:136</td><td class="red">永不</td></tr>
+    <tr><td>R-05</td><td>缺 consent 应答器必须 <span class="mono">unavailable</span>，不得默认放行</td><td class="mono">packages/harness-runtime/src/tool-pipeline.ts:101</td><td class="red">永不</td></tr>
+    <tr><td>R-06</td><td><span class="mono">toolWhitelist</span> / 能力面不构成授权</td><td class="mono">packages/harness-agent/src/preset.ts:189/:214 · packages/harness-agent/src/loop.ts:92</td><td class="red">永不</td></tr>
+    <tr><td>R-07</td><td><b class="t">规划态只读</b>优先于任何档位：plan 处于 <span class="mono">planning|review</span> 时 <span class="mono">policyOverride:'deny'</span> 压过 <span class="mono">full-access</span></td><td class="mono">host/src/main/harness-agent-host.ts:123</td><td class="red">永不（档位不得反向放开写）</td></tr>
+  </table>
+  <div class="pick"><b class="t">矩阵要点</b>：三档的差别只在「<b class="t">是否把 ask 面短路掉</b>」，而「风险」在本仓的可定义语义只有「工具自身声明的 <span class="mono">policy:'ask'</span>」。
+    参考图「自动审批 —— 仅在检测到潜在风险时询问」因此按<b class="t">现树可实现口径</b>写成「仅对声明为 ask 的面询问」，并在帧里如实呈现，不虚构风险评分器。
+    <b class="t">本单更正后新增的要点</b>：④⑤⑥ 三列的「弹」<b class="t">不是同一个门</b> —— ①②③ 由判定核短路，⑤ 由原生对话框（档位不能代答），④⑥ 当前<b class="t">根本没有门</b>，
+    要纳入档位管辖必须先建<b class="t">宿主侧非工具面的授权入口</b>（新契约、需授权），已登记为 Q-09/Q-10/Q-11。</div>
+</div>
+
+<h2>§3 注册表驱动设计：不得写死三档</h2>
+<div class="sec">
+  <p>对标 <span class="mono">apps/desktop/src/renderer/src/workspace/composerModes.ts</span> 的同一套形制（描述符 + 表 + 派生选择器 + 表自检），新增 <span class="mono">workspace/authTiers.ts</span>。字段名与 <span class="mono">ComposerModeDescriptor</span>（<span class="mono">:42-76</span>）逐一对齐，便于照抄与评审。</p>
+<pre>// apps/desktop/src/renderer/src/workspace/authTiers.ts（设计骨架；2026-12-09 17:36 已按此落码，字段差见下方「骨架 vs 实落」）
+export type AuthTierPolicy = 'ask' | 'allow' | 'deny'      // 复用 packages/harness-tool/src/tool-policy.ts:13 的同一闭集
+export interface AuthTierDescriptor {
+  id: string                 // 'ask-every-time' | 'auto-approve' | 'full-access'
+  order: number              // 弹层行序 = 风险升序；注册表加一项，弹层自动多一行
+  wireTier: string           // 过契约的稳定线上值（对齐 composerModes 的 wireMode）
+  labelKey: string           // authTier.&lt;id&gt;.label
+  descKey: string            // authTier.&lt;id&gt;.desc —— 弹层那一行说明（参考图第 2 行文字）
+  icon: string              // sprite id：i-shield / i-check / i-alert（仓内已有，不新增图形）
+  tone: 'neutral' | 'warning' | 'danger'   // 芯片与行文字色，全部走 --ui-color-* 语义 token
+  suppresses: readonly string[]            // 被短路的面 id：tool.approval / plan.gate / skill.trust
+                                           // Q-09 已签后可追加 engine.start / engine.stop，但须先落 §8 L2-①
+                                           // （该入口不存在时写了也无人读，属假开关——故 L1 阶段这两个键不得出现）
+                                           // 预留 engine.start|engine.stop / net.agent 需 Q-09/Q-11 签字后才可填
+                                           // 2026-12-09 默认档改判为 auto-approve，但「不新增任何受管面」：三档 suppresses 里都仍不得出现
+                                           //   engine.start / engine.stop（§8 L2-① 未落码，写了就是假开关）——本条不随默认档变化而放宽
+  redLines: readonly string[]              // 只读引用 §2 R-xx；注册表【不能】清空它
+  selectable: boolean       // 缺项/未启用不进弹层（对齐 :56）
+  defaultable: boolean      // 可被设为工作区默认（对齐 :58）
+  confirmOnSelect?: boolean // Q-05 已签 12-09：true 走行内一次确认（F-05 下帧），不叠 UiModal
+  importAction?: never      // 无导入语义，形制仍保留位以同构
+}
+export const AUTH_TIERS: readonly AuthTierDescriptor[] = [ /* 三行，order 1/2/3 */ ]
+export const BUILTIN_DEFAULT_TIER: AuthTierId = 'auto-approve'   // 2026-12-09 用户原话「开始实施自动化任务授权，期望默认为**自动审批**」⇒ 内置默认=自动审批（写法同 apps/desktop/src/renderer/src/workspace/composerModes.ts:83 的 BUILTIN_DEFAULT_MODE='create'：两轴兜底都不是最保守档；本页此前预置的「兜底取最保守 ask-every-time」按此作废）
+export function selectableAuthTiers(): …            // 按 order 升序，弹层直接 map（对齐 :249）
+export function defaultableAuthTiers(): …           // 设置页默认档位候选（对齐 :258）
+export function authTierOf(idOrAlias): …            // 未注册 id 回落兜底（对齐 :237）
+export function authTierPolicyOverride(tier): Partial&lt;{policyOverride; policyReason}&gt;  // 唯一过契约的产物（对齐 composerRunPayload :211）
+export function authTierTableProblem(): string | null  // 表自检：order 唯一、wireTier 唯一且非空、
+                                                       // suppresses ⊆ 已注册面、redLines 非空、tone∈集合
+                                                       // （对齐 composerModeTableProblem :311）</pre>
+  <h3>「注册表加一行，弹层自动多一项」必须用假档位证伪（帧清单 F-06）</h3>
+  <ul>
+    <li>照抄 <span class="mono">apps/desktop/tests/renderer/composer-mode-inject-dom.test.tsx</span> 的做法：注入一个<b class="t">假档位</b> <span class="mono">{id:'fake-tier', order:99, labelKey:'authTier.fake-tier.label', tone:'warning', suppresses:['tool.approval']}</span>，断言弹层行数 3→4、新项出现在末行、芯片文案与 ✓ 随选中项移动。</li>
+    <li>断言<b class="t">零硬编码</b>：弹层组件内 <span class="mono">grep -n "'每次询问'\|'自动审批'\|'完全访问'"</span> 于组件源码必须 0 命中（字面只存在于 <span class="mono">locales/*/workspace.json</span>），与 1094 的 C-17 同口径。</li>
+    <li>断言<b class="t">表自检生效</b>：把 <span class="mono">order</span> 改成重复值，<span class="mono">authTierTableProblem()</span> 返回非空且测试红。</li>
+    <li class="red">1094 踩过的坑必须写进本设计：注册表新增导出后<b class="t">必须同步门面 re-export</b> —— <span class="mono">apps/desktop/src/renderer/src/workspace/composerMode.ts:48-63</span> 漏 <span class="mono">composerModeOf</span> 造成 6 个 TS2724。故 <span class="mono">authTier.ts</span> 门面导出清单进帧 F-07 的改动面清单。</li>
+  </ul>
+  <h3>存储：正交的第三轴，不复用现有键</h3>
+  <table>
+    <tr><th>轴</th><th>键位（现树实测）</th><th>说明</th></tr>
+    <tr><td>会话态模式轴（1094 已定）</td><td class="mono">ws.&lt;workspaceId&gt; → defaultMode · session.&lt;sessionId&gt; → mode</td><td class="mono">apps/desktop/src/renderer/src/services/agent-context-prefs.ts:32/:34 · :25，命名空间 <span class="mono">spaceforge.agentRunContext</span>（:24）</td></tr>
+    <tr><td>智能体座位轴（1093 已定）</td><td class="mono">auto / manual + presetId</td><td class="mono">apps/desktop/src/renderer/src/components/WorkspaceComposer.tsx:931（<span class="mono">composer-agent-seat</span> 起行）</td></tr>
+    <tr><td><b class="t">授权档位轴（本页新增）</b></td><td class="mono">ws.&lt;workspaceId&gt; → defaultAuthTier</td><td class="yes">已定值（2026-12-09 用户原话）：<span class="mono">'auto-approve'</span>；会话内临时覆盖写 <span class="mono">session.&lt;sessionId&gt; → authTier</span>。<b class="t">新 inner 字段名，绝不与 defaultMode 同键</b></td></tr>
+  </table>
+  <p>四层默认链与 1094 已签口径同构（<b class="t">不复用解析器，只复用形状</b>）：
+     <span class="mono">session.&lt;id&gt;.authTier &gt; ws.&lt;id&gt;.defaultAuthTier &gt; BUILTIN_DEFAULT_TIER('auto-approve') &gt; 注册表 order 最小项</span>，
+     解析结果带 <span class="mono">source: 'session'|'workspace'|'builtin'|'registry'</span> 与 <span class="mono">stale/staleValue</span>；未注册 id 一律<b class="t">通知不改写</b>地回落兜底。
+     与模式轴的差异（<b class="t">本页更正</b>）：原写法「唯一有意差异 = 兜底取最保守档而非中间档」<b class="red">已作废</b>——2026-12-09 用户原话把授权轴兜底改成 <span class="mono">auto-approve</span> 后，两轴兜底同为「order 2 的非最保守档」（模式轴 <span class="mono">BUILTIN_DEFAULT_MODE='create'</span>，见 <span class="mono">apps/desktop/src/renderer/src/workspace/composerModes.ts:83</span>），<b class="t">方向不再相反</b>；剩余差异只有「授权轴的失败模式由 §2 红线 R-01…R-07 兜住，而不是由兜底档位兜住」。</p>
+  <div class="warnbox"><b class="t">默认档改判的后果（2026-12-09，必须与结论一起读，不得只记住「默认=自动审批」）</b>：
+    ① <b class="t">默认档 = 现状不变</b>（<b class="yes">第 7 轮裁定（2026-12-09）</b>；本项原标「少弹是实况」<b class="red">作废</b>，见页末 C-2）——自动审批只对<b class="t">自身声明 <span class="mono">policy:'ask'</span></b> 的面弹（§2 行②），本仓<b class="t">无风险评分器</b>（全树 <span class="mono">riskScore/detectRisk</span> 0 命中，见 §7 Q-08 行与 §9 复算命令；<b class="yes">Q-08 已于 2026-12-09 按该推荐值签署</b>，口径由预置转已签、字面未改），
+    所以默认档下「<b class="t">未声明 ask 的面一律不弹</b>」<b class="t">与今天逐字相同</b>：<span class="mono">apps/desktop/src/renderer/src/workspace/authTiers.ts:123</span> 的注释（内置默认档不注入覆盖值）与同文件 <span class="mono">:130 policy:null</span> 一致，<span class="mono">authTierPolicyOverride()</span> 对无覆盖的档返回空对象（同文件 <span class="mono">:206</span>）⇒ 判定核原链一字不动。⇒ <b class="yes">默认档 = 现状不变；要少弹必须显式选完全访问</b>。原写「首帧起即与现状不同 / 第一层上线不再等于现状行为」<b class="red">已按 C-2 裁定作废</b>；真机坐实见 <span class="mono">docs/test-report.md</span> V5.2（默认档 <span class="mono">t2i</span> 弹 <b class="t">1</b> 次、<span class="mono">full-access</span> <b class="t">0</b> 次），§8 三处同步改口。
+    ② <b class="t">7 条红线不受默认档影响</b>：R-01 凭据脱敏 · R-02 会话正文不入素材 · R-03 迁移/commit/push/发布/部署需显式授权 · R-04 审批结果闭集不增删 · R-05 缺 consent 应答器必须 <span class="mono">unavailable</span> · R-06 白名单/能力面不构成授权 · R-07 <b class="t">规划态只读 <span class="mono">policyOverride:'deny'</span> 压过 <span class="mono">full-access</span></b>——默认档从 <span class="mono">ask-every-time</span> 换成 <span class="mono">auto-approve</span> 对这七条<b class="t">一条也不放宽</b>（§2 红线表 + F-09 为据）。
+    ③ <b class="t">④⑥ 两面零变化</b>：命令执行与智能体出网现状本就「一次都不弹」（E-15a/E-15c），默认档改判<b class="t">不得读成「命令面已放行」</b>，门本身仍待 §8 <b class="t">L2-①</b> 另行授权；三档 <span class="mono">suppresses</span> 在 L1 阶段都<b class="t">不得</b>出现 <span class="mono">engine.start / engine.stop</span>。
+    ④ <b class="t">回退口径</b>：若产品要求「上线即等于现状」，唯一做法是把 <span class="mono">ws.&lt;id&gt;.defaultAuthTier</span> 或 <span class="mono">BUILTIN_DEFAULT_TIER</span> 设回 <span class="mono">ask-every-time</span>——这属推翻本次原话，需用户再签，本页不预设。</div>
+  <div class="warnbox"><b class="t">注册表落码后与上方骨架的字段差（2026-12-09 17:36 实测，骨架以此为准）</b>：
+    ① 实落 <span class="mono">AuthTierDescriptor</span>（<span class="mono">apps/desktop/src/renderer/src/workspace/authTiers.ts:55-95</span>）比骨架<b class="t">多三列</b>：<span class="mono">policy</span> / <span class="mono">policyReason</span> / <span class="mono">announceKey</span>，编码批的理由是「不加就得在组件里按 id 点名档位」，那会直接违反 F-06 的零硬编码断言，故这三列是<b class="t">为守住不变量而加</b>、不是扩语义；另 <span class="mono">redLines</span> 实落名 <span class="mono">redLineKeys</span>，骨架的保留位 <span class="mono">importAction</span> <b class="t">未落</b>（连占位也没写）。
+    ② 三行表（<span class="mono">:104-156</span>）逐行取值：每次询问 <span class="mono">policy:'ask' · tone neutral · suppresses []</span>；自动审批 <span class="mono">policy:null · neutral · []</span>；完全访问 <span class="mono">policy:'allow' · danger · ['tool.approval']</span>。⇒ <b class="red">自动审批在落库里没有声明任何 suppress</b>，§2 该行②格原写「不弹」<b class="red">已于第 7 轮按 C-1 裁定改判为「弹」</b>——落库实况与此同侧（本句上一版结尾多写的一枚引号已随本次改写清掉）：三行表 <span class="mono">suppresses</span> 无一含 <span class="mono">plan.gate</span>，自检 <span class="mono">:253</span> 更明文禁止任何档抑制计划确认门，（句中标注 Q-02 未授权），故不再读成「接线后的意图」。
+    ③ 表自检 <span class="mono">authTierTableProblem()</span>（<span class="mono">:215</span>）比骨架多两条硬断言：<span class="mono">:252</span> 断言任何档的 <span class="mono">suppresses</span> 都不得含 <span class="mono">UNGOVERNED_SURFACES</span>（<span class="mono">:43</span> = <span class="mono">engine.start / engine.stop / net.agent</span>）——把「L2-① 未落码前不许有假开关」写进了代码，默认档改判未放宽它；<span class="mono">:260-261</span> 断言 <span class="mono">BUILTIN_DEFAULT_TIER</span> 必须 <span class="mono">defaultable</span>。
+    ④ 落库只落 <b class="t">内存</b>：<span class="mono">apps/desktop/src/renderer/src/services/auth-tier-prefs.ts:42</span> 的 <span class="mono">EffectiveTierSource</span> 层名是 <span class="mono">session | runtime | builtin | registry</span>——<b class="t">没有 workspace 层</b>（<span class="mono">defaultAuthTier</span> 落盘未授权），<span class="mono">resolveEffectiveTier(sessionId)</span>（<span class="mono">apps/desktop/src/renderer/src/services/auth-tier-prefs.ts:167</span>）也只收 <span class="mono">sessionId</span>。故上方「四层链」是<b class="t">目标形状</b>，现落是三层内存链，F-13 的 <span class="mono">source</span> 取值同理。<b class="t">2026-12-10 第 24 轮复锚</b>：本条两处行锚原写 <span class="mono">:30</span> / <span class="mono">:122</span>（本页 12-09 写作时的行位），现树复算为 <span class="mono">apps/desktop/src/renderer/src/services/auth-tier-prefs.ts:42</span> 的 <span class="mono">EffectiveTierSource</span> 与 <span class="mono">auth-tier-prefs.ts:167</span> 的 <span class="mono">resolveEffectiveTier</span>（差 +12 / +45 行，该文件在 1097 期间被逐批改写）⇒ 本页其余 <span class="mono">路径:行</span> 锚仍是 12-09 快照，本批未逐条复算，引用前须复算。</div>
+  <div class="note"><b class="t">存储形状变更需授权</b>：inner 值是自由 <span class="mono">Record&lt;string, unknown&gt;</span>（<span class="mono">apps/desktop/src/renderer/src/services/agent-context-prefs.ts:1-60</span>），加 <span class="mono">defaultAuthTier</span> 属<b class="t">键布局</b>变更、非接口变更；
+     但 AGENTS.md 把存储结构版本锁在 v6，故实现批需登记「新增可选字段、向后兼容、不抬版本」或按流程抬版本 —— 二者都要用户授权，本页只登记不代签。</div>
+  <div class="pick"><b class="t">渲染层零判定（不变量）</b>：档位只在<b class="t">主进程判定核</b>生效 —— <span class="mono">authTierPolicyOverride(tier)</span> 产出的 <span class="mono">policyOverride/policyReason</span> 经
+     <span class="mono">InvokeRuntimeOptions</span>（<span class="mono">host/src/main/harness-agent-host.ts:311-312/:330-331</span>）透传到 <span class="mono">packages/harness-runtime/src/tool-pipeline.ts:67</span>。
+     渲染层芯片<b class="t">只展示与选择</b>，不得据档位过滤请求 —— 否则违反 <span class="mono">apps/desktop/src/renderer/src/components/WorkspaceView.tsx:3895</span> 的「只转发决策」实况，也与 E-08 的既有先例不一致。</div>
+</div>
+
+<h2>§4 芯片落位与「+」的共存方案（避开 1094 已定布局）</h2>
+<div class="sec">
+  <p>1094 已定：<b class="t">第一行</b>（hero）= 工作区选择器 + 座位 + <span class="mono">标准模式 ▾</span>（<span class="mono">apps/desktop/src/renderer/src/components/WorkspaceComposer.tsx:906 起（<span class="mono">composer-hero</span> :906 / <span class="mono">composer-hero-end</span> :918，实测未漂移）</span>）；<b class="t">第二行</b>（bar，<span class="mono">:1140</span>）左段 <span class="mono">composer-tools</span>（<span class="mono">:1167</span>）= 圆形 <span class="mono">+</span>（<span class="mono">:1169-1172</span>，32×32 / radius 999 / cyan 边，<span class="mono">apps/desktop/src/renderer/src/styles/desktop.css:5165-5174</span>）+ 回形针 + plan toggle + 高级控制；右段 <span class="mono">composer-send</span>（<span class="mono">:1262</span>）= 模型选择 + 发送键。</p>
+  <p>参考图顺序是 <span class="mono">+ → 回形针 → 档位芯片</span>，与本仓 bar 左段<b class="t">完全同排</b>，因此共存方案为：<b class="t">不动「+」</b>（保持 32×32 圆形与 <span class="mono">composer-add-menu</span> 弹出锚点），芯片<b class="t">追加在其后</b>，高度取 <span class="mono">26px</span>（&lt; 32px，不改行高），弹层复用 <span class="mono">.composer-add-menu</span> 的 <span class="mono">bottom:calc(100% + 8px); left:0; z-index:60</span>（<span class="mono">apps/desktop/src/renderer/src/styles/desktop.css:5324-5334</span>）与 <span class="mono">.composer-add-item</span> 的行形制（<span class="mono">:5365-5390</span>：14px 图标 + <span class="mono">&lt;b&gt;</span> 名 + <span class="mono">&lt;small&gt;</span> 说明）—— 与参考图行结构一一对应，无需新 CSS 语言。</p>
+  <div class="bar">
+    <span class="plus">+</span><span class="ico">📎</span>
+    <span class="tier-chip">⚠ 完全访问 ▾</span>
+    <span class="wire">｜ plan toggle · 高级控制 ………… 模型选择 · 发送</span>
+  </div>
+  <p class="wire">上：1320×860 常态（芯片全宽文字）。1024×700 窄视口降级：芯片收成 <span class="mono">⚠ ▾</span>（图标 + 颜色，<span class="mono">aria-label</span> 保留档位名，<span class="mono">title</span> 同），弹层宽度取 <span class="mono">min(560px, 86vw)</span>；<b class="t">不新增第二行</b>，不加高 bar。</p>
+  <h3>字面对标的弹层（三行 = 图标 / 档名 / 一行说明 / 当前项 ✓）</h3>
+  <div class="tier-pop">
+    <div class="tier-row"><span class="ico">🛡</span><span><span class="nm">每次询问</span><br><span class="ds">执行命令、修改 Workspace 外文件或访问网络前，始终询问</span></span><span></span></div>
+    <div class="tier-row"><span class="ico">▶</span><span><span class="nm">自动审批</span><br><span class="ds">仅在检测到潜在风险时询问</span></span><span></span></div>
+    <div class="tier-row danger sel"><span class="ico">⚠</span><span><span class="nm">完全访问</span><br><span class="ds">不再询问，可自由访问你的文件、终端和网络</span></span><span class="red">✓</span></div>
+  </div>
+  <p class="red">⚠ 说明文字的对标口径（本单更正）：上图三行说明是<b class="t">参考图原文（字面对标）</b>。按 E-15a/b/c，命令执行 / Workspace 外写 / 网络访问<b class="t">都有载体</b>，
+    所以这句<b class="t">不再是「后端没有能力」的假承诺</b>；但它仍<b class="t">不是现状描述</b> —— 现状是 ④⑥ 一次都不弹、⑤ 由原生对话框弹。
+    因此「文案能否照抄」当时等价于「Q-09/Q-10/Q-11 是否把这三面纳入档位管辖」。<b class="yes">Q-03 已于 2026-12-09 签署「按本仓真实执行面改写」，且 Q-09 同日签署「纳入（<span class="mono">taskkill</span> 例外）」</b>，故定稿口径为：「执行命令」<b class="t">可写但必须带未落码限定</b>（第 9 轮现值 = 「命令与落盘面待 §8 L2-①」；「（引擎进程）」括注六语 0 命中，原判据作废）；「网络」不出现（Q-11 已签（12-09）：应用出网与本地 ComfyUI 直连都不纳入档位管辖）；「终端」不出现（本仓无通用终端执行工具）。</p>
+  <p class="wire"><b class="t">Q-03 定稿文案（= §8 L1-8 的 <span class="mono">zh-CN</span> 母本，其余 5 语种同口径翻译）</b>：</p>
+  <table>
+    <tr><th>档位</th><th>参考图原句（F-02/F-03/F-05/F-06 帧内保留，仅作<b class="t">视觉字面对标</b>）</th><th>落码定稿句</th><th>依据</th></tr>
+    <tr><td><b class="t">每次询问</b> <span class="mono">ask-every-time</span></td><td class="mono">执行命令、修改 Workspace 外文件或访问网络前，始终询问</td><td><b class="t">工具调用一律先询问（含自声明免确认的工具）；命令与落盘类操作尚未纳入档位治理</b><p class="note">第 19 轮按 <span class="mono">zh-CN</span> 现值二次回填（词条自第 12 轮起去掉内部标记「§8 L2-①」，改说「尚未纳入档位治理」）。第 9 轮原句「执行命令（引擎进程）、Workspace 外落盘与工具调用前，始终询问」<b class="red">作废留痕</b>：它把 L2-① 未落码的命令 / 落盘面写成已询问面，且其「（引擎进程）」括注在六语词条现值 <b class="t">0 命中</b>。</p></td><td>F-16 ④⑤ · E-01/E-03 · <b class="yes">Q-03 已签</b> · 门待 §8 L2-①</td></tr>
+    <tr><td><b class="t">自动审批</b> <span class="mono">auto-approve</span></td><td class="mono">仅在检测到潜在风险时询问</td><td><b class="t">仅在工具自身声明需确认时询问（文生图、参考图编辑、自定义工作流）</b><p class="note">第 19 轮复测：本格已改写——第 12 轮 P2-1 把「图像生成/编辑/归档、技能装载」换成三枚声明需确认的内置技能名，现值与 <span class="mono">zh-CN</span> 词条逐字一致。</p></td><td><b class="yes">Q-08 已签 2026-12-09</b>（本页推荐值原样）：风险 = 声明的 <span class="mono">policy:'ask'</span> · 全树 0 风险评分器</td></tr>
+    <tr><td><b class="t">完全访问</b> <span class="mono">full-access</span></td><td class="mono">不再询问，可自由访问你的文件、终端和网络</td><td><b class="t">不再询问工具调用授权；外部 AI 技能调用同样免应答；凭据、数据迁移与 commit/push、部署红线不受影响；命令类操作尚未纳入档位治理</b><p class="note">第 19 轮再回填：词条补入「外部 AI 技能调用同样免应答」（第 18b 轮档位管到外部链后入库），并把「命令面待 §8 L2-①」改为「命令类操作尚未纳入档位治理」。第 9 轮原句「不再询问工具与命令授权；凭据、落盘确认与 commit/push、部署红线不受影响」<b class="red">作废留痕</b>：它把未落码的命令面写成已免问，且漏「数据迁移」红线。</p></td><td>R-01/R-03 · F-05 播报正文同源 · <b class="yes">Q-05 已签</b>（行内确认）</td></tr>
+  </table>
+  <p class="wire">帧与文案的关系（防误读）：<b class="t">F-02/F-03/F-05/F-06 的说明行仍是参考图原句</b>，这是刻意的——那几帧的证明对象是「行结构/密度/色彩/dark 帧」的字面对标，不是文案。落码与验收以本表右列为准，可复算判据：组件与 6 locale 中 <span class="mono">grep -n "网络\|终端"</span> 于 <span class="mono">authTier.*.desc</span> 命中 <b class="t">0</b>；判据更新（第 9 轮）：<span class="mono">desc</span> <b class="red">不再</b>要求含「（引擎进程）」——该子串在六语 <span class="mono">authTier.*</span> 现值实测 <b class="t">0 命中</b>（F1 已换限定句），原句在本行留痕作废；新锁为「凡涉未落码面的 <span class="mono">desc / announce</span> 必含「<span class="mono">§8 L2-①</span>」限定」，本批实测<b class="t">每语种 4 处</b>命中（<span class="mono">ask-every-time</span> 与 <span class="mono">full-access</span> 各 desc + announce）。另注「网络」为何仍不出现（用户第 9 轮给定口径、并已接受该偏离）：本页与词条都把网络面留在档位管辖外，理由是 Q-11 已签（应用出网与本地 ComfyUI 直连都不纳入）且本仓无通用终端执行工具；用户给的措辞是「门禁禁词」，但本批在 <span class="mono">scripts/</span> 五闸、<span class="mono">gates/</span> 与 <span class="mono">AGENTS.md</span> 逐词复核「网络 / 终端」<b class="t">0 命中</b>（唯一近形物是 <span class="mono">apps/desktop/src/renderer/src/workspace/agentRouting.ts</span> 的 <span class="mono">AGENT_ROUTING_FORBIDDEN_WORDS</span> 七条属性类词，与文案无关）⇒ 该词是<b class="t">本页口径省略</b>而非门禁强制，理由仍成立。</p>
+  <h3>六语词条现值（第 9 轮从仓内 locale 逐格抽取回填 = 上表右列的多语对照，未改写一字）</h3>
+  <p class="wire">抽取面：<span class="mono">apps/desktop/src/renderer/src/locales/&lt;locale&gt;/workspace.json</span> 的 <span class="mono">authTier.&lt;id&gt;.{label,desc,announce}</span>，共 <b class="t">3 档 × 3 字段 × 6 语种 = 54 串</b>，本表由脚本直读 JSON 生成（不经人手转写）。<b class="t">共同口径</b>：三档都只承诺「工具调用面」，涉未落码面的限定句一律写「<span class="mono">§8 L2-①</span>」（实测每语种 4 处），无一句提「网络 / 终端」，无一句带「（引擎进程）」；<b class="t">差异</b>：<span class="mono">auto-approve</span> 的 desc 不含限定句（它不放宽任何面），<span class="mono">full-access</span> 的 announce 比 desc 多列「计划确认门」一项。</p>
+  <table>
+    <tr><th>语种</th><th>每次询问 <span class="mono">ask-every-time</span></th><th>自动审批 <span class="mono">auto-approve</span></th><th>完全访问 <span class="mono">full-access</span></th></tr>
+    <tr><td class="mono">zh-CN</td><td><b class="t">每次询问</b> · desc：工具调用一律先询问（含自声明免确认的工具）；命令与落盘类操作尚未纳入档位治理<br><span class="mono">announce</span>：已切到「每次询问」：工具调用一律先询问；命令与落盘类操作尚未纳入档位治理</td><td><b class="t">自动审批</b> · desc：仅在工具自身声明需确认时询问（文生图、参考图编辑、自定义工作流）<br><span class="mono">announce</span>：已切到「自动审批」：仅在工具自身声明需确认时询问；凭据与红线不受影响</td><td><b class="t">完全访问</b> · desc：不再询问工具调用授权；外部 AI 技能调用同样免应答；凭据、数据迁移与 commit/push、部署红线不受影响；命令类操作尚未纳入档位治理<br><span class="mono">announce</span>：已切到「完全访问」：工具调用授权不再询问；外部 AI 技能调用同样免应答；计划确认门与凭据、数据迁移、commit/push、部署红线不受影响；命令类操作尚未纳入档位治理</td></tr>
+    <tr><td class="mono">zh-TW</td><td><b class="t">每次詢問</b> · desc：工具呼叫一律先詢問（含自行宣告免確認的工具）；命令與寫入類操作尚未納入層級治理<br><span class="mono">announce</span>：已切到「每次詢問」：工具呼叫一律先詢問；命令與寫入類操作尚未納入層級治理</td><td><b class="t">自動核准</b> · desc：僅在工具自行宣告需確認時詢問（文生圖、參考圖編輯、自訂工作流）<br><span class="mono">announce</span>：已切到「自動核准」：僅在工具自行宣告需確認時詢問；憑證與紅線不受影響</td><td><b class="t">完全存取</b> · desc：不再詢問工具呼叫授權；外部 AI 技能呼叫同樣不詢問；憑證、資料移轉與 commit/push、部署紅線不受影響；命令類操作尚未納入層級治理<br><span class="mono">announce</span>：已切到「完全存取」：工具呼叫授權不再詢問；外部 AI 技能呼叫同樣不詢問；計畫確認門與憑證、資料移轉、commit/push、部署紅線不受影響；命令類操作尚未納入層級治理</td></tr>
+    <tr><td class="mono">en-US</td><td><b class="t">Ask every time</b> · desc：Asks before every tool call, even tools that self-declare no confirmation; command and write surfaces are not governed by tiers yet<br><span class="mono">announce</span>：Switched to “Ask every time”: every tool call asks first; command and write surfaces are not governed by tiers yet</td><td><b class="t">Auto-approve</b> · desc：Asks only when a tool declares confirmation itself (text-to-image, reference edit, custom workflow)<br><span class="mono">announce</span>：Switched to “Auto-approve”: asks only when a tool declares confirmation itself; credentials and red lines unaffected</td><td><b class="t">Full access</b> · desc：No prompts for tool-call approvals; skill calls from external AI clients no longer prompt either; credential, data-migration, commit/push and deploy red lines still apply; the command surface is not governed by tiers yet<br><span class="mono">announce</span>：Switched to “Full access”: tool-call approvals no longer ask; skill calls from external AI clients no longer ask either; the plan gate and the credential, data-migration, commit/push and deploy red lines still apply; the command surface is not governed by tiers yet</td></tr>
+    <tr><td class="mono">ja-JP</td><td><b class="t">毎回確認</b> · desc：ツール呼び出し前に毎回確認（確認不要を宣言したツールも含む）。コマンドと書き込み系操作はこの段階の対象外<br><span class="mono">announce</span>：「毎回確認」に切替：ツール呼び出し前に毎回確認します。コマンドと書き込み系操作はこの段階の対象外</td><td><b class="t">自動承認</b> · desc：ツール自身が確認を宣言した場合のみ確認（テキストから画像、参照画像の編集、カスタムワークフロー）<br><span class="mono">announce</span>：「自動承認」に切替：ツール自身が確認を宣言した場合のみ確認します。認証情報とレッドラインは影響を受けません</td><td><b class="t">フルアクセス</b> · desc：ツール呼び出しの確認は停止。外部からの AI によるスキル呼び出しも確認しない。認証情報・データ移行・commit/push・デプロイのレッドラインは維持。コマンド系操作はこの段階の対象外<br><span class="mono">announce</span>：「フルアクセス」に切替：ツール呼び出しの確認は停止します。外部からの AI によるスキル呼び出しも確認を停止します。計画ゲートおよび認証情報・データ移行・commit/push・デプロイのレッドラインは影響を受けません。コマンド系操作はこの段階の対象外</td></tr>
+    <tr><td class="mono">de-DE</td><td><b class="t">Immer fragen</b> · desc：Frage vor jedem Toolaufruf – auch bei Tools ohne erklärte Bestätigung; Befehl- und Schreibflächen sind von den Stufen noch nicht erfasst<br><span class="mono">announce</span>：Gewechselt zu „Immer fragen“: jeder Toolaufruf fragt zuerst; Befehl- und Schreibflächen sind von den Stufen noch nicht erfasst</td><td><b class="t">Auto-Freigabe</b> · desc：Frage nur, wenn ein Tool selbst eine Bestätigung erklärt (Text-zu-Bild, Referenzbearbeitung, eigener Workflow)<br><span class="mono">announce</span>：Gewechselt zu „Auto-Freigabe“: Frage nur bei erklärter Tool-Bestätigung; Zugangsdaten und rote Linien bleiben unberührt</td><td><b class="t">Vollzugriff</b> · desc：Keine Rückfragen mehr zu Toolaufrufen; Skill-Aufrufe externer KI-Clients fragen ebenfalls nicht mehr; Zugangsdaten, Datenmigration, commit/push und Deployment bleiben rote Linien; die Befehlsfläche ist von den Stufen noch nicht erfasst<br><span class="mono">announce</span>：Gewechselt zu „Vollzugriff“: Toolaufrufe fragen nicht mehr; Skill-Aufrufe externer KI-Clients fragen ebenfalls nicht mehr; Plantor sowie Zugangsdaten, Datenmigration, commit/push und Deployment bleiben unberührt; die Befehlsfläche ist von den Stufen noch nicht erfasst</td></tr>
+    <tr><td class="mono">ko-KR</td><td><b class="t">매번 확인</b> · desc：도구 호출 전에는 항상 확인(자체 면제를 선언한 도구 포함); 명령·쓰기 영역은 아직 단계 적용 대상이 아닙니다<br><span class="mono">announce</span>：“매번 확인”으로 전환: 도구 호출 전에는 항상 확인합니다. 명령·쓰기 영역은 아직 단계 적용 대상이 아닙니다</td><td><b class="t">자동 승인</b> · desc：도구 자체가 확인을 선언한 경우에만 확인(텍스트→이미지, 참조 이미지 편집, 사용자 지정 워크플로)<br><span class="mono">announce</span>：“자동 승인”으로 전환: 도구 자체가 확인을 선언한 경우에만 확인합니다. 자격 증명과 레드라인은 영향을 받지 않습니다</td><td><b class="t">전체 접근</b> · desc：도구 호출 승인 확인을 멈춥니다. 다른 AI 도구가 요청하는 스킬 호출도 확인하지 않습니다. 자격 증명, 데이터 마이그레이션, commit/push, 배포 레드라인은 유지; 명령 영역은 아직 단계 적용 대상이 아닙니다<br><span class="mono">announce</span>：“전체 접근”으로 전환: 도구 호출 승인은 확인하지 않습니다. 다른 AI 도구가 요청하는 스킬 호출도 확인하지 않습니다. 계획 게이트와 자격 증명·데이터 마이그레이션·commit/push·배포 레드라인은 영향을 받지 않습니다; 명령 영역은 아직 단계 적용 대상이 아닙니다</td></tr>
+  </table>
+  <p class="note">复算探针（只读，本批实测）：逐语种把 <span class="mono">authTier</span> 子树 <span class="mono">JSON.stringify</span> 后匹配「网络|终端|Netzwerk|Network|ネットワーク|네트워크|terminal|Terminal」⇒ <b class="t">6 语种各 0 命中</b>；同文件匹配「引擎进程」⇒ 全 locale 目录 <b class="t">0 命中</b>；匹配「§8」与「L2-①」⇒ 第 19 轮复算六语 <b class="t">各 0 处</b>（内部标记已被词条闸禁出 <span class="mono">authTier</span> 子树，替身说法为「尚未纳入档位治理」，每语种命中 4–5 处）。<b class="red">范围注</b>：<span class="mono">zh-CN/workspace.json</span> 在 <span class="mono">authTier</span> 之外另有 2 句含「网络」（<span class="mono">comfyui.connect</span> 与 <span class="mono">comfyui.hintDirect</span>，讲本地 ComfyUI 跨域），不属本判据范围，别用整文件 grep 当判据。</p>
+</div>
+
+<h2>§5 帧：F-01…F-17（全部已绘 · 亮/暗真出帧）</h2>
+<div class="sec">
+  <p class="wire">帧内所有几何取仓内现值：<span class="mono">+</span> = <span class="mono">.composer-add</span> 32×32 / radius 999 / cyan 边（<span class="mono">apps/desktop/src/renderer/src/styles/desktop.css:5165-5174</span>，<b class="t">未改动</b>）；芯片高 26px（&lt; 32px，不改 bar 行高）；弹层锚 <span class="mono">bottom:calc(100%+8px); left:0; z-index:60</span>（<span class="mono">:5324-5334</span>）；行形制 = 14px 图标 + <span class="mono">&lt;b&gt;</span> 名 + <span class="mono">&lt;small&gt;</span> 说明（<span class="mono">:5365-5390</span>）。色只用语义 token：<span class="mono">--ui-color-danger</span> daylight <span class="mono">#dc2626</span> / nexus <span class="mono">#ef4444</span>，<span class="mono">--ui-color-warning</span> <span class="mono">#f39c12</span>/<span class="mono">#f59e0b</span>。</p>
+
+  <h3>F-01 · 默认态：芯片与「+」共存（1320×860 · 亮 + 暗）</h3>
+  <div class="grid2">
+    <div class="stage"><div class="shot">
+      <div class="hero"><span class="sel">📁 电商工作区</span><span class="sel">座位：自动</span><span class="sel">标准模式 ▾</span></div>
+      <div class="ta">继续这个任务：把主图换成冬季场景，保留构图。</div>
+      <div class="bar"><span class="plus">+</span><span class="ico">📎</span><span class="tier-chip neutral">▶ 自动审批 ▾</span><span class="wire">… plan · 高级 ……… 模型 ▾ · 发送</span></div>
+    </div></div>
+    <div class="stage"><div class="shot" data-theme="dark">
+      <div class="hero"><span class="sel">📁 电商工作区</span><span class="sel">座位：自动</span><span class="sel">标准模式 ▾</span></div>
+      <div class="ta">继续这个任务：把主图换成冬季场景，保留构图。</div>
+      <div class="bar"><span class="plus">+</span><span class="ico">📎</span><span class="tier-chip neutral">▶ 自动审批 ▾</span><span class="wire">… plan · 高级 ……… 模型 ▾ · 发送</span></div>
+    </div></div>
+  </div>
+  <p class="cap">证明：① 1094 已定的 hero 行（工作区 + 座位 + <span class="mono">标准模式 ▾</span>）<b class="t">零位移</b>；② 芯片落在 bar 左段「+」、回形针之后，与参考图顺序一致；③ 默认档自 2026-12-09 起为 <span class="mono">auto-approve</span>（用户原话），用中性色（<b class="t">不</b>抢注意力），危险色只留给高危档；弹层内 ✓ 落在第二行——<b class="t">F-02/F-03 是「被选中态」的字面对标帧，不是默认态</b>。验收：改后 <span class="mono">composer-add</span> 计算高度仍 32px、bar 仍单行。</p>
+
+  <h3>F-02 · 弹层三行 · 当前项 = 每次询问（1320×860 · 亮）</h3>
+  <div class="stage"><div class="shot">
+    <div class="ta" style="flex:none;height:118px">（输入框：弹层向上展开，遮住输入区而非页面主体）</div>
+    <div class="tier-pop">
+      <div class="tier-row sel"><span class="ico">🛡</span><span><span class="nm">每次询问</span><br><span class="ds">执行命令、修改 Workspace 外文件或访问网络前，始终询问</span></span><span class="yes">✓</span></div>
+      <div class="tier-row"><span class="ico">▶</span><span><span class="nm">自动审批</span><br><span class="ds">仅在检测到潜在风险时询问</span></span><span></span></div>
+      <div class="tier-row danger"><span class="ico">⚠</span><span><span class="nm">完全访问</span><br><span class="ds">不再询问，可自由访问你的文件、终端和网络</span></span><span></span></div>
+    </div>
+    <div class="bar"><span class="plus">+</span><span class="ico">📎</span><span class="tier-chip neutral">🛡 每次询问 ▾</span></div>
+  </div></div>
+  <p class="cap">证明：参考图行结构<b class="t">字面对标</b>（图标 / 加粗档名 / 一行说明 / 当前项 ✓）；高危行<b class="t">恒为 danger 色</b>（与是否当前项无关，图面即如此），✓ 只标当前项。行序 = 注册表 <span class="mono">order</span> 升序，非硬编码。说明文案在此帧<b class="t">保留参考图原文只为字面对标视觉</b>；<b class="yes">Q-03 已签 2026-12-09</b>，落码文案以 §4「Q-03 定稿文案」表右列为准（带「§8 L2-①」未落码限定、不含「网络/终端」；原写的「（引擎进程）」括注于第 9 轮实测 0 命中，已作废留痕）。</p>
+
+  <h3>F-03 · 弹层三行 · 当前项 = 完全访问（1320×860 · 暗）</h3>
+  <div class="stage"><div class="shot" data-theme="dark">
+    <div class="ta" style="flex:none;height:118px">（输入框：选中项的 ✓ 与芯片颜色同步移动）</div>
+    <div class="tier-pop">
+      <div class="tier-row"><span class="ico">🛡</span><span><span class="nm">每次询问</span><br><span class="ds">执行命令、修改 Workspace 外文件或访问网络前，始终询问</span></span><span></span></div>
+      <div class="tier-row"><span class="ico">▶</span><span><span class="nm">自动审批</span><br><span class="ds">仅在检测到潜在风险时询问</span></span><span></span></div>
+      <div class="tier-row danger sel"><span class="ico">⚠</span><span><span class="nm">完全访问</span><br><span class="ds">不再询问，可自由访问你的文件、终端和网络</span></span><span class="red">✓</span></div>
+    </div>
+    <div class="bar"><span class="plus">+</span><span class="ico">📎</span><span class="tier-chip">⚠ 完全访问 ▾</span></div>
+  </div></div>
+  <p class="cap">证明：暗色（nexus）下 <span class="mono">--ui-color-danger</span> 取 <span class="mono">#ef4444</span> 而非亮色的 <span class="mono">#dc2626</span>，芯片底色走 <span class="mono">color-mix(… 10%)</span>，<b class="t">不出现自造色值</b>；键盘口径 <span class="mono">↑↓</span> 移动、<span class="mono">Enter</span> 选中、<span class="mono">Esc</span> 关闭且<b class="t">不改档位</b>（与 <span class="mono">ToolApprovalDialog</span> 的「Esc=拒绝」刻意不同，因为这里没有待授权动作）。</p>
+
+  <h3>F-04 · 窄视口降级（1024×700 · 亮 + 暗）</h3>
+  <div class="grid2">
+    <div class="stage"><div class="shot narrow">
+      <div class="hero"><span class="sel">📁 电商工作区</span><span class="sel">标准模式 ▾</span></div>
+      <div class="ta">（1024 宽：模型选择已进 overflow 菜单）</div>
+      <div class="bar"><span class="plus">+</span><span class="ico">📎</span><span class="tier-chip" title="完全访问">⚠ ▾</span><span class="wire">… …… 发送</span></div>
+    </div></div>
+    <div class="stage"><div class="shot narrow" data-theme="dark">
+      <div class="hero"><span class="sel">📁 电商工作区</span><span class="sel">标准模式 ▾</span></div>
+      <div class="ta">（弹层宽 min(560px, 86vw)，仍不遮「+」）</div>
+      <div class="bar"><span class="plus">+</span><span class="ico">📎</span><span class="tier-chip" title="完全访问">⚠ ▾</span><span class="wire">… …… 发送</span></div>
+    </div></div>
+  </div>
+  <p class="cap">证明：降级只<b class="t">丢文字不丢语义</b> —— 图标 + danger 色 + <span class="mono">aria-label</span>/<span class="mono">title</span> 保留档位名；<b class="t">不新增第二行、不加高 bar</b>（对齐既有紧凑密集口径）。验收：1024×700 下 bar 无横向滚动、<span class="mono">+</span> 与芯片间距 ≥8px。</p>
+
+  <h3>F-05 · 高危档选中后的可见后果（1320×860 · 亮）<span class="yes"> · Q-05 已签 2026-12-09</span></h3>
+  <div class="stage"><div class="shot">
+    <div class="hero"><span class="sel">📁 电商工作区</span><span class="sel">座位：自动</span><span class="sel">标准模式 ▾</span><span class="tier-chip neutral">🛡 每次询问 ▾</span></div>
+    <div class="announce" role="status">已切到「完全访问」：工具调用授权不再询问；外部 AI 技能调用同样免应答；计划确认门与凭据、数据迁移、commit/push、部署红线不受影响；命令类操作尚未纳入档位治理。<span class="wire">（第 19 轮回填为 zh-CN 的 <b class="mono">full-access.announce</b> 现值）</span><span class="wire">（一次播报，5s 后自动收起，不常驻）</span></div>
+    <div class="ta">（输入框）</div>
+    <div class="bar"><span class="plus">+</span><span class="ico">📎</span><span class="tier-chip">⚠ 完全访问 ▾</span><span class="wire">…… 模型 ▾ · 发送</span></div>
+  </div></div>
+  <div class="stage"><div class="shot" style="height:150px">
+    <div class="tier-pop" style="position:static">
+      <div class="tier-row"><span class="ico">🛡</span><span><span class="nm">每次询问</span><br><span class="ds">执行命令、修改 Workspace 外文件或访问网络前，始终询问</span></span><span></span></div>
+      <div class="tier-row danger sel"><span class="ico">⚠</span><span><span class="nm">完全访问</span><br><span class="ds">不再询问，可自由访问你的文件、终端和网络</span></span><span class="red">✓</span>
+        <div class="announce" style="grid-column:1/-1;margin-top:4px">确认授予「完全访问」？ <span class="wire">[ 取消 ]</span> <b class="red">[ 确认授予 ]</b> <span class="wire">← Q-05 <b class="yes">已签 12-09</b>：行内确认，不叠 UiModal</span></div></div>
+    </div>
+  </div></div>
+  <p class="cap">证明：高危档有<b class="t">两</b>处可见后果且都只出现一次 —— ① 芯片常变 danger 色（状态本身）；② 一次 <span class="mono">role="status"</span> 播报（<b class="t">形制对齐</b> <span class="mono">ToolApprovalOutcome</span> 的 <span class="mono">role="status"</span>，E-03，不新造提示语）；播报正文<b class="t">显式复述红线</b>，避免「完全访问」被理解成字面的无限制。上帧为切换后常态，下帧为 <b class="yes">Q-05 已签（2026-12-09）的行内确认态——此即定稿形态</b>，两枚按钮为内容宽度、不再叠层窗口。</p>
+
+  <h3>F-06 · 注册表注入假档位：证伪「写死三档」（1320×860 · 亮）</h3>
+  <div class="stage"><div class="shot" style="height:290px">
+    <div class="tier-pop" style="position:static">
+      <div class="tier-row"><span class="ico">🛡</span><span><span class="nm">每次询问</span><br><span class="ds">执行命令、修改 Workspace 外文件或访问网络前，始终询问</span></span><span></span></div>
+      <div class="tier-row"><span class="ico">▶</span><span><span class="nm">自动审批</span><br><span class="ds">仅在检测到潜在风险时询问</span></span><span></span></div>
+      <div class="tier-row danger"><span class="ico">⚠</span><span><span class="nm">完全访问</span><br><span class="ds">不再询问，可自由访问你的文件、终端和网络</span></span><span></span></div>
+      <div class="tier-row sel" style="outline:1px dashed var(--warning)"><span class="ico">◈</span><span><span class="nm">假档位（注入项）</span><br><span class="ds">order:99 · tone:warning · suppresses:['tool.approval'] —— 仅存在于测试夹具</span></span><span class="yes">✓</span></div>
+    </div>
+  </div></div>
+  <p class="cap">证明：弹层<b class="t">由 <span class="mono">selectableAuthTiers()</span> 直接 map</b>，注入 <span class="mono">{id:'fake-tier', order:99}</span> 后自动变 4 行且落在末行，✓ 随选中项移动 —— 与 <span class="mono">apps/desktop/tests/renderer/composer-mode-inject-dom.test.tsx</span> 同法。三条断言：行数 3→4；组件源码 <span class="mono">grep -n "'每次询问'\|'自动审批'\|'完全访问'"</span> 于 <span class="mono">AuthTierMenu.tsx</span> 命中 <b class="t">0</b>（字面只在 6 locale）；把 <span class="mono">order</span> 改重复后 <span class="mono">authTierTableProblem()</span> 返回非空、测试红。</p>
+
+  <h3>F-07 · 判定核数据流：渲染层零判定（1320×860 · 亮）</h3>
+  <div class="flow">
+    <div><b class="t">① 芯片 / 弹层</b><br><span class="mono">AuthTierChip</span> 只展示与选择<br><span class="wire">读 <span class="mono">selectableAuthTiers()</span></span></div>
+    <div><b class="t">② IPC</b><br><span class="mono">authTierSet(id, {scope})</span><br><span class="wire">写 <span class="mono">ws.&lt;id&gt;.defaultAuthTier</span> / <span class="mono">session.&lt;id&gt;.authTier</span></span></div>
+    <div class="core"><b class="t">③ 主进程判定核</b><br><span class="mono">authTierPolicyOverride(tier)</span> → <span class="mono">InvokeRuntimeOptions.policyOverride / policyReason</span><br><span class="mono">host/src/main/harness-agent-host.ts:311/:330</span></div>
+    <div class="core"><b class="t">④ pipeline</b><br><span class="mono">run.policyOverride ?? resolveToolPolicy(…)</span><br><span class="mono">packages/harness-runtime/src/tool-pipeline.ts:67</span><br><span class="wire">deny→rejected / ask→consent / allow→直执</span></div>
+    <div><b class="t">⑤ 审计</b><br><span class="mono">tool:'auth.tier'</span> + <span class="mono">status</span>（闭集不抬，Q-07）<br><span class="mono">host/src/main/audit-store.ts:9-16</span> 脱敏照旧</div>
+  </div>
+  <div class="flow">
+    <div class="no" style="grid-column:1/-1"><b class="t">③′ 未接线的旁路（本单更正后的真实缺口）</b>：<span class="mono">host/src/main/bindings/ipc/engine-ipc.ts:11-12</span> <span class="mono">engineStart/engineStop</span> → <span class="mono">host/src/main/engine-manager.ts:337 spawn</span> / <span class="mono">:50 execFile('taskkill',…)</span>；<span class="mono">host/src/main/workbench-license.ts:143/:241 net.fetch</span>；<span class="mono">host/src/main/workspace-output.ts:51</span> / <span class="mono">host/src/main/bindings/media-protocol.ts:57</span>。
+      这些调用<b class="t">不经过 ④</b>，故档位当前对它们<b class="t">无作用</b>；要纳入必须新建宿主侧授权入口（Q-09/Q-11）。<span class="mono">host/src/main/files.ts:88/:98</span>（写盘 <span class="mono">:94/:110</span>） 的另存已由原生对话框授权（Q-10）。</div>
+  </div>
+  <p class="cap">证明：授权判定<b class="t">只在主进程</b>，与 <span class="mono">apps/desktop/src/renderer/src/components/WorkspaceView.tsx:3895</span>「渲染层只转发决策」的既有实况同构；规划态 <span class="mono">deny</span>（<span class="mono">host/src/main/harness-agent-host.ts:123</span>）是同一条链上已运行的先例，故本设计不是新机制而是<b class="t">把已有 seam 参数化</b>。<b class="red">落码状态（2026-12-09 第六轮回查，覆盖 17:36 那次读数）</b>：①②③④ 四段已连成实况——渲染层解析（<span class="mono">apps/desktop/src/renderer/src/services/auth-tier-prefs.ts:177</span>）→ 载荷（<span class="mono">apps/desktop/src/renderer/src/services/agents.ts:144</span>）→ 宿主收口（<span class="mono">host/src/main/bindings/ipc/agent-ipc.ts</span> 的 <span class="mono">runPolicyOf()</span>）→ 执行器记录（<span class="mono">packages/harness-agent/src/executor.ts:79</span>）→ 逐调用选项（<span class="mono">packages/harness-agent/src/loop.ts:182</span>）→ 网关 token（<span class="mono">packages/harness-agent/src/preset.ts:383</span>）→ 注入 <span class="mono">planReadOnly()</span> 入参（<span class="mono">host/src/main/harness-agent-host.ts:245</span>）→ 判定核（<span class="mono">packages/harness-runtime/src/tool-pipeline.ts:67</span> 零改动）。<b class="t">仍不接线的是 ② 的落盘侧与 ⑤</b>：档位偏好持久化属 L2-②b、审计可见性属 L2-③（<span class="mono">packages/harness-runtime/src/tool-pipeline.ts:44</span> 记的是<b class="t">声明策略</b>而非覆盖值），二者均未授权。规划态 <span class="mono">deny</span>（<span class="mono">host/src/main/harness-agent-host.ts:123</span>）仍压在档位之上 ⇒ R-07 未被削弱。判据见 §8 L2-②a 与 §9 探针。</p>
+
+  <h3>F-08 · 档位 × 执行面矩阵页面态（1320×860 · 亮 + 暗）</h3>
+  <div class="grid2">
+    <div class="stage"><div class="shot" style="height:auto;padding:10px">
+      <table style="font-size:11px">
+        <tr><th>档位</th><th>①工具审批<br><span class="tag gate">判定核</span></th><th>②计划门<br><span class="tag gate">判定核</span></th><th>③技能信任<br><span class="tag gate">判定核</span></th><th>④命令<br><span class="tag none">现无门</span></th><th>⑤外写<br><span class="tag">原生门</span></th><th>⑥网络<br><span class="tag none">现无门</span></th></tr>
+        <tr><td>🛡 每次询问</td><td class="yes">弹</td><td class="yes">弹</td><td class="yes">弹</td><td class="warn">目标弹</td><td class="yes">弹</td><td class="warn">按发起方</td></tr>
+        <tr><td>▶ 自动审批</td><td class="warn">仅风险弹</td><td class="yes">弹</td><td class="warn">hash 变弹</td><td class="warn">首次弹+记住</td><td class="yes">弹</td><td class="warn">首次弹+记住</td></tr>
+        <tr><td class="red">⚠ 完全访问</td><td class="no">不弹</td><td class="yes">弹</td><td class="yes">弹<span class="wire">*</span></td><td class="warn">不弹<span class="wire">*</span></td><td class="yes">弹</td><td class="no">不弹</td></tr>
+      </table>
+      <p class="wire"><span class="wire">*</span> 建议留例外：③ 技能信任（Q-04）、④ <span class="mono">taskkill /T /F</span>（Q-09）。红线 R-01…R-07 不在本表任何档的可选范围内。</p>
+    </div></div>
+    <div class="stage"><div class="shot" data-theme="dark" style="height:auto;padding:10px">
+      <table style="font-size:11px">
+        <tr><th>档位</th><th>①工具</th><th>②计划</th><th>③技能</th><th>④命令</th><th>⑤外写</th><th>⑥网络</th></tr>
+        <tr><td>🛡 每次询问</td><td class="yes">弹</td><td class="yes">弹</td><td class="yes">弹</td><td class="warn">目标弹</td><td class="yes">弹</td><td class="warn">按发起方</td></tr>
+        <tr><td>▶ 自动审批</td><td class="warn">仅风险</td><td class="yes">弹</td><td class="warn">hash 变</td><td class="warn">首次+记住</td><td class="yes">弹</td><td class="warn">首次+记住</td></tr>
+        <tr><td class="red">⚠ 完全访问</td><td class="no">不弹</td><td class="yes">弹</td><td class="yes">弹*</td><td class="warn">不弹*</td><td class="yes">弹</td><td class="no">不弹</td></tr>
+      </table>
+      <p class="wire">暗色（nexus）同表：判定核列 cyan、无门列 danger、原生门列中性，<b class="t">三列三种来源一眼可辨</b> —— 这是本页拒绝把 ④⑤⑥ 画成假开关的原因。</p>
+    </div></div>
+  </div>
+  <p class="cap">证明：矩阵在 UI 上<b class="t">自带可信度标注</b>（判定核 / 原生门 / 现无门三态），不出现「看起来已实现」的误导；<b class="t">⑤ 外写在三档下都是「弹」</b>，因为档位不能替用户点保存路径（Q-10）。</p>
+  <h3>F-09 · 红线不受档位影响（1320×860 · 亮）</h3>
+  <div class="stage"><div class="shot" style="height:auto;padding:10px 11px">
+    <div class="hero"><span class="tier-chip">⚠ 完全访问 ▾</span><span class="wire">← 已选最高档，下面两拦仍照旧发生</span></div>
+    <div class="srow"><span><b>① 规划态仍只读</b><small>plan 处于 <span class="mono">planning|review</span> → <span class="mono">policyOverride:'deny'</span>（<span class="mono">host/src/main/harness-agent-host.ts:123</span>）压过 <span class="mono">full-access</span></small></span><span class="badge">R-07 拦下</span></div>
+    <div class="srow"><span><b>② 凭据仍不进任何面</b><small>审计正文 <span class="mono">"error":"apiKey=…"</span> 落盘为 <span class="mono">"error":"apiKey=[redacted]"</span>（<span class="mono">host/src/main/audit-store.ts:9-16</span>）</small></span><span class="badge">R-01 拦下</span></div>
+    <div class="srow"><span><b>③ 缺应答器仍判 <span class="mono">unavailable</span></b><small><span class="mono">if (!run.consent)</span> → 不放行（<span class="mono">packages/harness-runtime/src/tool-pipeline.ts:101</span>）；档位是「是否问」的开关，不是「无人应答时默认同意」的开关</small></span><span class="badge">R-05 拦下</span></div>
+    <div class="srow"><span><b>④ commit / push / 部署 / 迁移仍需显式授权</b><small>属会话级授权口径，不由档位派生；<span class="mono">suppresses</span> 数组<b class="t">无法</b>列入这些键</small></span><span class="badge">R-03 拦下</span></div>
+    <p class="wire" style="margin:6px 0 0">注册表侧的硬约束：<span class="mono">authTierTableProblem()</span> 断言 <span class="mono">redLines.length &gt; 0</span> 且 <span class="mono">suppresses ∩ redLineKeys = ∅</span> —— 想加一行「关掉红线」的档位会在自检就红，而不是在运行时才暴露。</p>
+  </div></div>
+  <p class="cap">证明：高危档的「不再询问」有<b class="t">明确边界</b>，且边界由<b class="t">判定核 + 表自检</b>双重保证，不靠文案承诺。</p>
+
+  <h3>F-10 · 与 <span class="mono">ToolApprovalDialog</span> 共存（1320×860 · 亮 + 暗）</h3>
+  <div class="grid2">
+    <div class="stage"><div class="shot" style="height:auto;padding:10px 11px;justify-content:flex-end">
+      <div class="dlg"><h4>工具需要授权</h4>
+        <p>工具：<b>文生图（image.t2i）</b></p>
+        <p class="wire">原因：策略要求询问（<span class="mono">reason:'policy.ask'</span> → <span class="mono">tools.approval.reason.policyAsk</span>）</p>
+        <div class="btns"><span class="btn">仅本次允许</span><span class="btn">本会话允许</span><span class="btn d">拒绝</span></div>
+      </div>
+      <div class="bar" style="margin-top:9px"><span class="plus">+</span><span class="ico">📎</span><span class="tier-chip neutral">🛡 每次询问 ▾</span></div>
+    </div></div>
+    <div class="stage"><div class="shot" data-theme="dark" style="height:auto;padding:10px 11px;justify-content:flex-end">
+      <div class="dlg"><h4>工具需要授权</h4>
+        <p>工具：<b>文生图（image.t2i）</b></p>
+        <p class="wire">同一对话框在 <span class="mono">full-access</span> 下<b class="t">不出现</b>（矩阵 ① 列「不弹」）</p>
+        <div class="btns"><span class="btn">仅本次允许</span><span class="btn">本会话允许</span><span class="btn d">拒绝</span></div>
+      </div>
+      <div class="bar" style="margin-top:9px"><span class="plus">+</span><span class="ico">📎</span><span class="tier-chip">⚠ 完全访问 ▾</span></div>
+    </div></div>
+  </div>
+  <p class="cap">证明：档位<b class="t">不改审批面本身</b> —— 三枚内容宽度按钮、<span class="mono">variant="danger"</span>（<span class="mono">:66</span>）、<span class="mono">Esc=reject</span> 与 <span class="mono">ToolApprovalOutcome</span> 终态（<span class="mono">:19-26</span>）全部照旧；档位只决定<b class="t">要不要走到这个面</b>。
+    两帧并置即「每次询问弹 / 完全访问不弹」，右帧的对话框是<b class="t">对照用</b>（实际不会出现），已在正文标注，避免误读成仍会弹。</p>
+
+  <h3>F-11 · 与 <span class="mono">PlanReviewModal</span> 共存（1320×860 · 亮 + 暗）</h3>
+  <div class="grid2">
+    <div class="stage"><div class="shot" style="height:auto;padding:10px 11px">
+      <div class="dlg"><h4>计划待确认</h4>
+        <p class="mono">1. 提取卖点 2. 生成主图 3. 生成三视图</p>
+        <p class="wire"><span class="mono">showClose={false}</span>（<span class="mono">:40</span>）→ 无右上角关闭；<span class="mono">Esc</span> 只关窗不代答</p>
+        <div class="btns"><span class="btn">继续规划</span><span class="btn c">确认执行</span></div>
+      </div>
+      <div class="bar" style="margin-top:9px"><span class="plus">+</span><span class="ico">📎</span><span class="tier-chip">⚠ 完全访问 ▾</span><span class="wire">← 本帧按 Q-02 推荐：门<b class="t">仍弹</b></span></div>
+    </div></div>
+    <div class="stage"><div class="shot" data-theme="dark" style="height:auto;padding:10px 11px">
+      <div class="dlg"><h4>计划待确认（缺标题）</h4>
+        <p class="mono">1. 生成主图 2. 生成三视图</p>
+        <p class="red"><span class="mono">missingTitle</span>（<span class="mono">:28</span>）→ <span class="mono">disabled={busy || missingTitle}</span>（<span class="mono">:55</span>）</p>
+        <div class="btns"><span class="btn">继续规划</span><span class="btn c off">确认执行</span></div>
+      </div>
+      <div class="bar" style="margin-top:9px"><span class="plus">+</span><span class="ico">📎</span><span class="tier-chip neutral">🛡 每次询问 ▾</span><span class="wire">← 门永不因档位而<b class="t">放宽校验</b></span></div>
+    </div></div>
+  </div>
+  <p class="cap">证明：确认门是「计划质量」门而非「危险操作」门，故推荐<b class="t">三档都弹</b>（Q-02）；两决策仍 <span class="mono">plan-review-keep / plan-review-approve</span>（<span class="mono">:47/:56</span>）、<span class="mono">GateDecision='approve'|'reject'</span>（<span class="mono">packages/harness-agent/src/executor.ts:373</span>）、<span class="mono">confirmGate</span>（<span class="mono">:119</span>）不变。
+    若用户改拍「<span class="mono">full-access</span> 跳门」，则必须同时定义跳门后谁对计划负责，并动 <span class="mono">AgentGateStep</span> 与四个 preset-kit 声明 —— 属另一轮契约变更。</p>
+
+  <h3>F-12 · 设置页「默认授权档位」（1320×860 · 亮）</h3>
+  <div class="stage"><div class="shot" style="height:auto;padding:10px 11px">
+    <div class="hero"><span class="badge acc">本工作区：电商工作区</span><span class="wire">← 作用域徽章照抄 <span class="mono">defaultModeScope</span> 口径（<span class="mono">apps/desktop/src/renderer/src/components/settings/SettingsAgentsPanel.tsx:198-201</span>）</span></div>
+    <div class="srow"><span><b>默认授权档位</b><small>新建会话进入本工作区时采用的档位</small></span>
+      <span><span class="sel-box">每次询问 ▾</span> <span class="btn">恢复内置默认</span></span></div>
+    <div class="srow"><span><b>当前生效</b><small>来源：本工作区已配置（未配置时显示「内置默认」并置灰恢复键）</small></span>
+      <span><span class="badge acc">🛡 每次询问</span> <span class="badge">内置：自动审批（未配置时生效）</span></span></div>
+    <p class="wire" style="margin:6px 0 0">选项由 <span class="mono">defaultableAuthTiers().map(row =&gt; ({value:row.id, label:t(row.labelKey)}))</span> 生成 —— 与 <span class="mono">apps/desktop/src/renderer/src/components/settings/SettingsAgentsPanel.tsx:122</span> 的 <span class="mono">defaultModeOptions</span> 同一写法；<b class="t">注册表加档位，这里自动多一项</b>。单选型一律用紧凑下拉，不用 chips（既有口径）。</p>
+  </div></div>
+  <p class="cap">证明：设置面<b class="t">复用已落库的两行形制</b>（存的那层 / 生效的那层分列），testid 建议 <span class="mono">settings-default-tier-select / -reset / -effective</span>，与 <span class="mono">settings-default-mode-reset</span>（<span class="mono">:223</span>）/ <span class="mono">settings-default-mode-effective</span>（<span class="mono">:231</span>）成对；写后即时复读同一解析函数，<b class="t">不缓存派生态</b>（<span class="mono">:44-53</span> 注释口径）。</p>
+
+  <h3>F-13 · 四层链解析结果（1320×860 · 亮）</h3>
+  <div class="stage"><div class="shot" style="height:auto;padding:10px 11px">
+    <table style="font-size:11px">
+      <tr><th>场景</th><th><span class="mono">session.&lt;id&gt;.authTier</span></th><th><span class="mono">ws.&lt;id&gt;.defaultAuthTier</span></th><th>生效档</th><th><span class="mono">source</span></th><th><span class="mono">stale</span></th></tr>
+      <tr><td>全新工作区，未配过</td><td class="no">—</td><td class="no">—</td><td>▶ 自动审批</td><td class="mono">builtin</td><td>否</td></tr>
+      <tr><td>工作区默认=每次询问（严于内置）</td><td class="no">—</td><td class="mono">ask-every-time</td><td>🛡 每次询问</td><td class="mono">workspace</td><td>否 —— 工作区可<b class="t">严于</b>内置默认</td></tr>
+      <tr><td>会话内临时改完全访问</td><td class="mono">full-access</td><td class="mono">auto-approve</td><td class="red">⚠ 完全访问</td><td class="mono">session</td><td>否（会话结束即回工作区值）</td></tr>
+      <tr><td>存了已退场档位 <span class="mono">yolo</span></td><td class="mono">yolo</td><td class="no">—</td><td>▶ 自动审批</td><td class="mono">builtin</td><td class="warn">是，<span class="mono">staleValue='yolo'</span>，<b class="t">通知不改写</b></td></tr>
+      <tr><td>注册表首项被改（极端）</td><td class="no">—</td><td class="no">—</td><td class="mono">BUILTIN_DEFAULT_TIER（auto-approve）</td><td class="mono">builtin</td><td>否 —— 兜底<b class="t">不跟</b> <span class="mono">order</span> 最小项漂移</td></tr>
+    </table>
+    <p class="wire" style="margin:6px 0 0">链：<span class="mono">session.&lt;id&gt;.authTier &gt; ws.&lt;id&gt;.defaultAuthTier &gt; BUILTIN_DEFAULT_TIER('auto-approve') &gt; 注册表 order 最小项</span>；解析器 <span class="mono">resolveEffectiveTier(sessionId, workspaceId)</span> 与 <span class="mono">resolveEffectiveMode()</span> <b class="t">同形状、不同实现</b>（两轴键不同，禁止共用）。</p>
+  </div></div>
+  <p class="cap">证明：与 1094 已签口径同构，且<b class="t">会话记忆 &gt; 工作区默认</b>（场景 3）、<b class="t">刷新后回到工作区默认</b>（场景 3 尾注）、未注册 id <b class="t">只通知不改写存储</b>（场景 4）。<b class="t">本页更正</b>：原「唯一有意差异 = 兜底取最保守档」的说法<b class="red">已作废</b>，builtin 自 2026-12-09 起是 <span class="mono">auto-approve</span>（order 2），场景 1 首帧即自动审批；「宁可少弹一次」这一风险的兜底改由 §2 红线 R-01…R-07 承担，而非由兜底档位承担（<b class="yes">第 7 轮裁定（2026-12-09）</b>后半句照旧成立：默认档 <span class="mono">policy:null</span> ⇒ 上线零行为差，见页末 C-2）。</p>
+
+  <h3>F-14 · 审计落点（1320×860 · 亮）</h3>
+  <div class="stage"><div class="shot" style="height:auto;padding:10px 11px">
+<pre style="margin:0"># harness-audit.jsonl（host/src/main/audit-store.ts:26）逐行 JSON，键集闭（packages/harness-core/src/services.ts:19-28）
+{"time":"15:41:07","client":"desktop","tool":"auth.tier","status":"auto-approve","confirmation":"workspace"}
+{"time":"15:41:22","client":"desktop","tool":"auth.tier","status":"full-access","confirmation":"session"}
+{"time":"15:41:30","client":"desktop","tool":"image.t2i","status":"allowed-once","errorCode":"apiKey=[redacted]"}</pre>
+    <p class="wire" style="margin:6px 0 0">档位变更<b class="t">复用</b> <span class="mono">tool:</span> 键写 <span class="mono">auth.tier</span>、把新档位放 <span class="mono">status</span>、把生效层放 <span class="mono">confirmation</span>（Q-07 推荐）；<b class="t">不新增</b> <span class="mono">tier</span> 键，故 <span class="mono">packages/harness-runtime/src/contracts.ts:36-45</span> 同形定义与契约快照不动。第三行证明 <span class="mono">cleanAuditValue()</span>（<span class="mono">:9-16</span>）对密钥仍生效 —— 档位轴<b class="t">不得</b>成为绕过脱敏的第二写入口。</p>
+  </div></div>
+  <p class="cap">证明：审计「档位改了什么、在哪层改的」可复算，同时<b class="t">凭据与正文仍不进审计</b>（R-01/R-02）；若改拍「加 <span class="mono">tier</span> 键」，则属契约变更需单独授权。</p>
+
+  <h3>F-15 · 在途运行中切档位：A / B 并置（1320×860 · 亮）<span class="yes"> · A 已签 2026-12-09</span></h3>
+  <div class="grid2">
+    <div class="stage"><div class="shot" style="height:auto;padding:10px 11px">
+      <div class="hero"><span class="badge acc">A · 已签采纳（12-09）</span><span class="tier-chip neutral">🛡 每次询问 ▾</span></div>
+      <div class="srow"><span><b>芯片仍可点</b><small>弹层顶部一行小字：「本次运行已开始，新档位自<b class="t">下一次工具调用</b>起生效」</small></span><span class="badge">不改当前 run</span></div>
+      <div class="srow"><span><b>已发出的 <span class="mono">approval/request</span> 照旧等答</b><small><span class="mono">packages/harness-runtime/src/tool-pipeline.ts:67</span> 在 <span class="mono">begin()</span> 时快照 <span class="mono">policyOverride</span>（<span class="mono">packages/harness-runtime/src/runtime.ts:287-288</span>），快照后不再读</small></span><span class="badge">语义单一</span></div>
+      <div class="srow"><span><b>审计</b><small>一条 <span class="mono">auth.tier</span> + <span class="mono">confirmation:'session'</span>，与 run 边界可对齐</small></span><span class="badge">可复算</span></div>
+    </div></div>
+    <div class="stage"><div class="shot" style="height:auto;padding:10px 11px">
+      <div class="hero"><span class="badge">B · 未采纳（保留为代价对照）</span><span class="tier-chip">⚠ 完全访问 ▾</span></div>
+      <div class="srow"><span><b class="red">冲突 1</b>：遮罩正显示「等待审批」（<span class="mono">apps/desktop/src/renderer/src/components/WorkspaceView.tsx:3596</span> <span class="mono">tone:'await'</span>）时切到不弹档，请求已发出、无法回收</span><span class="badge">前后矛盾</span></div>
+      <div class="srow"><span><b class="red">冲突 2</b>：同一 run 前两段严格、后两段放开，事后无法从审计判断哪一段按哪一段执行</span><span class="badge">不可解释</span></div>
+      <div class="srow"><span><b class="red">冲突 3</b>：需给 <span class="mono">pipeline.begin()</span> 加可变快照或每调用重读，动判定核</span><span class="badge">契约风险</span></div>
+    </div></div>
+  </div>
+  <p class="cap"><b class="yes">定稿（Q-01 已签 2026-12-09：只对后续调用生效）</b>——本帧 A 侧为落码口径，B 侧仅保留为被否案的代价对照，<b class="t">不得被读成「两案待定」</b>。证明：A 的实现代价是<b class="t">一行提示文案</b>，B 的代价是<b class="t">改判定核 + 可解释性</b>。座位轴先例（AC-40：run 开始后该控件不存在）在此<b class="t">不照抄</b> —— 档位与座位不同，它<b class="t">必须</b>在运行中可见，否则用户无法发现「现在正被拦」这件事；故 A 取「可见可点、延后生效」。落码验收随 §8 <b class="t">L1-6</b>：已发出请求在原档位下跑完，不回收、不改写。</p>
+
+  <h3>F-16 · 三面有载体但不走判定核（1320×860 · 亮）<span class="yes"> · Q-09 已签 2026-12-09</span></h3>
+  <div class="stage"><div class="shot" style="height:auto;padding:10px 11px">
+    <table style="font-size:11px">
+      <tr><th>面</th><th>载体（实测锚点）</th><th>现状门</th><th>纳入档位所需</th><th>拍板状态</th></tr>
+      <tr><td>④ 命令执行</td><td class="mono">host/src/main/engine-manager.ts:1/:50/:337 · host/src/main/bindings/ipc/engine-ipc.ts:11-12 · apps/desktop/src/preload/index.ts:95-96</td><td class="red">无（一次都不弹）</td><td>新建 <span class="mono">hostConsent(kind,detail)</span> + <span class="mono">engine().start()</span> 改异步等待</td><td class="yes">Q-09 已签 12-09：纳入（<span class="mono">taskkill /T /F</span> 例外放行）· 落码需另授权 = §8 L2-①</td></tr>
+      <tr><td>⑤ Workspace 外写</td><td class="mono">host/src/main/files.ts:88/:94（单图另存）· :98/:110（多图选目录）</td><td class="warn">有：原生对话框</td><td><b class="t">无需</b>新建；档位只读其结果，不代答</td><td class="yes">Q-10 已签 12-09：计入已授权、不得跳过</td></tr>
+      <tr><td>⑥ 网络访问（应用）</td><td class="mono">host/src/main/workbench-license.ts:103/:143/:241/:319</td><td class="red">无</td><td class="no">建议<b class="t">不纳入</b>：拦了就断许可校验</td><td class="yes">Q-11 已签 12-09：应用出网不受档位拦</td></tr>
+      <tr><td>⑥′ 网络访问（本地 ComfyUI）</td><td class="mono">host/src/main/workspace-output.ts:51 · host/src/main/bindings/media-protocol.ts:57</td><td class="red">无</td><td>既有功能直连，建议不纳入；智能体<b class="t">新端点</b>才谈</td><td class="yes">Q-11 已签 12-09：本地 ComfyUI 直连不拦</td></tr>
+      <tr><td>⑥″ 本地取文件（<b class="t">不是网络</b>）</td><td class="mono">host/src/main/index.ts:182 <span class="mono">net.fetch(pathToFileURL(target))</span></td><td class="yes">有：越界防护 + CSP</td><td class="no">不属授权面，本单已从网络列移出</td><td>—</td></tr>
+      <tr><td>④′ 只读打开</td><td class="mono">host/src/main/bindings/ipc/plugins-ipc.ts:13 · host/src/main/bindings/ipc/workspace-ipc.ts:64 <span class="mono">shell.openPath</span></td><td class="red">无</td><td>读语义，建议不纳入，避免档位被当成「隐私开关」</td><td class="yes">随 Q-09/Q-11 已签附带（12-09）：不纳入</td></tr>
+    </table>
+    <p class="warn" style="margin:6px 0 0"><b class="t">口径纪律（2026-12-09 按 Q-03/Q-09 已签更新）</b>：以上六行的「现状门」是实测，不是设计意图。<b class="t">禁令已解除</b>：可以写「执行命令前询问」，但<b class="t">必须带未落码限定</b>——第 9 轮现值形态为「命令与落盘面待 §8 L2-①」（本帧原写的形态「执行命令前询问（引擎进程）」<b class="red">作废留痕</b>，六语现值 0 命中），因为本仓命令载体只有 <span class="mono">host/src/main/engine-manager.ts:337</span> 的引擎起停，<b class="t">没有通用终端执行工具</b>。仍未变的事实：<b class="t">§8 L2-① 落码前该门不存在</b>，故 ④⑥ 只能画成「目标弹 / 按发起方」而非「已弹」，弹层 <span class="mono">desc</span> 不得省略括注——这是本页防验收假绿的承重项，不随签字撤销。</p>
+  </div></div>
+  <p class="cap">证明：F-07 的 ③′ 旁路在此逐面接上 Q-09/Q-10/Q-11，并保留 ⑥″ 的改判（本地取文件不计入网络面），无旧「无载体」结论残留。<b class="yes">签字后的状态迁移</b>：④ 由「待拍」变「<b class="t">已签、待 §8 L2-① 授权落码</b>」；⑤⑥⑥′④′ 于 <b class="yes">2026-12-09 第二批按推荐值签署</b>（Q-10/Q-11），「预置」状态已退场，但<b class="t">落码状态未变</b>——仍无门。本帧是 <b class="t">L2-①</b> 的唯一图证。</p>
+
+  <h3>F-17 · 改动面清单 + 每帧复算命令（1320×860 · 亮）</h3>
+  <div class="stage"><div class="shot" style="height:auto;padding:10px 11px">
+    <table style="font-size:11px">
+      <tr><th>动作</th><th>文件 / 符号</th><th>要点</th></tr>
+      <tr><td class="yes">新增 · 已落码</td><td class="mono">apps/desktop/src/renderer/src/workspace/authTiers.ts:55-95（描述符）/ :104-156（三行表）/ :97（BUILTIN_DEFAULT_TIER）/ :43（UNGOVERNED_SURFACES）/ :203（authTierPolicyOverride）/ :215（authTierTableProblem）<br>门面 apps/desktop/src/renderer/src/workspace/authTier.ts:36-59</td><td>描述符 + <span class="mono">AUTH_TIERS</span> + <span class="mono">BUILTIN_DEFAULT_TIER</span> + 三个派生选择器 + <span class="mono">authTierPolicyOverride()</span> + <span class="mono">authTierTableProblem()</span></td></tr>
+      <tr><td class="yes">新增 · 已落码</td><td class="mono">apps/desktop/src/renderer/src/components/workspace/AuthTierChip.tsx（146 行，<span class="mono">useAuthTierMenu</span> 同文件导出）· apps/desktop/src/renderer/src/components/workspace/AuthTierMenu.tsx（132 行）</td><td>行形制复用 <span class="mono">.composer-add-item</span>；组件内<b class="t">零档名硬编码</b>（F-06 断言）</td></tr>
+      <tr><td class="yes">需改 · 已落码</td><td class="mono">apps/desktop/src/renderer/src/components/WorkspaceComposer.tsx:1167-1172 composer-tools（bar :1140）——芯片 :1199 · 弹层 :1322 · hook :257 · prop :138/:222 · 导入 :58-59 · 播报 :1126（1533 行，本批 +22）</td><td>芯片插在 <span class="mono">composer-add</span> 与回形针之后；<b class="t">不动</b> hero 行与 <span class="mono">+</span> 尺寸</td></tr>
+      <tr><td class="red">需改 · 未落码（改为内存替身）</td><td class="mono">apps/desktop/src/renderer/src/services/auth-tier-prefs.ts（新建 162 行，纯内存 <span class="mono">Map</span> :25 / <span class="mono">resolveEffectiveTier(sessionId)</span> :122 / <span class="mono">EffectiveTierSource :30</span>）；apps/desktop/src/renderer/src/services/agent-context-prefs.ts <b class="t">零改动</b>（mtime 2026-12-08 18:26）⇒ <span class="mono">ws.&lt;id&gt;.defaultAuthTier</span> 与 <span class="mono">session.&lt;id&gt;.authTier</span> 均未落盘，键布局登记仍属 L2-②</td><td><span class="mono">ws.</span> 层新增 inner 字段 <span class="mono">defaultAuthTier</span>（键布局变更，需授权登记）+ <span class="mono">session.</span> 层 <span class="mono">authTier</span></td></tr>
+      <tr><td class="warn">需改</td><td class="mono">host/src/main/harness-agent-host.ts:311-312/:330-331</td><td><span class="mono">InvokeRuntimeOptions</span> 已有 <span class="mono">policyOverride/policyReason</span>，<b class="t">无需抬协议</b>；只需主进程按档位算值</td></tr>
+      <tr><td class="warn">需改</td><td class="mono">locales/{6 语种}/workspace.json</td><td><span class="mono">authTier.&lt;id&gt;.label/desc</span> × 档位数 + <span class="mono">authTier.announce</span>；键数随注册表变（F-06）</td></tr>
+      <tr><td class="red">易漏</td><td class="mono">workspace/authTier.ts re-export 清单</td><td>1094 实测教训：门面漏导出 <span class="mono">composerModeOf</span> 造成 6 个 TS2724；本轴<b class="t">必须</b>把 <span class="mono">authTierOf/authTierTableProblem/selectable/defaultable/policyOverride</span> 全量导出并加一条 <span class="mono">grep -c "export"</span> 自检</td></tr>
+      <tr><td class="red">条件</td><td class="mono">host/src/main/bindings/ipc/engine-ipc.ts:11-12 · host/src/main/workbench-license.ts:143</td><td>仅当 Q-09/Q-11 拍「纳入」才动，且需先立宿主侧授权入口契约</td></tr>
+    </table>
+<pre style="margin:6px 0 0"># 每帧可复算（只读）
+F-01/04  grep -n 'composer-add\b' apps/desktop/src/renderer/src/styles/desktop.css | head -3        # 32×32 未改
+F-06     grep -n "'每次询问'\|'自动审批'\|'完全访问'" apps/desktop/src/renderer/src/components/workspace/AuthTier*.tsx   # 需 0 命中
+F-07/16  grep -n 'confirm\|consent\|approval' host/src/main/bindings/ipc/engine-ipc.ts              # 需 0 命中（=现无门）
+F-10     grep -n 'variant="danger"' …/ToolApprovalDialog.tsx（符号锚）                                        # 命中 reject 钮，第 9 轮起不钉行号
+F-11     grep -n 'showClose={false}\|missingTitle' …/PlanReviewModal.tsx                             # :40 / :28 / :55
+F-12/13  grep -n 'settings-default-mode\|defaultModeOptions' …/SettingsAgentsPanel.tsx                # :223/:231 / :122
+F-14     grep -n 'cleanAuditValue\|harness-audit.jsonl' host/src/main/audit-store.ts                  # :9 / :26
+闸口     npm run check:docs ; npm run check:ai ; npm run typecheck                                  # 实现批须三绿</pre>
+  </div></div>
+  <p class="cap">证明：改动面<b class="t">不含</b>协议枚举抬升（<span class="mono">InvokeRuntimeOptions</span> 现成），故 1097 首版比 1094 会话态轮<b class="t">更窄</b>；真正的扩面风险集中在 Q-09/Q-11 两个「要不要给宿主侧非工具面建门」的拍子上。</p>
+
+  <p class="wire">本页帧数：<b class="t">17（F-01…F-17，全部已绘）</b>；舞台 <b class="t">23</b> 个；暗色舞台 <b class="t">6</b> 个（<span class="mono">data-theme="dark"</span> 字面 <b class="t">10</b> 处 = 6 舞台 + CSS 规则 1 + 注释 1 + 本行自述 1 + §9 复算命令 1；故复算须按 <span class="mono">.shot</span> 同行过滤，别拿字面数当舞台数）。帧编号与 §6 清单一一对应，未重排、未合并。</p>
+</div>
+
+<h2>§6 帧清单（全 17 帧 · 状态已同步）</h2>
+<div class="sec">
+  <p class="wire">状态：<b class="t">F-01…F-17 全部已在 §5 绘出</b>（F-01…F-08 上一单、F-09…F-17 本单）；本清单保留为帧索引与验收口径，编号与名称不改。</p>
+  <table>
+    <tr><th>帧</th><th>名称</th><th>证明什么</th><th>视口</th><th>主题</th></tr>
+    <tr><td class="mono">F-01</td><td>输入区默认态（默认档=自动审批，2026-12-09 改判）</td><td>芯片在「+」之后、26px、不抢行高；hero 行未被改动（与 1094 并存）</td><td>1320×860</td><td>亮 + 暗</td></tr>
+    <tr><td class="mono">F-02</td><td>弹层三行 · 当前项=每次询问</td><td>参考图行结构字面对标：图标/档名/一行说明/✓；弹层向上锚定 <span class="mono">bottom:calc(100%+8px)</span> · <b class="yes">Q-03 已签</b>：说明行落码文案以 §4 定稿表右列为准</td><td>1320×860</td><td>亮</td></tr>
+    <tr><td class="mono">F-03</td><td>弹层三行 · 当前项=完全访问（高危）</td><td>整行转 <span class="mono">--ui-color-danger</span>，✓ 随行移动；键盘可达（↑↓/Enter/Esc）</td><td>1320×860</td><td>暗</td></tr>
+    <tr><td class="mono">F-04</td><td>窄视口降级</td><td>1024×700 芯片收成 <span class="mono">⚠ ▾</span>，弹层 <span class="mono">min(560px,86vw)</span>，bar 不换行不加高</td><td>1024×700</td><td>亮 + 暗</td></tr>
+    <tr><td class="mono">F-05</td><td>选中高危档后的可见后果</td><td>芯片变警告/危险色 + <b class="t">一次</b>播报（<span class="mono">role="status"</span>，与 E-03 终态同形制），不常驻横幅 · <b class="yes">Q-05 已签 = 行内一次确认</b>（下帧即定稿态）</td><td>1320×860</td><td>亮</td></tr>
+    <tr><td class="mono">F-06</td><td>注册表注入假档位</td><td>「加一行自动多一项」：弹层 3→4 行、order=99 落末行、组件源码零档名硬编码</td><td>1320×860</td><td>亮</td></tr>
+    <tr><td class="mono">F-07</td><td>判定核数据流</td><td>芯片 → IPC → <span class="mono">authTierPolicyOverride()</span> → <span class="mono">InvokeRuntimeOptions</span> → <span class="mono">packages/harness-runtime/src/tool-pipeline.ts:67</span>；渲染层零判定</td><td>1320×860</td><td>亮</td></tr>
+    <tr><td class="mono">F-08</td><td>档位 × 执行面矩阵（页面态）<span class="yes"> ✓已绘</span></td><td>§2 矩阵可视化；三列标注<b class="t">判定核 / 原生门 / 现无门</b>三种来源，不画假开关</td><td>1320×860</td><td>亮 + 暗</td></tr>
+    <tr><td class="mono">F-09</td><td>红线不受档位影响</td><td><span class="mono">full-access</span> 下规划态仍 <span class="mono">deny</span>（E-08/R-07）、凭据仍脱敏（R-01）</td><td>1320×860</td><td>亮</td></tr>
+    <tr><td class="mono">F-10</td><td>与 ToolApprovalDialog 的共存</td><td>「每次询问」下审批面照旧（三枚按钮 + <span class="mono">:66</span> danger），档位不改审批 UI</td><td>1320×860</td><td>亮 + 暗</td></tr>
+    <tr><td class="mono">F-11</td><td>与 PlanReviewModal 的共存</td><td>确认门是否被档位短路，逐面呈现（<b class="yes">Q-02 已签 2026-12-09：不短路</b>，本页推荐值原样；<b class="yes">C-1 已于第 7 轮裁定：§2 与 F-08 的 ② 列三档一律改「弹」</b>，跳过门需另签且属未授权）</td><td>1320×860</td><td>亮</td></tr>
+    <tr><td class="mono">F-12</td><td>设置页默认档位</td><td><span class="mono">defaultableAuthTiers()</span> 驱动的紧凑下拉（单选型，不用 chips）</td><td>1320×860</td><td>暗</td></tr>
+    <tr><td class="mono">F-13</td><td>四层链解析结果</td><td><span class="mono">session &gt; ws &gt; builtin &gt; registry</span> 与 <span class="mono">source/stale</span> 展示；未注册 id 通知不改写</td><td>1320×860</td><td>亮</td></tr>
+    <tr><td class="mono">F-14</td><td>审计落点</td><td>档位变更写 <span class="mono">harness-audit.jsonl</span>（复用 <span class="mono">tool:</span> 键，闭集不抬），展示 <span class="mono">[redacted]</span> 仍生效</td><td>1320×860</td><td>亮</td></tr>
+    <tr><td class="mono">F-15</td><td>在途运行中切档位（Q-01 <b class="yes">已签 12-09 = A</b>，B 留作代价对照）</td><td>A：仅对后续调用生效（<b class="t">定稿</b>）/ B：立即改写当前 run（被否，仅记录冲突）；画清各自可见后果与 <span class="mono">awaitingApproval</span> 遮罩（E-06）的冲突</td><td>1320×860</td><td>亮</td></tr>
+    <tr><td class="mono">F-16</td><td>三面有载体但不走判定核的诚实呈现</td><td>④ 引擎 <span class="mono">spawn/taskkill</span>、⑤ 原生另存、⑥ 许可出网与 ComfyUI 取图 各自的授权现状与缺口，对应 <b class="yes">Q-09 已签（落码待 §8 L2-① 授权）</b>与 <b class="yes">Q-10/Q-11 已签（12-09）</b>，两面落码同样待 L2-①</td><td>1320×860</td><td>亮</td></tr>
+    <tr><td class="mono">F-17</td><td>改动面清单 + 复算命令</td><td>新增/需改文件与符号、门面 re-export 同步项、每条验收对应的可复算命令</td><td>1320×860</td><td>亮</td></tr>
+  </table>
+  <p class="wire">分段账：① <b class="t">F-01…F-08</b>（289 → 468，+179）；② <b class="t">F-09…F-17 + §0 签页摘要 + host/src/main/files.ts 行号更正</b>（468 → 673，+205，未超 ≤420）；③ <b class="t">本单（2026-12-09 终稿）</b>= 四条已签落纸（§0/§2/§3/§4/§6/§7 + F-02/F-05/F-15/F-16）+ §4「Q-03 定稿文案」表 + <b class="t">§8 落码范围切分</b>（原 §8 → §9）+ 裸文件名全量补全路径（673 → 725，+52）；④ <b class="t">本轮（同日复核后补漏）</b>= 用户按仓根复算指出「半路径残留」，据此补 13 处目录后缀半路径 + E-16 外部锚改绝对根 + §9 换用「宽松抽出再逐条 <span class="mono">[ -f ]</span>」探针并登记自我更正（725 → <b class="t">736</b>，<b class="t">+11</b>，本单累计 <b class="t">+63</b>，≤120/≤40 上限内）；⑤ <b class="t">本轮（同日默认档改判）</b>= 用户原话「期望默认为自动审批」落纸：§0 新增一条 + §2 出厂实况行注 + §3 注册表取值与「默认档改判的后果」注 + §6/§7/§8 同步 + F-01/F-12/F-13 帧面改判 + §9 两条回潮探针（736 → <b class="t">749</b>，<b class="t">+13</b>，本单累计 <b class="t">+76</b>，≤120/≤40 上限内）。⑥ <b class="t">本轮（同日落位锚刷新 + 落码状态）</b>= 编码批 17:20–17:36 落盘后回查锚点：Composer 五处行号（<span class="mono">:1163→:1167 / :1136→:1140 / :1243→:1262 / :913-934→:931</span>）、<span class="mono">apps/desktop/src/renderer/src/components/WorkspaceView.tsx:3894→:3895</span>、CSS 块改指 <span class="mono">:5629-5797</span>；§3 补「骨架 vs 实落」字段差、§8 标 <b class="red">L1-5/L1-6 未接线</b>、F-07/F-17 与 §0 同口径改口（749 → 763，+14 ≤20）；⑦ <b class="t">本轮（同日第六轮 · 七项转签 + 生效链回查）</b>= Q-02/04/06/07/08/10/11 转「已签 2026-12-09（本页推荐值原样）」并同步 §0 摘要与 §7 状态表两处口径面、§8 的 L2-② 拆为 ②a 已交付 / ②b 未落码、L1-6 由「未接线」改判「已接线」并作废 ⑥ 的该结论、补两条口径更正（快照不需 --write、管道是复用）＋页末新增「冲突登记」三条（763 → 787，本批 +24 ≤60）；⑧ <b class="t">第 7 轮（三条冲突裁定落笔 + 第 6 轮评审 / 验收结论回写）</b>= §2 与 F-08 的 ② 列三档改「弹」＋<span class="mono">full-access</span> ③ 格改「弹」（按 C-1 / C-3）、C-2 五处「上线即少弹」改述为「默认档 = 现状不变」、§8 补三段状态面（判词 / 三条 P2 硬前置 / V5-04·V5-05）、§9 补三条复算段、页末冲突登记表改写为「裁定与落笔」（787 → 797，本批 <b class="t">+10 ≤50</b>；本单累计 +124，超本单自设 ≤120 一线，超出全落在第 6/7 轮的状态面登记，如实记不粉饰）。⑨ <b class="t">第 9 轮（文档批 · 用户裁定 + 三项自证）</b>= §4 定稿句按六语现值逐格回填 + 六语对照表（<b class="t">+12 行</b>）与「网络」措辞偏离注、§7 待裁项按原话「维持不注入（推荐）」落定并把 P2-③ 改判为「UI 级已落码 / 根因未动」、§8 补 V5-04 已交付 / waiting-answer 无生产者 / notifications 空技能名缺陷 / V5-06 已派发（<b class="t">+4 行</b>）、§9 七腿状态 + 验收判据变更 + 词条面 / 闭集 / 锚审计三段（<b class="t">+6 行</b>）＋ §1 三枚锚降级符号锚（行内改写，零行位位移）+ 归属自证 1 行（797 → <b class="t">820</b>，本批 <b class="t">+23 ≤50</b>；本单累计 <b class="t">+147</b>）。帧不重排、不合并编号；<span class="mono">&lt;h2&gt;</span> 由 9 增至 <b class="t">10</b>（§8 插入），<span class="mono">&lt;div&gt;</span> 成对性与舞台数见 §9 复算。</p>
+</div>
+
+<h2>§7 拍板状态（已签 11 · 预置 0 · Q-01…Q-11 · 第 9 轮：三条冲突 + 默认档语义共四项<b class="yes">已全部裁定</b>）</h2>
+<div class="sec">
+  <table>
+    <tr><th>#</th><th>问题</th><th>推荐（已签条为定稿口径）</th><th>选它的后果</th><th>选另一侧的后果</th><th>状态（2026-12-09）</th></tr>
+    <tr><td>Q-01</td><td><b class="t">在途运行中能否改档位</b>（锁定时点）</td>
+        <td><b class="t">推荐 A：run 开始后芯片可点，但只对「后续工具调用」生效，不改写当前 run 的 <span class="mono">policyOverride</span></b>；芯片旁标注「下次调用起生效」</td>
+        <td>可复算、可解释：与 <span class="mono">tool-pipeline.begin()</span> 一次性快照（<span class="mono">packages/harness-runtime/src/runtime.ts:287-288</span>）一致；避免同一 run 内前段严格后段放开的混合语义；审计一条 <span class="mono">tier</span> 变更即可</td>
+        <td>B（立即生效）体验更「听话」，但同一 run 内出现两种授权强度，<span class="mono">awaitingApproval</span> 遮罩（E-06）与已发出的 <span class="mono">approval/request</span> 会前后矛盾；且需给 <span class="mono">begin()</span> 加可变快照，动判定核</td>
+        <td class="yes">已签 2026-12-09 · <b class="t">采纳 A</b>（F-15 已按 A 定稿，B 保留为被否案）</td></tr>
+    <tr><td>Q-02</td><td>档位是否<b class="t">短路计划确认门</b></td><td><b class="t">推荐：不短路</b>（三档都保留 gate），门是「计划质量」而非「危险操作」授权</td>
+        <td>与座位轴先例一致（<span class="mono">AC-40</span>：run 开始后该控件不存在）；改动面最小，无需动 preset 语义</td>
+        <td>若允许 <span class="mono">full-access</span> 跳门，需同时定义「跳门后谁对计划负责」，等于抬 <span class="mono">AgentGateStep</span> 语义（packages/harness-agent/src/preset.ts:85-99）与四个 preset-kit 声明</td>
+        <td class="yes">已签 2026-12-09 · <b class="t">采纳推荐：不短路</b> · 影响 §2 列②（另见本页末「冲突登记」C-1）</td></tr>
+    <tr><td>Q-03</td><td>弹层说明文案：照抄参考图（含命令/外写/网络）还是按本仓真实面改写</td><td><b class="t">推荐：先按本仓真实面改写</b>，待 Q-09/Q-11 签字后再回到参考图原句</td>
+        <td>三面确有载体（E-15a/b/c），但 ④⑥ 现状<b class="t">一次都不弹</b>，照抄原句仍是「承诺了尚未接线的门」；改写后每句都可验证</td>
+        <td>照抄更贴近图、且 Q-09/Q-11 若一并签字则无需二次改文案；代价是签字前那段时间文案与行为不符</td>
+        <td class="yes">已签 2026-12-09 · <b class="t">按本仓真实执行面改写</b>；可写「执行命令前询问」，但须带未落码限定「§8 L2-①」（第 9 轮按现值改口径），见 F-16/F-02/§4</td></tr>
+    <tr><td>Q-04</td><td>技能包信任确认（E-14）在 <span class="mono">full-access</span> 下是否保留</td><td><b class="t">推荐：保留</b>（首次/hash 变化必弹）</td><td>与「不执行未审阅内容」红线同侧；成本仅一次点击</td><td>一并静默则档位成为「任意代码执行」开关，超出参考图意图</td><td class="yes">已签 2026-12-09 · <b class="t">采纳推荐：保留</b>（首次/hash 变化必弹）</td></tr>
+    <tr><td>Q-05</td><td><b class="t">高危档选中后的可见后果是否需要二次确认</b></td><td><b class="t">推荐：需要一次确认，但复用同一弹层行内确认</b>（点「完全访问」→ 该行就地展开 <span class="mono">authTier.confirmInline.title</span>「确认授予「完全访问」？」+ 两枚内容宽度按钮（钮名现值「取消」/「确认授予」）），而非再叠一层 <span class="mono">UiModal</span></td>
+        <td>与参考图「一次点击即切换」的密度基本一致，不多一层窗口；同时给「不可见后果」一个明确落点（对齐 E-03 的可见终态口径与 <span class="mono">confirmOnSelect</span> 注册表位）</td>
+        <td>不二次确认则最省事、最像图，但高危档一旦误点会静默关掉全部询问；叠 <span class="mono">UiModal</span> 则与 <span class="mono">skill-trust-dialog</span> 重复发明</td>
+        <td class="yes">已签 2026-12-09 · <b class="t">行内一次确认，不叠 <span class="mono">UiModal</span></b>（F-05 下帧即定稿形态；本页<b class="t">未</b>绘叠加窗口方案，若改签需新帧）</td></tr>
+    <tr><td>Q-06</td><td>档位作用域：仅工作区默认，还是同时允许会话内临时覆盖</td><td><b class="t">推荐：两层都要</b>（<span class="mono">ws.&lt;id&gt;.defaultAuthTier</span> + <span class="mono">session.&lt;id&gt;.authTier</span>），与 1094 已签的四层链同构</td>
+        <td>用户「本会话放开一次」有去处，且刷新后回到工作区默认，行为可预测</td>
+        <td>只存工作区默认则「临时放开」会污染持久配置；只存会话则每次新会话都要重选</td>
+        <td class="yes">已签 2026-12-09 · <b class="t">采纳推荐：两层都要</b> · 影响 §3 存储与 §8 <b class="t">L2-②b</b>（会话层与运行期层已落且已接线，<span class="mono">ws.&lt;id&gt;.defaultAuthTier</span> 落盘仍未授权 ⇒ 现落是内存替身）</td></tr>
+    <tr><td>Q-07</td><td>档位变更的审计落点：复用 <span class="mono">tool:</span> 键还是抬 <span class="mono">HarnessAuditEntry</span> 契约加 <span class="mono">tier</span></td><td><b class="t">推荐：复用 <span class="mono">tool:'auth.tier'</span> + <span class="mono">status</span>，不抬契约</b></td>
+        <td>闭集不动（E-12），零契约风险；<span class="mono">host/src/main/audit-store.ts:9-16</span> 脱敏照旧生效</td>
+        <td>加 <span class="mono">tier</span> 键更语义化，但要同时改 <span class="mono">packages/harness-core/src/services.ts:19-28</span> 与 <span class="mono">packages/harness-runtime/src/contracts.ts:36-45</span> 两处同形定义 + 契约快照，属需授权的契约变更</td>
+        <td class="yes">已签 2026-12-09 · <b class="t">采纳推荐：复用 <span class="mono">tool:'auth.tier'</span>，不抬契约</b> · §8 L2-③ 据此<b class="t">不做</b>（且仍属未授权项）</td></tr>
+    <tr><td>Q-08</td><td>「自动审批」的「风险」定义</td><td><b class="t">推荐：风险 = 工具自身声明的 <span class="mono">policy:'ask'</span></b>（本仓唯一可复算口径）</td>
+        <td>无需新模块，行为可被测试锁定；与 <span class="mono">resolveToolPolicy</span> 纯函数一致</td>
+        <td>引入风险评分器需另立需求（当前全树 0 命中，属新功能面）</td>
+        <td class="yes">已签 2026-12-09 · <b class="t">采纳推荐：风险 = 工具声明的 <span class="mono">policy:'ask'</span></b> · 影响 §2 行②（本仓确无风险评分器，见 §9 探针）</td></tr>
+    <tr><td>Q-09</td><td><b class="t">「命令执行」是否纳入档位管辖</b>（本单更正后新增，承重）</td><td><b class="t">推荐：纳入，但只纳入「智能体发起」的引擎起停；<span class="mono">taskkill /T /F</span> 与设置页手动起停列为例外</b>；例外需先建宿主侧授权入口 <span class="mono">hostConsent(kind, detail)</span>（新契约）</td>
+        <td>档位终于能兑现参考图那句「执行命令前询问」；代价：新增一个非 Cordis 工具的授权入口 + <span class="mono">host/src/main/bindings/ipc/engine-ipc.ts:11-12</span> 要改为异步等待决策，属主进程契约变更，需授权</td>
+        <td>不纳入则档位对最危险的面（起停本地进程、强杀进程树）<b class="t">完全无作用</b>，三档退化为「只影响图像工具与计划门」的弱开关；文案（Q-03）必须相应改写</td>
+        <td class="yes">已签 2026-12-09 · <b class="t">纳入，但 <span class="mono">taskkill /T /F</span> 例外（任何档位放行）</b><br>
+            <b class="t">代价已明记</b>：需新建宿主侧授权入口、改 <span class="mono">host/src/main/bindings/ipc/engine-ipc.ts:11-12</span> 的同步链路 = 主进程契约 + 跨包行为变更 ⇒ <b class="t">落码前需用户另行授权</b>（§8 L2-①）；例外须有用例锁死（F-08 标注为「未落码」）</td></tr>
+    <tr><td>Q-10</td><td>「Workspace 外写」的原生对话框授权是否计入档位语义</td><td><b class="t">推荐：计入「已授权」，档位不接管、也不得跳过</b>（<span class="mono">host/src/main/files.ts:88/:98</span>（写盘 <span class="mono">:94/:110</span>） 的 <span class="mono">showSaveDialog/showOpenDialog</span> 就是门本身）</td>
+        <td>零改动、零新契约；矩阵 ⑤ 列三档都写「弹」，与 AGENTS.md「破坏性/落盘需显式授权」同侧</td>
+        <td>若让 <span class="mono">full-access</span> 跳过原生对话框，等于程序替用户决定落盘路径，属越权；需要另设默认目录策略</td>
+        <td class="yes">已签 2026-12-09 · <b class="t">采纳推荐：计入已授权、档位不接管也不得跳过</b> · 影响 §2 列⑤</td></tr>
+    <tr><td>Q-11</td><td>「网络访问」是否分「应用自身出网 / 智能体发起出网」两类</td><td><b class="t">推荐：分两类，档位只管辖后者</b>；应用许可出网（<span class="mono">host/src/main/workbench-license.ts:143/:241</span>）与既有 ComfyUI 取图（<span class="mono">host/src/main/workspace-output.ts:51</span> / <span class="mono">host/src/main/bindings/media-protocol.ts:57</span>）不受档位拦</td>
+        <td>不会出现「选了每次询问，产品连许可都验不了」的自杀式授权；<span class="mono">host/src/main/index.ts:182</span> 属本地文件读取，本就不该计入网络面（本页已更正）</td>
+        <td>不分两类则档位一上来就拦许可校验，必须给红线例外清单打洞；实现更复杂且易把「完全访问」当成唯一可用档</td>
+        <td class="yes">已签 2026-12-09 · <b class="t">采纳推荐：分两类，档位只管智能体发起出网</b> · 影响 §2 列⑥（Q-03 已签，文案括注口径见 F-16）；<b class="t">门本身仍未落码</b>，属 §8 L2-①</td></tr>
+  </table>
+  <p class="wire">签字口径（更新于 <b class="t">2026-12-09 第二批</b>）：已签 <b class="yes">11</b> 条 / 预置 <b class="yes">0</b> 条 —— 首批 <b class="yes">4</b> 条 —— <b class="t">Q-01 只对后续调用生效</b>、<b class="t">Q-09 纳入但 <span class="mono">taskkill</span> 例外</b>、<b class="t">Q-05 行内一次确认</b>、<b class="t">Q-03 按本仓真实执行面改写</b>（原话口径照实记，本页未改写其语义）；第二批 <b class="yes">Q-02/04/06/07/08/10/11 七条</b>由 AskUserQuestion 问句「预览里还有 7 项标『未逐条签』……」下的原话选项 <b class="t">「七项全按推荐值签（推荐）」</b> 一次性签署（2026-12-09），<b class="t">七条口径字面 = 本页推荐值，未改一字</b>；用户随时可推翻，推翻后受影响帧已在下表与 §5 标出对应关系。<b class="t">另记一条非 Q 项的用户指示（2026-12-09 原话）</b>：「开始实施自动化任务授权，期望默认为<b class="t">自动审批</b>」⇒ <span class="mono">BUILTIN_DEFAULT_TIER='auto-approve'</span>，本页 §0/§3/§6/§8 与 F-01/F-12/F-13 已按此同步；它推翻的是本页原先「兜底取最保守」的设计预置，<b class="t">不改变任何 Q 项的签字状态</b>（该指示作出时为已签 4 条；现 11 项全签，见本段开头）。</p>
+  <p class="wire"><b class="t">Q-09 已签的前置依赖</b>：命令面进判定核 ≠ 现在就能落码——需<b class="t">新建宿主侧授权入口</b>（<span class="mono">host/src/main/bindings/ipc/engine-ipc.ts:11-12</span> 现无 <span class="mono">confirm/consent</span>）并改其同步链路，属主进程契约 + 跨包行为变更 ⇒ <b class="red">落码前需用户另行授权</b>，已单列 §8 <b class="t">L2-①</b>；<span class="mono">host/src/main/engine-manager.ts:50</span> 的 <span class="mono">taskkill /T /F</span> 在任何档位放行，须有锁死用例。</p>
+  <p class="wire">其中 <b class="t">Q-09/Q-10/Q-11 是更正 E-15 后新增</b>的承重项（命令执行 / Workspace 外写 / 网络访问 三面都有载体，但都不走 Cordis 判定核）；§2 的「现无门 / 原生门」标注与 §1 E-15a/b/c、E-16、E-17、E-18 都是本页主动登记的实况与自我更正，<b class="t">不因签字而消失</b>——Q-03/Q-09 已签只解除「不得写『执行命令前询问』」的表述禁令，不改变 L2-① 落码前该门<b class="t">仍不存在</b>的事实。</p>
+  <p class="wire"><b class="yes">已裁定事项（第 7 轮登记为待裁 · 第 9 轮按用户裁定落笔，本页自此无开放口径项）</b>：<b class="t">内置默认档自身的语义已定</b>——用户选项原话 <b class="yes">「维持不注入（推荐）」</b>（2026-12-09）⇒ <span class="mono">auto-approve</span> 保持 <span class="mono">policy:null</span>（<span class="mono">apps/desktop/src/renderer/src/workspace/authTiers.ts:130</span>，同文件 :97 是 <span class="mono">BUILTIN_DEFAULT_TIER</span>、:123 是「不注入」注释）。落笔四条：① 默认档运行载荷零策略字段 ⇒ 判定核原链逐字不变，<b class="t">默认档的弹层次数与改动前逐字相同</b>；② 要「少弹」必须显式把档选到 <span class="mono">full-access</span>（真机 V5.2 差值：默认档 <span class="mono">t2i</span> 弹 1 次、完全访问 0 次）；③ 否决案「改 <span class="mono">policy:'allow'</span>」的行为后果是 <span class="mono">auto-approve</span> 与 <span class="mono">full-access</span> <b class="t">行为全等</b>，而注册表自检 <span class="mono">apps/desktop/src/renderer/src/workspace/authTiers.ts:232</span> 明文禁止「同一策略覆盖值被两档声明」⇒ 该改判必须同时动自检或加第四档，属档位轴语义重开，不在本单范围；④ 本裁定与页末 C-2 同向（默认档 = 现状不变），故 §2/§3 不得出现「默认档少弹」，原句只以作废引文留痕。复算式登记在 §9。</p>
+</div>
+
+<h2>§8 落码范围切分（签字后可直接派工）</h2>
+<div class="sec">
+  <p class="wire">切分口径：<b class="t">第一层不需要任何新授权</b>——全部落在既有契约与既有 seam 之内（<b class="yes">口径更正 ①</b>：<span class="mono">policyOverride/policyReason</span> 这条管道<b class="t">本批是复用、不是新建</b>——<span class="mono">packages/harness-runtime/src/runtime.ts:56</span> 的字段注释把它归属 <b class="t">1093 I-05</b>（规划态只读传 <span class="mono">deny</span>），同文件 <span class="mono">:287</span> 早已透传（<b class="red">第 21 轮复核：旧锚已漂</b>——<span class="mono">packages/harness-runtime/src/runtime.ts:287-288</span> 现值是 <span class="mono">skills.invoke</span> 未知工具审计块，透传两枚随第 18b 轮的装载支改动下移到 <span class="mono">packages/harness-runtime/src/runtime.ts:327-328</span>，装载支的对应区间是 <span class="mono">packages/harness-runtime/src/runtime.ts:192-193</span>；本节与 §1 E-08、§8 L1-6 三处旧锚按历史快照保留、以本句为准，<span class="mono">packages/harness-runtime/src/runtime.ts:56</span> 的字段声明实测未漂），且 <span class="mono">packages/harness-runtime/src/tool-pipeline.ts</span> 与 <span class="mono">runtime.ts</span> 的 mtime 都是 12-07 21:45，早于 12-09 全部批次 ⇒ 与本页既有取证一致（§1 E-08、§5 F-17「<span class="mono">InvokeRuntimeOptions</span> 现成」），无需抬协议枚举）；
+    <b class="t">第二层边界按实况改</b>：L2-②a（IPC 契约加字段 + 生效链）<b class="yes">已授权并已交付</b>；<b class="red">L2-①（宿主命令面）、L2-②b（inner 字段落盘）、L2-③（审计键）三块仍未落码、各需用户另行授权</b>，其中 ① 属跨包行为变更。默认档已按用户原话（2026-12-09）定为 <span class="mono">auto-approve</span>，<b class="yes">第 7 轮裁定（2026-12-09）</b>：<b class="yes">第一层上线不改变现状行为</b>——该档 <span class="mono">policy:null</span> ⇒ 不注入覆盖、判定核原链不动，「未声明 ask 的面不弹」是既有实况而非新变化，<b class="t">要少弹必须显式选完全访问</b>（原写「上线即改变现状 / 从首帧起不再弹」<b class="red">作废</b>，真机 V5.2 的 1 次 vs 0 次差值为证），而 §2 的 R-01…R-07 七条红线<b class="t">不受默认档影响</b>、commit/push/部署与迁移仍逐次显式授权。</p>
+
+  <h3>第一层 · 不需新授权（可独立发布）</h3>
+  <table>
+    <tr><th>#</th><th>改动文件（全路径 + 行锚）</th><th>动作</th><th>验收判据（可复算）</th><th>依据帧</th></tr>
+    <tr><td>L1-1</td><td class="mono">apps/desktop/src/renderer/src/workspace/authTiers.ts（已落码：描述符 :55-95 · 三行表 :104-156 · 兜底 :97 · UNGOVERNED_SURFACES :43 · 派生 :160/:203 · 自检 :215）</td><td>新增：描述符 + <span class="mono">AUTH_TIERS</span> + <span class="mono">BUILTIN_DEFAULT_TIER='auto-approve'</span>（2026-12-09 用户原话） + <span class="mono">selectable/defaultable/authTierOf</span> + <span class="mono">authTierPolicyOverride()</span> + <span class="mono">authTierTableProblem()</span></td><td>表自检返回 <span class="mono">null</span>；<span class="mono">order</span> 重复或 <span class="mono">suppresses</span> 含红线键时返回非空且测试红；<span class="mono">BUILTIN_DEFAULT_TIER === 'auto-approve'</span>（写回 <span class="mono">'ask-every-time'</span> 即默认档回潮，用例须红）</td><td>F-06 · F-09</td></tr>
+    <tr><td>L1-2</td><td class="mono">apps/desktop/src/renderer/src/workspace/authTier.ts（已落码：门面 re-export :36-59）</td><td>新增门面：<b class="t">全量 re-export</b> L1-1 的每个导出</td><td><span class="mono">npm run typecheck</span> 零 <span class="mono">TS2724</span>；门面导出数 == 注册表导出数（加一条 <span class="mono">grep -c "export"</span> 自检）</td><td>F-17（1094 六错教训）</td></tr>
+    <tr><td>L1-3</td><td class="mono">apps/desktop/src/renderer/src/components/workspace/AuthTierChip.tsx · AuthTierMenu.tsx（已落码：146 / 132 行，testid <span class="mono">auth-tier-chip/-menu/-row/-confirm*</span>）＋ 新增 <span class="mono">apps/desktop/src/renderer/src/components/settings/SettingsAuthTierSection.tsx</span>（97 行）</td><td>新增：芯片 26px + 三行弹层（复用 <span class="mono">.composer-add-menu/.composer-add-item</span> 形制）</td><td>组件内 <span class="mono">grep -n "'每次询问'\|'自动审批'\|'完全访问'"</span> 命中 <b class="t">0</b>；注入假档位后行数 3→4</td><td>F-01…F-06</td></tr>
+    <tr><td>L1-4</td><td class="mono">apps/desktop/src/renderer/src/components/WorkspaceComposer.tsx:1167-1172（已落码：芯片 :1199 · 弹层 :1322 · hook :257 · prop :138/:222 · 导入 :58-59 · 播报 :1126）</td><td>需改（已改）：<span class="mono">composer-tools</span> 内「+」与回形针之后插芯片；<b class="t">不动</b> hero（<span class="mono">:906</span>）与 <span class="mono">composer-send</span>（<span class="mono">:1262</span>）</td><td>1320×860 与 1024×700 下 bar 均单行、<span class="mono">.composer-add</span> 计算尺寸仍 32×32</td><td>F-01 · F-04</td></tr>
+    <tr><td>L1-5</td><td class="mono">apps/desktop/src/renderer/src/styles/desktop.css:5628-5813（第 19 轮按现树复算，该文件今 5813 行：块头注释 :5628-5636 / .auth-tier-chip :5637 / .auth-tier-menu :5708 / .auth-tier-confirm :5750 / .auth-tier-announce :5799 / .settings-tier-select :5809）；参照位 :5165-5174（.composer-add）· :5324-5334（.composer-add-menu）· :5365-5390（.composer-add-item）</td><td>需改（已改）：新增 <span class="mono">.auth-tier-*</span>，色值只引用现有语义 token 与既有几何，芯片高 26px 不改 bar 行高（块头注释 :5629-5636 已把三条硬约束写进 CSS）</td><td><b class="t">零硬编码色值，但允许 <span class="mono">rgba(var(--token-rgb), α)</span> 的数值透明度</b>——实测新块内 <span class="mono">#rrggbb</span> 命中 <b class="t">0</b>，<span class="mono">rgba(var(--line-3-rgb), α)</span> 有 <b class="t">3</b> 处（<span class="mono">:5644 / :5674 / :5755</span>，α = 0.4 / 0.62 / 0.45）：它引用的是 token 的 rgb 三元组，<b class="t">不是</b>写死的颜色，故不得把这条写成「零数值 rgb」（那是假绿）；danger/warning 仍取自 <span class="mono">ui/react-ui/src/styles/tokens.css:99/:119-122</span> 与 <span class="mono">:57/:77-80</span>，daylight/nexus 两主题同判</td><td>F-03 · F-08</td></tr>
+    <tr><td class="yes">L1-6 已接线（L2-②a）</td><td class="mono">host/src/main/harness-agent-host.ts:311-312/:330-331 · packages/harness-runtime/src/runtime.ts:287-288 · packages/harness-runtime/src/tool-pipeline.ts:67</td><td>需改：主进程按档位算 <span class="mono">policyOverride/policyReason</span> 并透传（<b class="t">零新契约</b>，沿用规划态只读同一通路 <span class="mono">host/src/main/harness-agent-host.ts:123</span>）——<b class="yes">2026-12-09 已交付（见下方 L2-②a）</b>：真实生效链 = <span class="mono">apps/desktop/src/renderer/src/services/auth-tier-prefs.ts:177</span> → <span class="mono">apps/desktop/src/renderer/src/services/agents.ts:144</span> → <span class="mono">host/src/main/bindings/ipc/agent-ipc.ts</span> 里 <span class="mono">services.agents().run()</span> 的第三实参 <span class="mono">runPolicyOf()</span> → <span class="mono">packages/harness-agent/src/executor.ts:79</span> → <span class="mono">packages/harness-agent/src/loop.ts:182</span> → <span class="mono">host/src/main/harness-agent-host.ts:245</span>。<b class="t">判据按内容取</b>：<span class="mono">grep -rn "authTier" host/src packages/harness-runtime/src packages/harness-agent/src</span> 仍 <b class="t">0</b> 命中，但这是<b class="t">设计不变量</b>（过契约的是已解析策略值，不是档位名），<b class="red">不再读作「未接线」</b>；17:36 与 17:56:51 两轮的「未接线」结论<b class="red">作废</b>，原文留此供对账</td><td>三档 × <span class="mono">policy:'ask'|'allow'</span> 的矩阵用例：每次询问必弹且不读 grants；完全访问不弹；<b class="t">规划态仍 deny</b>；<b class="yes">Q-01 已签</b>：在途 run 切档后<b class="t">已发出的请求按原档位跑完</b>（用例断言 <span class="mono">begin()</span> 快照不被回读）</td><td>F-07 · F-09 · F-10 · <b class="yes">F-15（Q-01）</b></td></tr>
+    <tr><td class="yes">L1-7 未改（符合）</td><td class="mono">packages/harness-agent/src/preset.ts:85-99 · packages/harness-agent/src/executor.ts:119/:373 · host/src/main/bindings/ipc/agent-ipc.ts（符号 IPC.agentsRunConfirm 转发）</td><td>不改语义：确认门仍三档都弹（<b class="yes">Q-02 已签 2026-12-09：不短路</b>；<b class="yes">页末 C-1 已裁定并落笔</b>：§2/F-08 的 ② 列陈旧「不弹」格已改「弹」），且第 6 轮真机 <b class="t">T-05 坐实</b> <span class="mono">full-access</span> 下规划/评审态仍拒——卡片逐字与 <span class="mono">host/src/main/harness-agent-host.ts:105</span> 的 <span class="mono">PLAN_READ_ONLY_REASON</span> 一致（R-07 与 Q-02 同侧）——<b class="t">按内容复算，不按 mtime 断言</b>：<span class="mono">packages/harness-agent/src/executor.ts</span> 在 17:56:51 被重写（现 430 行），但 <span class="mono">:119</span> 的 <span class="mono">confirmGate(… decision: GateDecision)</span> 与 <span class="mono">:373</span> 的 <span class="mono">export type GateDecision = 'approve' | 'reject'</span> 逐字仍在，<span class="mono">host/src/main/bindings/ipc/agent-ipc.ts</span> 仍是 <span class="mono">IPC.agentsRunConfirm</span> 转发 ⇒ L1-7「不改语义」成立</td><td><span class="mono">packages/harness-agent/scripts/check.mjs:167-168</span> 「每条计划恰 1 个确认门」仍绿；<span class="mono">GateDecision</span> 仍两值</td><td>F-11</td></tr>
+    <tr><td>L1-8</td><td class="mono">apps/desktop/src/renderer/src/locales/{zh-CN,zh-TW,en-US,ja-JP,ko-KR,de-DE}/workspace.json</td><td>已落码：新增 <span class="mono">authTier.&lt;id&gt;.label/desc</span> × 3 + <span class="mono">authTier.announce</span> + <span class="mono">authTier.confirmInline</span> + <span class="mono">authTier.runScopedHint</span>（Q-01 已签 A 所需的「自下一次调用起生效」一行小字，F-15 A 帧）；<b class="t">Q-03 已签</b>：文案按本仓真实面改写并带未落码限定「§8 L2-①」（第 9 轮按现值改口径）</td><td>六语种键集一致（键数随注册表，非硬编码 3）；<span class="mono">desc</span> 字面<b class="t">逐句等于 §4「Q-03 定稿文案」表右列</b>（<span class="mono">zh-CN</span> 母本）——该等式在第 7 轮 F1 改词条后曾一度失效（§4 右列仍是旧句），第 9 轮已按现值回填使等式重新成立；实落 <b class="t">25 键 × 6 语种一致</b>（比设计多 <span class="mono">chip.aria</span> / <span class="mono">menu.{aria,title,unstored,stale}</span> / 每档 <span class="mono">announce</span> / <span class="mono">settings.*</span>，其中 <span class="mono">menu.unstored</span>=「本次选择只记在本机内存里，刷新即回默认（落库待授权）」正是下面「未接线」口径的界面出口）；<span class="mono">ask-every-time.desc</span> 的「（引擎进程）」子串自第 12 轮作废（该措辞被判为内部标记直出用户，六语现值 0 命中，词条闸反向断言 <span class="mono">authTier</span> 全组零「引擎 / 进程」）；<span class="mono">authTier.*.desc</span> 内 <span class="mono">网络|终端</span> 命中 <b class="t">0</b></td><td>F-02 · F-03 · F-05（<span class="mono">announce</span>）· F-16</td></tr>
+    <tr><td>L1-9</td><td class="mono">apps/desktop/src/renderer/src/components/settings/SettingsAgentsPanel.tsx:27（导入）/:252（挂载）——镜像源 :122/:193-206/:223-231 实测未漂移（文件 mtime 12-09 17:32）</td><td>需改：镜像现有两行形制加「默认授权档位」</td><td>未配置时恢复键置灰；写后即时复读解析函数；testid <span class="mono">settings-default-tier-*</span></td><td>F-12 · F-13</td></tr>
+  </table>
+  <p class="note"><b class="t">第一层的存储边界（须让 Team Leader 明确）</b>：本层含「档位读写」，但<b class="t">持久化落点</b> <span class="mono">ws.&lt;id&gt;.defaultAuthTier</span> 与 <span class="mono">session.&lt;id&gt;.authTier</span> 是 <span class="mono">apps/desktop/src/renderer/src/services/agent-context-prefs.ts:32-36</span> 里的<b class="t">新 inner 字段</b>——
+    该文件 <span class="mono">:30</span> 注释已声明「命名空间内键布局变更、老版本只当普通键透传、可回退」，故<b class="t">代码可先落</b>；但 AGENTS.md 把存储结构版本钉在 v6，<b class="t">登记口径</b>属第二层 <b class="red">L2-②b（未落码、需另行授权）</b>；②a 只交付契约字段与生效链，<b class="t">不含落盘写侧</b>。
+    该假设条件<b class="yes">已是当前实况</b>：L2-②b 未获授权 ⇒ 第一层今天就跑在<b class="t">会话内存态（刷新即回默认）</b>，界面出口是 <span class="mono">menu.unstored</span> 那句提示，其余九项不受影响。</p>
+
+  <h3>第二层 · L2-②a 已交付；余下三块需用户另行授权（各自独立可拍）</h3>
+  <table>
+    <tr><th>#</th><th>范围</th><th>改动文件（全路径 + 行锚）</th><th>验收判据</th><th>依据帧 / 拍项</th></tr>
+    <tr><td class="red">L2-① 未落码</td><td><b class="t">宿主侧命令面授权入口</b>（<b class="yes">Q-09 已签 2026-12-09：纳入，但 <span class="mono">taskkill</span> 例外放行</b>；<span class="mono">grep -c "confirm\|consent" host/src/main/bindings/ipc/engine-ipc.ts</span> 实测仍 <b class="t">0</b> ⇒ 需求已成立、落码需另行授权）</td><td class="mono">host/src/main/bindings/ipc/engine-ipc.ts:11-12（改异步等待）· 新建 host/src/main/bindings/consent/host-consent.ts（暂名）· apps/desktop/src/preload/index.ts:95-96 · packages/harness-protocol/src/desktop-ipc.ts:677-678 附近加通道 · packages/harness-runtime/src/tool-pipeline.ts:67 同侧新判定入口</td><td><span class="mono">grep -n "confirm\|consent" host/src/main/bindings/ipc/engine-ipc.ts</span> 由 <b class="t">0</b> 变 ≥1；<span class="mono">每次询问</span> 下 <span class="mono">engineStart</span> 必弹、<span class="mono">完全访问</span> 不弹；<span class="mono">host/src/main/engine-manager.ts:50</span> 的 <span class="mono">taskkill /T /F</span> <b class="t">任何档位都放行</b> 且被用例锁死；<span class="mono">host/src/main/engine-manager.ts:337</span> 的 spawn 走门</td><td>F-16 ④ · <b class="yes">Q-09 已签</b></td></tr>
+    <tr><td class="yes">L2-②a 已交付</td><td><b class="t">IPC 契约加字段 + 生效链</b>（2026-12-09 授权并落码，<b class="t">只到传输面</b>）</td><td class="mono">packages/harness-protocol/src/index.ts:636 同名 interface 合并加 policyOverride?（:638 policyReason?）（:341 原体一字未动，append-only 开在文件末是因闸文档把 :505-525 钉成锚段）· :642 AgentRunPolicy = Pick&lt;…&gt; · apps/desktop/src/renderer/src/services/auth-tier-prefs.ts:177 → apps/desktop/src/renderer/src/services/agents.ts:144 · host/src/main/bindings/ipc/agent-ipc.ts runPolicyOf()（三值闭集 + reason 正则白名单 RUN_POLICY_VALUES / RUN_POLICY_REASON，非法值整枚丢弃）→ 同文件 services.agents().run() 第三实参 · packages/harness-agent/src/executor.ts:79 → packages/harness-agent/src/loop.ts:182 → packages/harness-agent/src/preset.ts:383 token → host/src/main/harness-agent-host.ts:245 注入 planReadOnly() 入参，:123 仍覆写 deny ⇒ <b class="t">R-07 未被削弱</b> · packages/harness-runtime/src/tool-pipeline.ts:67 判定核<b class="t">零改动</b></td><td>本批复跑全绿：渲染层 6 文件 <b class="t">65</b> 用例（含 protocol / locale 两条档名串锁）+ 宿主 <span class="mono">host/tests/main/harness-agent-run-policy.test.ts</span> <b class="t">17</b> 用例；<b class="red">宿主测试须在 apps/desktop/ 下跑</b>（由 <span class="mono">apps/desktop/vitest.config.ts</span> 收集，在 host/ 或仓根跑会报 Cannot find package &#39;@host/…&#39;）。<b class="yes">口径更正 ②</b>：契约基线是 <span class="mono">gates/mcp-tools.snapshot.json</span>，只冻 <span class="mono">mcp.ts toolDefinitions()</span> 与 <span class="mono">HARNESS_SKILL_DESCRIPTOR_FIELDS</span>，<b class="t">不含 AgentRunParams ⇒ ②a 不需 --write</b>（实测该文件 git diff HEAD 为空、md5 <span class="mono">bb2c929bb723fc2744b7c7b6fe8635fd</span>）——上一版把「契约快照可能要重生成」记作本批代价，<b class="red">此处更正并留痕</b></td><td>F-07 · F-15 · <b class="yes">Q-01/06 已签</b></td></tr>
+    <tr><td class="red">L2-②b 未落码</td><td><b class="t">存储形状登记</b>（新增 inner 字段 <span class="mono">defaultAuthTier / authTier</span> 的<b class="t">落盘写侧</b>）</td><td class="mono">apps/desktop/src/renderer/src/services/agent-context-prefs.ts:32-36 · 相关 AGENTS.md v6 版本口径</td><td>键至今未接线：<span class="mono">grep -c "defaultAuthTier" apps/desktop/src/renderer/src/services/agent-context-prefs.ts</span> = <b class="t">0</b>，档位只活在 <span class="mono">apps/desktop/src/renderer/src/services/auth-tier-prefs.ts:31</span> 的运行期内存替身（同文件 :25 写明「写侧仍不落盘」）⇒ 刷新即回默认。接线后：老数据无该键 → 按 <span class="mono">builtin</span> 解析、<b class="t">不回写</b>（builtin 现为 <span class="mono">auto-approve</span> 且 <span class="mono">policy:null</span> ⇒ <b class="yes">老库首帧与现状逐字相同</b>，断言应锁「零行为差」而非「少弹」；原写「老库首帧即少弹、不得当无变化放过」<b class="red">已按 C-2 裁定作废</b>，此句留作溯源注）；存了未注册档位 id → <span class="mono">stale=true</span> 且<b class="t">通知不改写</b>；回退到旧版本不炸</td><td>F-13 · <b class="yes">Q-06 已签 2026-12-09（两层都要）</b> · <b class="red">落盘仍需另行授权</b></td></tr>
+    <tr><td>L2-③</td><td><b class="t">审计键</b>：新增 <span class="mono">tier</span> 闭集键（推荐<b class="t">不做</b>，复用 <span class="mono">tool:'auth.tier'</span>）</td><td class="mono">packages/harness-core/src/services.ts:19-28 · packages/harness-runtime/src/contracts.ts:36-45（两处同形）· 契约快照（基线只冻工具与技能描述符，见 L2-②a 的更正 ②）· host/src/main/audit-store.ts:26</td><td>若做：两处键集必须同时改且快照测试更新；脱敏 <span class="mono">host/src/main/audit-store.ts:9-16</span> 仍生效；若不做：一条 <span class="mono">auth.tier</span> 记录可复算出「档位 + 生效层 + 时间」</td><td>F-14 · <b class="yes">Q-07 已签 2026-12-09（采纳推荐：不做，复用 tool:'auth.tier'）</b> · <b class="red">本块未落码，需另行授权</b></td></tr>
+  </table>
+  <div class="warnbox"><b class="t">顺序与风险</b>：L1-1…L1-9 可先做、可先发（<b class="yes">默认档 = <span class="mono">auto-approve</span> 但 <span class="mono">policy:null</span> ⇒ 上线零行为差</b>；原写「上线即少弹，不是零变化 / 未声明 ask 的面不再弹」<b class="red">已按 C-2 裁定作废</b>——真机 V5.2 取到默认档 <span class="mono">t2i</span> 仍弹 1 次、<span class="mono">full-access</span> 0 次，故要少弹必须显式选完全访问，L2-②a 交付后判定核链逐字未动，R-01…R-07 与落盘/commit/push/部署授权不受影响）；<b class="t">L2-① 才让参考图那句「执行命令前询问」变成事实</b>，且它是<b class="t">跨包行为变更</b>（主进程 + preload + 协议通道 + 渲染层承接），
+    按用户口径<b class="t">落码前需另行授权</b>（<b class="yes">Q-09 已签 2026-12-09 ⇒ 需求已成立，只缺落码授权</b>），本页已把该代价写进 Q-09 行；<b class="yes">L2-②a 已于同日交付，故「抬 IPC 契约」不再是后续任何一块的前置代价</b>；L2-②b 与 L2-③ 各自独立，不阻塞第一层。第二层未落期间，弹层文案必须带未落码限定（第 9 轮现值 = 「§8 L2-①」；原「（引擎进程）」括注已随 F1 退场）且不得声称已拦网络（Q-03 / Q-11 已签口径）。</div>
+  <p class="wire"><b class="t">第 6 轮两批判词（2026-12-09 回写，只记状态面）</b>：代码评审与真机验收两批均为<b class="yes">「有条件通过」</b>——结论是<b class="t">档位真生效、不是装饰</b>，且差值不以界面回显取证，而以 <b class="t">OS 窗口枚举</b>（EnumWindows / GetClassNameW / IsWindowEnabled）+ <b class="t">宿主审计</b>（隔离档案的 harness-audit.jsonl，只读）收口；被测入口是重建后的 renderer <span class="mono">index-DIAVucp6.js</span>（18:21:56），<b class="t">与第 5 轮的 index-BlzP8hYe.js 不同指纹</b> ⇒ 本轮结论作在含 L1 与 L2-②a 的产物上。逐腿与缺口只读引 <span class="mono">docs/test-report.md</span> 的 V5.0 / V5.2 / V5.9 段（本批不写该行号，验收批仍在顶部插入）。</p>
+  <p class="wire"><b class="red">三条 P2 = L2-① / L2-③ 的硬前置</b>（评审批结论，落码那两块前必须一并处置，不得先落码再补）：<b class="t">P2-①</b> <span class="mono">packages/harness-runtime/src/tool-pipeline.ts:67</span> 的 <span class="mono">run.policyOverride ?? resolveToolPolicy(…)</span> 是<b class="t">无条件压制</b> ⇒ <span class="mono">allow</span> 能短路「本应 deny」的面；今日无生产 deny 工具（全仓唯一 <span class="mono">policy:'deny'</span> 是 <span class="mono">packages/harness-runtime/tests/tool-pipeline.test.ts:93</span> 的夹具），故不爆，但 <b class="t">L2-① 一旦把命令 / 网络面登记成 deny 就会被静默放开</b>，同批 <span class="mono">apps/desktop/src/renderer/src/workspace/authTiers.ts:151</span> 的 <span class="mono">redLineKeys</span> 随之成假话——收口做法是给 override 与声明值取「更严者胜」，而非直接取 override。<b class="t">P2-②</b> <b class="red">生效不可追溯</b>（措辞按此收敛，不写「已审计」）：<span class="mono">packages/harness-runtime/src/tool-pipeline.ts:57</span>（tool/call）与 <span class="mono">:76</span> / <span class="mono">:106</span> / <span class="mono">:119</span>（tool/approval 三处）发的都是 <span class="mono">call.policy</span>，而 <span class="mono">:44</span> 取的是<b class="t">声明值</b>；<span class="mono">allow</span> 命中时 <span class="mono">:90</span> 之后整段跳过 ⇒ 连 <span class="mono">tool/approval</span> 事件都不发，审计面上「档位生效」不可见 ⇒ 归 <b class="t">L2-③</b>。<b class="t">P2-③</b> <span class="mono">ask-every-time</span> 下<b class="t">会话放行钮失效</b>：应用内对话框有「本会话放行」（词条键 <span class="mono">tools.approval.allowSession</span>，宿主侧映射 <span class="mono">allow-session</span>），但该档注入 <span class="mono">policy:'ask'</span> 后 <span class="mono">:67</span> 根本不读 <span class="mono">sessionGrants</span> ⇒ 同工具第二次照问，钮形同虚设。<b class="yes">第 9 轮回写现状</b>：修复已于第 8 轮落码，但落的是<b class="t">UI 级失效</b>而非管道级读法——<span class="mono">apps/desktop/src/renderer/src/components/workspace/ToolApprovalDialog.tsx</span> 里 <span class="mono">sessionGrantUnread</span> 在生效档 <span class="mono">policy==='ask'</span> 时禁用该钮，并挂 <span class="mono">data-session-grant="unread"</span> 与该档 <span class="mono">desc</span> 作 <span class="mono">title</span>（零新增词条、零新授权面）⇒ 钮不再兑现不了承诺；判定核仍不读 <span class="mono">sessionGrants</span>，<b class="red">根因未动，管道级收口仍归 §8 L2-③（未落码）</b>。</p>
+  <p class="wire"><b class="red">两条新缺陷登记（第 7 轮原文照录供对账；第 9 轮状态改判见下一段——V5-04 已交付、V5-05 未处置）</b>：<b class="t">V5-04（P1，载体错位 / 挂死风险）</b>——智能体链的审批<b class="t">不落</b>应用内 <span class="mono">ToolApprovalDialog</span>，而落 OS 原生模态：<span class="mono">host/src/main/bindings/confirm-native.ts:23</span> 只对 <span class="mono">request.client === 'desktop'</span> 走应用内桥，其余 client 一律落同文件 <span class="mono">:62-63</span> 的 <span class="mono">dialog.showMessageBox(parent, …)</span>，而 <span class="mono">host/src/main/harness-agent-host.ts:216</span> 与 <span class="mono">:326</span> 给智能体链置 <span class="mono">client:'agent'</span> ⇒ 档位管辖的那条链上用户看到的是原生框：只有「允许本次 / 拒绝」两钮（<span class="mono">同文件 :57</span> 的 buttons，无 <span class="mono">allow-session</span> 第三选项）、主窗口被置 <span class="mono">enabled=False</span>、<b class="red">无人应答即整条运行挂死</b>（疑即第 5 轮记为「宿主队列停滞」的真因），且 <span class="mono">{client}</span> 线上枚举与提示词全文直出进框。<b class="red">改 approval 路由属宿主行为变更，待用户授权</b>——该句到第 9 轮已过期（用户于第 8 轮授权并落码，见下一段），原文留痕不删。<b class="t">V5-05（P2，覆盖面不一致）</b>——<span class="mono">authTierRunPolicy()</span> 全仓唯一生产消费点是 <span class="mono">apps/desktop/src/renderer/src/services/agents.ts:144</span>（其余命中为定义、导入与注释）⇒ 档位只管<b class="t">智能体链</b>；应用内对话框真正出现的直调链由 <span class="mono">host/src/main/bindings/ipc/harness-ipc.ts:6</span> 置 <span class="mono">client:'desktop'</span> 且<b class="t">不读档位</b> ⇒ 同一句「每次询问 / 自动审批 / 完全访问」在两链上一个是策略、一个是无关量，芯片文案未区分链路。<b class="t">第 9 轮补一句实况</b>：V5-04 交付后两链都落应用内对话框，故 V5-05 的「覆盖面不一致」只剩<b class="t">策略侧</b>（直调链仍不读档位），载体侧的差异已消。</p>
+  <p class="wire"><b class="yes">V5-04 已交付（第 8 轮授权并落码，第 9 轮按现树复测回写；真机判据随之改动，见 §9）</b>——智能体链的审批<b class="t">已改投应用内对话框</b>。<b class="t">路由</b>：<span class="mono">host/src/main/bindings/confirm-native.ts</span> 的 <span class="mono">createNativeConfirmBinding()</span> 现判据为 <span class="mono">request.client === 'desktop' || request.client === 'agent'</span>（符号锚）。<b class="t">写成两枚字面量而非集合是刻意的</b>：<span class="mono">docs/test-report.md</span> 的 V5-04 行把判据锚钉在 <span class="mono">request.client === 'desktop'</span> 这段原文上，改成数组/集合即把那条锚搬红。命中该判据后走 <span class="mono">requestDesktopApproval()</span>；<b class="t">桥缺失返回 <span class="mono">Promise.resolve('unavailable')</span>，智能体链不再回落原生框</b>（同文件注释把这一步记为 R-05 的落法：没有应答者按 <span class="mono">unavailable</span> 结算，不静默放行）。<b class="t">四条有界收口（上一轮写的「无人应答即整条运行挂死」到本轮已不成立，按实况改写）</b>：① 应用内无人应答 = <span class="mono">host/src/main/bindings/ipc/tool-ipc.ts</span> 的 <span class="mono">APPROVAL_WAIT_MS</span> = <b class="t">300 s</b> → <span class="mono">unavailable</span>；② 原生框（MCP 等其余来源）= 同 <span class="mono">confirm-native.ts</span> 的 <span class="mono">NATIVE_CONFIRM_DEADLINE_MS</span> = <b class="t">120 s</b> → <span class="mono">cancelled</span>；③ 宿主窗 <span class="mono">closed</span> → <span class="mono">cancelled</span>；④ 取不到可用窗口或 <span class="mono">webContents.send()</span> / <span class="mono">showMessageBox()</span> 抛错 → <span class="mono">unavailable</span> / <span class="mono">cancelled</span>。<b class="red">已知局限（必须写进验收，别当已收口）</b>：Electron 没有程序化关闭消息框的 API ⇒ 120 s 到点后框<b class="t">仍在屏上</b>，其点击结果被丢弃、不给第二次机会（该批只绑时间界，不去销毁用户窗口）。<b class="t">闭集未抬（本页 R-04 的锁没动）</b>：<span class="mono">ConfirmOutcome</span> 仍是 <span class="mono">packages/harness-core/src/services.ts</span> 那五值；渲染层三值 <span class="mono">allow-once / allow-session / reject</span> 经同 <span class="mono">tool-ipc.ts</span> 的 <span class="mono">outcomeOf()</span> 映射为 <span class="mono">allowed-once / allowed-session / rejected</span>，表外决策在 <span class="mono">DECISIONS</span> 白名单处直接判非法抛错；本批全仓 grep 五值写入点，生产侧集中在两个文件——<span class="mono">host/src/main/bindings/ipc/tool-ipc.ts</span>（三值映射 + <span class="mono">closed</span> / 超时 / 无窗三种收口）与 <span class="mono">host/src/main/bindings/confirm-native.ts</span>（原生框两钮 + 到点 <span class="mono">cancelled</span>），判定核 <span class="mono">packages/harness-runtime/src/tool-pipeline.ts</span> 只消费（读 <span class="mono">allowed-session</span> 落会话 grants），余者皆测试夹具与类型声明 ⇒ <b class="yes">无表外生产者</b>。第 8 轮新增宿主用例 <span class="mono">host/tests/main/confirm-agent-approval.test.ts</span> 已把闭集常量与「<span class="mono">agent</span> / <span class="mono">desktop</span> 并轨、其余 client 仍走原生」钉成断言（符号锚：<span class="mono">CLOSED_SET</span>）。<b class="t">副作用（第一次出现，须让用户知道）</b>：智能体链从此<b class="t">第一次</b>能用「本次会话允许」——第 7 轮的原生框只有「允许本次 / 拒绝」两钮，压根没有该选项。<b class="t">词条面</b>：<span class="mono">host/src/main/locale.ts</span> 六语的 <span class="mono">harness.confirmMessage</span> 与 <span class="mono">notifications.permissionBody</span>（共 <b class="t">12 枚键</b>）只改<b class="t">值</b>、键名零增删，值里不再直出 <span class="mono">{client}</span> 枚值；<span class="mono">harness.confirmDetail</span> 的键与占位集未动，但 <span class="mono">{prompt}</span> 现收 <span class="mono">briefPrompt()</span> 的产物（折行压平 + <span class="mono">PROMPT_BRIEF_MAX = 80</span> 截断加省略号）——框内容会被截图取证，故正文与凭据形状不整段进框。</p>
+  <p class="wire"><b class="t">背景唤醒通知（挂 <span class="mono">waiting-answer</span>）：已裁定、待落码</b>（用户第 8 轮选项原话 <b class="yes">「挂 waiting-answer 通知（推荐）」</b>）——<b class="red">本批不判已交付</b>：现树只有载体、词条与开关，<b class="t">无生产者</b>。实况：<span class="mono">host/src/main/notifications.ts</span> 的类别集含 <span class="mono">'waiting-answer'</span>、<span class="mono">defaultNotificationText()</span> 有该分支、偏好读取 <span class="mono">prefs.waitingAnswer</span> 已通，设置页 <span class="mono">apps/desktop/src/renderer/src/components/settings/SettingsGeneralPanel.tsx</span> 的「等待回答」开关也早在位；<span class="mono">host/src/main/locale.ts</span> 六语的 <span class="mono">notifications.waitingTitle / waitingBody</span> 词条照录就绪。<b class="t">但</b>本批全仓 grep <span class="mono">waiting-answer</span> 只命中该文件的类别声明与文本分支两处 ⇒ 无任何调用点，开关今天拨动无可见效果。<b class="red">为什么 V5-04 之后必须补这条（照实写后果）</b>：改路由后 <span class="mono">createNativeConfirmBinding()</span> 在 <span class="mono">desktop / agent</span> 判据处<b class="t">提前返回</b>，<span class="mono">onPermissionRequest?.(request)</span> 只对 MCP 等其余来源执行 ⇒ 智能体链审批到来时<b class="t">系统通知不再发</b>；若应用在后端 / 托盘，用户无从知道有审批在等，300 s 后自动落 <span class="mono">unavailable</span>——运行侧能结算，任务却白等一轮。⇒ 需一个独立编码批把「等待应答」事件接上该通知（触发点、去重与节流口径由实现批定，本页只锁「必须有一条、且不得借它放宽档位」）。</p>
+  <p class="wire"><b class="t">既有缺陷登记（第 9 轮发现，未修；<span class="mono">notifications.ts</span> 本轮零改动 ⇒ 不是 V5-04 引入的）</b>：<span class="mono">host/src/main/notifications.ts</span> 的 <span class="mono">defaultNotificationText('permission-request')</span> 把 <span class="mono">skill: ''</span> 硬传进 <span class="mono">notifications.permissionBody</span>（同处仍传 <span class="mono">client: app.getName()</span>，但该键现值已不含 <span class="mono">{client}</span> ⇒ 白传）⇒ 六语通知正文实际渲染成「请求执行技能 ，请返回工作台确认。」：技能名处恒空、逗号前悬。该缺陷在删 <span class="mono">{client}</span> 之前就在（当时读作「desktop 请求执行技能 ，」），本轮只因句首空了才更显眼。修法很小：把 <span class="mono">ConfirmationRequest.skillName</span> 透传进通知面即可；<b class="t">本轮只登记不判交付</b>，待用户授权后与上一条通知落码批一并做。</p>
+  <p class="wire"><b class="t">V5-06 已派第 8 轮编码批（本批只登记派单与复测，结论待验收回填）</b>：缺陷本体是<b class="t">声明与校验互斥</b>——<span class="mono">packages/harness-tool/src/tools.ts</span> 的 <span class="mono">sampling</span> 曾把 <span class="mono">cfg</span> 声明成 <span class="mono">string</span>，而 <span class="mono">packages/harness-runtime/src/skills.ts</span> 的 <span class="mono">numberOption()</span>（区间 0–30，被三处 t2i / edit 取参调用）按数字校验 ⇒ 传字符串必被判非法，<b class="red">t2i 在进入审批前就失败</b>（第 6 轮真机三次尝试全死在此处，唯一绕法 = 只填提示词与数量）。<b class="t">两处更正（本批实测，不照抄派单原文）</b>：① 校验侧文件是 <span class="mono">packages/harness-runtime/src/skills.ts</span>，派单写的 <span class="mono">packages/harness-skill/src/skills.ts</span> 在仓内<b class="red">不存在</b>（该包只有 index.ts / skill-fs.ts / skill-provider.ts / skill-specs.ts / skill-watch.ts 五件）；② 现树声明侧已见改形——<span class="mono">sampling</span> 的 <span class="mono">cfg</span> 现为 <span class="mono">{ type: 'number', minimum: 0, maximum: 30 }</span>，同行注释并点名与本方法同形。⇒ 声明面看已修，<b class="red">但行为级确认（真机跑通一次带 cfg 的 t2i）尚未取到，本批不判已交付</b>，判据与结论待验收批回填。</p>
+</div>
+
+<h2>§9 复算命令与门禁基线</h2>
+<div class="sec">
+  <pre># 取证可复算（只读）
+grep -n 'variant="danger"' apps/desktop/src/renderer/src/components/workspace/ToolApprovalDialog.tsx   # 本批复测：行号已随第 7 轮 F3 漂移，命中位置今为 reject 钮 ⇒ 第 9 轮起此锚只写符号名
+grep -n 'toolApprovalDecide' apps/desktop/src/preload/index.ts apps/desktop/src/renderer/src/components/WorkspaceView.tsx  # :85 / :3895（本批 +1 行漂移）
+grep -n 'policyOverride ?? resolveToolPolicy' packages/harness-runtime/src/tool-pipeline.ts             # :67
+grep -rn "execFile\|spawn(" host/src/main/engine-manager.ts                                          # :1 / :50 / :337（E-15a，此前误判 0 命中）
+grep -n "engineStart\|engineStop" apps/desktop/src/preload/index.ts host/src/main/bindings/ipc/engine-ipc.ts  # :95-96 / :11-12，无 confirm/consent
+grep -n "showSaveDialog\|showOpenDialog\|writeFileSync" host/src/main/files.ts                          # :88/:98 与 :94/:110（E-15b 原生门，实测行号）
+grep -n "net.fetch" host/src/main/workbench-license.ts host/src/main/workspace-output.ts host/src/main/bindings/media-protocol.ts host/src/main/index.ts  # :103 / :51 / :57 / :182（:182 是本地文件，非出网）
+grep -n "gates !== 1" packages/harness-agent/scripts/check.mjs                                        # :168（E-17 断言确在，此前查错文件）
+grep -n "stepsByMode" packages/harness-agent/scripts/check.mjs                                        # :171（E-18 档位轴退场负探针）
+grep -n "IMAGE_TOOL_IDS = {" packages/harness-tool/src/tool-ids.ts                                    # :12（键 :14-20，止于 :21）
+grep -rn "riskScore\|detectRisk\|潜在风险" packages/*/src host/src apps/desktop/src --include=*.ts --include=*.tsx   # 0 命中（Q-08：本仓确无风险评分器，本单实测）
+grep -n 'composer-tools"\|composer-hero"\|composer-bar"\|composer-send"' apps/desktop/src/renderer/src/components/WorkspaceComposer.tsx  # :1167 / :906 / :1140 / :1262（F-01/F-17，2026-12-09 17:36 实测）
+grep -n 'settings-default-mode\|defaultModeOptions' apps/desktop/src/renderer/src/components/settings/SettingsAgentsPanel.tsx            # :223/:231 / :122（F-12 镜像源）
+grep -n 'showClose={false}\|missingTitle' apps/desktop/src/renderer/src/components/workspace/PlanReviewModal.tsx                         # :40 / :28 / :55（F-11）
+# 落码状态探针（17:20–17:36 的 L1 批探针保留原文供对账；本轮 18:2x 复核结论见紧随其后的「L2-②a 生效链探针」段）
+grep -rn "authTier" apps/desktop/src/preload/index.ts apps/desktop/src/shared/ packages/harness-protocol/src/   # 本轮实测 1 命中＝packages/harness-protocol/src/index.ts:630 的注释（档名越界即红），preload/shared 仍 0 ⇒ 过契约的是策略值不是档名（设计不变量，不再读作未接线）
+grep -rn "authTierPolicyOverride" apps/desktop/src --include=*.ts --include=*.tsx   # 17:36 那次为「生产调用点 0」；本轮实测生产调用点 1＝apps/desktop/src/renderer/src/services/auth-tier-prefs.ts:178（余为定义 :203、门面 re-export、用例）
+awk 'NR>=5628 && NR<=5813' apps/desktop/src/renderer/src/styles/desktop.css | grep -c "#[0-9a-fA-F]\{3,6\}"   # 0（新块零硬编码色值）；同区间 grep -c "rgba(var(--" = 3（:5644/:5674/:5771，第 19 轮复算），全文件该写法早有 183 处先例
+grep -n "BUILTIN_DEFAULT_TIER\|UNGOVERNED_SURFACES" apps/desktop/src/renderer/src/workspace/authTiers.ts        # :97 / :43（默认档已改判、未管辖面已锁）
+grep -rn "authTier" host/src packages/harness-runtime/src packages/harness-agent/src   # 0 命中（17:56:51 那批重写四文件仍未接档位）⇒ 未接线是内容级判据
+grep -n "confirmGate\|GateDecision = " packages/harness-agent/src/executor.ts   # :119 / :373 逐字仍在（文件已缩到 430 行）；host/src/main/bindings/ipc/agent-ipc.ts 仍转发 IPC.agentsRunConfirm（本批改锚为符号名：编码批正在动这份文件，行号不作断言） → L1-7 不改语义按内容成立
+grep -n "policyOverride?: " host/src/main/harness-agent-host.ts   # :311 仍在（连同 :123 的规划态 deny、:330 的透传）⇒ 通路在、档位不进来   ← 本行结论已由 L2-②a 推翻，留原文供对账
+# L2-②a 生效链探针（本轮 2026-12-09 18:2x 实测，全部只读）
+grep -n "runPolicyOf\|RUN_POLICY_VALUES\|RUN_POLICY_REASON" host/src/main/bindings/ipc/agent-ipc.ts   # :87/:88/:90 定义 + :48 第三实参 ⇒ 宿主收口在（三值闭集 + reason 正则，非法值整枚丢弃）
+grep -n "authTierRunPolicy" apps/desktop/src/renderer/src/services/agents.ts   # :12 导入 / :144 载荷展开 ⇒ 渲染层已把生效档送进 agents:run
+grep -n "policyOverride" packages/harness-protocol/src/index.ts   # :636/:638（同名 interface 合并，:341 原体未动）+ :642 AgentRunPolicy
+grep -n "policyOverride" packages/harness-agent/src/executor.ts packages/harness-agent/src/loop.ts packages/harness-agent/src/preset.ts   # packages/harness-agent/src/executor.ts:79 记录态携带 / packages/harness-agent/src/loop.ts:182 逐调用 / packages/harness-agent/src/preset.ts:383 token 字段 ⇒ 逐调用生效（Q-01 已签：只影响后续调用）
+grep -n "planReadOnly" host/src/main/harness-agent-host.ts   # :118 定义 / :123 覆写 deny / :245 注入档位策略 ⇒ R-07 压过任何档位
+grep -n "policyOverride ??" packages/harness-runtime/src/tool-pipeline.ts   # :67 判定核零改动；:44 记的是 run.tool.policy（声明策略）⇒ 覆盖值不可见 = L2-③ 未落码
+ls -l --time-style=full-iso packages/harness-runtime/src/tool-pipeline.ts   # mtime 12-07 21:45:44 ⇒ 早于 12-09 全部批次；注意该文件未入索引，git diff HEAD 为空是「未跟踪」造成的假证，不得当证据用
+grep -c "defaultAuthTier" apps/desktop/src/renderer/src/services/agent-context-prefs.ts   # 0 ⇒ L2-②b 未落码（内存替身见 apps/desktop/src/renderer/src/services/auth-tier-prefs.ts:31）
+grep -c "confirm\|consent" host/src/main/bindings/ipc/engine-ipc.ts   # 0 ⇒ L2-① 未落码
+md5sum gates/mcp-tools.snapshot.json ; git diff --numstat HEAD -- gates/mcp-tools.snapshot.json   # bb2c929bb723fc2744b7c7b6fe8635fd + 空 diff ⇒ 契约基线未动 ⇒ L2-②a 不需 --write（更正 ②）
+cd apps/desktop && npx vitest run auth-tier && npx vitest run harness-agent-run-policy   # 6 文件 65 用例 + 17 用例全绿（宿主测试须在 apps/desktop/ 下跑）
+npm run check:ai ; echo EXIT=$?   # 用户本轮读数 0；npx tsc --noEmit -p tsconfig.web.json 与 -p tsconfig.node.json 须在 apps/desktop/ 下跑（根目录无这两个文件），均 0；根 npm test = 119 files / 1017 tests（desktop 110/944 + react-ui 9/73）EXIT 0；HEAD 仍 09b7f8c ⇒ 零 commit
+ls -l --time-style=full-iso "$TEMP/1097.bak5.html"   # 本轮起点快照 18:21:31；M=$(...) 后 find docs apps/desktop/src host packages scripts core gates -type f -newer "$M" 只回本页一条 ⇒ 本轮零旁逸文件
+# 第 7 轮锚纪律：编码批本轮在改六语词条与 host/src/main/bindings/ipc/agent-ipc.ts，故这两类锚一律只写符号名（runPolicyOf() / RUN_POLICY_VALUES / IPC.agentsRunConfirm / locales/*/workspace.json 的 authTier.* 25 键），不写行号。同法逐条复算本批新锚：门面 apps/desktop/src/renderer/src/workspace/authTier.ts:36-59 · 芯片 apps/desktop/src/renderer/src/components/WorkspaceComposer.tsx:1199 · 弹层同文件 1322 · 样式 apps/desktop/src/renderer/src/styles/desktop.css:5637 均须 [ -f ] 通过且不越界
+# 交付自查（本单 = 2026-12-09 终稿）
+wc -l docs/design-preview/1097-授权控制交互-设计预览.html                    # 820 行 / 221037 B：673 → 725(+52) → 736(+11) → 749(+13) → 763(+14) → 764(+1) → 778(+14) → 787(+9) → 797(+10) → 820(+23)，本单累计 +147（自设 ≤120 已超 27 行，超出全在第 6 / 7 / 9 轮的状态面登记，如实记不粉饰）；第六轮 +24 ≤60、第七轮 +10 ≤50、第 8 轮 +10 ≤50、第 9 轮 +23 ≤50 四批上限均未超（第 9 轮插入构成：§4 六语对照表 12（322-333）· §8 状态段 4（722-725）· §9 七腿状态与验收判据 6（795 与 803-807，含「不弹」复算行）· §9 归属自证 1（797）= 23 行；行内改写脚本命中数之和 r9a 4 + r9a2 3 + r9b 12 + r9d 6 + r9g 11 + r9h 11 + r9h2 2 + r9h3 1 + r9h4 1 + r9h5 1 = 52 处（含本行自身最后一次回填；此后本批只跑只读探针），每处均由脚本强校验「整页命中 1 次」⇒ 零行位位移成立），整页 ≤840 自设上限内，距用户第 9 轮给的 ≤850 余量 30 行 ✓（行数与字节由 wc -l / wc -c 复算，非估；本行的行数与字节按同一次读取回填）
+grep -c '&lt;div class="shot' docs/design-preview/1097-*.html                 # 对渲染后页面跑实体写法得 23；对源文件跑 grep -c &lt;div class="shot' 也得 23 行（含 narrow 2 个），但 grep -o 'class="shot' | wc -l 得 26 = 23 舞台 + 本行 3 处自命中，而本行那条实体写法命令对源码只命中 1 行——三种写法必须分开报，混用即假绿/假红
+grep -c 'data-theme="dark"' docs/design-preview/1097-*.html                  # 10 处字面 = 6 暗色舞台 + CSS 1 + 注释 1 + 自述 2（按 .shot 同行过滤才得 6）
+grep -c '&lt;h3&gt;F-' docs/design-preview/1097-*.html                        # 17 帧（此处按页面实体写法保存，渲染后即为可执行命令；直接对源码跑请把 &lt; &gt; 换回尖括号）
+grep -c '已签 2026-12-09' docs/design-preview/1097-*.html                     # 30 处 = 29 正文（页首 ⑦⑨ 104 · §1 注 178 · §2 3（184/195/203）· §4 定稿表 318 · §5 帧面 5（365/394/547/562/564）· §6 清单 622 · 分段账 630 · §7 状态列 11（641/645/649/650/654/658/662/666/670/675/679）· §8 5（701/712/714/715/718））+ 本行自命中 1（第 9 轮在 §4 插 12 行、§9 插 6 行，本段行号已全部按 grep -n 现测重排；本行不含该字面的正文用法，故整页计数只随正文浮动）
+grep -c '已签 12-09' docs/design-preview/1097-*.html                          # 22 处 = 21 正文（§0 一行一题表 11（134-144）· §2 3（184 列注 / 197 C-1 裁定句 / 204 目标格）· §3 注册表注释 1（247）· F-05 行内 1（405）· F-16 表 4（568-571）· §6 清单 1（626））+ 自命中 1（两种长短式并存是有意的：短式留给密表行，长式给正文） · 另有括号式写法不计入两式字面（第 313 / 627 行「已签（12-09）」+ 本行自指 = 整页命中 3 处；第 285 行原括号式已随 C-1 改写为「Q-02 已签不短路」，页末 C-3 行第 813 行写「Q-04 已签（2026-12-09）」），故整页 30 / 22 的差额只随正文浮动
+grep -c '另行授权' docs/design-preview/1097-*.html                          # 整页 16 行 = 15 正文（全部限定到未落码三块：L2-① 9（114/142/178/184/281/671/682/712/718）· L2-②b 2（706/714）· L2-③ 1（715）· §8 边界与 §0 默认档条 3（116/690/709））+ 本行自命中 1 ⇒ 与第 8 轮持平（第 9 轮新落的 V5-04 已交付段写「用户已签授权」、不用该字面，故 15 正文一条未增未减；命中行号因 §4 / §9 插入整体下移 12，已按 grep -n 重测回填）⇒ 原「L2-② 整体需授权」那句已随 ②a 交付退场，V5-04 的「改路由」另记不占本账
+grep -c '未逐条签' docs/design-preview/1097-*.html                            # 正文 4 行 4 次（§0 第 113 行与 §7 第 681 行是 AskUserQuestion 问句原话引用；页末 C-1 第 811 行与登记说明第 815 行在描述「预置期曾有此标记」）+ 本行自命中 1 ⇒ 整页 5 行 / 5 次；转签前本行报 32 行 / 33 次，差额即本轮转签的 27 行 ⇒ 陈旧状态句 0（判据取「正文 4 行且全为引用或留痕」，不取整页命中数——那会随本行写法浮动；四枚行号为第 9 轮插入后的现测值）
+# 引用可复算（口径：唯一引用组 = 每条引用的首锚去重数 / 出现次数 = 含同串重复 / 外部 = 非本仓路径）
+grep -oE '([A-Za-z]:)?[A-Za-z0-9/._-]+\.(ts|tsx|json|css|md|mjs|html):[0-9]+' docs/design-preview/1097-*.html | sort -u | wc -l   # 第 9 轮实测 92 条唯一引用组（出现次数 205；其中 DSH 外部 3 组、仓内 89 组）——较第 7 轮的 95 组少 3 组，差额逐条点名 = 本批按锚纪律注销的三枚 ToolApprovalDialog.tsx 行号锚（原钉的 :14-16 / :66 / :19-26 三处已降级为符号锚），新增引用组 0；逐条过 [ -f ] 与 wc -l 越界两个 for 循环：缺失 0 / 越界 0
+grep -oE '([A-Za-z]:)?[A-Za-z0-9/._-]+\.(ts|tsx|json|css|md|mjs|html):[0-9]+(-[0-9]+)?' docs/design-preview/1097-*.html | sort -u | wc -l   # 第 9 轮实测 95 = 把区间尾也计入的去重数（第 7 轮为 98，差额同为那三枚注销锚；两口径并报，别只贴对己有利的）
+for c in $(grep -oE '([A-Za-z]:)?[A-Za-z0-9/._-]+\.(ts|tsx|json|css|md|mjs|html):[0-9]+' docs/design-preview/1097-*.html | sort -u); do p="${c%:*}"; [ -f "$p" ] || echo "缺文件 $c"; done   # 空输出 = 全部按仓根（外部那条按绝对根）存在，即无半路径残留
+for c in $(grep -oE '([A-Za-z]:)?[A-Za-z0-9/._-]+\.(ts|tsx|json|css|md|mjs|html):[0-9]+' docs/design-preview/1097-*.html | sort -u); do p="${c%:*}"; l="${c##*:}"; n=$(wc -l "$p" | awk '{print $1}'); [ "$l" -gt "$n" ] && echo "越界 $c 文件仅 $n 行"; done   # 本单实测两条循环皆空输出：缺文件 0 / 越界 0（90 组全按仓根或绝对根解析；本轮特意把宿主链锚写成 packages/harness-agent/src/loop.ts 这种全路径——页内任何位置（包括探针注释里的举例）只要写成「裸文件名 + .ts + 冒号 + 行号」，本循环就会把它判成缺文件，这条本行第一版就自造过一次）。切路径必须用 ${c%:*}（末个冒号），写成 ${c%%:*} 会把外部锚 D:/… 削成 D 而误报缺文件——本单第一遍就跑错过，已按正确写法复算
+grep -n 'grep -cE' docs/design-preview/1097-*.html   # 本行留痕：上一版用「裸 basename」正则探针（只匹配无斜杠前缀的名字）判残留，结构上看不到 bindings/… 、preload/… 这类目录后缀半路径，故曾误报「0 残留 / 59 条全中」，漏 12 条唯一串（仓内半路径 11 + DSH 外部 1；按出现次数为 13 + 1 = 14 处）；现改由上面两条 for 循环判 [ -f ]
+# 默认档改判回查（2026-12-09 用户原话：默认=自动审批）——两条都须为「无回潮」形态
+grep -oE "BUILTIN_DEFAULT_TIER[^']{0,24}'[a-z-]+'" docs/design-preview/1097-*.html | sort | uniq -c    # 本单实测 8 处（§0 摘要 2（含落码实况句）· §3 骨架定义 1 · §3 链 1 · F-13 链 1 · §7 已签行 1 · §8 L1-1 锚与验收 2），取值全为 auto-approve；出现 ask-every-time 即默认档回潮（本命令行不含值串，故不自命中）
+grep -oE 'suppresses:\[[^]]*\]' docs/design-preview/1097-*.html | grep -c engine                        # 期望 0：任何档位的 suppresses 字面量都不得含 engine.*（L2-① 未落码，默认档改判不放宽此条）
+npm run check:docs ; echo EXIT=$?   # 收尾实测 EXIT=0。同批更早一次跑出 EXIT=1（16 项不符，全在 docs/ 既有引用锚：闸扫到 17:56:51 重写 executor.ts / agent-ipc.ts 的写入中间态）；两次日志里 design-preview 均 0 命中 ⇒ 本页不在扫描根、红点与本页无关。教训：闸与编码批并发时 EXIT 必须以复跑为准，别把中间态红点算给设计页
+node -e 'const fs=require("fs");const s=fs.readFileSync("docs/design-preview/1097-授权控制交互-设计预览.html","utf8");const c=new Set([...s.matchAll(/(?:[A-Za-z]:)?[A-Za-z0-9\/._-]+\.(?:ts|tsx|json|css|md|mjs|html):[0-9]+/g)].map(x=>x[0]));let bad=0,ext=0;for(const q of c){const f=q.slice(0,q.lastIndexOf(":")),l=+q.slice(q.lastIndexOf(":")+1);if(/^[A-Za-z]:\//.test(f))ext++;if(!fs.existsSync(f)){bad++;console.log("NOFILE",q);continue}const n=fs.readFileSync(f,"utf8").split("\n").length;if(l>n){bad++;console.log("OVERFLOW",q,n)}}console.log("唯一引用组",c.size,"/ 外部",ext,"/ 异常",bad)'   # 行末那句「唯一引用组 90 / 外部 3 / 异常 0」是第 7 轮当时的成品；第 9 轮重跑同探针 = 唯一引用组 92 / 外部 3 / 异常 0（与上条 grep 同值，两条互证）
+# 自我更正（2026-12-09 终稿补记）：上一版此命令用前缀白名单 (?:host|packages|apps|ui|scripts)\/ 抽串，只测「以仓根目录名开头」的引用，
+# 结构上看不到 bindings/ipc/… · preload/index.ts · services/agent-context-prefs.ts · workspace/composerMode.ts · components/… · harness-runtime/src/… 这类目录后缀半路径，
+# （本行与上一行只是「示例串」，无 :行号 因而不会被上面的 path:line 探针抽出；仓内引用已全部为仓根相对——第 7 轮读数 87 组，第 9 轮复算 89 组，外部 3 组带绝对根，本批新落锚见 §4 / §8 / §9）
+# 故曾报「锚点 59 条全中」而实际漏 12 条唯一串（仓内 11 + DSH 外部 1；出现次数 14）。教训：抽取正则收窄 = 假绿，判残留必须「先宽松抽出一切 path:line，再逐条判存在性」；本页已按此改法落码（上一段的 for 循环）。
+# 口径注：把上面正则开头的 ([A-Za-z]:)? 去掉再跑，唯一数仍是 75，但那 3 条 DSH 锚会显示成 /code/github/…（盘符 D 被字符类吞掉）而报「缺文件」——这是抽串正则的边界，不是引用错；带盘符版本跑完是 缺文件 0 / 越界 0。
+# 对账注：用户复算的「唯一 70 条」是在改前文件上跑的（同一剥盘符正则，我实测 /tmp 备份 = 70 唯一 / 146 出现）；补全半路径后曾降到 65（差额 5 = 补前缀后与既有全路径并成同串），本批又因新落码锚升到 75，第六轮（L2-②a 链锚 + §9 探针）再升到 90；唯一数随编辑浮动，不是引用质量指标，判残留只看上面两条 for 循环是否空输出。
+第 6 轮真机未跑清的腿（照实登记，不充作通过；段名引 docs/test-report.md 的 V5.6，本批不写其行号）：① ask-every-time 相对默认档的增量差值——该档案无可驱动的引擎 / 网络面，且 t2i 自身就声明 ask，故它与默认档对 t2i 本就无差值；② review 相的 R-07 真机腿——只真机跑了 planning，review 靠同一 planReadOnly() 的 phase 分支（源码级）；③ 六语渲染态真机切换——de / en / ja / ko 为缺口（语言下拉在折叠面板内 rect 0×0，三次被点击护栏拦下），zh 播报已见；④ 跨工作区隔离腿——档案只 1 枚工作区，登记为跳过，未造数据未写库；⑤ V4-03 hero 名实——上轮破坏性遮罩污染文本该拍作废，无遮罩重取后候选集为空 ⇒ 判「未闭合」，不以已闭合口径沿用；⑥ engine / net 面真机不变性只到闸级 + DOM 级；⑦ TEMP 侧证据未全部入仓（28 份日志 + 14 张图入仓，p274-pending.out 当时未落盘，读数只活在正文引用）。
+第 9 轮对这七腿只改状态、不新增判据：① 随 V5-04 交付，旧判据已失效（见下条），增量差值仍待重跑；② review 相 R-07 真机腿仍缺，只到同一 planReadOnly() 的 phase 分支（源码级）；③ 六语渲染态真机切换仍缺 de / en / ja / ko（第 6 轮是语言下拉 rect 0×0 被点击护栏拦下三次，成因在 1094 侧，本批不复测）；④ 跨工作区隔离腿仍登记为跳过（档案只 1 枚工作区，本批未造数据未写库）；⑤ V4-03 hero 名实仍「未闭合」（不以已闭合口径沿用）；⑥ engine / net 面不变性仍只到闸级 + DOM 级；⑦ TEMP 侧证据入仓进度本批未动。⇒ 七腿无一因 V5-04 交付而自动转绿。
+第 6 轮闸口读数（验收批自报，非本批跑）：npm run check:docs 与 npm run check:ai 均 EXIT 0；该批自曝首版曾 EXIT=1（14 项，全落在它自己新写的行内：裸 basename 锚与两处「行号↔符号」错配），改写为仓根全路径 + 符号对齐后归零——与本仓闸规（写文档引用必须给符号名、不得只写 basename）同条教训，本批据此把 agent-ipc.ts 的锚降级为符号名。
+第 9 轮归属自证（只读命令，本批实测）：起点快照 ls -l --time-style=full-iso "$TEMP/1097.bak9.html" = 20:47:06 / 189044 B / 797 行；find docs apps/desktop/src apps/desktop/tests host packages scripts core ui gates README.md AGENTS.md -type f -newer "$TEMP/1097.bak9.html" = 1 条，排除本页后为 0 条 ⇒ 本批窗口内除本页外无任何文件被触碰（与第 7 轮的 19 条不同，这次 mtime 自证与脚本自证同时成立）；grep -H -o 'const P = .*' 与 grep -H -o 'writeFileSync([^,)]*' 覆盖 r9a / r9a2 / r9b / r9c / r9d / r9e / r9f / r9g / r9h 九个写盘脚本 = 每个脚本的 P 常量与唯一写目标都是本页路径，写盘前一律 node --check，读盘探针 r9p* / r9m* 全部不写文件；批末 git log -1 与 git status --porcelain 复算（HEAD 须仍 09b7f8c、本页仍 ??、零 commit 零 git add）。
+档位生效的可审计探针（P2-② 的复算式，只读，本批实测）：grep -c 'policy: call.policy' packages/harness-runtime/src/tool-pipeline.ts = 4（tool/call 一处 + tool/approval 三处，全是声明值 call.policy，由 :44 取 run.tool.policy）；grep -c policyOverride 同文件 = 2（:67 读一次、:316 是入参声明），policyReason 只出现在拒绝支的 :77 / :82 / :83 ⇒ allow 命中时既不读 sessionGrants 也不发任何事件，覆盖值永不进审计面。
+node scripts/check-doc-refs.mjs   # 扫描集硬编码于 scripts/check-doc-refs.mjs:49-58，docs/design-preview/ 不在闸内 → 本页对门禁零红点
+ls -l --time-style=full-iso "$TEMP/1097.bak5.html" "$TEMP/1097.bak7.html"   # 第 6 轮起点 18:21:31（151757 B）/ 第 7 轮起点 19:43:44（170727 B），两次都只备份本页
+find docs apps/desktop/src apps/desktop/tests host packages scripts core ui gates README.md AGENTS.md -type f -newer "$TEMP/1097.bak7.html"   # 第 7 轮实测 19 条 = 本页 + 18 条非本页（六语 locales/*/workspace.json 6 个 + WorkspaceComposer.tsx + AuthTierChip.tsx + AuthTierMenu.tsx + ToolApprovalDialog.tsx + services/agents.ts + agent-ipc.ts + tests 3 个 + vitest results.json 2 个）⇒ 编码批与本轮并发，单靠 mtime 已不足以自证「只动一页」，故补下一条脚本自证
+grep -H -o 'const P = .*' "$TEMP"/r7[abcdefgh].cjs ; grep -H -o 'writeFileSync([^,)]*' "$TEMP"/r7[abcdefgh].cjs   # 本批 8 个写盘脚本（a…h，另有 i/j 只读探针）的 P 常量全部等于本页、writeFileSync 第一参数全为 P ⇒ 写入目标唯一；并发的 18 个文件本批零触碰，且本批零 commit 零 git add（HEAD 仍 09b7f8c，页仍为 ??；暂存区那条 1094 页非本批所为）
+V5-04 已交付 ⇒ 真机验收判据必须换（本批登记，执行交验收批）：旧判据「EnumWindows 找 #32770 原生框 / IsWindowEnabled=False」在智能体链上从此恒不成立（原生框不再出现），照旧判会得「审批门失效」的假红。新判据三件同时成立才算：① 应用内对话框出现（DOM 探针 data-testid="tool-approval-dialog"）；② 三钮可用（tool-approval-allow-once / tool-approval-allow-session / tool-approval-reject；且生效档 policy=ask 时 allow-session 必须 disabled 并带 data-session-grant="unread"——这是 P2-③ 的 UI 级锁，不是缺陷）；③ 主窗 IsWindowEnabled 仍为 True（证明不是 OS 模态）。另 docs/test-report.md 顶部「OS 侧真值」段那句「框内直出提示词正文」已过期（现值只进 80 字符内前缀）；该文件不由本页改，已交回验收批（连同 :88 的 onKeyDown 句、V5.7 三条已修、例数 17→18 / tool-approval 3→5 / host 策略面 17→19 四处）。
+词条面复算（本批实测，只读）：node 逐语读 apps/desktop/src/renderer/src/locales/&lt;locale&gt;/workspace.json 的 authTier.{ask-every-time,auto-approve,full-access}.{label,desc,announce} = 54 串全在、无缺键；匹配「§8 L2-①」每语种 4 处（两档 × desc/announce）——<b class="t">第 19 轮复算作废</b>：六语现值该标记 0 命中，改用「尚未纳入档位治理」的可读说法；「引擎进程」在 locale 目录 0 处；authTier 子树内「网络 / 终端 / Netzwerk / Network / ターミナル / 네트워크 / terminal / Terminal」0 处（zh-CN 同文件另有 2 句 comfyui 含「网络」，不在本判据范围，别拿整文件 grep 当判据）。宿主侧 git diff --numstat HEAD -- host/src/main/locale.ts = 203/48，但该差额含他批的 notice.* 与 workspace.* 键；本单只锁 12 枚键：六语 notifications.permissionBody + 六语 harness.confirmMessage 的值改（句首枚值删除）而键名零增删，另六语 harness.confirmDetail 的键与占位集未动、六语 notifications.waitingTitle / waitingBody 就绪但无生产者。
+审批闭集复算（本批实测）：packages/harness-core/src/services.ts 的 ConfirmOutcome 五值与本页 R-04 登记值逐字相同 ⇒ 闭集未抬；但该类型相对 HEAD 是本单工作树引入（该文件 diff 19/1，HEAD 侧 ConfirmService 返回 Promise&lt;boolean&gt;）⇒ R-04「不得增删」的基线取「相对第 7 轮登记值」而非「相对 HEAD」，这条口径差异本批如实登记。全仓 grep allowed-once / allowed-session：生产侧只两文件（host/src/main/bindings/ipc/tool-ipc.ts 的映射与收口、host/src/main/bindings/confirm-native.ts 的原生框两钮），判定核 packages/harness-runtime/src/tool-pipeline.ts 只消费 allowed-session 落会话 grants，余者皆为测试夹具与类型声明；host/tests/main/confirm-agent-approval.test.ts 另有 CLOSED_SET 常量自证五值。
+第 9 轮锚审计（按锚纪律：编码批在改的文件不钉行号）：对第 8 轮改动过的文件逐条复测全部行锚——ToolApprovalDialog.tsx 三处已改符号锚（该文件今 96 行，第 7 轮写的三枚锚实测全部漂移，其中一枚今落 secondary 钮而非 danger 钮）；confirm-native.ts 的路由锚改符号锚 createNativeConfirmBinding()；六语 locale 与 agent-ipc.ts 在第 7 轮就已是符号名。保留行号的锚逐条点名保留理由（本批实测仍命中）：apps/desktop/src/renderer/src/services/agents.ts:144 = authTierRunPolicy 展开行；host/src/main/index.ts:182 = net.fetch(pathToFileURL(…)) 本地取文件行；packages/harness-tool/src/tools.ts 的四枚 = 四工具 policy 声明行，逐条读到 ask / ask / allow / ask。注：docs/design-preview/ 不在 check-doc-refs 扫描根 ⇒ 这类漂移闸永不报红，只能靠复测，故本条必须留在页内。
+grep -c 'class="no"&gt;不弹' docs/design-preview/1097-*.html   # 第 9 轮现测 5 行 / 8 次 = §2 矩阵 1 行（第 202 行，full-access 行的① 工具调用格）+ F-08 帧面 2 行（第 442 / 451 行，同列）+ 页末冲突登记 2 行（第 811 / 813 行 = C-1 / C-3 的作废引文列）⇒ 无一枚落在 ②③④⑤⑥ 列，第 7 轮 C-1 / C-3 裁定的落笔结果成立；五枚行号按第 9 轮插入后的现测回填，后续再插入仍须以本命令实时输出为准，别引旧行号。</pre>
+  <h3>冲突登记（第 6 轮转签 + 生效链回查暴露的页内自相矛盾 —— <b class="yes">三条已由用户于第 7 轮逐条裁定，本页按裁定落笔；第 9 轮另闭合表外的第 4 项（内置默认档语义，裁定见 §7 末段、下表 C-2 末列与本块末注）</b>）</h3>
+  <table>
+    <tr><th>#</th><th>第 6 轮原句（行号 = 第 6 轮成品；现文已按裁定改写）</th><th>为什么互斥</th><th>第 7 轮裁定与落笔（旧句留痕位置；本列行号 = 第 9 轮成品（第 9 轮在 §4 / §8 / §9 三处插入后，本列所引行号已整体下移并逐条重测））</th></tr>
+    <tr><td class="red">C-1</td><td>已签 <b class="t">Q-02 = 不短路</b>（§0 表第 135 行 · §7 第 630 行「三档都弹」）↔ §2 矩阵 <span class="mono">auto-approve</span> 行②第 <b class="t">197</b> 行「<b class="no">不弹</b> · 需显式授权」、<span class="mono">full-access</span> 行②第 <b class="t">203</b> 行首格「<b class="no">不弹</b> · 同上」，另 §2 第 <b class="t">185</b> 行「出厂实况行」注把「不弹」当现状陈述</td><td>同一个「计划确认门」在 §7 被签成「三档都弹」，在 §2 又被写成两档「不弹」；预置期两处都带「未逐条签」缓冲，签字后缓冲消失，读者照 §2 验收会判「门被短路」为通过、照 §7 会判为失败</td><td>用户裁定：<b class="yes">以已签 Q-02 与代码实况为准，矩阵格是陈的那一方</b>（不得反向改 Q 表口径）。已落笔 <b class="t">5 处</b>：§2 第 <b class="t">197</b> 行②格与第 <b class="t">203</b> 行②格改「弹」并注明「跳过 = 抬 <span class="mono">AgentGateStep</span> 与四份 preset-kit 声明 ⇒ 未授权」、第 <b class="t">185</b> 行出厂实况注随之改「② 弹」、F-08 帧面矩阵第 441/442/450/451 行同步、§6 第 <b class="t">622</b> 行与 §8 L1-7 第 <b class="t">701</b> 行改口径（三处行号 = 第 9 轮重测值）。旧句「不弹 · 需显式授权」只作作废引文留在本行 col2 与 §3 第 <b class="t">285</b> 行的溯源注（均明标作废），不再作验收依据。真机旁证：第 6 轮 T-05 坐实 <span class="mono">full-access</span> 下规划 / 评审态仍拒，拒绝理由逐字对上 <span class="mono">host/src/main/harness-agent-host.ts:105</span></td></tr>
+    <tr><td class="red">C-2</td><td>「<b class="red">第一层上线即改变现状行为 / 未声明 ask 的面从首帧起不再弹 / 老库首帧即少弹</b>」共 5 处：§0 第 <b class="t">116</b> 行、§3 后果①第 <b class="t">278</b> 行、§8 切分口径第 <b class="t">677</b> 行、§8 L2-②b 第 <b class="t">701</b> 行、§8 顺序与风险第 <b class="t">704</b> 行 ↔ 本轮交付实况</td><td>内置默认档 <span class="mono">auto-approve</span> 携带 <span class="mono">policy:null</span>（<span class="mono">apps/desktop/src/renderer/src/workspace/authTiers.ts:130</span>，同文件 :94 注释自证「与当前已上线的行为逐字相同」）⇒ 运行载荷零策略字段（<span class="mono">apps/desktop/tests/renderer/auth-tier-run-payload.test.ts:74</span> 断言 <span class="mono">policyOverride</span> 不在载荷里）⇒ 判定核原链逐字不变。而「未声明 ask 的面」在<b class="t">今天</b>本来就不弹，所以「不再弹」不是一次行为变化；真正出现覆盖的只有把档显式选到 <span class="mono">ask-every-time</span>（:113）/ <span class="mono">full-access</span>（:146）的会话</td><td>用户裁定：<b class="yes">以代码实况为准，5 处全部改述</b>。已落笔：§0 第 <b class="t">116</b> 行、§3 第 <b class="t">278</b> 行标签（「少弹是实况」→「默认档 = 现状不变」）与第 <b class="t">279</b> 行整句、§8 第 <b class="t">690</b> 行切分口径、§8 第 <b class="t">714</b> 行 L2-②b、§8 第 <b class="t">717</b> 行顺序与风险注（三处行号 = 第 9 轮重测值）。现读法：默认档载荷零策略字段 ⇒ 判定核逐字不变，<b class="t">要少弹必须显式把档选到完全访问</b>；同处附真机差值（默认档下 <span class="mono">t2i</span> 仍弹 1 次、<span class="mono">full-access</span> 下 0 次，逐腿见 <span class="mono">docs/test-report.md</span> 的 V5.0–V5.10 段，本批不写其行号）。旧三句「上线即改变现状行为 / 未声明 ask 的面不再弹 / 老库首帧即少弹」只在 §0 第 <b class="t">116</b> 行、§3 第 <b class="t">279</b> 行与本行 col2 以作废引文留痕。内置默认档语义本身（<span class="mono">policy:null</span> 还是改 <span class="mono">'allow'</span>）已于第 9 轮按用户选项原话「维持不注入（推荐）」落定：默认档保持 <span class="mono">policy:null</span>，本项不再是开放口径（裁定原文与四条落笔见 §7 末段）</td></tr>
+    <tr><td class="red">C-3</td><td>已签 <b class="t">Q-04 = 保留</b>（技能包信任确认在 <span class="mono">full-access</span> 下仍首次 + hash 变化必弹，§0 第 137 行 · §7 第 638 行）↔ §2 同一行③第 <b class="t">203</b> 行次格写「<b class="no">不弹</b>」</td><td>该格本轮已在原文后追加「与本列『不弹』互斥，已登记为 C-3」，但「不弹」二字仍在，照格验收仍会得出与 §7 相反的结论</td><td>用户裁定：<b class="yes">Q-04 已签=保留优先，该格判陈</b>。已落笔：第 <b class="t">203</b> 行③格改为「弹 · <b class="yes">Q-04 已签（2026-12-09）：保留</b>（首次 / hash 变化必弹，见 §7）」，原互斥限定语保留为溯源注并写明「本格原句『不弹』按 C-3 裁定作废」。同格 ② 列已随 C-1 一并改判，故 <span class="mono">full-access</span> 行现为 ① 弹 · ② 弹 · ③ 弹，与 §7 拍板表逐格一致；「完全访问」名不副实的风险改由 §2 列注与本块 C-1 说明承担——它只覆盖工具 / 审批面，不覆盖计划门与技能包信任门</td></tr>
+  </table>
+  <p class="note"><b class="t">登记方式说明</b>：三条都不是本轮新造的事实——前两条在预置期就潜伏，只是「未逐条签」的缓冲词让它们看起来像待议；签字把缓冲撤掉后，§2 矩阵（对账口径）与 §7 拍板表（签字口径）必须收敛到一个结论。<b class="yes">第 7 轮按用户裁定落笔后，三处矩阵格与五处后果句已收敛到「已签 Q 值 + 代码实况」这一侧</b>，旧句只以作废引文留痕（位置逐条记在上表末列），不再作验收依据；三案之外的第 4 项分歧（内置默认档自身的语义：<span class="mono">policy:null</span> 还是改 <span class="mono">'allow'</span>）已于第 9 轮按用户选项原话「维持不注入（推荐）」落定 ⇒ 默认档保持 <span class="mono">policy:null</span>，四条全部收敛到「已签 Q 值 + 代码实况」这一侧，本页无开放口径项；该项的裁定原文与四条落笔在 §7 末段，复算式在 §9。</p>
+  <p class="wire">红线遵守：不改源码、不写 <span class="mono">docs/02-需求/</span> 正式文档、不 commit/push；DSH 源只读、凭据与会话正文一律不读。</p>
+</div>
+</main>
+</body>
+</html>

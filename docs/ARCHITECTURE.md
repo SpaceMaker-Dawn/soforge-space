@@ -1,6 +1,6 @@
 # SoForge Harness 现行架构
 
-> 本文描述 checkout 的**当前真实状态**（2026-12-03，1070/1078 智能体域扩展、1087 分层对齐纠偏后）。
+> 本文描述 checkout 的**当前真实状态**（2026-12-07，1093 I-07 文档同源化后；1070/1078 智能体域扩展、1087 分层对齐纠偏、1092/1093 五层收敛已计入）。
 > 历史需求五件套（1063–1068）与架构规划（ARC-06/07/08）已从工作区清理，按提交 `ceb3edb` 及其后各提交在 git 历史中可回溯。
 > 2026-12-03 的 1087 只归位分层、词表归属与门禁形态，不改运行时行为与线上形状，
 > 细节见 [变更说明-2026-12-03-分层对齐纠偏.md](变更说明-2026-12-03-分层对齐纠偏.md)。
@@ -21,9 +21,10 @@
 5. Harness 包全部 `private` 且 `type: module`，单一入口；
 6. `harness-protocol` 对 `harness-domain` **零值导入**（只允许 `import type`；
    2026-12-03，1087 I-06）；
-7. 五层依赖矩阵与秩：`harness-mode` 零出边；infra（`harness-core`/`harness-protocol`/`harness-llm`）只允许
+7. 六层依赖矩阵与秩：infra（`harness-core`/`harness-protocol`/`harness-llm`）只允许
    `protocol → domain` 的 `import type`；全图无环；合法边必须 `rank(from) > rank(to)`
-   （mode 1 / domain 2 / tool 3 / skill 4 / workflow 5 / agent 6 / runtime 7，1092 I-08）；
+   （domain 2 / tool 3 / skill 4 / workflow 5 / agent 6 / runtime 7，1093 I-06 删除 mode 后为六层；
+   1093 I-06 已整体删除 `harness-mode`，不再有 mode 层）；
 8. 工作流模板隔离：`apps/desktop/src/renderer` 与 `core/` 不得直接导入 qwen-image-2.1 模板 JSON，
    也不得硬编码 `qwen-image-2.1-{t2i,edit,character}` 模板 id（1092 I-08）。
 
@@ -31,8 +32,8 @@
 形态层    apps/desktop（Electron UI + 产品装配）；未来 apps/web|cli|mobile 只自带 UI 交互层与适配装配
 展示层    ui/react-ui（39 个展示组件 + 三主题令牌，被形态层引用，不引用任何 harness 包）
 客户端核心 core/        领域(domain) 端口(ports) 应用服务(application) 云端 BFF(api) 协议数据层(workspace) 词表(types)
-宿主层    host/src/main  内核装配(harness-kernel-host/plugins/bindings) 系统绑定 bindings/ipc/*(66 handler)
-协议栈    packages/harness-{core,protocol,runtime,llm}（基础设施）+ harness-{mode,agent,skill,tool,workflow}（五层能力）+ harness-domain（工作区类型残留）
+宿主层    host/src/main  内核装配(harness-kernel-host/plugins/bindings) 系统绑定 bindings/ipc/*(99 channel 常量 / 93 注册点)
+协议栈    packages/harness-{core,protocol,runtime,llm}（基础设施）+ harness-{agent,skill,tool,workflow}（能力四层）+ harness-domain（工作区类型残留）
 ```
 
 ## 运行时（Cordis）
@@ -55,7 +56,8 @@
   `agent-scene`/`agent-monster`/`agent-weapon`/`agent-vehicle`/`agent-ecommerce`/`agent-food`/`agent-furniture`
   一一对应，词表在 `src/presets/data/<short>/`，文档在 `agents/<short>/AGENT.md`，清单经子路径
   `@soforge/harness-agent/presets` 对外提供；视觉族五个共用本包的 `createVisualPreset`（章节提取→设定补全→主体生成 `t2i`→
-  细节设定图 `edit`→设定归档，技能步骤受 `skillScope`（`t2i`/`edit`）约束并由执行器强制校验、提示词由 LLM 优化并与
+  细节设定图 `edit`→设定归档，能力面由 `toolWhitelist`（`image.t2i`/`image.edit`）经 `capabilitySurfaceOf` 派生、
+  `skillScope` 仅随描述符展示，提示词由 LLM 优化并与
   1079 预设提示词注入协同）；
   `src/presets/ecommerce.ts`（插件 `agent-ecommerce`）的骨架为本包的 `createCommercePreset`
   （商品识别→方案确认→主图 `t2i`→场景图 `t2i`→卖点图 `edit`→归档），风格由 `src/presets/data/ecommerce/` 两组编译期词表
@@ -72,34 +74,44 @@
   发布渠道 6（电商/画册/3D 样板间/灯箱/工程/社媒）决定四图比例与合规口径，另挂尺寸/组合度/安装形态/人群/色系/
   五金六个属性轴；**结构清单白名单**（腿数、门数、抽屉数、格数、扶手、五金只增不删）与**尺度锚**（门高 2.1m、
   层高 2.8m、坐高 42cm）是家具区别于电商/食品的两条硬约束；
-  执行面经封闭 `AgentGateway` 访问宿主能力，单测断言无 llm/comfy/store/secrets 句柄）。
-- **能力工具层（2026-12-02 落地；2026-12-03 正名，1087 I-05）**：`packages/harness-tool/src/tools.ts` 定义四个能力工具
+  执行面经封闭 `AgentGateway` 访问宿主能力（9 枚闭集，含可选 `onStep` 与受控出口 `callTool`；工具调用一律先过 `policy → approval → guard → exec` 管道；`store` 只以当前 workspace/session 的只读白名单端口开放，写仍走宿主），单测断言无 `secrets`/`store`/`comfy`/`llm` 句柄）。
+- **能力工具层（2026-12-02 落地；2026-12-03 正名 1087 I-05；2026-12-07 按 1093 I-02 收敛为「可调用能力」）**：
+  `packages/harness-tool/src/tools.ts` 定义四个能力工具 id
   `image.t2i`（文生图）/`image.edit`（参考图编辑）/`image.archive`（三阶段档案）/`image.custom`（自定义工作流），
-  执行侧的 `imageToolOfSkill` 适配留在 `packages/harness-runtime/src/tools.ts`（1092 I-04/I-08）；
-  但工具是**能力标签 / 权限与观测单元**：只声明能力边界与绑定关系，不编译工作流。
-  id 词表 `IMAGE_TOOL_IDS` 归 `packages/harness-tool/src/`，内置技能声明 `BUILTIN_SKILL_SPECS` 与技能→工具映射
-  `skillToolId` 归 `packages/harness-skill/src/`；「请求 → ComfyUI 工作流」的**唯一编译入口**是 workflow 的
-  `prepareWorkflow`（`packages/harness-workflow/src/`），
-  runtime 按 `plan.toolId` 校验工具已登记后直接调用它，工具目录不再持有 `prepare`。
-  技能用 `toolId` 绑定工具，`HarnessSkillCatalog.prepare` 断言 `plan.toolId === skillToolId(skillId)`
-  （**单一分派键**，分叉即 `invalid_arguments`）；智能体用描述符的 `skillBindings` 声明每个技能承担的职责
-  （`main-visual`/`detail`/`scene`/`variant`/`proof`），执行器按绑定校验 `toolWhitelist`
-  （声明了白名单就 fail closed；不声明时保持旧行为）。工具**不**承担确认、限额、审计与运行快照——
-  这些治理仍归技能与 runtime，分层为：智能体 → 技能 → 工具（能力标签/权限单元）→ `comfy.*` 原语 → ComfyUI。
-  （2026-12-02 版「工具拥有工作流编译入口」的措辞已按 1087 订正。）
-- **工作流执行策略（2026-12-02）**：步骤级 `retries`/`backoffMs`/`timeoutMs`（仅对超时、模型/引擎不可用、
-  执行失败等可重试错误生效，参数非法/权限类不重试）；`gate` 步骤在执行器中暂停为
-  `awaiting-confirmation`，由 `confirmGate` 裁决（approve 继续 / reject 取消），取消、账号切换与退出都会解开
-  等待中的门；`resumeRun` 从第一个未成功步骤续跑并复用已完成步骤输出；失败运行同样写入 `outputs`
-  （保留已完成的结构化结果）。等待确认计入「在途」；同账号改为串行排队——1 个运行 + 最多 3 个等待（FIFO，
-  队列满才 `run_limit`），并发槽空出后由 `#pump` 自动拉起下一个，排队快照带 `queuePosition`。
+  `ToolRegistry` 的 `ToolDefinition` 含 `id`/`name`/`description`/`inputSchema`/`policy`/`available`：
+  入参 schema 与策略供审批、校验与展示共用，`available: false` 仍在 `list()` 可见但不进 `usable()` 可调用面。
+  工具是**模型可直接调用的能力单元**，执行统一经 `packages/harness-runtime/src/tool-pipeline.ts` 的
+  `ToolExecutionPipeline`，固定顺序 `policy → approval → guard → exec → post-execute`
+  （事件 `tool/call`/`tool/approval`/`tool/result`；`prepareWorkflow` 只在 guard 段被调用）。
+  工具包本身只做词表查询：不执行、不编译工作流、不持有账号。
+  id 词表 `IMAGE_TOOL_IDS` 与注册面归 `packages/harness-tool/src/`，内置技能声明 `BUILTIN_SKILL_SPECS` 与技能→工具映射
+  `skillToolId` 归 `packages/harness-skill/src/skill-specs.ts`（`packages/harness-skill/src/skills.ts` 不存在，历史引用以此为准）；
+  「请求 → ComfyUI 工作流」的**唯一编译入口**是 workflow 的
+  `prepareWorkflow`（`packages/harness-workflow/src/`），runtime 管道按 `plan.toolId` 在 guard 段调用它。
+  技能用 `toolId` 绑定工具，`HarnessSkillCatalog.prepare`（`packages/harness-runtime/src/skills.ts`）允许多来源
+  **同键多对一**（多个技能可共享同一工具，不再要求分派键唯一）；但描述符与计划必须指向同一工具，
+  未登记工具在运行期以 `TOOL_UNKNOWN` 拒绝（fail closed，1093 I-03）。
+  智能体用描述符的 `skillBindings` 声明每个技能承担的职责（`main-visual`/`detail`/`scene`/`variant`/`proof`）；
+  `toolWhitelist` 由 `toolWhitelistOf(steps)` 从建议调用序列派生，是运行期能力面的来源（`capabilitySurfaceOf`），不构成授权，
+  实际权限由运行期 `policy` 管道裁决（调用边界拒绝面外工具、未知 id 静默跳过）。确认、限额、审计与运行快照仍归技能与 runtime；
+  分层为：智能体 → 技能 → 工具（可调用能力）→ `comfy.*` 原语 → ComfyUI。
+  （2026-12-02「工具拥有工作流编译入口」与 2026-12-03「能力标签」两种旧措辞均已按 Z-08 订正。）
+- **工作流执行策略（2026-12-02；1093 I-04/I-06 改判）**：步骤级 `retries`/`backoffMs`/`timeoutMs`（仅对超时、
+  模型/引擎不可用、执行失败等可重试错误生效，参数非法/权限类不重试）；运行期自主循环按轮次推进，
+  没有宿主侧确认门：`confirmGate`/`resumeRun` 对自主循环运行直接拒绝，审批在工具管道的 `tool/approval`
+  事件内完成（1093 I-06）；失败运行同样写入 `outputs`（保留已完成的结构化结果）。在途运行计入并发；
+  同账号串行排队——1 个运行 + 最多 3 个等待（FIFO，队列满才 `run_limit`），并发槽空出后由 `#pump` 自动拉起下一个，
+  排队快照带 `queuePosition`。
   `KernelHostStatus.services` 布尔投影仍为 12 项——`models` 未进状态位，经内核根上下文 `ctx.models` 提供）。
 - **重载**：`reloadPlugin(id)` / `disposePlugin(id)`——内核 Promise 队列串行化 dispose/reload/stop，卸载触发
   cordis 原生依赖级联（依赖方自动 PENDING→重提供自动 ACTIVE）；停止后不得重载复活；
   宿主 `status()` 每次按 Fiber 与服务事实重算，运行中关键依赖 PENDING 报 degraded，启动时 fail closed。
 - **装配**：Profile（`desktop`/`mcp-only`/`dev`）→ Bundle（`host/src/main/harness-bundles.ts` 代码内常量）
   → Patch（按插件 id 覆盖配置）；桌面 profile 经 `transport-desktop` 同时装配 IPC 与 MCP，dev 额外装配 `dev-hmr`。
-  插件表编译期常量，不做目录扫描、不加载第三方代码。
+  插件表编译期常量，不做目录扫描、不加载第三方可执行代码。技能自 1093 起是唯一例外：
+  按 `project`/`custom`/`user` 三类根目录装载 SKILL.md 等声明式能力包（`packages/harness-skill/src/skill-fs.ts`），
+  `project` 默认启用、`custom`/`user` 默认关闭；含可执行内容时须按当前哈希做一次显式信任确认并写
+  `skills.trust` 审计，未确认 `load()` fail closed。智能体 preset 仍是编译期清单，目录化未开工。
 
 ## 宿主（host/）
 
@@ -112,8 +124,8 @@
   `IMAGE_TOOL_IDS`/`BUILTIN_SKILL_SPECS`/`skillToolId` 等词表分别在 `harness-tool`/`harness-skill`，
   `prepareWorkflow` 等编译入口在 `harness-workflow`，`harness-agent` 与 `harness-runtime` 均从各属主包消费，
   协议包不再充当全局词表桶。
-- **IPC 投影**：66 个 handler 按域拆在 `bindings/ipc/*`，由 `transport-ipc` 插件在 effect 内注册、
-  卸载即逐个 `removeHandler`；重复 channel 拒绝覆盖，部分注册失败整体回滚。信封统一
+- **IPC 投影**：93 个 handler 注册点（77 具名 + 16 泛型，消费 94 个 channel 常量）按域拆在 `bindings/ipc/*`，
+  由 `transport-ipc` 插件在 effect 内注册、卸载即逐个 `removeHandler`；重复 channel 拒绝覆盖，部分注册失败整体回滚。信封统一
   `{ok,data}/{ok:false,error:{code,message}}`，`HarnessToolError`/`AgentError` 的协议错误码原样保留。
   每次 invoke 建立请求级 AbortSignal，
   sender 销毁即取消；harness 请求信号中止会取消对应运行。
@@ -140,8 +152,8 @@
 ## 数据与引擎
 
 - **WorkspaceDb**：`:memory:` SQLite + AES-256-GCM 整库加密快照（`workspace.db.enc`，
-  密钥经 Electron safeStorage 封装）；每次变异即落盘；全表 `user_id` 键控、逐请求校验归属；
-  结构版本只增（当前 v5，见 `host/src/main/workspace-db.ts` 的 `SCHEMA_VERSION`）。
+  密钥经 Electron safeStorage 封装）；~~每次变异即落盘~~ 落盘分两条路径（2026-12-07 · 来源＝1093 第二批评审应修#6，原句划销留此以便追溯）：低频写点走 `persist()` **保持同步语义**（返回即磁盘可见），会话事件走 `markDirty()` 的**置脏 + 微任务合并**（同一 tick 内连续写只 serialize/写盘一次），退出路径由 `close()` → `flushWrites()` 同步补净（不丢事件）；全表 `user_id` 键控、逐请求校验归属；
+  结构版本只增（当前 **v6**，见 `host/src/main/workspace-db.ts` 的 `SCHEMA_VERSION`；2026-12-07 随 1093 首批 `I-01`+`I-09` 由 v5 单向抬到 v6，旧库不逐级迁移、命中即隔离重建，隔离件为 `workspace.db.quarantine-<stamp>[-N].enc` 且密钥复用不轮换）。
 - **ComfyUI 引擎**：`EngineManager` 托管子进程（managed）或外接（attach）；`ctx.engine` 暴露
   生命周期与 `endpoint()`；探活统一走 `bindings/comfy-probe.ts`。
 - **模型网关**：`ctx.llm` 为委派路由（`createModelRouter`），每次调用解析当前生效来源：

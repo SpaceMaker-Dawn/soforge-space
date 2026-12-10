@@ -23,11 +23,11 @@
 
 | 术语 | 指什么 | 落位 | 变更门槛 |
 | --- | --- | --- | --- |
-| 产品智能体（agent preset） | 计划驱动的多步编排，如 `agent-ecommerce` | `packages/harness-agent`（`presets/` + `agents/<short>/AGENT.md`）+ `host/src/main/harness-agent-host.ts` | 新增插件 id、更新本文件与 bundle |
+| 产品智能体（agent preset） | 运行期自主循环 + 能力面/配置声明，如 `agent-ecommerce` | `packages/harness-agent`（`presets/` + `agents/<short>/AGENT.md`）+ `host/src/main/harness-agent-host.ts` | 新增插件 id、更新本文件与 bundle |
 | 仓库 AI 代理（AGENTS.md 的「你」） | 在本仓写代码的 AI 的协作约定 | `AGENTS.md`、`.agents/skills/` | 维护者评审 |
 | 产品技能（skill） | 单次生成能力：`t2i`/`edit`/`archive`/`custom-*` | `packages/harness-skill`（声明词表）+ `packages/harness-runtime/src/skills.ts`（目录/执行） | 契约影响，需快照 |
 | 仓库 AI 技能（`.agents/skills/*`） | 给 AI 代理的流程规范，如五件套工作流 | `.agents/skills/` | 需与当前 checkout 一致（见评审 R-10） |
-| 工具（tool） | 不可再分的原语：`comfy.probe/upload/queue/history/stop` | `tool-registry` + `tool-comfy-image` | 不进 MCP，需评审 |
+| 工具（tool） | 可被模型直接调用的能力单元：`image.*` 四个能力工具（`comfy.*` 是宿主侧原语） | `packages/harness-tool`（目录）+ `harness-runtime`（管道） | 不进 MCP，需评审 |
 
 **本文以下「智能体」只指产品智能体，「技能」只指产品技能**；仓库 AI 技能见 §12.4。
 
@@ -38,7 +38,7 @@
 | 内核 | 插件生命周期、服务容器、依赖注入、装配计算 | 业务语义、权限、内容 | `packages/harness-core` | 插件 `PENDING` / `degraded` |
 | 协议 | 方法、事件、DTO、错误码、校验器；桌面 IPC 投影类型（2026-12-03 起不再承载能力/工作区词表） | 传输实现、能力词表 | `packages/harness-protocol` | 契约漂移、双份定义 |
 | 领域 | 生成请求 → ComfyUI 工作流映射、模板、比例、采样默认；能力工具 id 与内置技能声明词表 | 鉴权、IO、编排 | `packages/harness-workflow`（编译/模板/比例/采样默认）、`packages/harness-tool`（工具 id）、`packages/harness-skill`（技能声明）；`harness-domain` 保留工作区类型、提示词预设与会话锁等剩余词表 | 出图错、参数错 |
-| 工具 | 能力标签 / 权限与观测单元：能力标识、名称与描述 | 工作流编译、参数契约、确认、限额、审计、编排 | `packages/harness-tool/src/tools.ts` 与 `tool-ids.ts` | 能力缺失、绑定错位 |
+| 工具 | 模型可直接调用的能力单元：能力标识、名称与描述、入参 schema、策略与可用性 | 工作流编译、确认裁决、限额、审计、编排 | `packages/harness-tool/src/tools.ts` 与 `tool-ids.ts`；执行在 `packages/harness-runtime/src/tool-pipeline.ts` | 能力缺失、绑定错位、`TOOL_UNKNOWN` |
 | 运行时 | 技能目录、调用计划、确认、限额、提交与轮询、产物、取消 | 智能体编排、UI | `packages/harness-runtime` | 运行卡住、取消不掉 |
 | 智能体 | 预设契约、注册表、执行器、四套骨架 | 生成实现、宿主系统能力 | `packages/harness-agent`（内置 8 份预设） | 步骤越界、队列阻塞 |
 | 宿主 | 系统能力实现、内核装配、IPC/MCP 投影、持久化 | 编排、提示词 | `host/src/main` | 启动失败、通道缺失 |
@@ -52,20 +52,22 @@
 | 角色 | 类/文件 | 负责 | 明确不负责 | 失效模式 |
 | --- | --- | --- | --- | --- |
 | 注册表 | `AgentRegistry` | 聚合预设来源、按 id 去重、解析描述符 | 权限、执行、持久化 | 重名时静默保留先注册者 |
-| 执行器 | `AgentExecutor` | 状态机、队列与并发槽、重试/超时、确认门、续跑、步骤事件、运行审计 | 生成内容、持有宿主句柄、判许可 | 见评审 R-01/R-07 |
-| 策略 | `AgentPolicy` | 运行前校验工作台许可与智能体启停 | 生成、持久化 | 配额/工具白名单悬空（G-01/G-03） |
-| 网关 | `AgentGateway` | 把 6 类能力收敛为受控方法：当前用户、文本补全、技能调用、读产物、只写持久化、审计（含步骤事件） | 业务判断、提示词改写（仅做技能参数剥离） | 方法膨胀成「第二个内核」 |
+| 执行器 | `AgentExecutor` | 状态机、队列与并发槽、重试/超时、轮次驱动、步骤事件、运行审计 | 生成内容、持有宿主句柄、判许可 | 见评审 R-01/R-07 |
+| 策略 | `AgentPolicy` | 运行前校验工作台许可与智能体启停 | 生成、持久化 | 配额/策略钩子悬空（G-03） |
+| 网关 | `AgentGateway` | 把 9 类能力收敛为受控方法：当前用户、文本补全、技能调用、读产物、写运行、写步骤、可选步骤回调 `onStep`、审计、受控工具调用 `callTool` | 业务判断、提示词改写（仅做技能参数剥离） | 方法膨胀成「第二个内核」 |
 | 预设 | `AgentPreset` | 编译期声明：输入形态、字段词表、步骤、技能、比例、门文案 | 运行时分支、宿主调用 | 路径写错 → 运行期空提示词 |
 | 骨架 | `createVisualPreset` / `createCommercePreset` / `createMenuPreset` / `createFurniturePreset` | 一组预设共用的控制流、JSON 契约、重试/超时默认值 | 具体内容词表（由 spec 注入） | 四份重复常量（评审 R-05） |
 | 传输 | `agent-ipc.ts`、`mcp.ts` | IPC 投影 9 个通道；MCP **不注册** `agents.*` | 业务逻辑 | 新增通道漏 preload/服务层 |
 
 ### 4.1 执行器的职责边界（最容易写歪的一层）
 
-**它负责**：把「计划」解释成状态迁移；保证同一账号同一时刻只有一个执行槽；把取消、超时、重试、
-确认门、续跑这些**与内容无关的可靠性语义**做对；在步骤边界强制技能作用域。
+**它负责**：把「计划」解释成状态迁移；保证同一账号同一时刻只有一个执行槽；把取消、超时、重试这些
+**与内容无关的可靠性语义**做对；驱动 `runAgentLoop` 自主循环（能力面在循环入口由 `capabilitySurfaceOf` 限定）。
 
 **它不负责**：判断某个提示词好不好、决定用哪个技能、决定生成几张图、决定比例是否合规——
-这些都在预设的编译期常量里。执行器里出现 `if (presetId === 'agent-ecommerce')` 就是分层错误。
+这些由预设能力面/词表限定，运行期由模型在能力面内决定。执行器里出现按 `presetId` 分支的步骤逻辑仍是分层错误；
+但**按 preset 声明能力面与提示词**是正确形状（1093 `I-04`：智能体 = 运行期循环 + preset，
+preset = 一组能力面与配置的声明）。
 
 **它不能拿到**：`ctx.llm`、`ctx.comfy`、`ctx.store`、`ctx.secrets`。这是本仓最硬的一条红线，
 靠 `AgentStepContext` 类型与网关闭包双重保证，新增能力时不得以「方便」为由把句柄透传进步骤上下文。
@@ -74,27 +76,30 @@
 
 ### 5.1 总表
 
-| presetId | 面向场景 | 输入形态 | 步骤 | 用到的技能 | 技能职责 | 图片数 | 默认比例 |
+| presetId | 面向场景 | 输入书写面 | 建议调用序列 | 用到的技能 | 技能职责 | 图片数 | 默认比例 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `agent-character` | 角色概念设定 | 章节提取 / 从零创作 | 6 | `t2i` + `edit` | 主视觉 + 细节 | 1–2 | 3:4 |
-| `agent-scene` | 场景概念设定 | 章节提取 / 从零创作 | 6 | `t2i` + `edit` | 主视觉 + 细节 | 1–2 | 16:9 |
-| `agent-monster` | 怪物/生物设定 | 章节提取 / 从零创作 | 6 | `t2i` + `edit` | 主视觉 + 细节 | 1–2 | 3:4 |
-| `agent-weapon` | 武器/道具设定 | 章节提取 / 从零创作 | 6 | `t2i` + `edit` | 主视觉 + 细节 | 1–2 | 4:3 |
-| `agent-vehicle` | 载具/机甲设定 | 章节提取 / 从零创作 | 6 | `t2i` + `edit` | 主视觉 + 细节 | 1–2 | 16:9 |
-| `agent-ecommerce` | 商品详情页配图 | 商品资料 / 需求 | 6 | `t2i`×2 + `edit` | 主视觉 + 场景 + 卖点 | 1–3 | 1:1 / 3:4 / 1:1（运行期白名单） |
-| `agent-food` | 点餐系统配图 | 菜单文本 / 需求 | 6 | `t2i`×2 + `edit` | 主视觉 + 细节 + 场景 | 1–3 | 1:1 / 1:1 / 16:9 |
-| `agent-furniture` | 家具商品配图 | 家具资料 / 需求 | 7 | `t2i`×3 + `edit` | 主视觉 + 场景 + 细节 + 变体 | 2–4 | 1:1 / 4:3 / 1:1 / 1:1 |
+| `agent-character` | 角色概念设定 | `analyze`（章节）/ `create`（从零） | 6 步 | `t2i` + `edit` | 主视觉 + 细节 | 1–2 | 3:4 |
+| `agent-scene` | 场景概念设定 | `analyze`（章节）/ `create`（从零） | 6 步 | `t2i` + `edit` | 主视觉 + 细节 | 1–2 | 16:9 |
+| `agent-monster` | 怪物/生物设定 | `analyze`（章节）/ `create`（从零） | 6 步 | `t2i` + `edit` | 主视觉 + 细节 | 1–2 | 3:4 |
+| `agent-weapon` | 武器/道具设定 | `analyze`（章节）/ `create`（从零） | 6 步 | `t2i` + `edit` | 主视觉 + 细节 | 1–2 | 4:3 |
+| `agent-vehicle` | 载具/机甲设定 | `analyze`（章节）/ `create`（从零） | 6 步 | `t2i` + `edit` | 主视觉 + 细节 | 1–2 | 16:9 |
+| `agent-ecommerce` | 商品详情页配图 | `analyze`（商品资料）/ `create`（需求） | 6 步 | `t2i`×2 + `edit` | 主视觉 + 场景 + 卖点 | 1–3 | 1:1 / 3:4 / 1:1（运行期白名单） |
+| `agent-food` | 点餐系统配图 | `analyze`（菜单文本）/ `create`（需求） | 6 步 | `t2i`×2 + `edit` | 主视觉 + 细节 + 场景 | 1–3 | 1:1 / 1:1 / 16:9 |
+| `agent-furniture` | 家具商品配图 | `analyze`（家具资料）/ `create`（需求） | 7 步 | `t2i`×3 + `edit` | 主视觉 + 场景 + 细节 + 变体 | 2–4 | 1:1 / 4:3 / 1:1 / 1:1 |
 
 共同点（八个都一样，不再逐条重复）：
 
 - 技能作用域固定为 `['t2i','edit']`，不含 `archive` 与 `custom-*`；
-- 不含任何工具调用，`toolWhitelist` 恒为空数组；
-- 输入形态只有 `analyze` / `create` 两种，`analyze` 必须提供文本（电商/食品/家具是「资料」而不是「章节」）；
-  1089 起 `analyze` 为常态值，`extract` 保留为只读历史别名（描述符仍声明、宿主入口归一），步骤 key 不改名；
+- 不含直接工具调用步骤；描述符 `toolWhitelist` 由 `toolWhitelistOf(steps)` 从建议调用序列派生
+  （八个都是 `image.t2i` + `image.edit`，构成本次运行的能力面），**不构成授权**，
+  实际权限由运行期 `policy → approval → guard → exec` 管道裁决（1093 I-02/I-04/I-06）；
+- 输入**书写面**只有 `analyze` / `create` 两种，`analyze` 必须提供文本（电商/食品/家具是「资料」而不是「章节」）；
+  `extract` 仅为只读历史别名（宿主入口归一），`minimal` 已随档位轴退役（1093 I-06）；
+- 「建议调用序列」是 6/7 步的提示词建议，**不是固定执行步数**：运行期由自主循环按模型决策推进，
+  条件、可选、跳过与重试使实际调用次数可变（Z-05/Z-18；上限 `MAX_LOOP_TURNS = 24`）；
 - 运行产出统一为 `{ images, structured, input }`，`structured` 优先取某一步的 `info` 子对象；
 - 失败语义只有三档：必做步骤失败 → 运行 `failed`；可选步骤失败 → 运行 `partial`；条件不满足 → 步骤 `skipped`；
-- 每个技能步骤都声明 `responsibility`，并在描述符 `skillBindings` 里汇总为「技能 → 工具 → 职责」；
-  执行器按绑定的 `toolId` 校验 `toolWhitelist`（当前八个智能体都是 `image.t2i` + `image.edit`）。
+- 每个技能步骤都声明 `responsibility`，并在描述符 `skillBindings` 里汇总为「技能 → 工具 → 职责」。
 
 ### 5.2 角色智能体（`agent-character`）
 
@@ -173,8 +178,9 @@
 
 **必须做**：
 
-1. 只在 `preset.steps` 里声明控制流；新增内容一律通过新骨架或新预设，不改执行器。
-2. 技能步骤的 `skillId` 必须落在 `descriptor.skillScope` 内，且步骤数量、顺序编译期固定。
+1. 只在 preset 里声明建议调用序列与能力面；新增内容一律通过新骨架或新预设，不改执行器/循环。
+2. 技能可达性由预设能力面决定（`toolWhitelist` → `capabilitySurfaceOf`），`skillScope` 仅随描述符展示；
+   建议调用序列编译期声明，但执行由运行期自主循环按模型决策推进，不得按索引假定实际步数（1093 Z-05/Z-18）。
 3. LLM 步骤声明输出形态（`expect: 'json'`）与超时/重试；提示词模板只引用 `input.*` 与 `steps.*`。
 4. 可选步骤标 `optional: true`，并在 `plan` 摘要里同步标 `optional`（两个事实要一致，单测已锁）。
 5. 失败留痕：运行终态写 `outputs`，步骤写 `error`，审计写 `settled`。
@@ -184,7 +190,7 @@
 1. 在预设里 `import` 宿主能力或 electron（包边界判据会拦住第一类，第二类靠评审）。
 2. 把业务规则（平台合规、结构清单、食材白名单）写进执行器——它们属于预设词表与提示词。
 3. 用 `capabilities` 做授权判断——它是展示与审计字符串（见 G-02）。
-4. 依赖 `toolWhitelist` 收权限——当前无强制点（G-01）。
+4. 把描述符 `toolWhitelist` 当权限闸——它由建议调用序列派生并构成能力面（`capabilitySurfaceOf`），不构成授权；实际放行在运行期 `policy` 管道（G-01/1093 I-02）。
 5. 假设运行态跨重启存在（G-04）。
 
 ## 7. 技能域的五个角色
@@ -209,17 +215,20 @@
 
 三条规则：
 
-1. **工具不做治理**：确认、限额、审计、运行快照都在技能与 runtime；工具被直接调用就会绕过治理，
-   因此工具不注册进 MCP、不暴露 IPC。
-2. **工具不拥有能力知识**（2026-12-03 定案，1087 I-05）：工具是**能力标签 / 权限与观测单元**，
-   不编译工作流；「请求 → ComfyUI 工作流」的唯一编译入口是 `harness-workflow` 的 `prepareWorkflow`，
-   runtime 校验 `plan.toolId` 已登记后直接调用。技能→工具映射单源在 `harness-skill` 的 `skillToolId`，
-   `HarnessSkillCatalog.prepare` 断言 `plan.toolId === skillToolId(skillId)`（单一分派键，
-   分叉即 `invalid_arguments`）。A-01 采用「正名」分支，(b) 真搬 `buildGraph` 能力另立需求；
+1. **工具不做治理**：确认、限额、审计、运行快照都在技能与 runtime。工具是模型可直接调用的能力，
+   但唯一入口是 `ToolExecutionPipeline`；绕过 `policy → approval → guard → exec` 管道直接执行才是违规。
+   工具不注册进 MCP、不暴露 IPC（新能力只走桌面 IPC，D-09 第九轮）。
+2. **工具不拥有能力知识**（2026-12-03 定案 1087 I-05，1093 I-02 扩为可调用能力）：工具声明
+   入参 schema、`policy` 与 `available`，**不编译工作流**；「请求 → ComfyUI 工作流」的唯一编译入口是
+   `harness-workflow` 的 `prepareWorkflow`，由 runtime 管道在 guard 段按 `plan.toolId` 调用。
+   技能→工具映射单源为 `harness-skill` 的 `skillToolId`；`HarnessSkillCatalog.prepare`
+   （`packages/harness-runtime/src/skills.ts`）允许多来源同键多对一，描述符与计划必须指向同一工具，
+   未登记工具以 `TOOL_UNKNOWN` 拒绝（1093 I-03；`packages/harness-skill/src/skills.ts` 不存在）。
    见 [ARCHITECTURE-REVIEW-2026-12-03.md](ARCHITECTURE-REVIEW-2026-12-03.md) A-01。
-3. **技能与工具一一对应**：技能是「谁可以调、要什么参数、怎么确认、怎么治理」，工具是「允许用哪种能力」；
-   实际执行 = harness-workflow 工作流编译 + runtime 提交 ComfyUI。新增一种基础能力 = 扩展领域工作流 +
-   新增一个工具标签 + 一个绑定它的技能，而不是往 `skills.ts` 里加 `if`。
+3. **技能与工具是多对一，不是一一对应**：技能是治理面（谁可以调、要什么参数、怎么确认、限额与审计），
+   工具是能力面（入参 schema、策略、可用性）；多个技能可共享 `image.t2i`/`image.edit`。
+   实际执行 = 管道 guard 段工作流编译 + runtime 提交 ComfyUI。新增一种基础能力 = 扩展领域工作流 +
+   新增一个工具注册项 + 绑定它的技能，而不是在 runtime 里加 `if` 分支。
 
 ## 8. 技能职责矩阵
 
@@ -234,8 +243,8 @@
 补充规则：
 
 1. **技能不做编排**：任何「先识别再出图」的多步逻辑都属于智能体；技能只接受已定稿的 `prompt`。
-2. **智能体只用 `t2i`/`edit`**：这是当前产品决策，不是执行器硬编码——执行器只校验 `skillScope`，
-   换作用域是预设的事。若未来要放开 `custom-*`，先回答「自定义技能的参数如何映射到步骤」。
+2. **智能体只用 `t2i`/`edit`**：这是当前预设能力面（`toolWhitelist`）的取值，不是执行器硬编码——能力面经
+   `capabilitySurfaceOf` 暴露，换作用域是预设的事。若未来要放开 `custom-*`，先回答「自定义技能的参数如何映射到步骤」。
 3. **技能启停是账号级的**：`skill_settings` 的 `enabled=false` 会让 `skills.list` 与 `invoke` 都拒绝；
    智能体运行前不检查技能启停，会在步骤执行时报 `skill_disabled`（按不可重试失败）。
 4. **比例白名单属于预设**：`ratioOptions` 由预设声明，执行器只做「在表内则采用，否则回退」，
@@ -264,7 +273,7 @@
 | 六语词条 | — | ● 原生文案 | — | — | ● 预设中文文案 | ● 界面文案 |
 | 比例白名单 | — | — | ● 校验 `ratio` 合法 | ● `ratioFrom` 解析 | ● 声明选项 | — |
 | 技能 → 工具绑定 | — | — | ● 按 `toolId` 分派 | ○ 触发调用 | ● `skillBindings` | — |
-| 工具白名单 | — | — | — | ● 步骤边界强制 | ● 声明 | — |
+| 工具白名单 | — | — | — | ● 能力面构造与调用边界过滤 | ● 声明 | — |
 
 读法：一行里出现两个 ● 就是「双职责」，必须写清楚谁是最终裁决者。当前有两处需要明确：
 **确认**（运行时发起 vs 预设门文案 vs 客户端按钮，见 G-07）与**错误码**（协议定义 vs 三层映射，见评审 R-02）。
@@ -274,7 +283,7 @@
 | 链路 | 入口 | `client` | 确认 | 并发/限额 | 可见技能 |
 | --- | --- | --- | --- | --- | --- |
 | 工作台直连 | `skill-ipc` → `ctx.harness.invoke` | `desktop` | 豁免原生弹窗（UI 内已确认） | 技能层 2 并发 | 全部已启用技能（含 `archive`、`custom-*`） |
-| 智能体 | `agents:run` → 执行器 → 网关 → `ctx.harness` | `agent` | 计划确认门 + 原生确认（见 G-07） | 每账号 1 执行 + 3 排队；技能层 2 并发 | 仅 `skillScope` 内（当前 `t2i`/`edit`） |
+| 智能体 | `agents:run` → 执行器 → 网关 → `ctx.harness` | `agent` | 计划确认门 + 原生确认（见 G-07） | 每账号 1 执行 + 3 排队；技能层 2 并发 | 能力面内（`toolWhitelist` 派生；当前 `image.t2i`/`image.edit`） |
 | MCP | `transport-mcp` → 四工具 | `mcp` | 每次原生确认 | 技能层 2 并发 | `skills.list` 返回的已启用技能 |
 
 三条链路共用同一套技能目录、同一套审计、同一套 ComfyUI 网关——这是「协议单源」的收益；
@@ -294,7 +303,7 @@
 ├─ 是 → 抽骨架（kit），放 harness-agent
 └─ 否 → 留在预设包
 需要暴露给第三方客户端？
-├─ 是 → 只能走 MCP 四工具（冻结），不得新增工具
+├─ 是 → 走既有 MCP 四工具（形状不变，冻结已解除）；本批不扩 MCP，新增工具须单独授权
 └─ 否 → 桌面 IPC 投影
 ```
 
@@ -305,17 +314,17 @@
 | 把「三视图 + 解构图」做成智能体步骤 | 智能体做的是设定与主图，三阶段档案是工作台技能 | 工作台 `archive` |
 | 把「亚马逊白底占比 85%」写进执行器 | 业务规则进了控制流 | 平台档案词表 + 提示词 |
 | 为「食品智能体」新增一个 `food.*` 工具 | 工具是原语，出图只有 `comfy.*` | 复用 `t2i`/`edit` |
-| 让预设按识别结果切到不同技能 | 控制流必须编译期固定 | 新增骨架或 optional 步骤 |
+| 让预设静态代码按识别结果切分支 | 预设不是分支程序；可达技能由能力面决定 | 预设声明能力面与建议序列，选择交给运行期循环 |
 | 在 UI 里直接判断「这个智能体能不能跑」 | 权限判断不能只在界面 | `AgentPolicy` + 后端返回错误码 |
 
 ## 12. 未落实的职责（缺口清单）
 
 | ID | 缺口 | 影响 | 对应评审项 | 建议 |
 | --- | --- | --- | --- | --- |
-| G-01 | ~~`toolWhitelist` 无强制点~~ **已处置（2026-12-02）** | 执行器按 `skillBindings` 校验绑定工具；声明了白名单即 fail closed，未声明保持旧行为 | R-03 | 见变更说明「能力工具化与职责接线」 |
+| G-01 | ~~`toolWhitelist` 无强制点~~ **已处置（2026-12-02；1093 I-04 改判）** | 能力面由 `capabilitySurfaceOf` 从 `toolWhitelist` 派生并在调用边界过滤；白名单不构成授权，放行归运行期 `policy` 管道 | R-03 | 见变更说明「能力工具化与职责接线」 |
 | G-02 | `capabilities` 仅展示 | 无实际危害，但易被误用为授权依据 | §4 不变量 11 | 在协议注释与本文件双处标注「仅展示/审计」 |
 | G-03 | 配额/出口/审批三插件未实现 | 智能体运行次数与成本无上限 | R-01 关联 | 先在 `AgentPolicy` 留钩子，再做 `policy-quota` |
-| G-04 | 运行态不跨重启，`interrupted` 不可达 | 「断点续跑」名不副实；历史列表出现在途死记录 | R-01 | 启动对账 + 从快照恢复 |
+| G-04 | ~~运行态不跨重启，`interrupted` 不可达~~ **已处置（1093 I-04）** | 启动对账把本库在途运行标 `interrupted`（保留 `outputs`） | R-01 | 跨重启续跑不在本批范围 |
 | G-05 | `archive` 的归属未写清 | 容易被读成「1079 没删干净」 | §6.3 | 本文件 §5.10 已定义；同步到 CONTRACTS 的技能表 |
 | G-06 | 技能定义仍分散两处：描述符（`skills.ts`，字段已显式构造）与模板/默认值（`harness-workflow`） | 新增技能仍需改两处；工具绑定已单源（1087 I-04 处置，映射只在 `harness-skill` 的 `skillToolId`），剩余缺口是参数模板与默认值两处 | R-08 | 收敛为 `SkillDefinition` 单源（ADR-004） |
 | G-07 | 确认职责叠加：计划门 + 原生逐次确认 | 用户可能被弹两次；或安全策略不清晰 | R-13 | 明确「计划门是否等同逐次确认」，二选一 |
@@ -334,16 +343,18 @@
    并由统一入口 `packages/harness-agent/scripts/check.mjs` 校验（调用 `scripts/lib/ai-doc-checks.mjs`
    的 `checkAgentPackage`，按 `AGENT_PRESET_MANIFEST` 与目录逐项配对）；根脚本 `scripts/check-ai-constraints.mjs`
    只做聚合与覆盖检查，不 import 产品包。
-6. 单测覆盖：描述符（名称/描述/`skillScope`/`skillBindings`/`toolWhitelist`/`inputModes`/`plan`）、步骤数与技能绑定、条件与 `optional` 一致性。
+6. 单测覆盖：描述符（名称/描述/`skillScope`/`skillBindings`/`toolWhitelist`/`inputHints`/`plan`）、
+   建议调用序列条数与技能绑定、条件与 `optional` 一致性（描述符没有 `inputModes`，输入提示走 `inputHints`）。
 7. 本文件 §5 增加一行与一个小节；`docs/README.md` 的需求台账同步；冒烟插件计数更新；`npm run check:ai` 通过。
 8. 不在执行器里加任何与 `presetId` 相关的分支。
 
 ### 13.2 新增技能
 
-1. 先判定：内置（改代码）还是自定义（走 `custom_skills` 数据）。能用参数表达的不要新增内置技能。
+1. 先判定：内置（改代码）还是自定义（走 `project`/`custom`/`user` 目录能力包；`custom_skills` 表自 1093 起只是只读 legacy）。
+   能用参数表达的不要新增内置技能。
 2. 绑定工具：在 `packages/harness-tool/src/tool-ids.ts` 的 `IMAGE_TOOL_IDS` 加工具 id、在
-   `packages/harness-tool/src/tools.ts` 的 `IMAGE_TOOLS` 加能力标签（名称/描述），并在
-   `packages/harness-skill/src/skill-specs.ts` 让技能 `toolId` 指向它；工作流编译实现放
+   `packages/harness-tool/src/tools.ts` 的 `IMAGE_TOOLS` 注册名称/描述，并补 `inputSchema`/`policy`/`available`；
+   在 `packages/harness-skill/src/skill-specs.ts` 让技能 `toolId` 指向它；工作流编译实现放
    `packages/harness-workflow`（`prepareWorkflow`），不要用技能名硬编码分支。
 3. 内置技能必须同时更新：`BUILTIN_SKILL_SPECS`（`harness-skill`，分派/参数/执行器/门禁都从它派生）、
    描述符与参数（runtime，显式字段）、默认值与模板（`harness-workflow`）、参考图策略、宿主参数剥离规则
@@ -354,9 +365,10 @@
 
 ### 13.3 新增工具
 
-1. 只在宿主 `tool-registry` 注册，`packages/*` 不新增工具实现。
-2. 默认不进 MCP；确需暴露时按契约变更流程（当前明确禁止新增 MCP 工具）。
-3. 先定义「是否需要逐次确认与审计」，再写实现；工具默认无鉴权，调用方必须是受信模块。
+1. 工具定义注册在 `packages/harness-tool` 的 `ToolRegistry`；执行只经 runtime 的 `ToolExecutionPipeline`，
+   工作流编译只经 `harness-workflow`。`packages/*` 不新增绕过管道的执行路径。
+2. 默认不进 MCP；1093 D-09 第九轮定案：新能力只走桌面 IPC，不新增 MCP 工具面。
+3. 先定义「是否需要逐次确认与审计」，再写实现；权限由 `policy` 三值与审批面决定，不依赖调用方自觉。
 
 ## 14. 验收口径
 

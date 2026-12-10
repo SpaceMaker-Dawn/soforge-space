@@ -18,13 +18,12 @@ SoForge Harness 是一套参照 DeepSeek Harness（DSH）架构范式构建的 A
 │                 词表（types/）—— 纯 TS，零 DOM/Electron，零 @desktop 依赖        │
 ├───────────────────────── 宿主层（系统能力绑定，按形态提供）──────────────────────┤
 │  host/src/main/  内核装配（harness-kernel-host/plugins/bindings）+ 系统绑定 +    │
-│                  bindings/ipc/* IPC 投影（66 个 handler，transport-ipc 插件承载）│
+│                  bindings/ipc/* IPC 投影（99 通道/93 注册点，transport-ipc 承载）│
 ├───────────────────────── 协议栈（一切能力的唯一来源）────────────────────────────┤
-│  packages/harness-mode      五层·模式：档位与输入形态路由词表                    │
-│  packages/harness-agent     五层·智能体：注册表、执行器与 8 份编译期预设         │
-│  packages/harness-skill     五层·技能：内置技能声明与 SKILL.md 约束              │
-│  packages/harness-tool      五层·工具：能力标签、工具目录与 id 词表              │
-│  packages/harness-workflow  五层·工作流：ComfyUI 工作流唯一编译入口              │
+│  packages/harness-agent     能力层·智能体：注册表、执行器与 8 份编译期预设       │
+│  packages/harness-skill     能力层·技能：内置技能声明与 SKILL.md 约束            │
+│  packages/harness-tool      能力层·工具：可调用能力、工具目录与 id 词表          │
+│  packages/harness-workflow  能力层·工作流：ComfyUI 工作流唯一编译入口            │
 │  packages/harness-domain    工作区类型残留（会话/工作区/锁/提示词预设）          │
 │  packages/harness-core      Cordis 内核：插件装配/重载/级联（25 插件实现）       │
 │  packages/harness-protocol  契约唯一定义源（线上契约 + RPC 目标契约）            │
