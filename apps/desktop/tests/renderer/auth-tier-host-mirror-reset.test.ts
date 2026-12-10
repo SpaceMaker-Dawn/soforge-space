@@ -15,14 +15,14 @@ import {
   pruneSessionTiers,
   readSessionTier,
   resetAuthTierMemory,
-  writeRuntimeDefaultTier,
+  writeWorkspaceDefaultTier,
   writeSessionTier,
 } from '@/services/auth-tier-prefs'
 import { authTierPolicyOverride, BUILTIN_DEFAULT_TIER, type AuthTierId } from '@/workspace/authTier'
 
 /**
- * 1097 第 23b 轮（P1-1 渲染层三条腿）：宿主位是进程级单值，渲染层内存却是刷新即空的
- * （`apps/desktop/src/renderer/src/services/auth-tier-prefs.ts` 的 `sessionTiers` / `runtimeDefaultTier`）
+ * 1097 第 23b 轮（P1-1 渲染层三条腿）：宿主位是进程级单值，渲染层内存自第 33 轮起虽已落盘（`auth-tier-storage.test.ts` 钉的那一层），
+ * 但**载盘只在复位那条腿发生**（`apps/desktop/src/renderer/src/services/auth-tier-prefs.ts` 的 `resetAuthTierMemory()` → `hydrateAuthTierMemory()`）
  * ⇒ 刷新/重载、登出、删会话三处都会留下「界面显示默认档、外部技能链照旧免应答」的错位。
  * 本轮把三处接上：挂载同步 + 登出复位（`App.tsx`）+ 会话收敛（`WorkspaceView.tsx` 的 `pruneSessionTiers()`），
  * 并把 `pruneSessionTiers()` 改成「删掉的会话正是当前镜像那一档时重推生效链默认层」。
@@ -86,7 +86,7 @@ describe('1097 第 23b 轮 P1-1 渲染层腿：挂载 / 登出 / 会话收敛都
     )
     // 反证：唯一调用点，且参数就是那份 `docs` 清单（写成注释里的名字、或换了 id 来源都不算接上）
     expect(wv.match(/pruneSessionTiers\(docs\.map/g)).toHaveLength(1)
-    expect(wv).toContain("} from '@/services/agent-context-prefs'; import { pruneSessionTiers, resetAuthTierMemory } from '@/services/auth-tier-prefs'")
+    expect(wv).toContain("} from '@/services/agent-context-prefs'; import { pruneSessionTiers, pruneWorkspaceTierDefaults, resetAuthTierMemory, syncAuthTierMirror } from '@/services/auth-tier-prefs'") // 1097 第 34 轮 S-3：同 specifier 的重复导入已并进这一朵花括号，锁的就是合并后的形制（合并前两枚 `from '@/services/auth-tier-prefs'` 各自成句，旧串在 WV 里已不存在）
   })
 
   test('效力层：`resetAuthTierMemory()` 真推一次 `{ policyOverride: ask }`，不残留 reason、不漏档名', () => {
@@ -127,7 +127,7 @@ describe('1097 第 23b 轮 P1-1 渲染层腿：挂载 / 登出 / 会话收敛都
     // 重推的是「生效链」而不是硬编码 ask：删掉会话后运行期默认层仍是 full-access ⇒ 回到 allow
     resetAuthTierMemory()
     mocks.setExternalConfirmPolicy.mockClear()
-    writeRuntimeDefaultTier('full-access')
+    writeWorkspaceDefaultTier('full-access')
     writeSessionTier('sess-ask', 'ask-every-time')
     expect(pushes().at(-1)).toEqual({ policyOverride: 'ask' })
     await flushPushes(); pruneSessionTiers(['sess-other'])
@@ -217,10 +217,10 @@ describe('1097 第 29 轮：同机换账号复位（A1）／镜像源按成功�
     writeSessionTier('sess-a2', 'full-access') // 这一枚成功 ⇒ 镜像源记为 full-access
     await flushPushes()
     mocks.setExternalConfirmPolicy.mockRejectedValueOnce(new Error('ipc down'))
-    writeRuntimeDefaultTier('ask-every-time') // 这一枚落空 ⇒ 不得把意图记成实况
+    writeWorkspaceDefaultTier('ask-every-time') // 这一枚落空 ⇒ 不得把意图记成实况
     await flushPushes()
     expect(pushes()).toHaveLength(2)
-    pruneSessionTiers([]) // 删掉 sess-a2：宿主实况仍停在它抬起来的 allow
+    pruneSessionTiers(['sess-a2-alive']) // 删掉 sess-a2：宿主实况仍停在它抬起来的 allow。名单给的是**非空**一枚——第 34 轮 S-2 之后「空名单 + 盘上有行」判成「名单取不到」，整轮跳过，不再等价于「会话全删光」
     await flushPushes()
     expect(pushes(), '落空的推送若记了账，prune 就比不出镜像源 ⇒ 外部链永久免应答').toHaveLength(3)
     expect(pushes().at(-1)).toEqual({ policyOverride: 'ask' })

@@ -79,7 +79,7 @@ import {
   writeAgentContext,
   writePromptOrganizeEnabled,
   type AgentModeSource,
-} from '@/services/agent-context-prefs'; import { pruneSessionTiers, resetAuthTierMemory } from '@/services/auth-tier-prefs'
+} from '@/services/agent-context-prefs'; import { pruneSessionTiers, pruneWorkspaceTierDefaults, resetAuthTierMemory, syncAuthTierMirror } from '@/services/auth-tier-prefs' // 1097 第 33 轮：档位的工作区默认档落盘，回收面同处收敛；第 34 轮 S-3：同一 specifier 的重复导入并进这一朵花括号（全仓唯一一处），M-2 顺手把 `syncAuthTierMirror` 也带进来
 import { startAgentRunBridge, stopAgentRunBridge } from '@/services/agent-run-bridge'
 import { readSessionProjection, writeSessionPlan } from '@/services/session-plan'
 import {
@@ -821,7 +821,7 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
       if (visible.some((workspace) => workspace.id === activeWorkspaceId)) return
       const next = visible[0]?.id ?? null
       setActiveWorkspaceId(next)
-      writeLastWorkspace(userIdRef.current, next)
+      writeLastWorkspace(userIdRef.current, next); syncAuthTierMirror() // 1097 第 34 轮 M-2：指针就是档位作用域——写它必须同批重镜像默认层，否则从配了 `full-access` 的工作区自动回落到未配的工作区时，界面说「逐次确认」而宿主位还停在 `allow`（外部链继续免应答）
       const session = activeSessionIdRef.current
         ? sessionsRef.current.find((item) => item.id === activeSessionIdRef.current)
         : undefined
@@ -1435,7 +1435,7 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
         const sorted = sortWorkspaceRecords(workspaceRecords)
         setWorkspaces(sorted)
         // 帧 17：默认会话态按工作区存，换账号后旧账号的 `ws.*` 必须靠 prune 收敛（不能靠「ULID 不相撞」搪塞）
-        pruneWorkspaceDefaults(workspaceRecords.flatMap((item) => [item.id, item.remoteId]))
+        pruneWorkspaceDefaults(workspaceRecords.flatMap((item) => [item.id, item.remoteId])); pruneWorkspaceTierDefaults(workspaceRecords.flatMap((item) => [item.id, item.remoteId])) // 1097 第 33 轮：档位用户层与工作区的绑定与模式轴同一条 prune 口径
         const known = new Set(workspaceRecords.map((item) => item.remoteId))
         const localIdByRemote = new Map(workspaceRecords.map((item) => [item.remoteId, item.id]))
         const visibleRecords = visibleWorkspaceRecords(
@@ -1549,7 +1549,7 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
       const sorted = sortWorkspaceRecords(records)
       setWorkspaces(sorted)
       // 帧 17：同步刷新后同样收敛一次工作区层的默认值
-      pruneWorkspaceDefaults(records.flatMap((item) => [item.id, item.remoteId]))
+      pruneWorkspaceDefaults(records.flatMap((item) => [item.id, item.remoteId])); pruneWorkspaceTierDefaults(records.flatMap((item) => [item.id, item.remoteId])) // 1097 第 33 轮：同上，同步刷新那条腿也收敛
       const localIdByRemote = new Map(records.map((item) => [item.remoteId, item.id]))
       const visibleRecords = visibleWorkspaceRecords(
         sorted,
@@ -2440,7 +2440,7 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
         return
       }
       setActiveWorkspaceId(workspace.id)
-      writeLastWorkspace(userIdRef.current, workspace.id)
+      writeLastWorkspace(userIdRef.current, workspace.id); syncAuthTierMirror() // 1097 第 34 轮 M-2：换工作区 = 换档位作用域，同指针写入处重镜像（与 `:824` 那条同源；模式轴的同一形制是 `clearThreadState` 里 `setComposerMode(defaultComposerMode(activeWorkspaceIdRef.current))`）
       closeSessionMenu()
       closeWorkspaceMenu()
       const current = activeSessionIdRef.current

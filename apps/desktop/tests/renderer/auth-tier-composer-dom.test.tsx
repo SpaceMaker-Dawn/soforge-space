@@ -24,7 +24,7 @@ vi.mock('@/services/prefs', async (importOriginal) => {
   return {
     ...actual,
     prefsService,
-    readLastWorkspace: () => 'ws-auth-tier',
+    readLastWorkspace: () => domScopeId, // 1097 第 34 轮 S-1：从常量改成模块级 `let`（声明在本文件末尾，闭包延后取值 ⇒ 前 652 行行位零位移），无作用域态才翻得动
     writeLastWorkspace: () => {},
   }
 })
@@ -36,13 +36,13 @@ vi.mock('@/services/desktop', async (importOriginal) => ({
   },
 }))
 
-import { WorkspaceComposer } from '@/components/WorkspaceComposer'
+import { WorkspaceComposer } from '@/components/WorkspaceComposer'; import { prefsService } from '@/services/prefs'
 import type { ComposerEnvironment } from '@/components/WorkspaceComposer'
 import { SettingsAgentsPanel } from '@/components/settings/SettingsAgentsPanel'
 import { agentCatalogStore, agentRunStore } from '@/services/agents'
 import type { AgentRunSnapshot, AgentRunStatus } from '@desktop/shared/ipc'
 import {
-  hasRuntimeDefaultTier,
+  hasWorkspaceDefaultTier,
   resolveEffectiveTier,
   resetAuthTierMemory,
   writeSessionTier,
@@ -59,11 +59,11 @@ import {
 /**
  * 1097 授权档位 L1-2 / L1-3 / L1-4 / L1-6 / L1-7 的挂载级用证。
  *
- * 钉住四件事：
+ * 头部四条是本文件的原始靶（第 13 轮起），第 33/34 轮各自往末尾追加了一组，故不再用「共几件事」计数：
  * ① **菜单行数只来自注册表**——注入一枚假档，行数当场 3→4，四处界面代码一行未改；
  * ② 组件与样式**零档位名字面量、零硬编码色值**（源码串锁，不靠人眼）；
  * ③ Q-05 行内确认：第一次点高危行**不写值**，两枚按钮分别落「取消 / 生效」；
- * ④ 本批不落盘（L2-② 未授权）：内存复位即回内置默认档，弹层里那行「未落盘」说明恒在。
+ * ④ 第 33 轮起档位**已落盘**（复位腿按当下归属载盘），第 34 轮 S-1 起无作用域态连「存本机」都不再承诺——两组都在文件末尾。
  */
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..')
@@ -160,13 +160,13 @@ function seedAgentRun(active: AgentRunSnapshot | null): void {
 }
 
 beforeEach(() => {
-  resetAuthTierMemory()
+  resetAuthTierMemory(); clearAuthTierRows() // 第 33 轮：档位现在有盘上行，逐例从空盘起（否则上一例写的 `ws.*` 会串到下一例的生效链）
   agentCatalogStore.set([])
   seedAgentRun(null)
 })
 
 afterEach(() => {
-  resetAuthTierMemory()
+  resetAuthTierMemory(); clearAuthTierRows()
   seedAgentRun(null)
 })
 
@@ -468,12 +468,12 @@ describe('1097 L1-7 设置页镜像段（F-12）', () => {
       (node) => (node.textContent ?? '').includes(tierCopy['ask-every-time.label']),
     ) as HTMLElement
     await userEvent.click(target)
-    expect(hasRuntimeDefaultTier()).toBe(true)
-    expect(resolveEffectiveTier(null)).toEqual({ tier: 'ask-every-time', source: 'runtime', stale: false })
+    expect(hasWorkspaceDefaultTier()).toBe(true)
+    expect(resolveEffectiveTier(null)).toEqual({ tier: 'ask-every-time', source: 'workspace', stale: false })
     const reset = screen.getByTestId('settings-default-tier-reset') as HTMLButtonElement
     expect(reset.disabled).toBe(false)
     await userEvent.click(reset)
-    expect(hasRuntimeDefaultTier()).toBe(false)
+    expect(hasWorkspaceDefaultTier()).toBe(false)
     expect(resolveEffectiveTier(null).source).toBe('builtin')
   })
 })
@@ -572,5 +572,136 @@ describe('1097 第 18c 轮 D-16-01 弹层说明行两行折行与 title 兜底',
     // 反证：共享的单行形制没被顺手改掉（1094「+」菜单的行数与高度由它承担）
     const shared = ruleBody(css, '.composer-add-item small {')
     expect(shared).toContain('white-space: nowrap')
+  })
+})
+
+/**
+ * 1097 第 33 轮 · 落盘装配锁（硬约束「只测函数自身不算，必须证明写侧真的挂上调用点」的 dom 那一半）。
+ *
+ * 前三例走的是**真入口**：渲染 `WorkspaceComposer` / `SettingsAgentsPanel`，用 `userEvent` 点芯片行与
+ * 设置页下拉，然后直接读 prefs 假件里 `spaceforge.authRunTier` 命名空间的键——不是先调
+ * `writeSessionTier()` 再夸口「它会落盘」。反向注入：把 `storeSessionTier` / `storeWorkspaceTier` 的调用
+ * 从 `writeSessionTier` / `writeWorkspaceDefaultTier` 里删掉，本组第一、二例当场红（结果见
+ * `docs/test-evidence/1097-accept-r33/e33-probes-storage.out` 的 P2 / P4 两条）。
+ *
+ * 本文件的 uid 是空串（没挂 `@/services/auth` 的替身），所以行里的 `owner` 记空串、`hydrateAuthTierMemory()`
+ * 不载盘——会话层的「重启读回」那一条由 `tests/renderer/auth-tier-storage.test.ts` 用可控 uid 钉住。
+ */
+describe('1097 第 33 轮 · 芯片与设置页真的写进本机偏好', () => {
+  const NS = 'spaceforge.authRunTier'
+
+  test('点芯片一行 ⇒ 盘上出现 `session.<会话>` 行（带 tier 与 owner），恢复默认则删键', async () => {
+    render(<WorkspaceComposer {...composerProps()} />)
+    const menu = await openTierMenu()
+    const row = rowOf(menu, 'ask-every-time') as HTMLElement
+    await userEvent.click(row)
+    const stored = prefsService.readPluginValue(NS, `session.${SESSION}`) as Record<string, unknown>
+    expect(stored, '芯片那一下没落盘 ⇒ 写侧调用点没挂上').toMatchObject({ tier: 'ask-every-time' })
+    expect(Object.keys(stored)).toContain('owner') // 归属位是回收把手，缺它等于「换账号还在生效」
+    expect(prefsService.pluginValues(NS)[`ws.ws-auth-tier`], '会话档不该顺手写工作区层').toBeUndefined()
+    writeSessionTier(SESSION, null)
+    expect(prefsService.readPluginValue(NS, `session.${SESSION}`)).toBeUndefined()
+  })
+
+  test('点设置页下拉 ⇒ 盘上出现 `ws.<工作区>` 行；「恢复内置默认」删键而不是写 null', async () => {
+    render(<SettingsAgentsPanel />)
+    const trigger = screen
+      .getByTestId('settings-default-tier')
+      .querySelector('[data-testid="settings-default-tier-select"] [role="combobox"]') as HTMLElement
+    await userEvent.click(trigger)
+    const target = (await screen.findAllByRole('option')).find((node) =>
+      (node.textContent ?? '').includes(tierCopy['ask-every-time.label']),
+    ) as HTMLElement
+    await userEvent.click(target)
+    const stored = prefsService.readPluginValue(NS, 'ws.ws-auth-tier') as Record<string, unknown>
+    expect(stored, '设置页那一下没落盘 ⇒ 档位用户层仍是内存替身').toMatchObject({
+      defaultAuthTier: 'ask-every-time',
+      owner: '',
+    })
+    await userEvent.click(screen.getByTestId('settings-default-tier-reset') as HTMLButtonElement)
+    expect(prefsService.readPluginValue(NS, 'ws.ws-auth-tier')).toBeUndefined() // 删键：老版本读到缺键就是「未配置」
+  })
+
+  test('复位那条腿之后（挂载同步 / 同机换账号都会走）工作区档仍从盘上读回，界面与生效链一致', async () => {
+    const first = render(<SettingsAgentsPanel />)
+    const trigger = first.getByTestId('settings-default-tier').querySelector('[role="combobox"]') as HTMLElement
+    await userEvent.click(trigger)
+    const target = (await screen.findAllByRole('option')).find((node) =>
+      (node.textContent ?? '').includes(tierCopy['ask-every-time.label']),
+    ) as HTMLElement
+    await userEvent.click(target)
+    first.unmount()
+    resetAuthTierMemory() // 内存工作集清空——旧口径下这里就回内置档了
+    expect(resolveEffectiveTier(null)).toEqual({
+      tier: 'ask-every-time',
+      source: 'workspace',
+      stale: false,
+    })
+    const again = render(<SettingsAgentsPanel />)
+    expect(
+      again.getByTestId('settings-default-tier-effective').textContent,
+    ).toContain(tierCopy['ask-every-time.label'])
+  })
+})
+
+/** 逐例清场：把本批命名空间整片抹掉（假件的 `values` 不在测试作用域里，只能经服务面删） */
+function clearAuthTierRows(): void {
+  for (const key of Object.keys(prefsService.pluginValues('spaceforge.authRunTier'))) {
+    prefsService.writePluginValue('spaceforge.authRunTier', key, undefined)
+  }
+}
+
+/**
+ * 1097 第 34 轮 S-1 · 无工作区作用域时，设置页不再说「存本机」这句假话。
+ *
+ * 因果：`writeWorkspaceDefaultTier` 的 `:135` 在 `tierScopeId()` 取不到时走的是 `runtimeDefaultTier`
+ * 那条**进程内标量**腿（`auth-tier-storage.test.ts:194-201` 钉的就是它，本组第一例另给一次正面读数），
+ * 于是界面那句「按工作区存本机（重启仍生效）」在那个状态下不成立。工单给的二选一里选了**置灰下拉 +
+ * 两句承诺条件渲染**（而不是分叉文案）：六语 `authTier.*` 各 25 枚键一枚未增删，闸门 C-09b 的 158 词条槽不受影响。
+ * 作用域由 `:27` 的 `readLastWorkspace` 假件翻动，所以本组自带指针复位（写侧那两条腿都不动盘上指针，无副作用）。
+ *
+ * 反向注入（探针脚本见 `docs/test-evidence/1097-accept-r34/`）：`disabled={!scoped}` 摘成 `disabled={false}`
+ * ⇒ 第二例红；两句条件渲染还原成无条件 ⇒ 第二例红；`hasTierScope()` 恒 true ⇒ 第二例红。
+ */
+const DOM_SCOPE = 'ws-auth-tier'
+let domScopeId: string | null = DOM_SCOPE
+
+describe('1097 第 34 轮 S-1 · 无作用域态：落盘承诺与下拉可用性同闸', () => {
+  const section = () => screen.getByTestId('settings-default-tier')
+  const trigger = () =>
+    section().querySelector('[data-testid="settings-default-tier-select"] [role="combobox"]') as HTMLButtonElement
+
+  afterEach(() => {
+    domScopeId = DOM_SCOPE
+  })
+
+  test('有作用域：下拉可用，「按工作区存本机」与行内「（存本机）」两句承诺都在位', () => {
+    render(<SettingsAgentsPanel />)
+    expect(trigger().disabled, '有作用域时不该置灰').toBe(false)
+    expect(section().textContent ?? '').toContain(tierCopy['settings.scope'])
+    expect(section().textContent ?? '').toContain(tierCopy['settings.desc'])
+    expect(trigger().textContent).toContain(tierCopy[`${BUILTIN_DEFAULT_TIER}.label`])
+  })
+
+  test('无作用域：下拉置灰且两句落盘承诺都不出现，生效行仍可见（置灰不是把档位藏掉）', () => {
+    domScopeId = null
+    render(<SettingsAgentsPanel />)
+    expect(trigger().disabled, 'S-1 反向注入靶：`disabled={!scoped}` 摘掉即红').toBe(true)
+    const copy = section().textContent ?? ''
+    expect(copy).not.toContain(tierCopy['settings.scope'])
+    expect(copy).not.toContain(tierCopy['settings.desc'])
+    expect(copy).toContain(tierCopy['settings.effective'])
+    expect(copy).toContain(tierCopy['settings.title']) // 标题与生效链留着：用户看得见当前档，只是这一档此刻不承诺重启仍生效
+    expect(screen.getByTestId('settings-default-tier-reset')).toBeTruthy() // 恢复键仍在位（它的置灰判据是 `!stored`，与本闸不同源，故只钉「没被一起藏掉」）
+  })
+
+  test('组件源码锁：判据来自 `hasTierScope()`，可用性判据与承诺句判据同一枚 `scoped`（不是各处硬编码）', () => {
+    const source = readFileSync(join(RENDERER, 'components/settings/SettingsAuthTierSection.tsx'), 'utf8')
+    expect(source).toContain('  hasTierScope, hasWorkspaceDefaultTier,')
+    expect(source).toContain('const stored = hasWorkspaceDefaultTier(); const scoped = hasTierScope()')
+    expect(source).toContain('value={resolution.tier} disabled={!scoped}') // 取整句而非裸 `disabled={!scoped}`：后者在本文件 :54 的说明注释里也出现一次，裸串锁会「注释里还在」而假绿
+    expect(source).toContain("{scoped ? <span>{t('authTier.settings.scope')}</span> : null}")
+    expect(source).toContain("{scoped ? <small>{t('authTier.settings.desc')}</small> : null}")
+    expect(source.match(/disabled=\{false\}/g), '置灰判据不该写死成常量').toBeNull()
   })
 })

@@ -16,7 +16,7 @@ vi.mock('@/runtime/adapters/electron/bridge', () => ({ desktopBridge: () => mock
 import { agentRunStore, startAgentRun } from '@/services/agents'
 import {
   resetAuthTierMemory,
-  writeRuntimeDefaultTier,
+  writeWorkspaceDefaultTier,
   writeSessionTier,
 } from '@/services/auth-tier-prefs'
 import { AUTH_TIER_TABLE, BUILTIN_DEFAULT_TIER, authTierOf, type AuthTierId } from '@/workspace/authTier'
@@ -94,7 +94,7 @@ describe('1097 L2-② 运行载荷的策略面', () => {
 
   test('运行期用户层（设置页默认值）也进载荷；会话层仍压过它', async () => {
     const ask = AUTH_TIER_TABLE.find((row) => row.policy === 'ask')!.id
-    writeRuntimeDefaultTier(ask)
+    writeWorkspaceDefaultTier(ask)
     expect(await submit()).toMatchObject({ policyOverride: 'ask' })
     writeSessionTier(SESSION, BUILTIN_DEFAULT_TIER as AuthTierId)
     const params = await submit()
@@ -103,7 +103,7 @@ describe('1097 L2-② 运行载荷的策略面', () => {
 
   test('没有会话归属的提交：走会话层以下的生效链，不猜档', async () => {
     const full = AUTH_TIER_TABLE.find((row) => row.confirmOnSelect)!.id
-    writeRuntimeDefaultTier(full)
+    writeWorkspaceDefaultTier(full)
     expect(await submit(null)).toMatchObject({ policyOverride: authTierOf(full)!.policy })
   })
 

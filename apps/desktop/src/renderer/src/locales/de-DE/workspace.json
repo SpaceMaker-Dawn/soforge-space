@@ -490,7 +490,7 @@
     "menu": {
       "aria": "Freigabestufen",
       "title": "Automatisierungsfreigaben",
-      "unstored": "Nur im lokalen Speicher dieser Maschine – nach Neuladen gilt wieder der Standard (Persistierung noch nicht freigegeben)",
+      "unstored": "Auf diesem Gerät gespeichert – übersteigt Neuladen und Neustart; Abmelden oder Konto wechseln entzieht sie",
       "stale": "Entfernte Stufe „{value}“ ignoriert; aktuell läuft „{name}“"
     },
     "runScopedHint": "Dieser Lauf läuft bereits – eine neue Stufe gilt ab dem nächsten Toolaufruf",
@@ -516,10 +516,10 @@
     },
     "settings": {
       "title": "Standard-Freigabestufe",
-      "desc": "Stufe, die in diesem Lauf jede Sitzung ohne eigene Wahl nutzt",
-      "scope": "Nur für diesen Lauf gesetzt (nicht persistiert)",
+      "desc": "Stufe, die in diesem Workspace jede Sitzung ohne eigene Wahl nutzt (lokal gespeichert)",
+      "scope": "Pro Workspace auf diesem Gerät gespeichert (übersteigt Neustarts)",
       "effective": "Standardstufe aktiv",
-      "effectiveSource": "Quelle: lokaler Speicher dieser Maschine (ohne Einstellung gilt der eingebaute Standard, Zurücksetzen deaktiviert)",
+      "effectiveSource": "Quelle: lokal gespeicherte Einstellung auf diesem Gerät (ohne Einstellung gilt der eingebaute Standard, Zurücksetzen deaktiviert)",
       "builtin": "Eingebaut: {name} (gilt ohne Einstellung)",
       "reset": "Eingebauten Standard wiederherstellen"
     }

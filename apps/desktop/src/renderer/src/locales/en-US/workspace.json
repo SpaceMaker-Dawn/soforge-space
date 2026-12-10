@@ -490,7 +490,7 @@
     "menu": {
       "aria": "Approval tiers",
       "title": "Automation approvals",
-      "unstored": "Kept in this machine only — a reload falls back to the default (persistence not yet approved)",
+      "unstored": "Saved on this machine — it survives reloads and restarts; signing out or switching accounts revokes it",
       "stale": "Ignored retired tier “{value}”; now running “{name}”"
     },
     "runScopedHint": "This run has started — a new tier applies from the next tool call",
@@ -516,10 +516,10 @@
     },
     "settings": {
       "title": "Default approval tier",
-      "desc": "The tier this run applies to any session without its own pick",
-      "scope": "Set for this run only (not persisted)",
+      "desc": "The tier this workspace applies to any session without its own pick (saved locally)",
+      "scope": "Saved per workspace on this machine (survives restarts)",
       "effective": "Default tier in effect",
-      "effectiveSource": "Source: this machine’s memory (falls back to the built-in default; reset disabled)",
+      "effectiveSource": "Source: this machine’s saved preference (falls back to the built-in default; reset disabled)",
       "builtin": "Built-in: {name} (used when unset)",
       "reset": "Restore built-in default"
     }

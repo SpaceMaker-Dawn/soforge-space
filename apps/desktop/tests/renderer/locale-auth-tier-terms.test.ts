@@ -219,9 +219,9 @@ describe('1097 L1-8 · 第 7 轮 F1 修订后的文案红线', () => {
  * 1097 第 18c 轮 P1-2 / D-16-03：设置层口径与 ko 助词。
  *
  * P1-2 的真因不在文案措辞，而在**文案说了代码里没有的维度**：`SettingsAuthTierSection.tsx:28/36-39`
- * 全程 `resolveEffectiveTier(null)` + `writeRuntimeDefaultTier()`，而 `services/auth-tier-prefs.ts:30-32`
+ * 全程 `resolveEffectiveTier(null)` + `writeRuntimeDefaultTier()`（第 33 轮改名 `writeWorkspaceDefaultTier()` 并按工作区落盘），而 `services/auth-tier-prefs.ts:30-32`
  * 是两枚进程级单变量——**本批根本没有工作区层**，旧句「新建会话进入本工作区时采用的档位」当场是假话；
- * 且这层不只给新建会话：任何未单独选档的**既有**会话都吃它（生效链 `:127` 会话层未命中即下探）。
+ * 且这层不只给新建会话：任何未单独选档的**既有**会话都吃它（生效链 `:127` 会话层未命中即下探）。（此句到第 33 轮为止成立：那批落的是内存替身；落盘批之后工作区层真实存在，故本文件 :253/:270 的禁词随之改判为「必须点明工作区 + 已存本机」）
  * 徽章那行同理：`resolveEffectiveTier(null)` 取的是默认链，与用户正在聊的会话可能不同档
  * ⇒ 取「改文案声明默认层」而不是「改读 activeSessionId」，理由是设置页没有会话上下文、
  * 且「本会话生效档 + 来源层」已由芯片承担（`AuthTierChip.tsx:49`），两处各说一件事。
@@ -231,14 +231,14 @@ describe('1097 L1-8 · 第 7 轮 F1 修订后的文案红线', () => {
  * 闸写成**形状**（`(?!은)` 负向断言）而不是只钉这一枚名词，下次再漏同类助词误用当场红。
  */
 describe('1097 第 18c 轮 P1-2 设置层口径与 D-16-03 ko 助词', () => {
-  /** 「本次运行内」的逐语限定：这层是进程内运行期层，不是工作区设置 */
-  const RUN_MARK: Record<string, string> = {
-    'zh-CN': '本次运行',
-    'zh-TW': '本次執行',
-    'en-US': 'this run',
-    'ja-JP': 'この実行中',
-    'de-DE': 'diesem Lauf',
-    'ko-KR': '이 실행',
+  /** 「已存本机」的逐语定稿短语：第 33 轮起用户层落 prefs（`ws.<id>.defaultAuthTier`），不再是运行期内存 */
+  const PERSIST_MARK: Record<string, string> = {
+    'zh-CN': '存本机',
+    'zh-TW': '存本機',
+    'en-US': 'saved locally',
+    'ja-JP': '端末に保存',
+    'de-DE': 'lokal gespeichert',
+    'ko-KR': '이 기기에 저장',
   }
   /** 「未单独选档」的逐语定稿短语（既有会话也吃这层 ⇒ 不写「新建」） */
   const UNPICKED_MARK: Record<string, string> = {
@@ -250,7 +250,7 @@ describe('1097 第 18c 轮 P1-2 设置层口径与 D-16-03 ko 助词', () => {
     'ko-KR': '따로 고르지 않은',
   }
   /** 代码里不存在的维度与不成立的范围（P1-2 的两处假话） */
-  const SCOPE_BAN = /工作区|工作區|Workspace/
+  const WORKSPACE_MENTION = /工作区|工作區|[Ww]orkspace|ワークスペース|워크스페이스/ // 第 33 轮改判：18c 的禁词前提（代码里没有工作区层）已随落盘消失
   const NEW_SESSION_BAN = /新建会话|新工作階段|a new session|neue Sitzung|新しいセッション|새 세션/i
   /** 「当前生效」原样六语写法：徽章取的是默认链，裸写等于宣称它就是本会话的档 */
   const BARE_EFFECTIVE = /^(当前生效|目前生效|Currently in effect|現在有効|Aktuell wirksam|현재 적용)$/
@@ -263,13 +263,13 @@ describe('1097 第 18c 轮 P1-2 设置层口径与 D-16-03 ko 助词', () => {
     'ko-KR': '기본',
   }
 
-  test('settings.desc 六语零「工作区 / 新建会话」措辞，且带「本次运行 + 未单独选档」双限定', () => {
+  test('settings.desc 六语点明「工作区 + 已存本机 + 未单独选档」三重限定，且仍零「新建会话」窄化措辞', () => {
     for (const locale of LOCALES) {
       const value = GROUPS[locale]['settings.desc']
       expect(value, `${locale} 缺 settings.desc`).toBeTruthy()
-      expect(value, `${locale}.settings.desc 仍在说代码里没有的工作区层`).not.toMatch(SCOPE_BAN)
+      expect(value, `${locale}.settings.desc 未点明第 33 轮起的工作区层`).toMatch(WORKSPACE_MENTION)
       expect(value, `${locale}.settings.desc 仍把范围窄化成只给新建会话`).not.toMatch(NEW_SESSION_BAN)
-      expect(value, `${locale}.settings.desc 缺「本次运行」限定`).toContain(RUN_MARK[locale])
+      expect(value, `${locale}.settings.desc 缺「已存本机」限定`).toContain(PERSIST_MARK[locale])
       expect(value, `${locale}.settings.desc 缺「未单独选档」限定`).toContain(UNPICKED_MARK[locale])
     }
   })
