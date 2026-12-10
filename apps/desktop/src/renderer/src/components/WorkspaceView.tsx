@@ -1449,7 +1449,7 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
           sorted.find((item) => item.isDefault)?.id ??
           null
         setActiveWorkspaceId(activeId)
-        if (activeId) writeLastWorkspace(targetUserId, activeId)
+        if (activeId) { writeLastWorkspace(targetUserId, activeId); syncAuthTierMirror() } // 1097 第 36 轮 R-1：换账号重载后指针被重设 ⇒ 同批重镜像。载盘不排在这条腿后面：`resetAuthTierMemory` 那条复位腿（调用点在 `:1100`，这里故意不带括器写——`tests/renderer/auth-tier-host-mirror-reset.test.ts:186` 是按整文件串计数 WV 调用点的，注释里出现同名带括号的串会把它算成第二处）同步跑完「清内存 → 按新归属载盘 → 推镜像」才轮到 `loadSessions`，且用户层读侧 `rawWorkspaceTier()` 每次实时读盘（`services/auth-tier-prefs.ts:290-294`）⇒ 这里挂重镜像不会推一个「尚未载盘」的默认值
         applySessionDocs(docs.filter((doc) => known.has(doc.workspaceId)), true)
         const lastId = prefsService.state.restoreLastSession
           ? readLastSession(targetUserId)
@@ -1562,7 +1562,7 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
           sorted.find((item) => item.isDefault && !item.archived) ??
           null
         setActiveWorkspaceId(next?.id ?? null)
-        writeLastWorkspace(targetUserId, next?.id ?? null)
+        writeLastWorkspace(targetUserId, next?.id ?? null); syncAuthTierMirror() // 1097 第 36 轮 R-1：可见集重排后的回落（含落空成 `null`）同样是换作用域——上面那条 prune 只在「删掉当下作用域那枚」时重镜像，指针自己挪走它管不着；落成 `null` 时生效链退回进程内标量，不重推就把上一个区的 `allow` 留在宿主位
       }
 
       const currentId = activeSessionIdRef.current
@@ -2472,7 +2472,7 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
           setActiveWorkspaceId(record.id)
         }
         sortWorkspaces()
-        writeLastWorkspace(userIdRef.current, record.id)
+        writeLastWorkspace(userIdRef.current, record.id); syncAuthTierMirror() // 1097 第 36 轮 R-1：新建并切入的工作区必然没有 `ws.<id>` 行 ⇒ 默认层当场落回内置档，不重推就还是上一个区的值（回收方向的 fail-open）
         closeSessionMenu()
         closeWorkspaceMenu()
         const current = activeSessionIdRef.current
@@ -2570,7 +2570,7 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
           records.find((item) => item.isDefault && !item.archived)
         setActiveWorkspaceId(next?.id ?? null)
       }
-      writeLastWorkspace(userIdRef.current, activeWorkspaceIdRef.current)
+      writeLastWorkspace(userIdRef.current, activeWorkspaceIdRef.current); syncAuthTierMirror() // 1097 第 36 轮 R-1：`reloadWorkspaceRecords` 的指针写点（归档 `:2587` 与恢复 `:2597` 两条腿都走这里）——`activeWorkspaceIdRef` 由 `:324` 的 `useLive` 同步更新，写进去的就是新作用域 ⇒ 与档位作用域同批落；恢复那条还能把区上配过的档抬回去，方向是双向的
       const session = activeSessionIdRef.current
         ? sessionsRef.current.find((item) => item.id === activeSessionIdRef.current)
         : undefined
@@ -2636,7 +2636,7 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
     function selectSession(session: WorkspaceSession, silent = false) {
       if (session.workspaceId !== activeWorkspaceIdRef.current) {
         setActiveWorkspaceId(session.workspaceId)
-        writeLastWorkspace(userIdRef.current, session.workspaceId)
+        writeLastWorkspace(userIdRef.current, session.workspaceId); syncAuthTierMirror() // 1097 第 36 轮 R-1：`selectSession` 跨工作区点会话（`:2637` 的守卫保证真换区才走到）是用户最常走的指针写点，`:2443` 只挂了「点工作区列表」那条 ⇒ 从会话列表进配过档的区此前不抬、出去此前不收
       }
       setActiveSessionId(session.id)
       setMessages(sessionMessagesRef.current.get(session.id) ?? [])
