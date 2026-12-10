@@ -45,6 +45,10 @@ temp/
 *.sqlite-shm
 *.sqlite-wal
 
+# 测试取证截图：浏览器/Electron 实点跑出来的本机产物，看图在本机核，不入库存。
+# 取证台账（*.md）与命令输出（*.out/*.txt/*.jsonl）仍入库，只记文件名与判据。
+docs/test-evidence/**/*.png
+
 # Logs and tool caches
 *.log
 .eslintcache
