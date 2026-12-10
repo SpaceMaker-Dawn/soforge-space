@@ -1431,9 +1431,9 @@ wmic process where "name='electron.exe'" get ProcessId,CommandLine   # 看 --use
 
 ### 当前态（2026-12-10）
 
-- **台账基线**：`npm run test`（仓根，两段相加）= **125 文件 / 1112 例**（第 26 轮 §6 实测值，本批是文档批、未复跑）；档位相关 7 文件 **84 例** 绿，读数在 `docs/test-evidence/1097-accept-r28/p930-vitest-r28.out`。
+- **台账基线**：`npm run test`（仓根，两段相加）= **125 文件 / 1115 例**（第 29 轮复跑：desktop 段 116 文件 1042 例 + react-ui 段 9 文件 73 例；第 26 轮记的 1112 例与其差 3 例，差额全部落在第 29 轮新增的三枚用例上）；档位相关 7 文件 **87 例** 绿（第 28 轮记 84 例），读数在 `docs/test-evidence/1097-accept-r29/p931-vitest-r29.out` 的 `Tests` 行。
 - **外部链的免应答是宿主进程级作用域，不是会话级**：那枚镜像位是 `host/src/main/external-confirm-policy.ts:21` 的单值 `slot`，缺省形态取 `packages/harness-protocol/src/desktop-ipc.ts:803` 的 `DEFAULT_EXTERNAL_CONFIRM_POLICY`（`policyOverride: 'ask'`），写侧唯一入口是同文件的 `setExternalConfirmPolicy()`。⇒ 任一会话抬到 `full-access` 覆盖整进程的全部外部调用，任一回收腿也打回整进程；这与判定核 `packages/harness-runtime/src/tool-pipeline.ts:64` 里按 `scope = run.sessionId ?? client:<run.client>` 记账的会话级放行集合是两套东西。本批按「保持现状 + 文档明写」落这条口径，不改 `host/`、`packages/` 任何代码，也不改六语 `full-access` 的档名文案。
-- **回收面四腿 + 一处重镜像 = 已落码**：`host/src/main/harness-plugins.ts:228` 的 `setExternalConfirmPolicy(null)`（切账号）、`apps/desktop/src/renderer/src/App.tsx:575` 的 `resetAuthTierMemory()`（挂载同步）、`apps/desktop/src/renderer/src/App.tsx:501` 处的 `resetAuthTierMemory()`（登出腿）、`apps/desktop/src/renderer/src/App.tsx:516` 处的 `resetAuthTierMemory()`（令牌过期腿，第 25 轮 R-3），加会话收敛重镜像 `apps/desktop/src/renderer/src/services/auth-tier-prefs.ts:141` 的 `pruneSessionTiers()`（命中镜像源时由 `:145` 的 `pushExternalConfirmPolicy` 按生效链默认层重推），调用点 `apps/desktop/src/renderer/src/components/WorkspaceView.tsx:1369` 与 1088 的 `pruneAgentContext` 共用同一份 id 清单。渲染层全文件恰好三处 `resetAuthTierMemory()` 调用，该计数由 `apps/desktop/tests/renderer/auth-tier-host-mirror-reset.test.ts:57/63/66/69` 的「三缺一即红」断言钉住（引用产物层计数时注意：bundle 里同名的 `resetAuthTierMemoryCalls` 是 4，它把定义行也计入，真生产调用是 3）。
+- **回收面五腿 + 一处重镜像 = 已落码（第 29 轮起）**：`host/src/main/harness-plugins.ts:228` 的 `setExternalConfirmPolicy(null)`（切账号）、`apps/desktop/src/renderer/src/App.tsx:575` 的 `resetAuthTierMemory()`（挂载同步）、`apps/desktop/src/renderer/src/App.tsx:501` 处的 `resetAuthTierMemory()`（登出腿）、`apps/desktop/src/renderer/src/App.tsx:516` 处的 `resetAuthTierMemory()`（令牌过期腿，第 25 轮 R-3）、`apps/desktop/src/renderer/src/components/WorkspaceView.tsx:1100` 的 `resetAuthTierMemory()`（**同机换账号不登出腿**，第 29 轮 A1：宿主 `host/src/main/bindings/ipc/auth-ipc.ts:20` 的 `notifyAccountChange` 在 `previousUserId !== nextUserId` 时广播，登出与否都会走到），加会话收敛重镜像 `apps/desktop/src/renderer/src/services/auth-tier-prefs.ts:141` 的 `pruneSessionTiers()`（命中镜像源**且无存活会话持同档**时由 `apps/desktop/src/renderer/src/services/auth-tier-prefs.ts:145` 的 `pushExternalConfirmPolicy` 按生效链默认层重推，第 29 轮 B1 收严），调用点 `apps/desktop/src/renderer/src/components/WorkspaceView.tsx:1369` 的 `pruneSessionTiers` 与 1088 的 `pruneAgentContext` 共用同一份 id 清单。渲染层复位面恰好**四处**调用，由 `apps/desktop/tests/renderer/auth-tier-host-mirror-reset.test.ts:188` 的 `sites` 计数断言钉住（挂载 / 登出 / 令牌过期 / 换账号四条腿各另有函数体同形锁）；产物层同名计数在 bundle 里是 5，它把 `apps/desktop/src/renderer/src/services/auth-tier-prefs.ts:149` 的 `resetAuthTierMemory` 定义行也计入，真生产调用是 4。**第 30 轮两处精确化**：其一，钉「四处」的是两枚计数锁而非一枚——`apps/desktop/tests/renderer/auth-tier-host-mirror-reset.test.ts:69` 的 `toHaveLength(3)` 只数 `App.tsx` 文件内，`apps/desktop/tests/renderer/auth-tier-host-mirror-reset.test.ts:189` 的 `toBe(4)` 才跨文件，且「四处」只含渲染层（不含宿主 `host/src/main/harness-plugins.ts:228`），与「五腿」差一层口径；其二，`apps/desktop/src/renderer/src/components/WorkspaceView.tsx:1100` 那条换账号腿之所以必需（同形锁见 `apps/desktop/tests/renderer/auth-tier-host-mirror-reset.test.ts:185` 的 `resetAuthTierMemory`），是因为渲染层没有自发的整页重载，而宿主侧唯一一处在归档导入收尾的 `host/src/main/bindings/ipc/data-ipc.ts:60`，换账号路径上没有它。
 - **腿①（R-5 分离）通过**：默认档 `auto-approve` 下 `skill_load` 不抬应用内框、审计无 `skills.load:denied`、`skills.autoapprove` 不落行，而出图工具仍按 `packages/harness-tool/src/skills/skill-load.ts:28` 的自声明 `policy` 询问 ⇒ 「默认档零注入 + 装载免应答」与「最严档要问」两条口径同时被真机坐实。
 - **腿②（芯片轴回收后重新授权）四跳通过、同值子面未执行**：四跳读数在 `docs/test-evidence/1097-accept-r28/p160-c5-rearm-reload.out` 的 `VERDICT` 行（`fourHopComplete:true`）；同值子面要严格复现只剩两条生产路径——`authSave` 换账号、或删掉承载 `pushedTier` 的会话触发 `pruneSessionTiers`——本批一律禁止 ⇒ 记**未执行**（不是不通过），单测层由 `apps/desktop/tests/renderer/auth-tier-host-mirror-reset.test.ts:138` 的 R-1 效力例覆盖。
 - **腿③（令牌过期）未执行**：生产链唯一入口是 `apps/desktop/src/renderer/src/runtime/services/auth.ts:102` 的 `onUnauthorized`（要命中必须让真实账号的在途请求吃到 401，即真登出 / 服务端撤销 / 中间人拦截，本批一律禁止），桥面 103 枚键里没有「让当前会话立刻过期」的入口（`docs/test-evidence/1097-accept-r28/p130-c9-trigger-probe.out`）⇒ 收口口径 = 三条替代取证全绿：锁①（`p921-locksites28.out` 给出 `resetAuthTierMemory` 定义 + 恰好三处生产调用，并在 bundle 里逐一对上挂载链）、锁④（同文件的账号切换 / 过期链装配 + `p920-artifacts28.out` 的 `LOCK_MAIN.setExternalConfirmPolicyNull: 1` 与 `cancelOwnerThenNull_normalized: 1`）、单测 7 例绿；真机面维持未执行（第 26/27/28 三轮实测一致）。
@@ -1456,3 +1456,135 @@ wmic process where "name='electron.exe'" get ProcessId,CommandLine   # 看 --use
 | 零源码改动 | `md5sum` 四枚代码件 | 0 | `apps/desktop/src/renderer/src/App.tsx` = `2d037efdf501b97715d76909be3552f9`（700 行）、`apps/desktop/src/renderer/src/services/auth-tier-prefs.ts` = `ca93441b494f47edacfa3df1184fce63`（219 行）、`apps/desktop/tests/renderer/auth-tier-host-mirror-reset.test.ts` = `8d658d4e69cbcfa4f461d3c189f29dac`（176 行）、`host/tests/main/external-policy-account-reset.test.ts` = `2d401f3b5cab84afd2ec83f9b1443049`（203 行）——四枚与第 26/27 轮记录的基线逐字相同 |
 | 本文件零位移 | `node -e` 取前 1417 行拼回后算 md5 | 0 | 本段纯末尾追加：文件由 1417 行增至 **1458 行**（+41），前 1417 行拼回的 md5 = `a58d0da66dcbf01f30d918a24f3ea210` = 本批开工时整文件的 md5 ⇒ 上方所有历史段落逐字节未动、被闸内文档引用的 `:75/:285/:369/:456/:493/:523/:566-568` 全部不漂移；LF 未变（CR 计数 0） |
 
+## 第 29 轮（评审返修批）换账号复位 / 镜像源按实况记账 / prune 不再过回收（2026-12-10，落码 + 台账同步）
+
+**本节锚点为 2026-12-10 快照**（本批只动「档位回收」这一支：渲染层两枚源文件 + 两枚测试件 + 三份闸内文档，未 `git add`、未 commit、未跑迁移、`contract-snapshot` 只 `--check` 未 `--write`）。取数途中本工作树被外部连续做了三个 commit（现 HEAD `981b7ab`，此前开工基线记的是 `09b7f8c` + 137 条未提交改动），并暂存了 `docs/test-evidence` 下约 250 枚 png 的删除与 `.gitignore` 的四行新增 ⇒ **均非本批所为**，本批五项改动仍逐枚留在工作树（`git diff --numstat` 见下表）。上方各轮段落与第 24 轮的逐轮判定表一律不改写；本节只把「当前态」的两处计数面同步到新实况，并新开这段日期化正文。
+
+### 五项落点（评审 A1 / A2 + B1 / B2 / B4，逐条实测）
+
+- **A1 同机换账号复位**：`apps/desktop/src/renderer/src/components/WorkspaceView.tsx:1100` 的 `resetAuthTierMemory()` 是 `storeSignature` effect 内的同行扩写，排在同值守卫之后——守卫语句是 `apps/desktop/src/renderer/src/components/WorkspaceView.tsx:1098` 的 `storeSignaturePrevRef.current` 比较（行内 `storeSignaturePrevRef` 的声明在 `apps/desktop/src/renderer/src/components/WorkspaceView.tsx:1096`，第 30 轮按实测把两行分列）——重载会话之前（prune 就在 `loadSessions()` 里跑，晚一步会拿上一账号残留的档位把宿主位又镜像回去）；import 侧同行扩写在 `apps/desktop/src/renderer/src/components/WorkspaceView.tsx:82` 的 `pruneSessionTiers` 那条上。成因由三枚实测坐实：宿主 `host/src/main/bindings/ipc/auth-ipc.ts:20` 的 `notifyAccountChange` 只要 `previousUserId !== nextUserId` 就广播（不需要登出）、渲染层此前只有挂载 / 登出 / 过期三处复位、渲染层自身没有自发的整页重载。第 30 轮更正：上一批把第三枚成因写成「renderer 没有任何整页重载手段」不实——宿主侧确有一枚，在归档导入收尾的 `host/src/main/bindings/ipc/data-ipc.ts:60` 的 `reload()`（计数口径见第 30 轮那节，登记句自身不带被计数模式串），而那枚重载之后接住档位内存的正是 `apps/desktop/src/renderer/src/App.tsx:575` 的挂载腿，`authSave` 换账号不触发重载 ⇒ 这条腿的必要性反而更强。该文件行数 **3991 不变**（同形锁 `apps/desktop/tests/renderer/auth-tier-host-mirror-reset.test.ts:185` 的 `resetAuthTierMemory` 串）。
+- **A2 镜像源按最后一次成功推送认定**：`apps/desktop/src/renderer/src/services/auth-tier-prefs.ts:91` 的 `pushedTier` 记账由「调用即记」搬进 `.then()` 成功分支（失败支 `() => undefined` 不记账）；配套把 `apps/desktop/src/renderer/src/services/auth-tier-prefs.ts:76` 的 ③ 号口径由「推送失败不改变本模块状态」改成实测的「推送失败不记账」——原句在 `pushedTier` 上是假注释。**不采**「prune 后无条件重镜像」，那会与 B1 的过回收叠加。**不采**「加读回通道」，协议面没有该入口（属未授权的传输形状变更）。
+- **B1 prune 不再过回收**：`apps/desktop/src/renderer/src/services/auth-tier-prefs.ts:145` 的 `pushExternalConfirmPolicy` 条件前加「仍存活会话是否持同档」那一眼（`![...sessionTiers.values()].some((survivor) => survivor === pushedTier)`），文档同步写在 `apps/desktop/src/renderer/src/services/auth-tier-prefs.ts:141` 的 `pruneSessionTiers` 函数头与其紧邻注释上。该文件行数 **219 不变**。两枚反证并存：唯一镜像源被删 ⇒ 重推缺省（`apps/desktop/tests/renderer/auth-tier-host-mirror-reset.test.ts:197` 的 `pruneSessionTiers` 反证 A，即第 23b 轮主案不坏）；同档会话存活 ⇒ 一次都不多推（同文件 `:211` 的 `pushes` 计数仍为 2）。
+- **B2 死 mock 撤除（选零位移路线）**：`apps/desktop/tests/renderer/auth-tier-host-mirror-reset.test.ts:10` 现在放 `flushPushes` 助句，替换掉原先那枚 `vi.mock('@/services/desktop', …)`——它打在不在被测模块 import 图里的包上（`apps/desktop/src/renderer/src/services/auth-tier-prefs.ts:2` 的 `desktopBridge` 是唯一桥面入口，而 bridge 已在同文件上层整层 mock），属死代码。选「换成一条真正需要的同形语句」而不是删行：删一行会让本文件行号整体 −1，把闸内引用的 `:57/:69/:138` 与既有证据件的行锚一起漂。A2 之后记账在异步成功分支，用例断言 prune 前必须让队列走完 ⇒ `:114` 与 `:133` 的 `pruneSessionTiers` 调用改为 `await flushPushes(); pruneSessionTiers(...)`，**期望值一字未改**。本文件 176 → **228 行**（末尾新增一个 describe、三枚用例）。
+- **改既有断言一枚（原值 / 新值对比）**：`apps/desktop/tests/renderer/auth-tier-host-mirror-reset.test.ts:89` 的 import 同形串——原值以 `import { pruneSessionTiers } from` 结尾，新值改为含 `resetAuthTierMemory` 的同形串（A1 改了 `apps/desktop/src/renderer/src/components/WorkspaceView.tsx:82` 的 `pruneSessionTiers` import 形制，锁不跟着改就是一次假绿）。
+- **B4 假件返回值回到闭集**：`host/tests/main/harness-plugin-cascade.test.ts:72` 的 `confirm` 由 `async () => true` 改为 `async () => 'allowed-once' as const`。`ConfirmOutcome` 是五元闭集（`packages/harness-core/src/services.ts:41` 的 `ConfirmOutcome`，取值 `allowed-once` / `allowed-session` / `rejected` / `cancelled` / `unavailable`），布尔不在其中；判定分支在 `packages/harness-runtime/src/tool-pipeline.ts:121` 的 `decision` 一串里只拦 rejected / cancelled / unavailable / allowed-session，其余落穿即放行 ⇒ 旧假件「碰巧」等价，但把拒绝分支的可达性写成了不可证。**诚实义务已履行**：改前、改后各跑一次该文件，均 **3 例全绿、EXIT 0**，无断言由绿转红或由红转绿（三例名 = 卸载 comfy-gateway / skill-registry / skill-provider-custom 三条级联腿，逐例断言只查插件状态与工具集，不含 confirm 取值；变的是 `call.decision` 与审计 payload 由 `true` 变 `'allowed-once'`）。
+
+### 回退探针（反向注入 ⇒ 每枚新断言都要变红）
+
+三枚都是**整行替换**（行号零位移），跑目标用例后从临时备份整文件还原并复核 md5 回到落码值；脚本与逐枚读数在 `docs/test-evidence/1097-accept-r29/p940-probes29.out`（驱动件 `docs/test-evidence/1097-accept-r29/scripts/r29-rollback-probe.mjs`），复跑三枚结果一致。
+
+| 注入 | 改回的行 | 变红用例 | 其余用例 | 还原 md5 |
+| --- | --- | --- | --- | --- |
+| 拆掉 A1 接线 | `apps/desktop/src/renderer/src/components/WorkspaceView.tsx:1100` 去掉 `resetAuthTierMemory(); ` 前缀 | 「源码锁⑤（A1）」（`expected … to contain 'resetAuthTierMemory(); void handlersR…'`，测点 :185） | 9 passed / 10 | 命中 `54b62610…` |
+| A2 搬回结算前 | `apps/desktop/src/renderer/src/services/auth-tier-prefs.ts:91` 退回 `pushedTier = tier; void` 调用前记账形 | 「效力层（A2）」（`expected [ …(2) ] to have a length of 3 but got 2` ⇒ 宿主位被永久留在 `allow`） | 9 passed / 10（B1 反证、R-1、主案不受影响） | 命中 `49c4fc6f…` |
+| 去掉 B1 那一眼 | `apps/desktop/src/renderer/src/services/auth-tier-prefs.ts:145` 退回 `if (droppedMirror)` 单条件 | 「效力层（B1）」反证 B（`expected [ …(3) ] to have a length of 2 but got 3`） | 9 passed / 10（反证 A 在两形制下都绿 ⇒ 本枚只锁过回收那侧） | 命中 `49c4fc6f…` |
+
+### 门禁与退出码（本批跑完现记）
+
+| 检查 | 命令 | EXIT | 读数 |
+| --- | --- | --- | --- |
+| 目标件（node 项目） | `npx vitest run --project node tests/renderer/auth-tier-host-mirror-reset.test.ts` | 0 | 10 passed (10)（探针前、探针后各一次，同值） |
+| 宿主主进程面 | `npx vitest run --project node ../../host/tests/main` | 0 | **51 文件 / 382 例** 全绿 |
+| 渲染层 DOM 面 | `npx vitest run --project dom tests/renderer` | 0 | **15 文件 / 117 例** 全绿（含 `apps/desktop/tests/renderer/auth-tier-composer-dom.test.tsx` 的 22 例） |
+| 档位相关 7 文件 | `npx vitest run`（七枚件名，见证据） | 0 | **7 文件 / 87 例**（第 28 轮记 84 例，+3 = 本批新增），读数 `docs/test-evidence/1097-accept-r29/p931-vitest-r29.out` |
+| 仓根全量 | `npm run test` | 0 | **125 文件 / 1115 例** = desktop 段 116/1042 + react-ui 段 9/73 |
+| 包边界 | `node scripts/check-package-boundaries.mjs` | 0 | 六层依赖矩阵、秩与环检测通过 |
+| 契约快照 | `node scripts/contract-snapshot.mjs --check`（**不带 `--write`**） | 0 | 4 个工具、`skills.list` 11 字段，与入库快照一致 ⇒ 本批未动协议面 |
+| 智能体词表 | `node scripts/check-agent-keywords.mjs` | 0 | 键集 8 == manifest 8；词条槽 158；黑名单 7 条未回表 |
+| 文档闸（四段） | `npm run check:docs` | 0 | 14 份文档、**2155** 条引用（第 24 轮记 2121，本批 +34）；强 1017 / 弱 727 = **41.7%**（上限 45%）；死路径 65 条全部逐条点名豁免、判失败 0；简写锚 0 条；首轮 8 项不符、二轮 2 项、三轮通过（不符原因全部是新写锚点的 basename 简写与「符号不在被引行」，一律按实测改锚，未加豁免、未改任何代码期望值） |
+| 类型 + 产物 | `npm run build -w @soforge/desktop`（含两段 `tsc --noEmit`） | 0 | 新产物见下节；`ui/react-ui` 一字未改 |
+
+### 产物层复算（本批改了渲染层源码 ⇒ 旧产物失效）
+
+读数落盘 `docs/test-evidence/1097-accept-r29/p920-artifacts29.out`（脚本 `docs/test-evidence/1097-accept-r29/scripts/p920-artifacts29.mjs`）。渲染层 bundle 由第 26–28 轮的 `index-DLee52Xi.js`（2274670 B）换成 **`index-CgSwn3La.js` / 2274788 B**，mtime `2026-12-10T07:21:05.219Z`，sha256 `8c00d5415c3c2722d0ce68ff979c42c865a113b5efea88d29df115ad963219c7`，md5 `3e6d92863f2e073dd1b071da577c6e80`（旧名已从 `out/` 消失）；主进程包逐字节未变：`apps/desktop/out/main/index.js` 1051339 B，sha256 `6d28e356940a03498ad65cfe63ec619870adccdd3d27efc6b5f1665cbe3ff401`、md5 `6c12775a40ed634f8cc6f185628e8ed7`——本批没动 `host/` 源码，产物一致是自洽而非巧合。渲染层锁：`resetAuthTierMemory` 文本 5 枚 = 1 定义 + **4 处生产调用**，逐处归函数为「定义（`apps/desktop/src/renderer/src/services/auth-tier-prefs.ts:149` 的 `resetAuthTierMemory`）／换账号 effect／登出／令牌过期／挂载 effect」（bundle 里匿名箭头回调不构成具名函数头，故挂载与换账号两处的「最近具名函数」分别报成 `runPlanAction` 与 `handleAppCommand`，实际落点由 context 串逐字对上源码锁）；`sameValueShortCircuitCount = 0`，且同批两条控制组证明这不是「按源码引号搜必然得 0」：`sessionTiers.set(sessionId, tier)` 命中 1、`sessionTiers.get(sessionId) === pushedTier` 命中 1 ⇒ 标识符在本产物里逐字存活。新落码三条也在产物中可见：`resetAuthTierMemory(); void handlersRef.current?.loadSessions()` = 1、`setExternalConfirmPolicy(value).then(() => { pushedTier = tier; }, () => void 0)` = 1（旧形 `pushedTier = tier; void` = 0）、B1 的存活会话条件 = 1。`pushExternalConfirmPolicy` 出现 5 处（定义 + 四处调用）。源码终值 md5：`apps/desktop/src/renderer/src/services/auth-tier-prefs.ts` = `49c4fc6f193366572ad50bc33c06db50`、`apps/desktop/src/renderer/src/components/WorkspaceView.tsx` = `54b626105d0182cb4a04230311dffb1b`、`apps/desktop/tests/renderer/auth-tier-host-mirror-reset.test.ts` = `9b848f21009a0f3617e926c7b7bbf7e8`、`host/tests/main/harness-plugin-cascade.test.ts` = `03124757431902fe326690d997667798`。其中 `apps/desktop/src/renderer/src/components/WorkspaceView.tsx:1100` 的 `resetAuthTierMemory()` 那行尾注释做过一次措辞修正（原句用了「整页重载模式串 + 命中 0」的绝对形，而登记句自身就含被计数串，属自指）；修正只动注释 ⇒ 行数仍 3991、重跑 build 后 bundle 逐字节不变，三枚探针在两版源码上各跑一遍红点一致（见 `docs/test-evidence/1097-accept-r29/p940-probes29.out` 末段）。**该修正后的措辞在复评中被判不实、已在第 30 轮改掉**：渲染层虽无自发重载，宿主侧仍有一枚在 `host/src/main/bindings/ipc/data-ipc.ts:60`，本行只作过程记录。
+
+### 本批仍覆盖不到 / 与实况不符之处
+
+- **A2 的两条竞态残余（第 30 轮按实测改判，勿再读成第 29 轮的口径）**：① 同一 tick 内「推送在途 + 立刻删掉该会话」⇒ `pushedTier` 尚未结算，prune 判不出镜像源、少一次重镜像；可达窗口比上一批记的窄——人手序「点档 → 删会话」的间隔远大于一次 invoke 往返，而「复位 → `loadSessions()` → prune」这一支不构成危害，因为 `apps/desktop/src/renderer/src/services/auth-tier-prefs.ts:150` 的 `sessionTiers.clear()` 是同步的、prune 随后无键可比（`apps/desktop/src/renderer/src/services/auth-tier-prefs.ts:149-152` 的 `resetAuthTierMemory` 不清 `pushedTier`，镜像源照旧留着）。② 「多次快速改档时 `.then()` 乱序结算、把镜像源记成最后落地那一枚」**改判为当前装配下不可达**，三条实测支撑：`host/src/main/bindings/ipc/app-ipc.ts:122-125` 的 `handle` 是同步体、`apps/desktop/src/preload/index.ts:161` 是唯一一条 `invoke` 通道、`host/src/main/index.ts:231` 是全仓唯一 `new BrowserWindow`；既有 `apps/desktop/tests/renderer/auth-tier-host-mirror-reset.test.ts:133` 的 `flushPushes` 那枚用例本身就依赖 FIFO 结算序才成立。前提一变（handler 改异步 / 多窗口 / 新增通道）即回到可达，故按**条件性残余**留账。序号令牌收严方案按复评结论**不采**：它会把「重镜像推送在途、被更晚发出的旧推送覆盖」这一新形状引进来，收益不抵不确定性。两者都只影响 prune 的比较基准，不影响运行载荷取档（那条走 `apps/desktop/src/renderer/src/services/auth-tier-prefs.ts:217` 的 `authTierRunPolicy`，现取生效链）。
+- **同机换账号这条腿只有单测与源码锁**：真机面在本环境**不可执行**——没有第二账号的凭据链（第 26/27/28 三轮已实测：合成账号卡 `boot`、MCP 401、无芯片），放宽红线也跑不通，**不是红线取舍**；第 29 轮本节原写「要跑通得改真实账号的 `authSave`（本批红线禁做）」把成因归错，第 30 轮改判。故「真机三条腿未执行」的结论不变，A1 仍是「落码 + 闸内锁、真机待补」的一面。
+- **测试文件不在 typecheck 射程（延续第 24 轮的更正）**：`apps/desktop/tests/renderer/auth-tier-host-mirror-reset.test.ts` 与 `host/tests/main/harness-plugin-cascade.test.ts` 都不在任何 tsconfig 的 `include` 里，只由 vitest 绿 + 人工复核兜住。
+- **设置轴同值吞写未修**：根因仍在共享件 `ui/react-ui/src/utils.ts:35` 的受控同值早退，本批一字未改（该文件 md5 `28d85ca1e058424f6ebd995b905b0a61` 不变）。
+- **工单自带锚点更正一处**：工单写 `host/src/main/bindings/ipc/auth-ipc.ts:17-23` 的 `handle(IPC.authSave,…)` 分支，实测形制起于 `host/src/main/bindings/ipc/auth-ipc.ts:16` 的 `handle(IPC.authSave, …)`，广播那一句落在 `host/src/main/bindings/ipc/auth-ipc.ts:20` 的 `notifyAccountChange` 上（17–23 里第 23 行已越出该分支）。本批按实测写。
+- **`docs/test-evidence/1097-accept-r29/` 是本批新增目录**（三枚 `.out` + 两枚 `.mjs`），既有 `1097-accept*` 读数文件一律未删未改。
+
+
+## 第 30 轮（评审返修批 II）措辞与口径校正：只改注释与文档、零行为改动（2026-12-10）
+
+**本批范围**：复评报「阻断项 0、必改 5、精确化 2、登记不改 1」，逐条对盘后全部成立并落地。未动任何行为代码，未动任何用例与期望值；未 `git add`、未 commit、未跑迁移，`contract-snapshot` 只 `--check`。落点由 `docs/test-evidence/1097-accept-r30/scripts/p930-patch30.mjs` 以「模式串命中恰 1 次 + 落点行号 == 申报行号 + 行数与 CRLF 不变」三重断言施加，逐枚读数在 `docs/test-evidence/1097-accept-r30/p930-patch30.out`。
+
+### 零位移与历史不动的举证
+
+- 行位复算（改写后与第 29 轮同值）：`apps/desktop/src/renderer/src/services/auth-tier-prefs.ts` 219 行、`apps/desktop/src/renderer/src/components/WorkspaceView.tsx` 3991 行（CRLF 3991）、`apps/desktop/tests/renderer/auth-tier-host-mirror-reset.test.ts` 228 行、`AGENTS.md` 116 行（CRLF 116）、`docs/CONTRACTS.md` 337 行。
+- 拼回法复算：`docs/test-report.md` 前 1417 行 md5 仍是 `a58d0da66dcbf01f30d918a24f3ea210`（与第 24/29 轮同值）⇒ 历史段逐字节未动；本章之前的 1418–1509 区间里本批实际改动集合是 `1436 / 1465 / 1499 / 1503 / 1504` 五行（逐行对比改前备份所得，枚数与行号读数在 `docs/test-evidence/1097-accept-r30/p940-counts30-post.out`）。
+- 源码终值 md5（本批只动注释，行数不变而内容变）：`apps/desktop/src/renderer/src/services/auth-tier-prefs.ts` = `bf76e1606d096cdf19eb183490a7243e`、`apps/desktop/src/renderer/src/components/WorkspaceView.tsx` = `29b607d86247bc12d8dbad5730233ac0`、`apps/desktop/tests/renderer/auth-tier-host-mirror-reset.test.ts` = `ab1380ff56f2e117a808d8d2846afaa3`、`docs/CONTRACTS.md` = `363402307599fac9780bd1a4dbb8eccf`、`AGENTS.md` = `d0800925af817c205a03d218ae1338d3`。未授权面一字未动：`apps/desktop/src/renderer/src/App.tsx` = `2d037efdf501b97715d76909be3552f9`、`ui/react-ui/src/utils.ts` = `28d85ca1e058424f6ebd995b905b0a61`、`host/tests/main/harness-plugin-cascade.test.ts` = `03124757431902fe326690d997667798`。
+
+### 七项落点（改前 → 改后，逐条实测）
+
+| # | 位置 | 改前（原文摘录） | 改后要点 |
+| --- | --- | --- | --- |
+| 1 | `apps/desktop/src/renderer/src/components/WorkspaceView.tsx:1100` 尾注释 | 「renderer 没有任何整页重载手段」 | 改为「渲染层自身也没有任何自发的整页重载」，并点名宿主唯一那枚在归档导入收尾的 `host/src/main/bindings/ipc/data-ipc.ts:60` 的 `reload()`；补上「那枚重载之后接住档位内存的正是 `apps/desktop/src/renderer/src/App.tsx:575` 的 `resetAuthTierMemory()`，而 `authSave` 这条路径不触发重载」⇒ 换账号这条腿的必要性反而更强 |
+| 2 | `apps/desktop/src/renderer/src/services/auth-tier-prefs.ts:77` 的 ③ 号口径 | 「失败方向仍是『多问一次』」 | 双方向口径：抬档落空＝多问一次（保守、可自纠）；**回收（推 `ask`）落空＝少问一次的 fail-open**——宿主还停在 `allow` 而本模块内存与界面已回默认档，且协议面只开写侧通道（`host/src/main/bindings/ipc/app-ipc.ts:122` 的 `handle`）、无重试无读回 |
+| 3 | `docs/test-report.md:1503` 的 A2 残余 | ② 记作「乱序结算把镜像源记成最后落地那一枚」 | ② **改判当前装配下不可达**（证据链见下节），按条件性残余留账；① 维持登记但把可达窗口写窄；序号令牌收严**不采**并写明理由 |
+| 4 | `docs/test-report.md:1504` 的 A1 真机腿成因 | 「要跑通得改真实账号的 `authSave`（本批红线禁做）」 | 「本环境无第二账号凭据链，换账号腿不可执行（同第 26/27/28 轮），**非红线取舍**」 |
+| 5 | 三处绝对形：`docs/CONTRACTS.md:330`、`AGENTS.md:51`、`docs/test-report.md:1465` | 均写成「渲染层整页重载模式串 + 命中 0」的绝对形，且登记句自身就含被计数串 | 三处统一改为「渲染层自身没有自发的整页重载 + 宿主唯一一处在 `host/src/main/bindings/ipc/data-ipc.ts:60`」，新句一律不复述被计数模式串（自指消除）；另在 `apps/desktop/tests/renderer/auth-tier-host-mirror-reset.test.ts:189` 的 `toBe(4)` 之后补注释：注入态下这枚计数锁被同用例前一条断言截住、未单独变红（第 29 轮已自陈于 `docs/test-evidence/1097-accept-r29/p940-probes29.out:16`） |
+| 6 | `docs/CONTRACTS.md:330` 的取证句 | 「后者把「四处复位缺一即红」写成计数锁」 | 改为**两枚**锁：`apps/desktop/tests/renderer/auth-tier-host-mirror-reset.test.ts:69` 的 `toHaveLength(3)` 只数 `App.tsx` 文件内三处，`apps/desktop/tests/renderer/auth-tier-host-mirror-reset.test.ts:189` 才跨文件数四处；加限定语「这四处只含渲染层，不含宿主 `host/src/main/harness-plugins.ts:228` 那条」⇒ 与同节标题「五条腿」的口径差一层写明。当前态那条同样补写（`docs/test-report.md:1436`） |
+| 7 | `docs/test-report.md:1465` 的行锚 | 把同值守卫锚在 `apps/desktop/src/renderer/src/components/WorkspaceView.tsx:1096` | 实测守卫语句在 `apps/desktop/src/renderer/src/components/WorkspaceView.tsx:1098` 的 `storeSignaturePrevRef.current` 比较，而 `storeSignaturePrevRef` 的声明在 `apps/desktop/src/renderer/src/components/WorkspaceView.tsx:1096`，两行分列（该串在两行都出现，旧锚不算断链，但散文精度不足） |
+
+### ③ 号改判的证据链与不采纳由（按实测写）
+
+- 同步体 handler：`host/src/main/bindings/ipc/app-ipc.ts:122-125` 的 `setExternalConfirmPolicy` 就地落位并 `return null`，不等任何 IO。
+- 单通道：`apps/desktop/src/preload/index.ts:161` 是渲染层唯一一条 `ipcRenderer.invoke` 写侧入口（该通道名在 src 内只命中这条与 handler 那条）。
+- 单窗口：`host/src/main/index.ts:231` 是全仓唯一一次 `new BrowserWindow`（`out/` 产物除外）。
+- 闸内隐式依赖：`apps/desktop/tests/renderer/auth-tier-host-mirror-reset.test.ts:133` 的 `flushPushes` 那枚用例本身就靠「结算序 == 调用序」才成立 ⇒ 本批把这条依赖显式写进台账。
+- ① 的窗口写窄：`apps/desktop/src/renderer/src/services/auth-tier-prefs.ts:149-152` 的 `resetAuthTierMemory` 不清镜像源记账，但它同步执行 `apps/desktop/src/renderer/src/services/auth-tier-prefs.ts:150` 的 `sessionTiers.clear()` ⇒ 复位之后 prune 无键可比，不构成危害；有害的只剩「同一 tick 内推送在途 + 删掉承载镜像源那枚会话」，而人手序「点档 → 删会话」的间隔远大于一次 invoke 往返。
+- 序号令牌**不采**：它只治「结算乱序」，却引入「重镜像推送在途、被更晚发出的旧推送覆盖」这一新形状（还得再配一层比较与丢弃规则），收益不抵不确定性。前提一变（handler 改异步 / 多窗口 / 新增通道）即回到可达，故按**条件性残余**留账而不是关闭。
+
+### 计数复算（本批自己的读数，不引复评转述）
+
+- 浏览器端整页重载模式串（口径见 `docs/test-evidence/1097-accept-r30/scripts/p940-counts30.mjs` 与 `docs/test-evidence/1097-accept-r30/scripts/p941-counts31.mjs`：模式串在脚本里拆写、计数集只取 `host`/`apps`/`packages`/`ui` 下的 `.ts|.tsx|.js|.mjs` 与 `docs/**` + `AGENTS.md` 下的 `.md|.mjs`）：**三段口径（第 31 轮复算，不带括号形）= 四棵源码树 0 行 / `docs` 下 `.md` 12 行 / `docs` 下 `.mjs` 3 行 = 15 行**。第 30 轮我报的 **14** 行差在最后一枚：那 3 行里有一枚是本批自己的补丁脚本 `docs/test-evidence/1097-accept-r30/scripts/p930-patch30.mjs:38` 的 `throw` 守卫句——它为了防自指把该串**整写**进了取证树（计数脚本拆写故不自命中，补丁脚本没拆），属「登记句自身含被计数标记」的变体。故进度是：收敛前 **18** 行（`.md` 16 + `.mjs` 2；收敛掉 `docs/CONTRACTS.md:330`、`AGENTS.md:51`、`docs/test-report.md` 两行）→ 收敛后 **15** 行 → 把那枚守卫句也改成拆写形后回到 **14** 行；带括号形在 `.md` 集合上读数相同（12 行，四条被收敛的原句逐字都带括号，已从 `docs/test-evidence/1097-accept-r30/scripts/p930-edits30.json` 的 `old` 字段复核），所以两套写法只在 `.mjs` 上差那 1 枚。另两条控告：本批编辑表 `p930-edits30.json` 逐字存着收敛前原句（4 行）与 `docs/test-evidence/1097-accept-r29/p940-probes29.out`（1 行），`.json`/`.out` 不在计数集内 ⇒ 换扩展名集会得 19/20，引用本行请连口径一起引。⇒ 仓库级 grep 的命中数不能直接读成「代码内命中数」，这正是绝对形必须改的原因。
+- 宿主端整页重载：源码内唯一一枚在 `host/src/main/bindings/ipc/data-ipc.ts:60`（本段只给枚数与位置，不复述模式串）。
+- 镜像位的读侧通道：**0 枚**——全仓 `git grep` 找不到任何读侧键名（口径见 `docs/test-evidence/1097-accept-r30/p940-counts30-post.out` 的 `EXTERNAL_POLICY_GET` 行）⇒ fail-open 无读回。
+- 产物层同值早退：`sameValueShortCircuitCount` 仍 **0**，两条控制组各命中 1（见下文产物层段）⇒ 真阴性而非「按源码引号搜必然得 0」。
+
+### 反向敏感性（注释批也要能被证伪）
+
+- 文档锚：把新写的 `host/src/main/bindings/ipc/data-ipc.ts:60` 的 `reload()` 锚向前挪两行（挪到 `db.importFrom` 那一行）⇒ `npm run check:docs` 由 0 变 **1**，报「14 份文档 2171 条引用 1 项不符」并点名「要找『reload』，符号取自同行 3 字符外的行内代码」，还把实际内容打出来；改回后 md5 回到 `78d9849b10673f1137a57b1f94778e61`，复跑 EXIT 0。
+- 闸的射程边界（第 30 轮发现、第 31 轮按脚本实态钉锚）：`scripts/check-doc-refs.mjs:50-57` 的 `targetDocs` 拼装扫描集——两个五件套目录常量在 `scripts/check-doc-refs.mjs:49` 的 `GATED_REQ_DIRS`、`docs/test-evidence` 下只收 `1091-` 前缀台账、`docs` 根下只收日期 ≥ 2026-12-04 的变更说明、再补一份 `docs/test-report.md`；输出文案里那句「14 份文档」由 `scripts/check-doc-refs.mjs:762` 的 `docsScanned` 插值而来 ⇒ 实测扫描面 **14 份**，**不含 `docs/CONTRACTS.md` 与 `AGENTS.md`**。三个后果如实写：① 这两份里历史上所有 `路径:行` 锚全在闸外，判不判都由不得闸，本批靠人工逐行复算兑；② 上一批我在两份里新写的锚点（含 `host/src/main/bindings/ipc/data-ipc.ts:60` 的 `reload()`）同样没有被闸门证明过，只算自查；③ 用户 2026-12-10 拍板：**第 31 轮不改闸门扫描集，另开一批评估纳入**——纳入预计会暴露这两份的历史错锚，届时需逐条改锚或逐条点名豁免。另记一条探针缺陷：失败提示里 `whereHint` 给的符号行可能偏一行（它给的是第 59 行，而实测 `reload()` 在 `host/src/main/bindings/ipc/data-ipc.ts:60`），照它改锚会改错；本句第一版把那个偏移写成了裸冒号行锚，被闸判「与 `docs/test-report.md` 自身第 59 行不符」一条失败，遂改成不带冒号的写法——裸行锚会被就近行内代码抢配符号，这是闸的真实行为而非误报。
+- 零行为改动的证伪面：本批改完注释后重跑 `npm run build -w @soforge/desktop`，渲染层产物逐字节不变（见产物层段）⇒「只改注释」被产物指纹钉住，不是自述。
+
+### 门禁与退出码（本批跑完现记）
+
+| 检查 | 命令 | EXIT | 读数 |
+| --- | --- | --- | --- |
+| 目标件 | `npx vitest run --project node tests/renderer/auth-tier-host-mirror-reset.test.ts` | 0 | 10 passed (10)（本批只在 `apps/desktop/tests/renderer/auth-tier-host-mirror-reset.test.ts:189` 追加同句注释，用例数不变） |
+| 档位相关 7 文件 | `npx vitest run`（七枚件名，读数 `docs/test-evidence/1097-accept-r30/p950-gates30.out`） | 0 | 7 文件 / **87 例** 绿 |
+| 渲染层 DOM 面 | `npx vitest run --project dom tests/renderer` | 0 | 15 文件 / 117 例 绿 |
+| 宿主主进程面 | `npx vitest run --project node ../../host/tests/main` | 0 | 51 文件 / 382 例 绿 |
+| 包边界 | `node scripts/check-package-boundaries.mjs` | 0 | 六层依赖矩阵、秩与环检测通过 |
+| 契约快照 | `node scripts/contract-snapshot.mjs --check`（**不带 `--write`**） | 0 | 与入库快照一致 ⇒ 协议面未动 |
+| 智能体词表 | `node scripts/check-agent-keywords.mjs` | 0 | 键集 8 == manifest 8；词条槽 158；黑名单 7 条未回表 |
+| 类型 + 产物 | `npm run build -w @soforge/desktop`（含两段 `tsc --noEmit`） | 0 | 产物指纹见下节 |
+| 仓根全量 | `npm run test` | 0 | **125 文件 / 1115 例** = desktop 段 116/1042 + react-ui 段 9/73，与第 29 轮同值 ⇒ 本批未增删用例、也未令任何例翻红 |
+| 文档闸（四段） | `npm run check:docs` | 0 | 追加本章**前**：2171 条引用，强 1026 / 弱 734 = **41.7%**（上限 45%），死路径 65 条全部逐条点名豁免、判失败 0，简写锚 0 条。逐轮终值：第 30 轮收口 2209 条 / 强 1041 / 弱 757 = 42.1%；**第 31 轮口径修正批收口 2215 条 / 强 1047 / 弱 757 = 42.0%**，判失败 0、简写锚 0（新增的 4 枚锚全判强断言：补丁脚本与 `scripts/check-doc-refs.mjs` 的三处）。中间态说明：章节落稿后第一跑是 2207 / 1041 / 755，其后为计数口径补写的行锚各加一条 ⇒ 完整读数见 `docs/test-evidence/1097-accept-r30/p960-checkdocs-r30-pre-chapter.out`（2171 那轮）与同目录 `p961-checkdocs-r31.out`（2215 这轮；同内容也覆盖写进 `p960-checkdocs-r30.out`，第 30 轮那组数保留在 `p990-final30.out`） |
+
+### 产物层（预期注释被剥离 ⇒ bundle 逐字节不变）
+
+`npm run build -w @soforge/desktop` 退出码 0 后复算（脚本 `docs/test-evidence/1097-accept-r30/scripts/p920-artifacts30.mjs`，读数 `docs/test-evidence/1097-accept-r30/p920-artifacts30.out`）：渲染层仍是唯一一枚资产 `apps/desktop/out/renderer/assets/index-CgSwn3La.js`，**2274788 B**、md5 `3e6d92863f2e073dd1b071da577c6e80`、sha256 `8c00d5415c3c2722d0ce68ff979c42c865a113b5efea88d29df115ad963219c7`，mtime 更新到 `2026-12-10T08:07:10.060Z` 而内容三项指纹与第 29 轮逐项相等 ⇒ 无需重钉；主进程包同样未变（1051339 B / md5 `6c12775a40ed634f8cc6f185628e8ed7` / sha256 `6d28e356940a03498ad65cfe63ec619870adccdd3d27efc6b5f1665cbe3ff401`）。锁复算：`sameValueShortCircuitCount = 0`、控制组 `sessionTiers.set(sessionId, tier)` = 1 与 `sessionTiers.get(sessionId) === pushedTier` = 1、`resetAuthTierMemory` 文本 5 枚（1 定义 + 4 处生产调用）、`pushExternalConfirmPolicy` 5 枚、第 29 轮三条新锁各 1 枚而旧形 `pushedTier = tier; void` 仍 0、`pushedTier` 出现 4 处。逐处归函数按上下文串复核：A1 紧跟 `storeSignaturePrevRef.current = storeSignature;` 同一 effect 体内（bundle 里最近具名函数仍报 `runPlanAction`，匿名 effect 不具名）；A2 在 `pushExternalConfirmPolicy` 体内；B1 在 `pruneSessionTiers` 体内 ⇒ 本批「零行为改动」在产物层成立。
+
+### 新增残余（复评发现，前 29 轮未登记）
+
+- **回收推送落空＝fail-open，且无从读回**：`apps/desktop/src/renderer/src/services/auth-tier-prefs.ts:91` 的 `pushedTier` 记账搬进成功分支之后，若某次推 `ask` 的 IPC 落空，宿主位停在 `allow`，而渲染层内存与界面都已回默认档；协议面只开写侧通道、无重试无读回 ⇒ 偏差会一直留在宿主里，直到下一次**成功**推送或任一复位腿触发。真机表现应为「界面显示逐次确认、外部技能链照旧免应答」，与第 25 轮撤掉的同值早退缺陷同形而方向相反。本批只登记与改注释，**未加读回、未加重试**（收严要动协议面加读侧通道，属未授权面）。
+- **`check-doc-refs` 不覆盖 `docs/CONTRACTS.md` 与 `AGENTS.md`**：这两份行锚无闸兜底，每改一次都得人工复算；本批已复算并把该射程边界登记在上节。
+
+### 建议未采纳一项（登记不改）
+
+- 复评建议把 `apps/desktop/src/renderer/src/components/settings/SettingsAuthTierSection.tsx:28` 的 `useState` 初值改成与芯片同形的「即算即读」。本批不改：复评自己未能从 UI 构造出可达路径，且本批范围已定为「只改注释与文档」。触发条件写清：该初值只在挂载时算一次，而该组件头部注释自称「写后即时复读同一解析函数、不缓存派生态」只对面板自己的写复读成立——若档位在他处变化（复位腿或 prune 重镜像）而面板未卸载重挂，界面上仍是挂载那一刻的快照。修法与代价留给下一批拍板。
+
+### 本批仍与实况不符之处（如实写）
+
+- 工单称「1418–1509 是上一批自己写的」不完全属实：`git diff -U0` 实测第 29 轮只改了 `docs/test-report.md` 的两条当前态 bullet 与从 `:1459` 起追加的 51 行，故 1418–1433、1435、1437–1458 属更早批次文本，本批一律未动（本批动到的那一行属第 29 轮改写过的当前态 bullet，在可改范围内）。
+- 工单把第二枚落点写成 `apps/desktop/src/renderer/src/services/auth-tier-prefs.ts:76-77`，实测双方向口径全部落进 `:77` 一行即够（`:76` 讲的是「失败不记账」本身，无需改），故本批只改这一行。
+- 台账基线 125 文件 / 1115 例未变是**预期**而非疏漏：本批按范围不动用例，测试件只在既有断言之上追加了同句注释。
+- 本批仍未 `git add`、未 commit：未提交仍是那 7 枚，外加两枚新增未跟踪证据目录 `docs/test-evidence/1097-accept-r29/` 与 `docs/test-evidence/1097-accept-r30/`；HEAD 仍是 `64bc711`。既有 `docs/test-evidence/1097-accept*` 读数文件一律未删未改。
+- 三条真机腿（同机换账号、芯片轴回收态同值重选、令牌过期）本批依旧**未执行**，成因已按第 4 项改为「无第二账号凭据链」——放宽红线也跑不通。
+- 真实档案只读比对已跑：`auth.bin` 仍 **1399 B**、mtime `2026-12-09T09:13:34.774Z`（本批未启动应用、未触碰凭据面），sha256 前缀 `8c613f8d`——工单给的这枚前缀是 **sha256 而非 md5**（该文件 md5 是 `8b8bd957…`），延续第 27 轮那条同名更正；指纹读数在 `docs/test-evidence/1097-accept-r30/p970-profile-readonly.out`，凭据正文一律未落盘。
