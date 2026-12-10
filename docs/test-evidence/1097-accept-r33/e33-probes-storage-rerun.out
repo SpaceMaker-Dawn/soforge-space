@@ -1,0 +1,39 @@
+== 探针基线（复跑集合：P8,P9,P11,P11b）==
+  apps/desktop/src/renderer/src/services/auth-tier-prefs.ts md5=49dcbcfc lines=343
+
+## P8 载盘去掉注册表校验（坏值直接进内存）  [node]  期望：落盘②「盘上坏值只让本层不生效」红
+  注入后 exit=1 ⇒ RED ✓
+  Test Files  1 failed | 2 passed (3) | Tests  1 failed | 30 passed (31)
+    - × 1097 第 33 轮 · 落盘 ②：盘上坏值只让本层不生效，绝不回填 > 会话行是表外串 ⇒ 载盘跳过该会话，盘上原行一字不动 5ms
+    - FAIL |node| tests/renderer/auth-tier-storage.test.ts > 1097 第 33 轮 · 落盘 ②：盘上坏值只让本层不生效，绝不回填 > 会话行是表外串 ⇒ 载盘跳过该会话，盘上原行一字不动
+  回退：md5=同值 ✓ 行位 343→343（零位移 ✓）
+
+## P9 载盘遇坏值顺手清行（改写盘上原行）  [node]  期望：落盘②「盘上原行一字未动」红
+  注入后 exit=1 ⇒ RED ✓
+  Test Files  1 failed | 2 passed (3) | Tests  1 failed | 30 passed (31)
+    - × 1097 第 33 轮 · 落盘 ②：盘上坏值只让本层不生效，绝不回填 > 会话行是表外串 ⇒ 载盘跳过该会话，盘上原行一字不动 5ms
+    - FAIL |node| tests/renderer/auth-tier-storage.test.ts > 1097 第 33 轮 · 落盘 ②：盘上坏值只让本层不生效，绝不回填 > 会话行是表外串 ⇒ 载盘跳过该会话，盘上原行一字不动
+  回退：md5=同值 ✓ 行位 343→343（零位移 ✓）
+
+## P11 清档腿只删内存不删盘上键  [node]  期望：落盘②③「恢复内置＝删键」相关断言 + ⑤写侧删腿锁红
+  注入后 exit=1 ⇒ RED ✓
+  Test Files  1 failed | 2 passed (3) | Tests  1 failed | 30 passed (31)
+    - × 1097 第 33 轮 · 落盘 ⑤：装配线源码锁（写侧与回收侧真的挂在调用点上） > 写侧函数体内真的调落盘函数（删掉那一句即红，不是靠同名注释过关） 8ms
+    - FAIL |node| tests/renderer/auth-tier-storage.test.ts > 1097 第 33 轮 · 落盘 ⑤：装配线源码锁（写侧与回收侧真的挂在调用点上） > 写侧函数体内真的调落盘函数（删掉那一句即红，不是靠同名注释过关）
+  回退：md5=同值 ✓ 行位 343→343（零位移 ✓）
+
+## P11b prune 只删内存不删盘上键  [node]  期望：落盘④「prune 连盘上孤儿行一起收」红
+  注入后 exit=1 ⇒ RED ✓
+  Test Files  1 failed | 2 passed (3) | Tests  2 failed | 29 passed (31)
+    - × 1097 第 33 轮 · 落盘 ④：换账号后盘上镜像与内存一起复位 > 登出 ⇒ 行还在盘上但整体不可见、宿主回逐次确认；换账号 ⇒ 既不载盘也会被 prune 收走 50ms
+    - × 1097 第 33 轮 · 落盘 ④：换账号后盘上镜像与内存一起复位 > `pruneSessionTiers` 连盘上键一起扫：内存没有、盘上有的孤儿行也删掉 1ms
+    - FAIL |node| tests/renderer/auth-tier-storage.test.ts > 1097 第 33 轮 · 落盘 ④：换账号后盘上镜像与内存一起复位 > 登出 ⇒ 行还在盘上但整体不可见、宿主回逐次确认；换账号 ⇒ 既不载盘也会被 prune 收走
+    - FAIL |node| tests/renderer/auth-tier-storage.test.ts > 1097 第 33 轮 · 落盘 ④：换账号后盘上镜像与内存一起复位 > `pruneSessionTiers` 连盘上键一起扫：内存没有、盘上有的孤儿行也删掉
+  回退：md5=同值 ✓ 行位 343→343（零位移 ✓）
+
+== 基线复核（全部探针回退后）==
+  OK   apps/desktop/src/renderer/src/services/auth-tier-prefs.ts md5=49dcbcfc lines=343
+
+PROBES_EXIT=0
+(node:27008) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)

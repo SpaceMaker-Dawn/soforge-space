@@ -38,7 +38,7 @@
 | 渲染层含 `resetAuthTierMemory` | 4 处引用；三处调用点直读：`:41564` `closeStore(); ⏎ resetMembershipNotice(); ⏎ resetAuthTierMemory();`、`:41578` 同形 + `setWorkspaceLabel("")`、`:41626` 挂载 effect 内 `onAuthExpired(...); resetAuthTierMemory()` | `LOCK_RENDERER_WRITE` / `CALLSITE` |
 | 渲染层**不再含**会话轴同值短路 | **代理证据（原串拿不到，方法如下）**：对 bundle 全文计数 `sessionTiers.get(sessionId) === tier` ⇒ **0 次**；再把 `writeSessionTier` 函数体整段抽出直读，末句无条件 `pushExternalConfirmPolicy(resolveEffectiveTier(sessionId).tier)` | `LOCK_RENDERER_ShortCircuit.sameValueReturnShape:[]` + `p950` 的 `SHORT_CIRCUIT_IN_BUNDLE_COUNT=0` |
 
-⚠️ 更正一枚我自己的假信号：`p900` 里 `SRC_PREFS.earlyReturnTextPresent:1` 是**注释命中**——该串在源文件里只出现 1 次，位置是 `auth-tier-prefs.ts:101` 的说明文字「这里曾有 `if (sessionTiers.get(sessionId) === tier) return` 的同值早退，已撤」，不是代码。产物层计数为 0 才是有效读数。
+⚠️ 更正一枚我自己的假信号：`p900` 里 `SRC_PREFS.earlyReturnTextPresent:1` 是**注释命中**——该串在源文件里只出现 1 次，位置是 `auth-tier-prefs.ts:101` 的说明文字「这里曾有 `if (sessionTiers.get(sessionId) === tier) return` 的同值早退，已撤」，不是代码。产物层计数为 0 才是有效读数。〔2026-12-10 第 33 轮 · 同步批复算〕本条**源码层仍成立**（`grep -rn 'sessionTiers\.get(sessionId) === tier' apps/desktop/src apps/desktop/tests host packages` → 1 处命中，就是 `apps/desktop/src/renderer/src/services/auth-tier-prefs.ts:101` 那条注释）；两点限定：`:101` 行位未漂但同函数 `:102` 已被落码批追加 `storeSessionTier()`，且本条依赖的「产物层计数 0」那批读数的靶文件 `index-DLee52Xi.js` 已退场（现树入口 `index-CgSwn3La.js`），产物层等式**本批未复跑**——详见 `docs/test-evidence/1097-accept/r19-verdict.md:185` 的同批注。
 
 ## 3. 阻塞链（为什么三条真机腿不可达）——全部为实测读数
 
@@ -148,7 +148,7 @@
 2. **sed 打补丁把模板内插拆坏**：`${JSON.stringify(rx)}` 被写成裸 `rx` ⇒ `ReferenceError: rx is not defined`。教训：改 `js(\`…\`)` 里的正则参数必须用 Edit 而不是 sed。
 3. **`createHash` 从 `node:fs` 导入**（应 `node:crypto`）⇒ `p950` 首轮 SyntaxError。
 4. **`execFileSync('npm.cmd', …)` 不带 `shell:true`** ⇒ `BUILD_EXIT=null`。若我照原样入库，就是把「没跑成」当成「跑过」；已改 `shell:true` 重跑取到 0。
-5. **`earlyReturnTextPresent:1` 是注释命中的假信号**（§2）：朴素 grep 把 `auth-tier-prefs.ts:101` 的说明文字当成代码。已用产物层计数 0 + 函数体直读更正，并把这条留在证据里而不是抹掉。
+5. **`earlyReturnTextPresent:1` 是注释命中的假信号**（§2）：朴素 grep 把 `auth-tier-prefs.ts:101` 的说明文字当成代码。已用产物层计数 0 + 函数体直读更正，并把这条留在证据里而不是抹掉。〔2026-12-10 第 33 轮 · 同步批〕本条的**教训照旧有效**（源码层命中不等于代码命中），但更正手段的一半已失效：产物层那枚计数打的是 `index-DLee52Xi.js`，该产物不在现树（入口已是 `index-CgSwn3La.js`），本批只在源码层复算到同值；函数体直读也需更新——`:101` 之下那行（`:102`）现已含落盘写侧调用。
 6. **行数口径不统一**：我用 `split('\n').length` 得 220 / 701，Leader 口径 219 / 700（尾换行差 1）。引用行数时须统一到同一口径。
 7. **p912 里定义了 `SHOT` 常量却一次没用**：首轮若自述「有截图」即为不实；本轮补跑 `p922` 才真有 4 张，且其中 3 张字节相同、证明力低于读数（§7）。
 8. **探针判据覆盖面一开始没讲清**：`settled.payload` 全是 `not_authenticated`，我这轮的 SILENT/非 SILENT 只覆盖策略判定层，不覆盖端到端出图（§4 限定 ①）。若不登记，就是把策略层绿灯当业务链绿灯。

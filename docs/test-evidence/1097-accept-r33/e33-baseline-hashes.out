@@ -1,0 +1,10 @@
+1097 r33 改前指纹（本批所有权文件；md5 + wc -l）
+bf76e1606d096cdf19eb183490a7243e  219  apps/desktop/src/renderer/src/services/auth-tier-prefs.ts
+2aa69bdad81c3c16959f09f71a7969c0  97  apps/desktop/src/renderer/src/components/settings/SettingsAuthTierSection.tsx
+29b607d86247bc12d8dbad5730233ac0  3991  apps/desktop/src/renderer/src/components/WorkspaceView.tsx
+2d037efdf501b97715d76909be3552f9  700  apps/desktop/src/renderer/src/App.tsx
+695b0c832eaa906d0ce4ccfffc8e84a0  527  apps/desktop/src/renderer/src/locales/zh-CN/workspace.json
+2dd80a37ee0c5a7c905350d769a134c3  576  apps/desktop/tests/renderer/auth-tier-composer-dom.test.tsx
+ab1380ff56f2e117a808d8d2846afaa3  228  apps/desktop/tests/renderer/auth-tier-host-mirror-reset.test.ts
+c9b1778f13e1846a7227231711f1d273  351  apps/desktop/tests/renderer/locale-auth-tier-terms.test.ts
+3a06ca2a48cebb8c8adf714b69c8f255  127  apps/desktop/tests/renderer/auth-tier-run-payload.test.ts

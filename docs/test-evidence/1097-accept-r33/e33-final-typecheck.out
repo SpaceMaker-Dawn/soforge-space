@@ -1,0 +1,51 @@
+=== typecheck :: npm run typecheck (cwd=D:\code\github\soforge-space) ===
+START 2026-12-10T09:53:28.008Z
+EXIT 0
+
+> soforge-harness@0.1.0 typecheck
+> npm run typecheck --workspaces --if-present --
+
+
+> @soforge/desktop@0.1.0 typecheck
+> tsc -p tsconfig.web.json --noEmit && tsc -p tsconfig.node.json --noEmit
+
+
+> @soforge/harness-agent@0.0.0 typecheck
+> tsc --noEmit
+
+
+> @soforge/harness-core@0.0.0 typecheck
+> tsc --noEmit
+
+
+> @soforge/harness-domain@0.0.0 typecheck
+> tsc --noEmit
+
+
+> @soforge/harness-llm@0.0.0 typecheck
+> tsc --noEmit
+
+
+> @soforge/harness-protocol@0.0.0 typecheck
+> tsc --noEmit
+
+
+> @soforge/harness-runtime@0.0.0 typecheck
+> tsc --noEmit
+
+
+> @soforge/harness-skill@0.0.0 typecheck
+> tsc --noEmit
+
+
+> @soforge/harness-tool@0.0.0 typecheck
+> tsc --noEmit
+
+
+> @soforge/harness-workflow@0.0.0 typecheck
+> tsc --noEmit
+
+
+> @soforge/react-ui@0.1.0 typecheck
+> tsc --noEmit
+

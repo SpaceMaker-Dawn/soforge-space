@@ -1,0 +1,123 @@
+1097 第 34 轮 · 收尾读数（e34-04）
+生成时间：2026-12-10（本地，Git Bash）。口径同 r30–r33：哈希只作完整性证据，凭据面零读数。
+本文件只汇总，不复跑；每条读数的原始输出在括号里指向本批取证件。
+
+────────────────────────────────────────
+① 六文件终态普查（wc -l / md5 全串 / 行尾）
+  auth-tier-prefs.ts                    369 行  md5=9fd65e03f00e9568b42b5e004db40abd  bare LF 369 / CRLF 0
+  WorkspaceView.tsx                    3991 行  md5=3508e40188090d6b2495bdf9d2c073bb  CRLF 3991 / bare LF 0（全 CRLF 形制未破）
+  SettingsAuthTierSection.tsx            97 行  md5=a55b5e14b427f14c6f3ed5bc68018a4d  bare LF 97 / CRLF 0
+  auth-tier-storage.test.ts             494 行  md5=904c4bfad9f1ffddbb0eaced423f8e9f  bare LF 494 / CRLF 0
+  auth-tier-composer-dom.test.tsx       707 行  md5=047ae319b9a5b049c964018066c9b8e6  bare LF 707 / CRLF 0
+  auth-tier-host-mirror-reset.test.ts   228 行  md5=6eddfd006957cc026270a559bcafe91c  bare LF 228 / CRLF 0
+
+  行数普查用 `wc -l`（末行有换行即计入），与探针脚本里 `split(/\r?\n/).length` 的口径差 1：
+  e34-01-probes.out 头部写 lines=370/3992/98，即 prefs 369 / WV 3991 / Settings 97 的 +1 形制，不是行漂。
+  与第 33 轮收尾基线（342 / 3991 / 97 / 324 / 652 / 228）比对：唯一行数变化是
+  prefs +27（:343–369 EOF 追加区）、storage +170、composer-dom +55（都是 EOF 追加），
+  WV / Settings / host-mirror-reset 三枚行数一字未动 ⇒ 等行改写（逐 hunk 举证见 e34-03）。
+
+② 反向注入探针：15 条全 RED，回退同值（e34-01-probes.out，PROBES_EXIT=0）
+  编号：P-M1a P-M1b | P-M2a P-M2b1 P-M2b2 P-M2c | P-S1a P-S1b P-S1c P-S1d | P-S2a P-S2b P-S2c | P-S3 | P-S4
+  每条给三件事：注入后 exit=1、变红的用例逐条点名、回退后 md5 与基线同值且行位零位移。
+  M-2 的三条（P-M2a 摘 WV:824 / P-M2b2 摘 WV:2443 / P-M2c 把 syncAuthTierMirror 掏空）都在，
+  即「调用点在但函数体被掏空」也判红——装配线锁不是只数函数名。
+  S-4 的 P-S4 用同值早退注入证 `writePluginValue` 已改 `vi.fn()` 后能抓到吞写。
+
+③ 探针残留普查（注入串字面量必须清零）
+  命令（对 apps/desktop/src 与 apps/desktop/tests 全域）：
+    grep -rnF -- '// probe:'  apps/desktop/src apps/desktop/tests | wc -l   → 0
+    grep -rnF -- '/* probe:'  apps/desktop/src apps/desktop/tests | wc -l   → 0
+    grep -rnF -- '- probe:'   apps/desktop/src apps/desktop/tests | wc -l   → 0
+  必须用 `-F`：BRE 下 `/*` 是「零或多斜杠」，`grep -c '/* probe:'` 会假命中 `const probe: AuthTierDescriptor`（本轮实测过）。
+  全仓唯一命中在取证脚本自身 `scripts/e34-01-probes.mjs`（8 处 `// probe:` 字面量，是注入载荷的定义而非残留），已在 e34-01 头注里点名。
+
+④ 六道闸门 + 一条补跑（原样读数见 e34-00-gates.out，ANSI 先 sed 去色再取）
+  vitest |node|        Test Files 102 passed (102) / Tests 950 passed (950)              EXIT=0
+  vitest |dom|         Test Files  15 passed (15)  / Tests 123 passed (123)              EXIT=0
+  npm run typecheck（仓根）                                                                  EXIT=0
+  npm run check:docs（四段串联）                                                             EXIT=0
+    五件套 26 目录 × 5 份；文档引用 2215 条 / 强 1047 / 弱 757 = 42.0%（上限 45%）/
+    判定集外行锚 31 / 死路径 65 条（逐条点名豁免 65、判失败 0）/ 简写锚 0 /
+    C-09b 词条槽 158（一级 144 + 二级 14，弱词 14）——与第 33 轮基线一字未动
+  node scripts/contract-snapshot.mjs --check                                                 EXIT=0
+    四工具 sha256 前缀 4bff648958c6…，字段 11 枚 sha256 前缀 5e6eb34f8caa…（零漂移）
+  react-ui：npm test --workspace=@soforge/react-ui  Test Files 9 / Tests 73                 EXIT=0
+    （更正记录：上一轮我用过 `vitest --project reactui`，该项目名在本仓不存在，EXIT=1 是命令写错，不是被测面红。已改用 workspace 命令。）
+
+⑤ 用例增减逐条点名（node 941→950 = +9；dom 120→123 = +3；无删除、无改名的计数口径变化）
+  auth-tier-storage.test.ts 16 例 → 25 例（该文件在 node 工程）
+    ④ 组：2 例改判（不改变例数）——「登出 ⇒ 行还在盘上但整体不可见…」与「孤儿行的归属判定…」，
+           M-1 前的原断言（跨账号行被删）与 M-1 后的新断言（`:260-269` 一字不动）两句都留着；
+           组标题里写明「本组两例按 M-1 改判」。
+    ⑤ 组新增 2 例：`回收面两条 prune 各自带归属闸与重镜像腿`（:352）、
+           `M-2 装配线锁：两处工作区指针写点真的重镜像`（:377，含两枚完整调用串 + toHaveLength(2)）；
+           S-3 的合并导入串锁与反证锁挂在 :360/:384 两例内（未新增例）。
+    ⑥ 组新增 7 例：`M-2 效力层：只动指针不重镜像就是 fail-open`（:399）、
+           `M-2 效力层：盘上坏值被 prune 收掉当下作用域那枚时也要重镜像`（:416）、
+           `M-2 收严：删的是别的工作区的行 ⇒ 一次都不重镜像`（:428）、
+           `S-2 护栏：空名单 + 盘上有行 ⇒ 两条 prune 整轮跳过`（:441）、
+           `S-2 收严反证：空名单但盘上也没行 ⇒ 空转不报错也不推镜像`（:457）、
+           `S-1 界面前置判据：hasTierScope() 随作用域指针变`（:467）、
+           `S-1 纪律：六语 authTier.* 键数与键集一字未动`（:475）。
+  auth-tier-composer-dom.test.tsx 25 例 → 28 例（dom 工程，:669 起为第 34 轮新增组）
+    新增 3 例：`有作用域：下拉可用，两句承诺都在位`（:678）、
+           `无作用域：下拉置灰且两句落盘承诺都不出现，生效行仍可见`（:686，含 S-1 反向注入靶 `disabled` 断言）、
+           `组件源码锁：判据来自 hasTierScope()，可用性判据与承诺句判据同一枚 scoped`（:698）。
+  auth-tier-host-mirror-reset.test.ts 例数不变（228 行未变），只改 :24/:25/:89 三行注释与串锁形制、
+    :223 的调用改为非空名单（S-2 之后空名单整轮跳过，原写法会把「护栏」误读成「回收失效」）。
+  locale 轴：六语 `authTier.*` 词条各 25 枚键未变、`settings.defaultTitle` 词条槽 158 未变（S-1 走条件渲染，未新建词条）。
+
+⑥ 产物锁重建（授权项 ③；e34-02-artifact-lock.out）
+  `npm run build` 后新入口：apps/desktop/out/renderer/assets/index-JSVcLXeO.js
+    bytes=2279214  mtime=2026-12-10T11:10:34.659Z
+    md5=a59d53bb483ea4693af23beec7b3c0aa
+    sha256=53ab3d4d975a41a951c8ef2e8a43e252ddca4bf5392c592ecb3334957373398e
+    命名空间出现次数：spaceforge.authRunTier = 1（门槛 ≥1 ⇒ 达标）；spaceforge.agentRunContext = 1
+  主进程 out/main/index.js bytes=1051339 md5=6c12775a40ed634f8cc6f185628e8ed7
+    sha256=6d28e356940a03498ad65cfe63ec619870adccdd3d27efc6b5f1665cbe3ff401
+  旧入口 index-CgSwn3La.js（2274788 B / sha256 8c00d541… / md5 3e6d9286…）本轮不再直接复算：
+    本次 build 已清空 out/renderer/assets，旧值只引用 r30/r33 存档读数（出处写在 e34-02 第 16–17 行）。
+    产物名 hash 由内容决定 ⇒ 文件名变化本身即换代证据；但 minified 后 `syncAuthTierMirror` 等符号名被抹平，
+    产物层只能锁命名空间字符串与字节，不能锁函数名——函数名的装配证据在 ⑤ 组源码锁里。
+
+⑦ 真实档案只读复核（本批未启动 Electron，无 --user-data-dir 需要清理）
+  %APPDATA%/SoForge Harness/auth.bin  1399 B  mtime=2026-12-09 17:13:34（今日未变）
+    sha256 前缀 8c613f8d…（该前缀是 sha256，不是 md5）；md5 前缀 8b8bd95…
+    —— 三点与工单给的基线逐字相同 ⇒ 本批没有把档位写进真实安全存储。
+  档案树今日 0 写入（收尾当场的权威读数，全树 find 跑满约 4 分钟后返回）：
+    `find "$APPDATA/SoForge Harness" -type f -newermt $(date +%F) | wc -l`  → 0
+    `find "$APPDATA/SoForge Harness" -type f | wc -l`                       → 22375
+    `find "$APPDATA/SoForge Harness" -maxdepth 3 -type d -newermt $(date +%F) | wc -l` → 0
+      （补这一条是为了堵「今日删过文件」的洞：删文件只减计数、不改文件 mtime，但会把父目录 mtime 抬到今天；
+        目录级也为 0 ⇒ 今日既无写也无删。）
+    与本批早先一次同命令读数的差：早先计 22417 枚、当次 22375 枚，少 42 枚，且两次都是「今日 0 写入/0 删目录」。
+      该落差未归因（候选：Chromium 缓存自我回收发生在更早的自然日、或早先那次计数含了不同的谓词），
+      登记为口径落差，不影响「本批未启动 Electron、档案未写」的判定——判定靠的是 auth.bin 三点与今日 0 写入两条。
+  临时用户目录：`ls -d %LOCALAPPDATA%/Temp/sf-accept-*` = 0 枚 ⇒ 本批没留冒烟实例（`electron-download-*` 是 npm 安装缓存，非本批产物）。
+  档案根 `ls -l` 逐条 mtime 佐证：最新条目 DIPS 2026-12-09 17:15、Network 12-09 17:14、auth.bin 12-09 17:13、
+    Preferences / Session / blob_storage 12-09 16:58，其余为 11-27 / 12-06 / 11-29 —— 顶层零条目落在 2026-12-10。
+  凭据面：本批零读取 `C:\Users\jsong\.qoder\.credentials.yaml`、零读取任何会话/聊天正文；
+    prefs 相关引用一律只写键名模式（`session.<id>` / `ws.<id>` / `owner`），未落任何真实 id 或值。
+
+⑧ 工作树外部变化（必须登记：影响 e34-03 的对照基线）
+  本批开工时 HEAD=47f488c；收尾时 HEAD=d3605a4（2026-12-10 20:49:21 +0800，作者名 SpaceMaker）。
+  d3605a4 的 numstat 覆盖本批六文件，且 `git diff HEAD -- <六文件>` 输出为空 ⇒ 盘面内容与我交付的终态逐字节相同。
+  同一提交里还有 8 枚非本批文件：六语 `locales/*/workspace.json`（各 4/4）、
+    `tests/renderer/auth-tier-run-payload.test.ts`（3/3）、`tests/renderer/locale-auth-tier-terms.test.ts`（14/14）——
+    本批未碰这些路径，属共享工作树里别的批次。
+  main 现领先 origin/main 5 个提交（开工时 4）；`docs/**` 有 12 枚已跟踪文件为 M、4 个 test-evidence 目录为 ??（含 r35），
+    均非本批所写（本批对 docs 的唯一写入是 1097-accept-r34/ 下的新文件名）。
+  本批未执行 `git commit` / `git add` / `git push`（硬约束 5），提交动作由外部批次发生。
+  因 HEAD 换代：e34-03-lineage-anchors.out 里「该行与 HEAD 同字节」一列当时按 47f488c 取（脚本头部已打印 HEAD 短号），
+    其结论只对该基线成立；对新 HEAD 而言六文件全部「与 HEAD 同字节」（平凡成立），
+    所以零位移举证仍以 e34-03 的 numstat/-U0 hunk 段（基线 47f488c）为准。
+
+⑨ 残余（交给下一批 / 评审的清单，本批不扩范围）
+  1) WV 里 `writeLastWorkspace` 共 7 处生产写点，本批只挂了 :824 / :2443 两处（M-2 指派的两枚），
+     另 5 处未重镜像，其中 :2639 `selectSession` 是用户最常走的一条；是否统一收口需要拍板。
+  2) `pruneWorkspaceTierDefaults` 的签名行因块内注释 −1 / 函数体 +1 从 :334 上移到 :333（块仍 14 行），
+     凡引 `:334` 指这枚函数的锚现在落在函数体第二行；逐枚清单在 d34-01-docs-sync-list.md（A1 项）。
+  3) `apps/desktop/tests/**` 不在任何 tsconfig 射程 ⇒ 仓根 typecheck 绿不证测试文件类型；本轮由 vitest 运行时代偿。
+  4) Electron 真机腿（换工作区后宿主位读回）本轮未执行，工单未要求；要跑须显式 `--user-data-dir=<临时目录>` 并结束前删。
+  5) `docs/**` 未由本批同步（S-5 硬约束）：文案与锚的最终对齐在 d34-01 清单里，落不落地由后续文档批决定。

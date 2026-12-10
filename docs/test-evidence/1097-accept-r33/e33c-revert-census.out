@@ -1,0 +1,27 @@
+== 探针残留 / 活代码计数（收尾批复跑，2026-12-10）==
+marker 'probe' in apps/desktop/src/renderer/src/services/auth-tier-prefs.ts : 0
+marker 'probe' in apps/desktop/src/renderer/src/components/WorkspaceView.tsx : 2
+marker '不写盘|落盘腿删掉|不载盘|不看归属|不过表|盘上留行|回收腿未接|不读盘上行' : apps/desktop/src/renderer/src/services/auth-tier-prefs.ts:2 apps/desktop/src/renderer/src/components/WorkspaceView.tsx:1 
+storeSessionTier(sessionId, tier) : 1
+storeWorkspaceTier(next) : 1
+dropStoredSessionTier(sessionId) : 2
+dropStoredWorkspaceTier() : 2
+hydrateAuthTierMemory() : 5
+tierScopeId() ? rawWorkspaceTier() : runtimeDefaultTier : 1
+WV pruneWorkspaceTierDefaults( : 2
+md5/lines:
+  49dcbcfc  342  apps/desktop/src/renderer/src/services/auth-tier-prefs.ts
+  ed25f9a2  3991  apps/desktop/src/renderer/src/components/WorkspaceView.tsx
+  ae2f03c4  324  apps/desktop/tests/renderer/auth-tier-storage.test.ts
+  1354bb5f  652  apps/desktop/tests/renderer/auth-tier-composer-dom.test.tsx
+
+== 精确注入串残留（上面裸词计数是假阳性，以下为权威口径）==
+literal '// probe:' + '/* probe:' : apps/desktop/src/renderer/src/services/auth-tier-prefs.ts:0 apps/desktop/src/renderer/src/components/WorkspaceView.tsx:0 
+literal ' 不写盘' 注入尾串 : 0
+WV 注入尾串 " // probe: 回收腿未接" : 0
+HEAD 同位置对照（WV:891 属 HEAD 既有文案，非残留）:
+  HEAD :       // 的去重比的是归一后的值，拦不住这次改写。故：默认值补的那一档只纠界面、不写盘，
+  现值 :       // 的去重比的是归一后的值，拦不住这次改写。故：默认值补的那一档只纠界面、不写盘，
+PREFS:228/:312 是本批新写说明文案（非注入串）:
+  :228  *    表外值既不写内存也不写盘（见 `writeSessionTier` / `writeWorkspaceDefaultTier` 的上一行）；
+  :312  * 无登录态**不载盘**——登出腿 / 令牌过期腿要的就是「清空」，不是「清空后又把同一批行读回来」。

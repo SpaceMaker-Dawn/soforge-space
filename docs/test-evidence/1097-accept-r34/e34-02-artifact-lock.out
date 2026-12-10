@@ -1,0 +1,31 @@
+1097 第 34 轮 · 产物锁重建（工单授权项 ③：跑一次 npm run build 重取产物锁）
+命令：npm run build（仓根，EXIT 0）；测量脚本 = node 一次性读 apps/desktop/out/{renderer/assets/*.js,main/index.js}
+计数口径：occurrences = Buffer.toString(utf8).split(needle).length-1（不是 grep -c 的行数；压缩产物几乎单行，行数会恒为 1 而失真）
+哈希算法逐条标注：md5 与 sha256 都给全串，避免第 28 轮把 sha256 前缀写成 md5 的那类错。
+
+== 新入口（本批落码后）==
+apps/desktop/out/renderer/assets/index-JSVcLXeO.js
+  bytes=2279214  mtime=2026-12-10T11:10:34.659Z（本地 19:10:34）
+  sha256=53ab3d4d975a41a951c8ef2e8a43e252ddca4bf5392c592ecb3334957373398e
+  md5=a59d53bb483ea4693af23beec7b3c0aa
+  命名空间出现次数：spaceforge.authRunTier = 1（工单门槛 ≥1 ⇒ 达标）；spaceforge.agentRunContext = 1
+
+== 旧入口（落码前，产物锁断点的现行证据）==
+  文件名 index-CgSwn3La.js  bytes=2274788  mtime=2026-12-10T08:07:10.060Z（本地 16:07:10）
+  md5=3e6d92863f2e073dd1b071da577c6e80  sha256=8c00d5415c3c2722d0ce68ff979c42c865a113b5efea88d29df115ad963219c7
+  spaceforge.authRunTier 命中 0 —— 读数来源：docs/test-evidence/1097-accept-r30/p920-artifacts30.out:4（字节/哈希/mtime）
+    与 docs/test-evidence/1097-accept-r33/d33s-02-baseline-reads.out:668（「产物 out/renderer/assets 内 spaceforge.authRunTier 命中 0」）。
+  本轮不再直接复算该文件：本次 npm run build 清空并重建了 out/renderer/assets，旧入口文件已不在盘上 ⇒ 旧值只能引上面两份已存档读数（未新增伪造）。
+  增量：2279214 - 2274788 = +4426 字节（第 33 轮落盘 + 第 34 轮 M-1/M-2/S-1…S-4 的渲染层改动都在这一档里）。
+
+== 宿主面 == 
+apps/desktop/out/main/index.js  bytes=1051339  mtime=2026-12-10T11:10:30.768Z
+  sha256=6d28e356940a03498ad65cfe63ec619870adccdd3d27efc6b5f1665cbe3ff401  md5=6c12775a40ed634f8cc6f185628e8ed7
+  ⇒ 与 r30 基线（p920-artifacts30.out:4 的 main 段）逐字符同值：本批宿主进程产物零变化，与 contract-snapshot --check 零漂移互相印证。
+
+== 已知缺口 ==
+  产物名 index-<hash>.js 的 hash 由内容决定，故「文件名变了」本身即产物换代的一重证据；但压缩后 `syncAuthTierMirror` 等函数名被抹平，
+  M-2 的装配线证据只能由源码锁（tests/renderer/auth-tier-storage.test.ts ⑤ 组）与真实运行腿承担，产物 grep 证明不了调用点。
+RAW {"path":"apps/desktop/out/renderer/assets/index-JSVcLXeO.js","bytes":2279214,"mtime":"2026-12-10T11:10:34.659Z","md5":"a59d53bb483ea4693af23beec7b3c0aa","sha256":"53ab3d4d975a41a951c8ef2e8a43e252ddca4bf5392c592ecb3334957373398e","authRunTier":1,"agentRunContext":1}
+RAW {"path":"apps/desktop/out/main/index.js","bytes":1051339,"mtime":"2026-12-10T11:10:30.768Z","md5":"6c12775a40ed634f8cc6f185628e8ed7","sha256":"6d28e356940a03498ad65cfe63ec619870adccdd3d27efc6b5f1665cbe3ff401"}
+RAW 

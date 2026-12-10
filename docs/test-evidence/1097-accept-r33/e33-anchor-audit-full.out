@@ -1,0 +1,203 @@
+TARGET=apps/desktop/src/renderer/src/services/auth-tier-prefs.ts  HEAD 行数 219  现值 342
+warning: in the working copy of 'apps/desktop/src/renderer/src/services/auth-tier-prefs.ts', LF will be replaced by CRLF the next time Git touches it
+
+== hunk 头（24 处）==
+  -2,1 +2,1  net +0  进入位移 0 → 离开 0
+  -16,2 +16,2  net +0  进入位移 0 → 离开 0
+  -19,5 +19,5  net +0  进入位移 0 → 离开 0
+  -27,2 +27,2  net +0  进入位移 0 → 离开 0
+  -32,2 +32,2  net +0  进入位移 0 → 离开 0
+  -36,1 +36,1  net +0  进入位移 0 → 离开 0
+  -38,1 +38,1  net +0  进入位移 0 → 离开 0
+  -42,1 +42,1  net +0  进入位移 0 → 离开 0
+  -98,1 +98,1  net +0  进入位移 0 → 离开 0
+  -101,2 +101,2  net +0  进入位移 0 → 离开 0
+  -113,1 +113,1  net +0  进入位移 0 → 离开 0
+  -116,3 +116,3  net +0  进入位移 0 → 离开 0
+  -123,3 +123,3  net +0  进入位移 0 → 离开 0
+  -128,2 +128,2  net +0  进入位移 0 → 离开 0
+  -131,1 +131,1  net +0  进入位移 0 → 离开 0
+  -135,1 +135,1  net +0  进入位移 0 → 离开 0
+  -140,1 +140,1  net +0  进入位移 0 → 离开 0
+  -144,1 +144,1  net +0  进入位移 0 → 离开 0
+  -148,1 +148,1  net +0  进入位移 0 → 离开 0
+  -151,1 +151,1  net +0  进入位移 0 → 离开 0
+  -161,1 +161,1  net +0  进入位移 0 → 离开 0
+  -177,1 +177,1  net +0  进入位移 0 → 离开 0
+  -182,1 +182,1  net +0  进入位移 0 → 离开 0
+  -219,0 +220,123  net +123  进入位移 0 → 离开 123
+累计位移：123 行（>0 表示该点之后所有行号整体上移）
+位移为 0 的最大锚起点（按 hunk 起点推断）：219；首个非零位移 hunk 起点：219
+
+[docs/test-report.md:1436] 锚 :141  同行内容未变  反引号命中 2/16  未命中=["setExternalConfirmPolicy(null)","resetAuthTierMemory()","resetAuthTierMemory()","resetAuthTierMemory()","resetAuthTier
+  现值: export function pruneSessionTiers(validSessionIds: Iterable<string>): void {
+
+[docs/test-report.md:1436] 锚 :145  同行内容未变  反引号命中 1/16  未命中=["setExternalConfirmPolicy(null)","resetAuthTierMemory()","resetAuthTierMemory()","resetAuthTierMemory()","resetAuthTier
+  现值:  if (droppedMirror && ![...sessionTiers.values()].some((survivor) => survivor === pushedTier)) pushExternalConfirmPolicy(resolveEffectiveTier(null).ti
+
+[docs/test-report.md:1436] 锚 :149  同行内容未变  反引号命中 6/16  未命中=["setExternalConfirmPolicy(null)","notifyAccountChange","pruneSessionTiers()","pushExternalConfirmPolicy","pruneSessionT
+  现值: export function resetAuthTierMemory(): void {
+
+[docs/test-report.md:1440] 锚 :95  同行内容未变  反引号命中 2/5  未命中=["sessionTiers.get(sessionId) === tier","SHORT_CIRCUIT_IN_BUNDLE_COUNT","LOCK_RENDERER"]
+  现值: export function writeSessionTier(sessionId: string | null | undefined, tier: AuthTierId | null): void {
+
+[docs/test-report.md:1466] 锚 :91  同行内容未变  反引号命中 2/2
+  现值:  void bridge.setExternalConfirmPolicy(value).then(() => { pushedTier = tier }, () => undefined) // 1097 第 29 轮 A2：记账搬进成功分支——落空的那次推送不得冒充「宿主已经是这一档」，否则 p
+
+[docs/test-report.md:1466] 锚 :76  同行内容未变  反引号命中 2/2
+  现值:  * ③ **推送失败不记账**（第 29 轮 A2；原句「失败不改变本模块状态」在 `pushedTier` 上并不成立）：桥面缺失
+
+[docs/test-report.md:1467] 锚 :145  同行内容未变  反引号命中 1/4  未命中=["pruneSessionTiers","pruneSessionTiers","pushes"]
+  现值:  if (droppedMirror && ![...sessionTiers.values()].some((survivor) => survivor === pushedTier)) pushExternalConfirmPolicy(resolveEffectiveTier(null).ti
+
+[docs/test-report.md:1467] 锚 :141  同行内容未变  反引号命中 2/4  未命中=["pushExternalConfirmPolicy","pushes"]
+  现值: export function pruneSessionTiers(validSessionIds: Iterable<string>): void {
+
+[docs/test-report.md:1468] 锚 :2  同行内容已变  反引号命中 1/3  未命中=["flushPushes","pruneSessionTiers"]
+  现值: import { desktopBridge } from '@/runtime/adapters/electron/bridge'; import { prefsService, readLastWorkspace } from '@/services/prefs'; import { authS
+  HEAD: import { desktopBridge } from '@/runtime/adapters/electron/bridge'
+
+[docs/test-report.md:1479] 锚 :91  同行内容未变  反引号命中 0/1  未命中=["allow"]
+  现值:  void bridge.setExternalConfirmPolicy(value).then(() => { pushedTier = tier }, () => undefined) // 1097 第 29 轮 A2：记账搬进成功分支——落空的那次推送不得冒充「宿主已经是这一档」，否则 p
+
+[docs/test-report.md:1480] 锚 :145  同行内容未变  反引号命中 1/1
+  现值:  if (droppedMirror && ![...sessionTiers.values()].some((survivor) => survivor === pushedTier)) pushExternalConfirmPolicy(resolveEffectiveTier(null).ti
+
+[docs/test-report.md:1499] 锚 :149  同行内容未变  反引号命中 3/11  未命中=["index-DLee52Xi.js","index-CgSwn3La.js","runPlanAction","handleAppCommand","sameValueShortCircuitCount = 0","sessionTie
+  现值: export function resetAuthTierMemory(): void {
+
+[docs/test-report.md:1503] 锚 :150  同行内容未变  反引号命中 1/10  未命中=["pushedTier","loadSessions()","resetAuthTierMemory","pushedTier","handle","invoke","new BrowserWindow","flushPushes","a
+  现值:  sessionTiers.clear()
+
+[docs/test-report.md:1503] 锚 :149-152  同行内容已变  反引号命中 3/10  未命中=["pushedTier","loadSessions()","pushedTier","handle","invoke","new BrowserWindow","flushPushes"]
+  现值: export function resetAuthTierMemory(): void { sessionTiers.clear() runtimeDefaultTier = null; hydrateAuthTierMemory() // 顺序要紧：先清内存、再载盘（只认当下归属），最后才按**默
+  HEAD: export function resetAuthTierMemory(): void { sessionTiers.clear() runtimeDefaultTier = null pushExternalConfirmPolicy(resolveEffectiveTier(null).tier
+
+[docs/test-report.md:1503] 锚 :217  同行内容未变  反引号命中 1/10  未命中=["pushedTier","loadSessions()","sessionTiers.clear()","resetAuthTierMemory","pushedTier","handle","invoke","new BrowserW
+  现值: export function authTierRunPolicy(sessionId: string | null | undefined): AuthTierPolicyProduct {
+
+[docs/test-report.md:1526] 锚 :77  同行内容未变  反引号命中 3/3
+  现值:  * （非桌面环境、单测）在函数开头早退，IPC 落空则赋值不执行 ⇒ prune 按最后一次**成功**推送判镜像源。失败方向分两头（第 30 轮精确化）：**抬档**落空＝多问一次（保守，可被下一次成功推送自纠）；**回收**（推 `ask`）落空＝少问一次的 fail-open——宿主还停在 
+
+[docs/test-report.md:1539] 锚 :149-152  同行内容已变  反引号命中 2/2
+  现值: export function resetAuthTierMemory(): void { sessionTiers.clear() runtimeDefaultTier = null; hydrateAuthTierMemory() // 顺序要紧：先清内存、再载盘（只认当下归属），最后才按**默
+  HEAD: export function resetAuthTierMemory(): void { sessionTiers.clear() runtimeDefaultTier = null pushExternalConfirmPolicy(resolveEffectiveTier(null).tier
+
+[docs/test-report.md:1539] 锚 :150  同行内容未变  反引号命中 1/2  未命中=["resetAuthTierMemory"]
+  现值:  sessionTiers.clear()
+
+[docs/test-report.md:1576] 锚 :91  同行内容未变  反引号命中 2/3  未命中=["allow"]
+  现值:  void bridge.setExternalConfirmPolicy(value).then(() => { pushedTier = tier }, () => undefined) // 1097 第 29 轮 A2：记账搬进成功分支——落空的那次推送不得冒充「宿主已经是这一档」，否则 p
+
+[docs/test-report.md:1586] 锚 :76-77  同行内容未变  反引号命中 0/0
+  现值:  * ③ **推送失败不记账**（第 29 轮 A2；原句「失败不改变本模块状态」在 `pushedTier` 上并不成立）：桥面缺失 * （非桌面环境、单测）在函数开头早退，IPC 落空则赋值不执行 ⇒ prune 按最后一次**成功**推送判镜像源。失败方向分两头（第 30 轮精确化）：**抬档
+
+[docs/CONTRACTS.md:330] 锚 :141  同行内容未变  反引号命中 4/24  未命中=["resetAuthTierMemory()","handleLogout()","handleAuthExpired()","storeSignature","resetAuthTierMemory()","notifyAccountC
+  现值: export function pruneSessionTiers(validSessionIds: Iterable<string>): void {
+
+[docs/CONTRACTS.md:330] 锚 :39  同行内容未变  反引号命中 5/24  未命中=["resetAuthTierMemory()","handleLogout()","handleAuthExpired()","storeSignature","resetAuthTierMemory()","notifyAccountC
+  现值: let runtimeDefaultTier: AuthTierId | null = null; let pushedTier: AuthTierId | null = null // 最近一次推给宿主的档位：`pruneSessionTiers()` 据此判「被删掉的会话是否正是当前镜像值」，不
+
+[docs/CONTRACTS.md:337] 锚 :95  同行内容未变  反引号命中 2/9  未命中=["SHORT_CIRCUIT_IN_BUNDLE_COUNT=0","commit()","UiSelect","onChange","state.select(row.id)","repickSameRestores:false","t
+  现值: export function writeSessionTier(sessionId: string | null | undefined, tier: AuthTierId | null): void {
+
+[AGENTS.md:51] 锚 :141  同行内容未变  反引号命中 4/32  未命中=["skills.list","skills.invoke","runs.get","runs.cancel","skillId","full-access","client","EXTERNAL_CLIENT_PREFIX","mcp:"
+  现值: export function pruneSessionTiers(validSessionIds: Iterable<string>): void {
+
+[docs/02-需求/1097-授权控制交互/1097-授权控制交互-需求清单.md:39] 锚 :27  同行内容已变  反引号命中 3/3
+  现值:  * `startAgentRun` → `agents:run`）；接线批原话「**写侧仍不落盘**」（prefs 键 `ws.<id>.defaultAuthTier` 属未授权
+  HEAD:  * `startAgentRun` → `agents:run`）；**写侧仍不落盘**（prefs 键 `ws.<id>.defaultAuthTier` 属未授权
+
+[docs/02-需求/1097-授权控制交互/1097-授权控制交互-需求清单.md:73] 锚 :16  同行内容已变  反引号命中 0/2  未命中=["sessionTiers","authTier.menu.unstored"]
+  现值:  * 1097 授权档位 L1-7 / L2-② / 第 33 轮落盘：接线批那句「落库面（prefs 键）仍未授权」自本批起作废——
+  HEAD:  * 1097 授权档位 L1-7 / L2-②：L2-② 授权的是**传输面**（运行载荷加字段），落库面（prefs 键）仍未授权
+
+[docs/02-需求/1097-授权控制交互/1097-授权控制交互-需求清单.md:135] 锚 :91  同行内容未变  反引号命中 0/0
+  现值:  void bridge.setExternalConfirmPolicy(value).then(() => { pushedTier = tier }, () => undefined) // 1097 第 29 轮 A2：记账搬进成功分支——落空的那次推送不得冒充「宿主已经是这一档」，否则 p
+
+[docs/02-需求/1097-授权控制交互/1097-授权控制交互-实施方案.md:35] 锚 :217  同行内容未变  反引号命中 1/4  未命中=["agents:run","runPolicyOf()","deny"]
+  现值: export function authTierRunPolicy(sessionId: string | null | undefined): AuthTierPolicyProduct {
+
+[docs/02-需求/1097-授权控制交互/1097-授权控制交互-实施方案.md:36] 锚 :83  同行内容未变  反引号命中 1/6  未命中=["setExternalConfirmPolicy()","slot","withExternalConfirmPolicy","EXTERNAL_CLIENT_PREFIX","withAllowOverride"]
+  现值: function pushExternalConfirmPolicy(tier: AuthTierId): void {
+
+[docs/02-需求/1097-授权控制交互/1097-授权控制交互-实施方案.md:51] 锚 :141  同行内容未变  反引号命中 1/6  未命中=["storeSignature","droppedMirror","pushedTier","toHaveLength(3)","toBe(4)"]
+  现值: export function pruneSessionTiers(validSessionIds: Iterable<string>): void {
+
+[docs/02-需求/1097-授权控制交互/1097-授权控制交互-前端对接文档.md:70] 锚 :197  同行内容未变  反引号命中 1/6  未命中=["defaultableAuthTiers()","R-13","label","desc","announce"]
+  现值: export function tierDefaultOptions(): AuthTierId[] {
+
+[docs/test-evidence/1097-accept/r19-verdict.md:142] 锚 :101  同行内容已变  反引号命中 2/4  未命中=["p784","REARM_OK"]
+  现值:  // 1097 R-1（第 25 轮修）：这里曾有 `if (sessionTiers.get(sessionId) === tier) return` 的同值早退，已撤。宿主位是进程级单值、会被登出 / 换账号 / 删会话三条腿打回逐次确认，而本模块的会话内存与它同进程存活（只有刷新才清空）——
+  HEAD:  // 1097 R-1（第 25 轮修）：这里曾有 `if (sessionTiers.get(sessionId) === tier) return` 的同值早退，已撤。宿主位是进程级单值、会被登出 / 换账号 / 删会话三条腿打回逐次确认，而本模块的会话内存与它同进程存活（只有刷新才清空）——
+
+[docs/test-evidence/1097-accept/r19-verdict.md:185] 锚 :95  同行内容未变  反引号命中 1/9  未命中=["sessionTiers.get(sessionId) === tier","SHORT_CIRCUIT_IN_BUNDLE_COUNT=0","LOCK_RENDERER","sameValueShortCircuitCount: 0
+  现值: export function writeSessionTier(sessionId: string | null | undefined, tier: AuthTierId | null): void {
+
+[docs/test-evidence/1097-accept/r19-verdict.md:185] 锚 :101  同行内容已变  反引号命中 1/9  未命中=["writeSessionTier","SHORT_CIRCUIT_IN_BUNDLE_COUNT=0","LOCK_RENDERER","sameValueShortCircuitCount: 0","WRITE_SESSION_TIE
+  现值:  // 1097 R-1（第 25 轮修）：这里曾有 `if (sessionTiers.get(sessionId) === tier) return` 的同值早退，已撤。宿主位是进程级单值、会被登出 / 换账号 / 删会话三条腿打回逐次确认，而本模块的会话内存与它同进程存活（只有刷新才清空）——
+  HEAD:  // 1097 R-1（第 25 轮修）：这里曾有 `if (sessionTiers.get(sessionId) === tier) return` 的同值早退，已撤。宿主位是进程级单值、会被登出 / 换账号 / 删会话三条腿打回逐次确认，而本模块的会话内存与它同进程存活（只有刷新才清空）——
+
+[docs/test-evidence/1097-accept-r26/r26-verdict.md:41] 锚 :101  同行内容已变  反引号命中 1/4  未命中=["p900","SRC_PREFS.earlyReturnTextPresent:1","auth-tier-prefs.ts:101"]
+  现值:  // 1097 R-1（第 25 轮修）：这里曾有 `if (sessionTiers.get(sessionId) === tier) return` 的同值早退，已撤。宿主位是进程级单值、会被登出 / 换账号 / 删会话三条腿打回逐次确认，而本模块的会话内存与它同进程存活（只有刷新才清空）——
+  HEAD:  // 1097 R-1（第 25 轮修）：这里曾有 `if (sessionTiers.get(sessionId) === tier) return` 的同值早退，已撤。宿主位是进程级单值、会被登出 / 换账号 / 删会话三条腿打回逐次确认，而本模块的会话内存与它同进程存活（只有刷新才清空）——
+
+[docs/test-evidence/1097-accept-r26/r26-verdict.md:68] 锚 :83-91  同行内容未变  反引号命中 2/9  未命中=["auth-tier-prefs.ts:83-91","UiSelect","onChange","UiSelect.tsx:142-153","SettingsAuthTierSection.tsx:62-64","commit()",
+  现值: function pushExternalConfirmPolicy(tier: AuthTierId): void { const bridge = desktopBridge() if (!bridge) return const product = authTierPolicyOverride
+
+[docs/test-evidence/1097-accept-r26/r26-verdict.md:151] 锚 :101  同行内容已变  反引号命中 0/2  未命中=["earlyReturnTextPresent:1","auth-tier-prefs.ts:101"]
+  现值:  // 1097 R-1（第 25 轮修）：这里曾有 `if (sessionTiers.get(sessionId) === tier) return` 的同值早退，已撤。宿主位是进程级单值、会被登出 / 换账号 / 删会话三条腿打回逐次确认，而本模块的会话内存与它同进程存活（只有刷新才清空）——
+  HEAD:  // 1097 R-1（第 25 轮修）：这里曾有 `if (sessionTiers.get(sessionId) === tier) return` 的同值早退，已撤。宿主位是进程级单值、会被登出 / 换账号 / 删会话三条腿打回逐次确认，而本模块的会话内存与它同进程存活（只有刷新才清空）——
+
+[docs/test-evidence/1097-accept-r28/r28-verdict.md:67] 锚 :95  同行内容未变  反引号命中 1/15  未命中=["authSave","SWITCH","full-access","CHIP_AFTER_SWITCH","sessionTiers","auth-tier-prefs.ts:95","p920","sameValueShortCirc
+  现值: export function writeSessionTier(sessionId: string | null | undefined, tier: AuthTierId | null): void {
+
+[docs/test-evidence/1097-accept-r28/r28-verdict.md:67] 锚 :141-145  同行内容已变  反引号命中 4/15  未命中=["authSave","SWITCH","full-access","CHIP_AFTER_SWITCH","writeSessionTier","auth-tier-prefs.ts:95","p920","sameValueShort
+  现值: export function pruneSessionTiers(validSessionIds: Iterable<string>): void { const valid = new Set(validSessionIds) let droppedMirror = false for (con
+  HEAD: export function pruneSessionTiers(validSessionIds: Iterable<string>): void { const valid = new Set(validSessionIds) let droppedMirror = false for (con
+
+[docs/test-evidence/1097-accept-r28/r28-verdict.md:79] 锚 :149  同行内容未变  反引号命中 0/7  未命中=["p921-locksites28.out","LOCK1_scan_src_resetAuthTierMemory","App.tsx:501","App.tsx:516","handleLogout()","App.tsx:575",
+  现值: export function resetAuthTierMemory(): void {
+
+[docs/test-evidence/1097-accept-r33/d33-05-change-manifest.md:63] 锚 :16  同行内容已变  反引号命中 0/1  未命中=["auth-tier-prefs.ts:16"]
+  现值:  * 1097 授权档位 L1-7 / L2-② / 第 33 轮落盘：接线批那句「落库面（prefs 键）仍未授权」自本批起作废——
+  HEAD:  * 1097 授权档位 L1-7 / L2-②：L2-② 授权的是**传输面**（运行载荷加字段），落库面（prefs 键）仍未授权
+
+锚条数合计（去重后按 文档:行 → 锚 计）：41
+起点 > 219 的锚（落在我方插入区之后）：0
+
+== 汇总 ==
+  docs/test-report.md = 20 枚
+  docs/CONTRACTS.md = 3 枚
+  AGENTS.md = 1 枚
+  docs/02-需求/1097-授权控制交互/1097-授权控制交互-需求清单.md = 3 枚
+  docs/02-需求/1097-授权控制交互/1097-授权控制交互-实施方案.md = 3 枚
+  docs/02-需求/1097-授权控制交互/1097-授权控制交互-前端对接文档.md = 1 枚
+  docs/test-evidence/1097-accept/r19-verdict.md = 3 枚
+  docs/test-evidence/1097-accept-r26/r26-verdict.md = 3 枚
+  docs/test-evidence/1097-accept-r28/r28-verdict.md = 3 枚
+  docs/test-evidence/1097-accept-r33/d33-05-change-manifest.md = 1 枚
+  合计 41 枚
+
+行号未漂但「同行内容已变」的锚：11 枚
+  docs/test-report.md:1468 → :2
+  docs/test-report.md:1503 → :149-152
+  docs/test-report.md:1539 → :149-152
+  docs/02-需求/1097-授权控制交互/1097-授权控制交互-需求清单.md:39 → :27
+  docs/02-需求/1097-授权控制交互/1097-授权控制交互-需求清单.md:73 → :16
+  docs/test-evidence/1097-accept/r19-verdict.md:142 → :101
+  docs/test-evidence/1097-accept/r19-verdict.md:185 → :101
+  docs/test-evidence/1097-accept-r26/r26-verdict.md:41 → :101
+  docs/test-evidence/1097-accept-r26/r26-verdict.md:151 → :101
+  docs/test-evidence/1097-accept-r28/r28-verdict.md:67 → :141-145
+  docs/test-evidence/1097-accept-r33/d33-05-change-manifest.md:63 → :16
+
+锚起点落在本批改写过的行集合内的：8 枚
+  docs/test-report.md:1468 → :2（该 hunk 为等行改写）
+  docs/02-需求/1097-授权控制交互/1097-授权控制交互-需求清单.md:39 → :27（该 hunk 为等行改写）
+  docs/02-需求/1097-授权控制交互/1097-授权控制交互-需求清单.md:73 → :16（该 hunk 为等行改写）
+  docs/test-evidence/1097-accept/r19-verdict.md:142 → :101（该 hunk 为等行改写）
+  docs/test-evidence/1097-accept/r19-verdict.md:185 → :101（该 hunk 为等行改写）
+  docs/test-evidence/1097-accept-r26/r26-verdict.md:41 → :101（该 hunk 为等行改写）
+  docs/test-evidence/1097-accept-r26/r26-verdict.md:151 → :101（该 hunk 为等行改写）
+  docs/test-evidence/1097-accept-r33/d33-05-change-manifest.md:63 → :16（该 hunk 为等行改写）

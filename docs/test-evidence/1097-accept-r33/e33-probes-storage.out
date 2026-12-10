@@ -1,0 +1,131 @@
+== 探针基线 ==
+  apps/desktop/src/renderer/src/services/auth-tier-prefs.ts md5=49dcbcfc lines=343
+  apps/desktop/src/renderer/src/components/WorkspaceView.tsx md5=ed25f9a2 lines=3992
+
+## P1 会话写侧摘掉 storeSessionTier  [node]  期望：落盘①「写一次盘→复位读回」+ ⑤装配线锁红
+  注入后 exit=1 ⇒ RED ✓
+  Test Files  1 failed | 2 passed (3) | Tests  4 failed | 27 passed (31)
+    - × 1097 第 33 轮 · 落盘 ①：写一次盘，复位那条腿之后仍读回同一档 > 会话覆盖档落 `session.<id>.tier`；`resetAuthTierMemory()`（挂载 / 换账号那条腿）之后读回同档并重镜像宿主 6ms
+    - × 1097 第 33 轮 · 落盘 ④：换账号后盘上镜像与内存一起复位 > 同一账号重新登录 ⇒ 上一次的档读回来（落盘的目标行为，且宿主抬档是显式推送不是漏推） 34ms
+    - × 1097 第 33 轮 · 落盘 ④：换账号后盘上镜像与内存一起复位 > `pruneSessionTiers` 连盘上键一起扫：内存没有、盘上有的孤儿行也删掉 11ms
+    - × 1097 第 33 轮 · 落盘 ⑤：装配线源码锁（写侧与回收侧真的挂在调用点上） > 写侧函数体内真的调落盘函数（删掉那一句即红，不是靠同名注释过关） 4ms
+    - FAIL |node| tests/renderer/auth-tier-storage.test.ts > 1097 第 33 轮 · 落盘 ①：写一次盘，复位那条腿之后仍读回同一档 > 会话覆盖档落 `session.<id>.tier`；`resetAuthTierMemory()`（挂载 / 换账号那条腿）之后读回同档并
+    - FAIL |node| tests/renderer/auth-tier-storage.test.ts > 1097 第 33 轮 · 落盘 ④：换账号后盘上镜像与内存一起复位 > 同一账号重新登录 ⇒ 上一次的档读回来（落盘的目标行为，且宿主抬档是显式推送不是漏推）
+    - FAIL |node| tests/renderer/auth-tier-storage.test.ts > 1097 第 33 轮 · 落盘 ④：换账号后盘上镜像与内存一起复位 > `pruneSessionTiers` 连盘上键一起扫：内存没有、盘上有的孤儿行也删掉
+    - FAIL |node| tests/renderer/auth-tier-storage.test.ts > 1097 第 33 轮 · 落盘 ⑤：装配线源码锁（写侧与回收侧真的挂在调用点上） > 写侧函数体内真的调落盘函数（删掉那一句即红，不是靠同名注释过关）
+  回退：md5=同值 ✓ 行位 343→343（零位移 ✓）
+
+## P2 会话写侧摘掉 storeSessionTier（dom 腿）  [dom]  期望：芯片真点后盘上 session.* 行断言变红
+  注入后 exit=1 ⇒ RED ✓
+  Test Files  1 failed (1) | Tests  1 failed | 24 passed (25)
+    - × 1097 第 33 轮 · 芯片与设置页真的写进本机偏好 > 点芯片一行 ⇒ 盘上出现 `session.<会话>` 行（带 tier 与 owner），恢复默认则删键 100ms
+    - FAIL |dom| tests/renderer/auth-tier-composer-dom.test.tsx > 1097 第 33 轮 · 芯片与设置页真的写进本机偏好 > 点芯片一行 ⇒ 盘上出现 `session.<会话>` 行（带 tier 与 owner），恢复默认则删键
+  回退：md5=同值 ✓ 行位 343→343（零位移 ✓）
+
+## P3 工作区写侧摘掉 storeWorkspaceTier  [node]  期望：落盘③「工作区互不影响」+ ⑤装配线锁红
+  注入后 exit=1 ⇒ RED ✓
+  Test Files  1 failed | 2 passed (3) | Tests  7 failed | 24 passed (31)
+    - × 1097 第 33 轮 · 落盘 ①：写一次盘，复位那条腿之后仍读回同一档 > 工作区默认档落 `ws.<id>.defaultAuthTier`；复位后仍由盘上读回（`has` 判据同源，恢复键不会误置灰） 6ms
+    - × 1097 第 33 轮 · 落盘 ②：盘上坏值只让本层不生效，绝不回填 > 非对象行与缺 `owner` 的行都按「本层没配」读，写侧下一次合法写会覆盖成合规形状 1ms
+    - × 1097 第 33 轮 · 落盘 ③：工作区之间互不影响 > A 区的默认档不会漏进 B 区；指针切回来又读回 A 区那档 1ms
+    - × 1097 第 33 轮 · 落盘 ③：工作区之间互不影响 > `pruneWorkspaceTierDefaults` 只收不在名单里的工作区行，模式轴的键一字不动 0ms
+    - × 1097 第 33 轮 · 落盘 ④：换账号后盘上镜像与内存一起复位 > 登出 ⇒ 行还在盘上但整体不可见、宿主回逐次确认；换账号 ⇒ 既不载盘也会被 prune 收走 15ms
+    - × 1097 第 33 轮 · 落盘 ④：换账号后盘上镜像与内存一起复位 > 同一账号重新登录 ⇒ 上一次的档读回来（落盘的目标行为，且宿主抬档是显式推送不是漏推） 45ms
+    - × 1097 第 33 轮 · 落盘 ⑤：装配线源码锁（写侧与回收侧真的挂在调用点上） > 写侧函数体内真的调落盘函数（删掉那一句即红，不是靠同名注释过关） 3ms
+    - FAIL |node| tests/renderer/auth-tier-storage.test.ts > 1097 第 33 轮 · 落盘 ①：写一次盘，复位那条腿之后仍读回同一档 > 工作区默认档落 `ws.<id>.defaultAuthTier`；复位后仍由盘上读回（`has` 判据同源，恢复键不会误置灰）
+    - FAIL |node| tests/renderer/auth-tier-storage.test.ts > 1097 第 33 轮 · 落盘 ②：盘上坏值只让本层不生效，绝不回填 > 非对象行与缺 `owner` 的行都按「本层没配」读，写侧下一次合法写会覆盖成合规形状
+    - FAIL |node| tests/renderer/auth-tier-storage.test.ts > 1097 第 33 轮 · 落盘 ③：工作区之间互不影响 > A 区的默认档不会漏进 B 区；指针切回来又读回 A 区那档
+    - FAIL |node| tests/renderer/auth-tier-storage.test.ts > 1097 第 33 轮 · 落盘 ③：工作区之间互不影响 > `pruneWorkspaceTierDefaults` 只收不在名单里的工作区行，模式轴的键一字不动
+    - FAIL |node| tests/renderer/auth-tier-storage.test.ts > 1097 第 33 轮 · 落盘 ④：换账号后盘上镜像与内存一起复位 > 登出 ⇒ 行还在盘上但整体不可见、宿主回逐次确认；换账号 ⇒ 既不载盘也会被 prune 收走
+  回退：md5=同值 ✓ 行位 343→343（零位移 ✓）
+
+## P4 工作区写侧摘掉 storeWorkspaceTier（dom 腿）  [dom]  期望：设置页真点后盘上 ws.* 行断言变红
+  注入后 exit=1 ⇒ RED ✓
+  Test Files  1 failed (1) | Tests  3 failed | 22 passed (25)
+    - × 1097 L1-7 设置页镜像段（F-12） > 改默认值后即时复读生效链；恢复键解禁并回到内置层 111ms
+    - × 1097 第 33 轮 · 芯片与设置页真的写进本机偏好 > 点设置页下拉 ⇒ 盘上出现 `ws.<工作区>` 行；「恢复内置默认」删键而不是写 null 112ms
+    - × 1097 第 33 轮 · 芯片与设置页真的写进本机偏好 > 复位那条腿之后（挂载同步 / 同机换账号都会走）工作区档仍从盘上读回，界面与生效链一致 89ms
+    - FAIL |dom| tests/renderer/auth-tier-composer-dom.test.tsx > 1097 L1-7 设置页镜像段（F-12） > 改默认值后即时复读生效链；恢复键解禁并回到内置层
+    - FAIL |dom| tests/renderer/auth-tier-composer-dom.test.tsx > 1097 第 33 轮 · 芯片与设置页真的写进本机偏好 > 点设置页下拉 ⇒ 盘上出现 `ws.<工作区>` 行；「恢复内置默认」删键而不是写 null
+    - FAIL |dom| tests/renderer/auth-tier-composer-dom.test.tsx > 1097 第 33 轮 · 芯片与设置页真的写进本机偏好 > 复位那条腿之后（挂载同步 / 同机换账号都会走）工作区档仍从盘上读回，界面与生效链一致
+  回退：md5=同值 ✓ 行位 343→343（零位移 ✓）
+
+## P5 复位腿摘掉 hydrate（只清内存）  [node]  期望：落盘①「重启仍生效」红 + ⑤顺序锁红
+  注入后 exit=1 ⇒ RED ✓
+  Test Files  1 failed | 2 passed (3) | Tests  4 failed | 27 passed (31)
+    - × 1097 第 33 轮 · 落盘 ①：写一次盘，复位那条腿之后仍读回同一档 > 会话覆盖档落 `session.<id>.tier`；`resetAuthTierMemory()`（挂载 / 换账号那条腿）之后读回同档并重镜像宿主 17ms
+    - × 1097 第 33 轮 · 落盘 ④：换账号后盘上镜像与内存一起复位 > 同一账号重新登录 ⇒ 上一次的档读回来（落盘的目标行为，且宿主抬档是显式推送不是漏推） 31ms
+    - × 1097 第 33 轮 · 落盘 ④：换账号后盘上镜像与内存一起复位 > `pruneSessionTiers` 连盘上键一起扫：内存没有、盘上有的孤儿行也删掉 1ms
+    - × 1097 第 33 轮 · 落盘 ⑤：装配线源码锁（写侧与回收侧真的挂在调用点上） > 复位那条腿是「先清、再载盘、最后推镜像」，顺序写反即红 0ms
+    - FAIL |node| tests/renderer/auth-tier-storage.test.ts > 1097 第 33 轮 · 落盘 ①：写一次盘，复位那条腿之后仍读回同一档 > 会话覆盖档落 `session.<id>.tier`；`resetAuthTierMemory()`（挂载 / 换账号那条腿）之后读回同档并
+    - FAIL |node| tests/renderer/auth-tier-storage.test.ts > 1097 第 33 轮 · 落盘 ④：换账号后盘上镜像与内存一起复位 > 同一账号重新登录 ⇒ 上一次的档读回来（落盘的目标行为，且宿主抬档是显式推送不是漏推）
+    - FAIL |node| tests/renderer/auth-tier-storage.test.ts > 1097 第 33 轮 · 落盘 ④：换账号后盘上镜像与内存一起复位 > `pruneSessionTiers` 连盘上键一起扫：内存没有、盘上有的孤儿行也删掉
+    - FAIL |node| tests/renderer/auth-tier-storage.test.ts > 1097 第 33 轮 · 落盘 ⑤：装配线源码锁（写侧与回收侧真的挂在调用点上） > 复位那条腿是「先清、再载盘、最后推镜像」，顺序写反即红
+  回退：md5=同值 ✓ 行位 343→343（零位移 ✓）
+
+## P6 载盘与推镜像调换顺序（:151↔:152）  [node]  期望：⑤顺序锁红（载盘排到镜像之后 ⇒ 镜像按「盘上没配」算）
+  注入后 exit=1 ⇒ RED ✓
+  Test Files  1 failed | 2 passed (3) | Tests  1 failed | 30 passed (31)
+    - × 1097 第 33 轮 · 落盘 ⑤：装配线源码锁（写侧与回收侧真的挂在调用点上） > 复位那条腿是「先清、再载盘、最后推镜像」，顺序写反即红 4ms
+    - FAIL |node| tests/renderer/auth-tier-storage.test.ts > 1097 第 33 轮 · 落盘 ⑤：装配线源码锁（写侧与回收侧真的挂在调用点上） > 复位那条腿是「先清、再载盘、最后推镜像」，顺序写反即红
+  回退：md5=同值 ✓ 行位 343→343（零位移 ✓）
+
+## P7 载盘去掉 owner 归属过滤  [node]  期望：落盘④「换账号后盘上镜像与内存一起复位」红
+  注入后 exit=1 ⇒ RED ✓
+  Test Files  1 failed | 2 passed (3) | Tests  1 failed | 30 passed (31)
+    - × 1097 第 33 轮 · 落盘 ④：换账号后盘上镜像与内存一起复位 > 登出 ⇒ 行还在盘上但整体不可见、宿主回逐次确认；换账号 ⇒ 既不载盘也会被 prune 收走 32ms
+    - FAIL |node| tests/renderer/auth-tier-storage.test.ts > 1097 第 33 轮 · 落盘 ④：换账号后盘上镜像与内存一起复位 > 登出 ⇒ 行还在盘上但整体不可见、宿主回逐次确认；换账号 ⇒ 既不载盘也会被 prune 收走
+  回退：md5=同值 ✓ 行位 343→343（零位移 ✓）
+
+## P8 载盘去掉注册表校验（坏值直接进内存）  [node]  期望：落盘②「盘上坏值只让本层不生效」红
+  注入后 exit=0 ⇒ GREEN ✗（探针不敏感）
+  Test Files  3 passed (3) | Tests  31 passed (31)
+  回退：md5=同值 ✓ 行位 343→343（零位移 ✓）
+
+## P9 载盘遇坏值顺手清行（改写盘上原行）  [node]  期望：落盘②「盘上原行一字未动」红
+  注入后 exit=1 ⇒ RED ✓
+  Test Files  1 failed | 2 passed (3) | Tests  1 failed | 30 passed (31)
+    - × 1097 第 33 轮 · 落盘 ②：盘上坏值只让本层不生效，绝不回填 > 会话行是表外串 ⇒ 载盘跳过该会话，盘上原行一字不动 5ms
+    - FAIL |node| tests/renderer/auth-tier-storage.test.ts > 1097 第 33 轮 · 落盘 ②：盘上坏值只让本层不生效，绝不回填 > 会话行是表外串 ⇒ 载盘跳过该会话，盘上原行一字不动
+  回退：md5=同值 ✓ 行位 343→343（零位移 ✓）
+
+## P10 生效链无视作用域（退回进程内标量）  [node]  期望：落盘①③与「工作区作用域」断言红
+  注入后 exit=1 ⇒ RED ✓
+  Test Files  1 failed | 2 passed (3) | Tests  5 failed | 26 passed (31)
+    - × 1097 第 33 轮 · 落盘 ①：写一次盘，复位那条腿之后仍读回同一档 > 工作区默认档落 `ws.<id>.defaultAuthTier`；复位后仍由盘上读回（`has` 判据同源，恢复键不会误置灰） 7ms
+    - × 1097 第 33 轮 · 落盘 ②：盘上坏值只让本层不生效，绝不回填 > 工作区行是表外串 ⇒ 本层不生效、落回内置层并带 `stale`，盘上原行一字不动 0ms
+    - × 1097 第 33 轮 · 落盘 ③：工作区之间互不影响 > A 区的默认档不会漏进 B 区；指针切回来又读回 A 区那档 1ms
+    - × 1097 第 33 轮 · 落盘 ④：换账号后盘上镜像与内存一起复位 > 登出 ⇒ 行还在盘上但整体不可见、宿主回逐次确认；换账号 ⇒ 既不载盘也会被 prune 收走 14ms
+    - × 1097 第 33 轮 · 落盘 ④：换账号后盘上镜像与内存一起复位 > 同一账号重新登录 ⇒ 上一次的档读回来（落盘的目标行为，且宿主抬档是显式推送不是漏推） 29ms
+    - FAIL |node| tests/renderer/auth-tier-storage.test.ts > 1097 第 33 轮 · 落盘 ①：写一次盘，复位那条腿之后仍读回同一档 > 工作区默认档落 `ws.<id>.defaultAuthTier`；复位后仍由盘上读回（`has` 判据同源，恢复键不会误置灰）
+    - FAIL |node| tests/renderer/auth-tier-storage.test.ts > 1097 第 33 轮 · 落盘 ②：盘上坏值只让本层不生效，绝不回填 > 工作区行是表外串 ⇒ 本层不生效、落回内置层并带 `stale`，盘上原行一字不动
+    - FAIL |node| tests/renderer/auth-tier-storage.test.ts > 1097 第 33 轮 · 落盘 ③：工作区之间互不影响 > A 区的默认档不会漏进 B 区；指针切回来又读回 A 区那档
+    - FAIL |node| tests/renderer/auth-tier-storage.test.ts > 1097 第 33 轮 · 落盘 ④：换账号后盘上镜像与内存一起复位 > 登出 ⇒ 行还在盘上但整体不可见、宿主回逐次确认；换账号 ⇒ 既不载盘也会被 prune 收走
+    - FAIL |node| tests/renderer/auth-tier-storage.test.ts > 1097 第 33 轮 · 落盘 ④：换账号后盘上镜像与内存一起复位 > 同一账号重新登录 ⇒ 上一次的档读回来（落盘的目标行为，且宿主抬档是显式推送不是漏推）
+  回退：md5=同值 ✓ 行位 343→343（零位移 ✓）
+
+## P11 清档腿只删内存不删盘上键
+  SKIP：锚点在 apps/desktop/src/renderer/src/services/auth-tier-prefs.ts 里出现 0 次（须改探针）
+
+## P11b prune 只删内存不删盘上键  [node]  期望：落盘④「prune 连盘上孤儿行一起收」红
+  注入后 exit=1 ⇒ RED ✓
+  Test Files  3 failed (3) | Tests  no tests
+    - FAIL |node| tests/renderer/auth-tier-host-mirror-reset.test.ts [ tests/renderer/auth-tier-host-mirror-reset.test.ts ]
+    - FAIL |node| tests/renderer/auth-tier-run-payload.test.ts [ tests/renderer/auth-tier-run-payload.test.ts ]
+    - FAIL |node| tests/renderer/auth-tier-storage.test.ts [ tests/renderer/auth-tier-storage.test.ts ]
+  回退：md5=同值 ✓ 行位 343→343（零位移 ✓）
+
+## P12 WorkspaceView 摘掉工作区收敛调用  [node]  期望：⑤装配线锁（WV 两处调用点计数）红
+  注入后 exit=1 ⇒ RED ✓
+  Test Files  1 failed | 2 passed (3) | Tests  1 failed | 30 passed (31)
+    - × 1097 第 33 轮 · 落盘 ⑤：装配线源码锁（写侧与回收侧真的挂在调用点上） > 三处生产调用点各自就位：芯片写会话档、设置页写工作区档、工作区名单收盘 8ms
+    - FAIL |node| tests/renderer/auth-tier-storage.test.ts > 1097 第 33 轮 · 落盘 ⑤：装配线源码锁（写侧与回收侧真的挂在调用点上） > 三处生产调用点各自就位：芯片写会话档、设置页写工作区档、工作区名单收盘
+  回退：md5=同值 ✓ 行位 3992→3992（零位移 ✓）
+
+== 基线复核（全部探针回退后）==
+  OK   apps/desktop/src/renderer/src/services/auth-tier-prefs.ts md5=49dcbcfc lines=343
+  OK   apps/desktop/src/renderer/src/components/WorkspaceView.tsx md5=ed25f9a2 lines=3992
+
+PROBES_EXIT=2
+(node:21932) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)

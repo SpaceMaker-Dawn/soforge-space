@@ -1,0 +1,315 @@
+1097 第 35 轮 · 同步批（纯文档）本批复跑：仓根 npm test（npm test --workspaces --if-present）
+复算时间：2026-12-10T11:43:11.303Z  HEAD=47f488c（第 33/34 轮改动仍在工作树未提交）
+本批未改任何源码/测试/locales；下列输出为只读命令原样落盘（ANSI 已剥）。
+
+
+> soforge-harness@0.1.0 pretest
+> node scripts/check-node.mjs
+
+[check-node] Node 24.21.0 满足要求（>= 24.16.0）。
+
+> soforge-harness@0.1.0 test
+> npm test --workspaces --if-present --
+
+
+> @soforge/desktop@0.1.0 test
+> vitest run
+
+
+ RUN  v3.2.7 D:/code/github/soforge-space/apps/desktop
+
+ ✓  node  ../../host/tests/main/skill-packages.test.ts (9 tests) 1700ms
+   ✓ 1093 I-03：正文上限与热更新 > 切换 custom 根后，新根内的文件变更仍触发热更新  1383ms
+ ✓  node  ../../host/tests/main/confirm-external-wait.test.ts (9 tests) 1844ms
+   ✓ 1097 第 14 轮 externalConfirmWait 三档解析 > 三档各解出自己的预算：never ⇒ null（不挂计时器）、2m ⇒ 原生框常量、5m ⇒ 与审批表同值  496ms
+   ✓ 1097 第 14 轮 externalConfirmWait 三档解析 > 读盘三态：表内值原样采纳、坏 JSON 回落默认、缺文件回落默认  303ms
+ ✓  dom  tests/renderer/workspace-agent-card-dom.test.tsx (3 tests) 122ms
+ ✓  node  ../../host/tests/main/workspace-db-rebuild.test.ts (17 tests) 2181ms
+   ✓ 1093 I-09 旧结构存档：隔离重建（AC-60 / AC-61 / R-16） > 二次启动不再弹告知，隔离件也不被下次启动的回收循环封装或删除（AC-49 / P-α）  404ms
+   ✓ 1093 I-09 旧结构存档：隔离重建（AC-60 / AC-61 / R-16） > 历史回收件先验形状再封装：可信库封+删，乱码件不封不删且报残留（第四批必修#1 / DEF-14②）  503ms
+ ✓  dom  tests/renderer/plan-review-modal-dom.test.tsx (3 tests) 306ms
+ ✓  dom  tests/renderer/workspace-stage-header-plan.test.tsx (5 tests) 338ms
+ ✓  dom  tests/renderer/agent-lock-dom.test.tsx (3 tests) 330ms
+ ✓  dom  tests/renderer/plan-card-dom.test.tsx (7 tests) 367ms
+ ✓  dom  tests/renderer/settings-default-mode-dom.test.tsx (4 tests) 501ms
+ ✓  dom  tests/renderer/skill-packages-dom.test.tsx (6 tests) 792ms
+   ✓ SkillPackagesSection > 确认后同包同哈希不再弹；撤销信任后再启用重新弹  413ms
+ ✓  dom  tests/renderer/composer-mode-inject-dom.test.tsx (8 tests) 518ms
+ ✓  node  ../../host/tests/main/session-events-retention.test.ts (9 tests) 806ms
+   ✓ 1093 I-02 前置一：会话事件滚动裁剪 > 满 2000 条后再写：只淘汰最旧的工具事件，写 system/trim 标记，状态事件逐项保留  318ms
+   ✓ 1093 I-02 前置一：会话事件滚动裁剪 > 连续 60 轮、每轮 3 条 tool/call：按真实行数裁剪，水位增长不再造成后续永久拒写  320ms
+ ✓  node  tests/renderer/auth-tier-storage.test.ts (25 tests) 279ms
+ ✓  dom  tests/renderer/composer-mode-menu-dom.test.tsx (10 tests) 850ms
+ ✓  node  ../../host/tests/main/harness-mcp.test.ts (14 tests) 249ms
+ ✓  node  ../../host/tests/main/workspace-db-sync.test.ts (10 tests) 369ms
+ ✓  node  ../../host/tests/main/session-events-db.test.ts (11 tests) 293ms
+ ✓  node  ../../host/tests/main/workspace-db-session-lock.test.ts (10 tests) 192ms
+ ✓  dom  tests/renderer/composer-plan-toggle.test.tsx (14 tests) 1098ms
+ ✓  dom  tests/renderer/settings-modes-retired.test.tsx (3 tests) 491ms
+   ✓ 1093 I-06 设置页：模式管理导航与面板退场 > 导航无模式管理项；搜索「档位」无命中  483ms
+ ✓  node  ../../host/tests/main/session-plan-ipc.test.ts (7 tests) 139ms
+ ✓  node  ../../host/tests/main/agent-loop-session-events.test.ts (2 tests) 1292ms
+   ✓ 自主循环的宿主落账（1093 I-04） > 一轮 N 个调用在 session_events 落成 N 对 tool/call + tool/result  1273ms
+ ✓  node  ../../host/tests/main/harness-runtime.test.ts (37 tests) 790ms
+ ✓  dom  tests/renderer/tool-approval-dom.test.tsx (11 tests) 841ms
+ ✓  node  tests/renderer/minimal-mode-gate.test.ts (22 tests) 138ms
+ ✓  node  ../../host/tests/main/harness-kernel-host.test.ts (9 tests) 128ms
+ ✓  node  ../../host/tests/main/comfy.test.ts (7 tests) 132ms
+ ✓  node  tests/renderer/session-lock-view.test.ts (7 tests) 104ms
+ ✓  node  ../../host/tests/main/harness-agent-tool-binding.test.ts (11 tests) 142ms
+ ✓  node  ../../host/tests/main/harness-skills.test.ts (11 tests) 134ms
+ ✓  node  tests/renderer/agentRouting.test.ts (49 tests) 89ms
+ ✓  node  tests/renderer/auth-tier-host-mirror-reset.test.ts (10 tests) 125ms
+ ✓  node  tests/renderer/auth-persistence.test.ts (15 tests) 149ms
+ ✓  node  tests/domain/tier-axis-retired.test.ts (3 tests) 80ms
+ ✓  node  ../../host/tests/main/model-connections.test.ts (10 tests) 70ms
+ ✓  node  tests/workspace/workspace-sync-isolation.test.ts (1 test) 65ms
+ ✓  node  ../../host/tests/main/agent-run-reconciliation.test.ts (1 test) 54ms
+stdout | ../../host/tests/main/harness-plugin-cascade.test.ts > 插件级联（一切皆插件） > 卸载 comfy-gateway 后 runtime-core 与 tool-comfy-image 自动 PENDING，重载后恢复且工具回基线
+[harness] llm source=config configured=true model=llama3.1 connections=0 persisted=false
+
+ ✓  node  ../../host/tests/main/workspace-env.test.ts (8 tests) 42ms
+stdout | ../../host/tests/main/harness-plugin-cascade.test.ts > 插件级联（一切皆插件） > 卸载 skill-registry 后 runtime-core 级联 PENDING，重载后恢复
+[harness] llm source=config configured=true model=llama3.1 connections=0 persisted=false
+
+ ✓  node  tests/renderer/locale-mode-terms.test.ts (17 tests) 53ms
+stdout | ../../host/tests/main/harness-plugin-cascade.test.ts > 插件级联（一切皆插件） > 卸载 skill-provider-custom 后自定义技能从注册表消失，重载后恢复
+[harness] llm source=config configured=true model=llama3.1 connections=0 persisted=false
+
+ ✓  node  ../../host/tests/main/harness-plugin-cascade.test.ts (3 tests) 87ms
+ ✓  node  ../../host/tests/main/engine-config.test.ts (9 tests) 38ms
+stderr | ../../host/tests/main/config-loader.test.ts > readConfigPatch > 格式非法返回 null 不抛出
+[config] C:\Users\jsong\AppData\Local\Temp\sf-config-loader-lk56sq\config\config.yaml 解析失败，按缺失处理: Flow sequence in block collection must be sufficiently indented and end with a ] at line 2, column 1:
+
+backend: [oops
+
+^
+
+
+ ✓  node  ../../host/tests/main/config-loader.test.ts (11 tests) 57ms
+ ✓  node  ../../host/tests/main/engine-manager.test.ts (3 tests) 29ms
+ ✓  node  ../../host/tests/main/harness-bindings.test.ts (1 test) 19ms
+ ✓  node  ../../host/tests/main/extensions.test.ts (5 tests) 119ms
+ ✓  node  ../../host/tests/main/skill-symlink-escape.test.ts (2 tests) 101ms
+ ✓  node  ../../core/tests/harness-run.test.ts (4 tests) 12ms
+ ✓  node  ../../host/tests/main/audit-store.test.ts (5 tests) 23ms
+ ✓  node  ../../host/tests/main/harness-agent-model-slot.test.ts (4 tests) 36ms
+stdout | ../../host/tests/main/external-policy-account-reset.test.ts > 1097 第 23a 轮 P1-1 宿主腿：切账号回收外部免应答档位 > 效力层：真事件线一次 notifyAccountChanged ⇒ 档位回 `{ policyOverride: ask }` 且 reason 不残留
+[harness] llm source=config configured=true model=llama3.1 connections=0 persisted=false
+
+ ✓  node  ../../host/tests/main/external-policy-account-reset.test.ts (3 tests) 33ms
+ ✓  node  ../../host/tests/main/auth-store.test.ts (6 tests) 30ms
+ ✓  node  ../../host/tests/main/startup-notice.test.ts (13 tests) 1008ms
+ ✓  node  ../../host/tests/main/harness-agent-presets.test.ts (10 tests) 27ms
+ ✓  node  tests/workspace/workspace-sync-conflict.test.ts (9 tests) 22ms
+ ✓  node  tests/renderer/locale-auth-tier-terms.test.ts (15 tests) 26ms
+ ✓  node  tests/renderer/agent-context-prefs.test.ts (20 tests) 15ms
+ ✓  dom  tests/renderer/workspace-view-seat-dom.test.tsx (4 tests) 1934ms
+   ✓ D-01/D-04：欢迎态敲入命中词后，自动分派投影行出现（锁态下它整块不渲染）  314ms
+   ✓ N1：资料位回切保留正文，撤销对称回到切前形态与正文（原缺陷是清空）  1282ms
+ ✓  node  ../../core/tests/domain.test.ts (31 tests) 17ms
+ ✓  node  tests/renderer/composer-dispatch.test.ts (31 tests) 24ms
+ ✓  node  tests/domain/agent-preset-manifest.test.ts (10 tests) 14ms
+ ✓  node  ../../host/tests/main/confirm-agent-approval.test.ts (7 tests) 20ms
+ ✓  node  tests/renderer/external-confirm-wait.test.ts (18 tests) 19ms
+ ✓  node  ../../host/tests/main/harness-agent-commerce.test.ts (6 tests) 12ms
+ ✓  node  ../../host/tests/main/harness-agent-furniture.test.ts (8 tests) 18ms
+ ✓  node  ../../host/tests/main/mcp-transport-store.test.ts (2 tests) 15ms
+ ✓  node  tests/renderer/agents-queue.test.ts (14 tests) 11ms
+ ✓  node  tests/renderer/identity-api.test.ts (2 tests) 11ms
+ ✓  node  ../../host/tests/prompt-organize.test.ts (25 tests) 15ms
+ ✓  node  tests/renderer/auth-tier-registry.test.ts (17 tests) 12ms
+ ✓  node  tests/renderer/auth-tier-run-payload.test.ts (5 tests) 8ms
+ ✓  node  tests/workspace/prepare-workflow.test.ts (17 tests) 18ms
+ ✓  node  ../../host/tests/main/agent-load-skill-tier.test.ts (6 tests) 13ms
+ ✓  node  tests/domain/session-events-fold.test.ts (21 tests) 13ms
+ ✓  node  ../../host/tests/main/gateway-tool-handle-isolation.test.ts (3 tests) 13ms
+ ✓  node  tests/renderer/draft-reliability.test.ts (14 tests) 12ms
+ ✓  node  ../../host/tests/main/workbench-license-core.test.ts (3 tests) 12ms
+ ✓  node  tests/runtime/tool-pipeline.test.ts (12 tests) 15ms
+ ✓  node  tests/renderer/plan-locale-keys.test.ts (3 tests) 11ms
+ ✓  node  ../../host/tests/main/harness-skill-contract.test.ts (10 tests) 13ms
+ ✓  node  ../../host/tests/main/harness-agent-food.test.ts (8 tests) 17ms
+ ✓  node  ../../host/tests/main/ipc-transport.test.ts (5 tests) 9ms
+ ✓  node  ../../host/tests/main/tool-approval-ipc.test.ts (6 tests) 11ms
+ ✓  dom  tests/renderer/auth-tier-composer-dom.test.tsx (28 tests) 3204ms
+   ✓ 1097 L1-4 / L1-6 行内确认与在途运行 > 第一次点高危行只展开行内确认，不写值、不叠模态；确认在场时再点同一行仍不落值  320ms
+   ✓ 1097 第 7 轮 F4 · 弹层键盘链 > 芯片方向键开层 → 焦点落当前行 → 方向键 / Home / End 漫游 → Enter 走行的原生语义  570ms
+ ✓  node  ../../core/tests/session-skill-service.test.ts (9 tests) 13ms
+ ✓  node  tests/domain/session-lock.test.ts (10 tests) 10ms
+ ✓  node  ../../core/tests/workspace-visible.test.ts (8 tests) 5ms
+ ✓  node  tests/renderer/agent-run-bridge.test.ts (5 tests) 9ms
+ ✓  node  tests/renderer/protocol-auth-tier-terms.test.ts (3 tests) 8ms
+ ✓  node  ../../host/tests/main/workspace-access.test.ts (5 tests) 5ms
+ ✓  node  tests/renderer/composer-mode.test.ts (13 tests) 11ms
+ ✓  node  ../../core/tests/workspace-service.test.ts (8 tests) 10ms
+ ✓  node  tests/workspace/workflow-template-binding.test.ts (2 tests) 7ms
+ ✓  node  ../../host/tests/main/harness-agent-run-policy.test.ts (19 tests) 8ms
+ ✓  node  ../../host/tests/main/dev-hmr.test.ts (2 tests) 8ms
+ ✓  node  tests/renderer/agent-card.test.ts (6 tests) 8ms
+ ✓  node  ../../host/tests/main/harness-agent-catalog.test.ts (3 tests) 8ms
+ ✓  node  ../../host/tests/main/agent-plan-mode.test.ts (12 tests) 5243ms
+   ✓ 1097 L2-② 档位策略进管道与 R-07 优先级 > 非规划态 + 覆盖 `allow`：声明 ask 的图像工具不再弹审批，直接执行  623ms
+   ✓ 1097 L2-② 档位策略进管道与 R-07 优先级 > 非规划态 + 不带策略字段：仍按工具声明弹审批（未接线 = 行为零变化）  616ms
+   ✓ 1097 V5-05 提交档位经执行器与循环进管道 > 不带策略字段（内置默认档 `policy:null` 的产物）：两枚调用只问 1 次——会话级放行在第二次生效  1244ms
+   ✓ 1097 V5-05 提交档位经执行器与循环进管道 > 覆盖 `ask`（每次都问档）：同工具第二次照问——判定核不消费会话级放行  1268ms
+   ✓ 1097 V5-05 提交档位经执行器与循环进管道 > 覆盖 `allow`（完全访问档）：审批零次，两枚调用直接执行（0 张工具审批框）  1252ms
+ ✓  node  ../../host/tests/tray-policy.test.ts (12 tests) 6ms
+ ✓  node  tests/renderer/sync-notice.test.ts (3 tests) 7ms
+ ✓  node  ../../core/tests/boot-plan.test.ts (6 tests) 9ms
+ ✓  node  ../../core/tests/resolution-doc.test.ts (5 tests) 9ms
+ ✓  node  tests/renderer/context-usage.test.ts (14 tests) 6ms
+ ✓  node  tests/renderer/prompt-draft.test.ts (12 tests) 8ms
+ ✓  node  ../../host/tests/main/harness-agent-run-mode.test.ts (5 tests) 7ms
+ ✓  node  ../../host/tests/notification-policy.test.ts (4 tests) 6ms
+ ✓  node  tests/renderer/prefs-persistence.test.ts (5 tests) 7ms
+ ✓  node  tests/renderer/model-brand.test.ts (7 tests) 5ms
+ ✓  node  tests/renderer/agents-isolation.test.ts (4 tests) 7ms
+ ✓  node  tests/renderer/prompt-presets.test.ts (3 tests) 6ms
+ ✓  node  tests/renderer/agent-palette.test.ts (3 tests) 5ms
+ ✓  node  tests/renderer/avatar-url.test.ts (3 tests) 4ms
+ ✓  node  ../../host/tests/main/harness-agent-skill-args.test.ts (3 tests) 5ms
+ ✓  node  tests/renderer/platform-app-info.test.ts (2 tests) 4ms
+ ✓  node  tests/core-membership-notice.test.ts (4 tests) 2ms
+ ✓  node  ../../host/tests/main/harness-agent-policy.test.ts (1 test) 3ms
+ ✓  node  ../../host/tests/main/harness-agent-credentials.test.ts (1 test) 3ms
+stderr | tests/renderer/workspace-view-hydrate-send-dom.test.tsx > 轻②：本机写盘失败——播报真因、不谎报已删除、确认框与记录都留在原地
+[workspace-storage] Error: 本机写盘失败
+    at Object.remove (D:\code\github\soforge-space\apps\desktop\tests\renderer\workspace-view-hydrate-send-dom.test.tsx:103:34)
+    at D:\code\github\soforge-space\apps\desktop\src\renderer\src\components\WorkspaceView.tsx:1928:29
+
+ ✓  dom  tests/renderer/workspace-view-hydrate-send-dom.test.tsx (14 tests) 6742ms
+   ✓ N3-01：工作区默认在 activeWorkspaceId 水合到位后补算进首帧输入框（改前停在内置层）  333ms
+   ✓ N3-01 让位面：用户手选过的形态不得被水合补算覆写  417ms
+   ✓ N3-03 同 tick：一次 act 里连打两次 Enter 只落一条气泡、只发起一次运行  834ms
+   ✓ D-06 合并态（锁定 + 未分派）：直调链落气泡后座位转只读标签、工具位仍在场、档位可写回  741ms
+   ✓ D-06 合并态（锁定 + 命中）：手选归属后开跑，hero 行零可写回下拉、零按钮  969ms
+   ✓ N3-05：草稿在场时导入章节——覆盖前菜单已明告、覆盖后有播报  349ms
+   ✓ V4-01 直调链同 tick：一次 act 里连打两次 Enter 只 append 一条气泡  439ms
+   ✓ V4-01 反证：30ms 键距的第二次提交照常放行  602ms
+   ✓ V4-02 在途窗口：座位读「锁定 + 命中」、模式徽章在场、工具位不冒充档位  397ms
+   ✓ V4-02 运行失败：投影退回提交前的座位，徽章与工具位回到未提交形态  418ms
+   ✓ 轻②：排队中的智能体运行占住会话——删除入口即给原因，确认框不弹  448ms
+   ✓ 轻②：本机写盘失败——播报真因、不谎报已删除、确认框与记录都留在原地  656ms
+
+ Test Files  117 passed (117)
+      Tests  1073 passed (1073)
+   Start at  19:36:13
+   Duration  10.38s (transform 6.50s, setup 5.88s, collect 34.62s, tests 37.57s, environment 17.91s, prepare 13.94s)
+
+
+> @soforge/harness-agent@0.0.0 test
+> node --test test/*.test.ts
+
+✔ 输入校验：未知形态与空分析文本在执行前被拒绝 (1.1653ms)
+✔ A1 回归（方案 ②）：描述符不再声明形态白名单，表内三值对任何预设都放行 (0.5324ms)
+✔ A1 回归（方案 ②）：表外形态报「该输入形态未被声明表认领」，与预设无关 (0.56ms)
+✔ 账号策略拒绝发生在创建运行之前，不触达网关 (0.2042ms)
+✔ 归属：他人看不到运行；同账号第二个运行进入队列并带位次 (15.4125ms)
+✔ 队列限额：占槽后最多再排 3 个，第 5 个按 run_limit 拒绝 (15.1096ms)
+✔ 取消排队中的运行会出队且不执行 (15.4426ms)
+✔ 确认门与续跑入口：自主循环没有静态步骤，两者一律按参数非法拒绝 (15.9144ms)
+✔ isActive 只认排队与运行中 (0.1996ms)
+✔ 路径解析与模板渲染 (0.3642ms)
+✔ 模板兜底：?? 文案在缺值与空串时生效，无兜底的旧写法仍返回空串 (0.1696ms)
+✔ 调用块解析：纯 JSON、围栏、前后说明文字与零调用 (1.6527ms)
+✔ 能力面：白名单工具 + skill_load + 两个规划工具，未登记 id 不暴露 (0.2288ms)
+✔ 系统提示词：预设身份与计划 llm 历史说明只作参考，不恢复计划驱动 (25.8149ms)
+✔ 空提取兜底：when 守卫不成立时落 ?? 文案，成立时仍按前序轮次表述 (31.6971ms)
+✔ 自主循环：一轮 N 个调用落成 N 条调用记录，零调用完成运行 (14.7445ms)
+✔ 自主循环：回复没有调用块即完成，不调用任何工具且保留纯文本 (15.9038ms)
+✔ 自主循环：完成轮的 JSON 回复进入 parsed/平铺字段，outputs.structured 取到 info (14.7832ms)
+✔ 规划工具：enter_plan 不终止循环，exit_plan_mode 成功即收口且后续调用不执行 (31.28ms)
+✔ 取消在途运行：运行与进行中的步骤都落到 cancelled (33.6369ms)
+✔ 自主循环拒绝不在能力面里的工具 (15.8264ms)
+✔ 规划工具 id 与 schema：enter 无参、exit 必填 plan 字符串 (1.0536ms)
+✔ parsePlanMarkdown：有效标题 + 清单顺序与 [x] 完成态 (0.3986ms)
+✔ parsePlanMarkdown：缺少标题默认拒收，继续规划可显式允许无标题草稿 (0.3855ms)
+✔ 声明表自检零问题（自检符号已被消费，不再是死代码） (0.6081ms)
+✔ 表行数与协议元组同集：既不少行也不多行 (0.5563ms)
+✔ 每枚形态的载荷字段唯一且可读；要载荷的形态必带空值文案 (0.166ms)
+✔ 协议元组不含渲染层内部标记：minimal 不得发往 agents:run (0.0973ms)
+ℹ tests 28
+ℹ suites 0
+ℹ pass 28
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 329.622
+
+> @soforge/harness-core@0.0.0 test
+> node --test test/*.test.ts
+
+✔ desktop profile 按 bundle 顺序装配，缺失 bundle 记 issue (1.1745ms)
+✔ patch 只覆盖已装配插件，未知目标记 issue (0.1899ms)
+✔ 内核装载、可逆注册与上下文隔离 (13.3553ms)
+✔ 依赖缺失保持 PENDING，提供后自动激活 (46.286ms)
+✔ disposePlugin 卸载提供方后依赖方自动 PENDING，reloadPlugin 后自动恢复 (30.7393ms)
+✔ reloadPlugin 重载后副作用与监听器回基线 (31.5232ms)
+✔ 并发 reload 串行执行，不产生重复实例 (46.5917ms)
+✔ dispose 与 reload 竞态后不复活插件 (16.1183ms)
+✔ reloadPlugin/disposePlugin 对无实现或未装配的插件抛错 (13.9705ms)
+✔ 注册、执行与注销成对生效 (1.2986ms)
+✔ 重复注册同名工具直接失败 (0.1435ms)
+✔ 未知工具给出可识别错误 (0.1351ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 298.5141
+
+> @soforge/harness-llm@0.0.0 test
+> node --test test/*.test.ts
+
+✔ baseUrl 与 model 都存在时 configured 为 true (0.696ms)
+✔ 没有 apiKey 也可配置：本地兼容端点不需要密钥 (0.1313ms)
+✔ 缺少 baseUrl 时 configured 为 false，model 仍可读 (0.0796ms)
+✔ 缺少 model 时 configured 为 false，model 为 null (0.6725ms)
+✔ 空白配置按未配置处理 (0.1125ms)
+✔ configured 时请求使用去除尾斜杠的 baseUrl 与去空格的 model (14.5646ms)
+✔ 成功返回文本、模型与用量 (0.3391ms)
+✔ 未配置时明确报 not_configured (0.8496ms)
+✔ 鉴权失败映射为 unauthorized (0.2575ms)
+✔ 限流映射为 rate_limited (0.3026ms)
+✔ 非法 JSON 映射为 invalid_response (0.339ms)
+✔ 缺少 content 映射为 invalid_response (0.267ms)
+✔ 超时映射为 timeout (17.9952ms)
+✔ 可达性探测成功返回延迟、模型与样例 (0.5029ms)
+✔ 可达性探测失败返回错误分类而不是抛错 (0.2501ms)
+✔ 未配置时可达性探测直接返回 not_configured 且不发请求 (0.1211ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 125.658
+
+> @soforge/react-ui@0.1.0 test
+> vitest run
+
+
+ RUN  v3.2.7 D:/code/github/soforge-space/ui/react-ui
+
+ ✓ src/ssr.test.tsx (2 tests) 7ms
+ ✓ src/theme.test.tsx (4 tests) 37ms
+ ✓ src/utils.test.tsx (3 tests) 60ms
+ ✓ src/selection-navigation.test.tsx (6 tests) 129ms
+ ✓ src/display-primitives.test.tsx (15 tests) 104ms
+ ✓ src/display.test.tsx (12 tests) 161ms
+ ✓ src/interactions.test.tsx (16 tests) 268ms
+ ✓ src/drawer-lifecycle.test.tsx (5 tests) 835ms
+   ✓ UiDrawer 开合生命周期 > 重新打开会取消未完成的退场  420ms
+ ✓ src/overlay-navigation.test.tsx (10 tests) 892ms
+
+ Test Files  9 passed (9)
+      Tests  73 passed (73)
+   Start at  19:36:25
+   Duration  2.46s (transform 552ms, setup 2.14s, collect 1.83s, tests 2.49s, environment 6.15s, prepare 1.07s)
+
+EXIT=0

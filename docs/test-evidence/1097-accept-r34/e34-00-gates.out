@@ -1,0 +1,65 @@
+1097 第 34 轮 · 收尾闸门全跑（ANSI 先 sed 剥码再 grep 汇总行）
+时间：2026-12-10T19:20:33+08:00  HEAD=47f488c
+EXIT 取命令自身退出码（先重定向到文件再读 $?），不用 tail/grep 的状态冒充
+注：第 33 轮把 react-ui 侧记作 '--project reactui'，那是 apps/desktop 配置里不存在的项目名（当场 exit 1 是命令写错，不是用例红）；本轮改用 npm test --workspace=@soforge/react-ui。
+
+== 1) apps/desktop: npx vitest run --project node ==
+ Test Files  102 passed (102)
+      Tests  950 passed (950)
+EXIT=0
+
+== 2) apps/desktop: npx vitest run --project dom ==
+ Test Files  15 passed (15)
+      Tests  123 passed (123)
+EXIT=0
+
+== 3) 仓根 npm run typecheck ==
+EXIT=0
+
+== 4) 仓根 npm run check:docs ==
+五件套检查通过：26 个需求目录 × 5 份文档——命名、H1、文档头、章节序、五路互链、编号闭环、相对链接与历史规划引用溯源均无问题。
+文档引用检查通过：14 份文档（1089 + 1091 五件套、1091 取证台账、日期 ≥ 2026-12-04 的变更说明、docs/test-report.md），共 2215 条 路径:行 / 符号:行 引用——强断言判「区间内可执行文本确现符号名」，另校「书写路径在本仓确实存在」与「路径不得只写 basename」（死路径 65 条、简写锚 0 条，未逐条点名豁免即非 0 退出）
+  统计：强断言 1047 条 / 弱断言 757 条（占已判定引用 42.0%，上限 45%；含豁免口径 (弱+豁免) 1103/2150 = 51.3%）——降级明细：符号只在注释里 8 条、尾缀写法或同名歧义 3 条、符号不在候选文件内 128 条 / 豁免 346 条 / 同名路径歧义 3 条；死路径 65 条（其中逐条点名豁免 65 条、判失败 0 条）；简写锚 0 条（其中逐条点名豁免 0 条、判失败 0 条）；判定集外 basename 写法 3 处（判定集外行锚 31 条，FILE_REF 不认非 ASCII 名与 html 等扩展名，不计入上面任何一类）
+包边界检查通过：packages/* 与 ui/* 无 electron 引用、无未公开深路径引用（例外=包自己在 exports 声明的子路径）；core 自包含；host 不引用客户端层；协议对 domain 零值导入；六层依赖矩阵、秩与全图环检测通过；渲染层与 core 无 qwen-image-2.1 模板直连。
+智能体词表门禁通过：C-09a 键集 8 == manifest 8；C-09b 词条槽 158（一级 144 + 二级 14，弱词登记 14 条），黑名单 7 条未回表；C-09c 签字补齐 60/60 条逐条可溯源独占；一级词条槽 144（下限 144）；严格可溯源独占 93 条 / 自家语料命中 93 条（character 9 / scene 4 / monster 7 / weapon 7 / vehicle 9 / ecommerce 12 / food 21 / furniture 24）；C-09d 18 句夹具正确命中 12（一级 10 / 二级 2）、误派 0、误回落 0。
+EXIT=0
+
+== 5) node scripts/contract-snapshot.mjs --check ==
+MCP 契约快照一致（4 个工具，tools sha256 4bff648958c6…；skills.list 字段 11 个，sha256 5e6eb34f8caa…）。
+EXIT=0
+
+== 6) npm test --workspace=@soforge/react-ui（共享件一字未改，本轮只作对照） ==
+ Test Files  9 passed (9)
+      Tests  73 passed (73)
+EXIT=0
+
+=== git status --porcelain ===
+ M apps/desktop/src/renderer/src/components/WorkspaceView.tsx
+ M apps/desktop/src/renderer/src/components/settings/SettingsAuthTierSection.tsx
+ M apps/desktop/src/renderer/src/locales/de-DE/workspace.json
+ M apps/desktop/src/renderer/src/locales/en-US/workspace.json
+ M apps/desktop/src/renderer/src/locales/ja-JP/workspace.json
+ M apps/desktop/src/renderer/src/locales/ko-KR/workspace.json
+ M apps/desktop/src/renderer/src/locales/zh-CN/workspace.json
+ M apps/desktop/src/renderer/src/locales/zh-TW/workspace.json
+ M apps/desktop/src/renderer/src/services/auth-tier-prefs.ts
+ M apps/desktop/tests/renderer/auth-tier-composer-dom.test.tsx
+ M apps/desktop/tests/renderer/auth-tier-host-mirror-reset.test.ts
+ M apps/desktop/tests/renderer/auth-tier-run-payload.test.ts
+ M apps/desktop/tests/renderer/locale-auth-tier-terms.test.ts
+ M "docs/02-\351\234\200\346\261\202/1097-\346\216\210\346\235\203\346\216\247\345\210\266\344\272\244\344\272\222/1097-\346\216\210\346\235\203\346\216\247\345\210\266\344\272\244\344\272\222-\345\211\215\347\253\257\345\257\271\346\216\245\346\226\207\346\241\243.md"
+ M "docs/02-\351\234\200\346\261\202/1097-\346\216\210\346\235\203\346\216\247\345\210\266\344\272\244\344\272\222/1097-\346\216\210\346\235\203\346\216\247\345\210\266\344\272\244\344\272\222-\345\256\236\346\226\275\346\226\271\346\241\210.md"
+ M "docs/02-\351\234\200\346\261\202/1097-\346\216\210\346\235\203\346\216\247\345\210\266\344\272\244\344\272\222/1097-\346\216\210\346\235\203\346\216\247\345\210\266\344\272\244\344\272\222-\346\226\271\346\241\210\350\257\204\344\274\260.md"
+ M "docs/02-\351\234\200\346\261\202/1097-\346\216\210\346\235\203\346\216\247\345\210\266\344\272\244\344\272\222/1097-\346\216\210\346\235\203\346\216\247\345\210\266\344\272\244\344\272\222-\346\226\271\346\241\210\351\252\214\346\224\266.md"
+ M "docs/02-\351\234\200\346\261\202/1097-\346\216\210\346\235\203\346\216\247\345\210\266\344\272\244\344\272\222/1097-\346\216\210\346\235\203\346\216\247\345\210\266\344\272\244\344\272\222-\351\234\200\346\261\202\346\270\205\345\215\225.md"
+ M docs/CONTRACTS.md
+ M docs/README.md
+ M docs/REQUIREMENTS.md
+ M docs/test-evidence/1097-accept-r26/r26-verdict.md
+ M docs/test-evidence/1097-accept-r28/r28-verdict.md
+ M docs/test-evidence/1097-accept/r19-verdict.md
+ M docs/test-report.md
+?? apps/desktop/tests/renderer/auth-tier-storage.test.ts
+?? docs/test-evidence/1097-accept-r32/
+?? docs/test-evidence/1097-accept-r33/
+?? docs/test-evidence/1097-accept-r34/

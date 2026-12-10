@@ -1,0 +1,864 @@
+== ① numstat（git diff --numstat vs HEAD）==
+  HEAD=47f488c
+warning: in the working copy of 'apps/desktop/src/renderer/src/components/settings/SettingsAuthTierSection.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/desktop/src/renderer/src/services/auth-tier-prefs.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/desktop/tests/renderer/auth-tier-composer-dom.test.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/desktop/tests/renderer/auth-tier-host-mirror-reset.test.ts', LF will be replaced by CRLF the next time Git touches it
+  5	5	apps/desktop/src/renderer/src/components/WorkspaceView.tsx
+  11	11	apps/desktop/src/renderer/src/components/settings/SettingsAuthTierSection.tsx
+  188	38	apps/desktop/src/renderer/src/services/auth-tier-prefs.ts
+  141	10	apps/desktop/tests/renderer/auth-tier-composer-dom.test.tsx
+  7	7	apps/desktop/tests/renderer/auth-tier-host-mirror-reset.test.ts
+  UNTRACKED  storage = apps/desktop/tests/renderer/auth-tier-storage.test.ts（wc -l 494，git numstat 看不见，改动行只能按编辑账归因）
+
+== ①b 非等行 hunk 计数 + 行数对齐第 33 轮基线 ==
+warning: in the working copy of 'apps/desktop/src/renderer/src/services/auth-tier-prefs.ts', LF will be replaced by CRLF the next time Git touches it
+  prefs (auth-tier-prefs.ts)  hunk 24 / 非等行 1 / 累计净 +150  ⇒ wc -l 369（r33 收尾 342）
+      @@ -219,0 +220,150 @@  net 150
+      等行 @@ -2,1 +2,1 @@
+      等行 @@ -16,2 +16,2 @@
+      等行 @@ -19,5 +19,5 @@
+      等行 @@ -27,2 +27,2 @@
+      等行 @@ -32,2 +32,2 @@
+      等行 @@ -36,1 +36,1 @@
+      等行 @@ -38,1 +38,1 @@
+      等行 @@ -42,1 +42,1 @@
+      等行 @@ -98,1 +98,1 @@
+      等行 @@ -101,2 +101,2 @@
+      等行 @@ -113,1 +113,1 @@
+      等行 @@ -116,3 +116,3 @@
+      等行 @@ -123,3 +123,3 @@
+      等行 @@ -128,2 +128,2 @@
+      等行 @@ -131,1 +131,1 @@
+      等行 @@ -135,1 +135,1 @@
+      等行 @@ -140,1 +140,1 @@
+      等行 @@ -142,3 +142,3 @@
+      等行 @@ -148,1 +148,1 @@
+      等行 @@ -151,1 +151,1 @@
+      等行 @@ -161,1 +161,1 @@
+      等行 @@ -177,1 +177,1 @@
+      等行 @@ -182,1 +182,1 @@
+  wv (WorkspaceView.tsx)  hunk 5 / 非等行 0 / 累计净 +0  ⇒ wc -l 3991（r33 收尾 3991）
+      等行 @@ -82,1 +82,1 @@
+      等行 @@ -824,1 +824,1 @@
+      等行 @@ -1438,1 +1438,1 @@
+      等行 @@ -1552,1 +1552,1 @@
+      等行 @@ -2443,1 +2443,1 @@
+warning: in the working copy of 'apps/desktop/src/renderer/src/components/settings/SettingsAuthTierSection.tsx', LF will be replaced by CRLF the next time Git touches it
+  settings (SettingsAuthTierSection.tsx)  hunk 10 / 非等行 0 / 累计净 +0  ⇒ wc -l 97（r33 收尾 97）
+      等行 @@ -5,1 +5,1 @@
+      等行 @@ -8,1 +8,1 @@
+      等行 @@ -17,1 +17,1 @@
+      等行 @@ -23,2 +23,2 @@
+      等行 @@ -29,1 +29,1 @@
+      等行 @@ -37,1 +37,1 @@
+      等行 @@ -45,1 +45,1 @@
+      等行 @@ -51,1 +51,1 @@
+      等行 @@ -54,1 +54,1 @@
+      等行 @@ -61,1 +61,1 @@
+  storage: UNTRACKED ⇒ 无 hunk 可比；wc -l 494（r33 收尾 324 ⇒ 净 +170，全部落在 EOF 追加区）
+warning: in the working copy of 'apps/desktop/tests/renderer/auth-tier-composer-dom.test.tsx', LF will be replaced by CRLF the next time Git touches it
+  composer (auth-tier-composer-dom.test.tsx)  hunk 10 / 非等行 1 / 累计净 +131  ⇒ wc -l 707（r33 收尾 652）
+      @@ -576,0 +577,131 @@  net 131
+      等行 @@ -27,1 +27,1 @@
+      等行 @@ -39,1 +39,1 @@
+      等行 @@ -45,1 +45,1 @@
+      等行 @@ -62,1 +62,1 @@
+      等行 @@ -66,1 +66,1 @@
+      等行 @@ -163,1 +163,1 @@
+      等行 @@ -169,1 +169,1 @@
+      等行 @@ -471,2 +471,2 @@
+      等行 @@ -476,1 +476,1 @@
+warning: in the working copy of 'apps/desktop/tests/renderer/auth-tier-host-mirror-reset.test.ts', LF will be replaced by CRLF the next time Git touches it
+  mirror (auth-tier-host-mirror-reset.test.ts)  hunk 6 / 非等行 0 / 累计净 +0  ⇒ wc -l 228（r33 收尾 228）
+      等行 @@ -18,1 +18,1 @@
+      等行 @@ -24,2 +24,2 @@
+      等行 @@ -89,1 +89,1 @@
+      等行 @@ -130,1 +130,1 @@
+      等行 @@ -220,1 +220,1 @@
+      等行 @@ -223,1 +223,1 @@
+
+== ② 本批动过的行号集合 ==
+  prefs: 等行 140,142,143,144,231,262 / 重写块 329-342 / 追加 343-369 ⇒ 47 枚受改动行
+      :143 是 S-2 护栏腿、:335–341 是 prune 新体，注释不逐行带标记，按整块计入
+  wv: 等行 82,824,2443 / 重写块 无 / 追加 无 ⇒ 3 枚受改动行
+      三处都是等行扩写（:82 还是 S-3 的合并导入）
+  settings: 等行 5,29,45,51,54,61 / 重写块 无 / 追加 无 ⇒ 6 枚受改动行
+      :5 同行两个 specifier，未插行
+  storage: 等行 7,33,162,240,328,366,398 / 重写块 30-60-160-176-236-300-326-395 / 追加 396-494 ⇒ 283 枚受改动行
+      UNTRACKED：整文件在 r34 里重写过一次，行级归因取编辑账的块边界，不作机器可检宣称
+  composer: 等行 27,62,66 / 重写块 无 / 追加 653-707 ⇒ 58 枚受改动行
+      前 652 行只动了三行注释/假件
+  mirror: 等行 24,25,89,223 / 重写块 无 / 追加 无 ⇒ 4 枚受改动行
+      228 行未变
+
+== ③ S-5：全仓文档锚 ∩ 本批受改动行 ==
+  扫描文档 167 份 ⇒ 命中这六个文件的行锚 344 枚（去重前），其中与受改动行相交 9 枚
+  未交  docs/02-需求/1069-登录后置与窗口初始尺寸/1069-登录后置与窗口初始尺寸-需求清单.md:40 → WorkspaceView.tsx:1739-1743  受改动 0 行  该行 与 HEAD 同字节
+        现值:  return⏎ }⏎ if (manual && syncing) {⏎ showToast(t('workspace.toasts.syncBusy'))⏎ 
+  未交  docs/02-需求/1069-登录后置与窗口初始尺寸/1069-登录后置与窗口初始尺寸-需求清单.md:42 → WorkspaceView.tsx:1472-1479  受改动 0 行  该行 与 HEAD 同字节
+        现值:  function warnStorageFailure(cause?: unknown) {⏎ if (disposedRef.current) return⏎ // 1090 I-07c（评
+  未交  docs/02-需求/1071-技能斜杠调用与芯片/1071-技能斜杠调用与芯片-需求清单.md:33 → WorkspaceView.tsx:2276-2288  受改动 0 行  该行 与 HEAD 同字节
+        现值:  if (!reference.src || !objectUrlsRef.current.has(reference.src)) continue⏎ URL.revokeOb
+  未交  docs/02-需求/1075-设置拆分ComfyUI与模型设置/1075-设置拆分ComfyUI与模型设置-需求清单.md:38 → WorkspaceView.tsx:2476  受改动 0 行  该行 与 HEAD 同字节
+        现值:  closeSessionMenu()
+  未交  docs/02-需求/1078-场景怪物武器载具智能体/1078-场景怪物武器载具智能体-实施方案.md:120 → WorkspaceView.tsx:2007-2012  受改动 0 行  该行 与 HEAD 同字节
+        现值:  status: message.status,⏎ steps: message.steps.map((step) => ({ ...step })),⏎ image
+  未交  docs/02-需求/1078-场景怪物武器载具智能体/1078-场景怪物武器载具智能体-方案评估.md:62 → WorkspaceView.tsx:2007-2012  受改动 0 行  该行 与 HEAD 同字节
+        现值:  status: message.status,⏎ steps: message.steps.map((step) => ({ ...step })),⏎ image
+  未交  docs/02-需求/1080-会话内提示词整理与确认后生成/1080-会话内提示词整理与确认后生成-方案评估.md:17 → WorkspaceView.tsx:2258  受改动 0 行  该行 与 HEAD 同字节
+        现值: 
+  未交  docs/02-需求/1080-会话内提示词整理与确认后生成/1080-会话内提示词整理与确认后生成-方案评估.md:18 → WorkspaceView.tsx:1948-1982  受改动 0 行  该行 与 HEAD 同字节
+        现值:  mode: request.mode,⏎ prompt: request.prompt,⏎ count: request.count,⏎ ratio: { ...
+  未交  docs/02-需求/1080-会话内提示词整理与确认后生成/1080-会话内提示词整理与确认后生成-方案评估.md:25 → WorkspaceView.tsx:2288  受改动 0 行  该行 与 HEAD 同字节
+        现值:  clearAgentContext(session.id)
+  未交  docs/02-需求/1080-会话内提示词整理与确认后生成/1080-会话内提示词整理与确认后生成-需求清单.md:33 → WorkspaceView.tsx:2258-2260  受改动 0 行  该行 与 HEAD 同字节
+        现值: ⏎ function closeDeleteDialog() {⏎ if (deletingRef.current) return
+  未交  docs/02-需求/1080-会话内提示词整理与确认后生成/1080-会话内提示词整理与确认后生成-需求清单.md:34 → WorkspaceView.tsx:2097-2115  受改动 0 行  该行 与 HEAD 同字节
+        现值:  return `SF-${Date.now().toString(36).toUpperCase()}`⏎ }⏎⏎ function modeTag(id: SkillId) {⏎ if
+  未交  docs/02-需求/1080-会话内提示词整理与确认后生成/1080-会话内提示词整理与确认后生成-需求清单.md:38 → WorkspaceView.tsx:2288  受改动 0 行  该行 与 HEAD 同字节
+        现值:  clearAgentContext(session.id)
+  未交  docs/02-需求/1080-会话内提示词整理与确认后生成/1080-会话内提示词整理与确认后生成-需求清单.md:38 → WorkspaceView.tsx:2033  受改动 0 行  该行 与 HEAD 同字节
+        现值:  ratioCss: message.ratioCss,
+  未交  docs/02-需求/1080-会话内提示词整理与确认后生成/1080-会话内提示词整理与确认后生成-需求清单.md:40 → WorkspaceView.tsx:1948-1982  受改动 0 行  该行 与 HEAD 同字节
+        现值:  mode: request.mode,⏎ prompt: request.prompt,⏎ count: request.count,⏎ ratio: { ...
+  未交  docs/02-需求/1081-AI上下文电量指示/1081-AI上下文电量指示-方案评估.md:21 → WorkspaceView.tsx:738-750  受改动 0 行  该行 与 HEAD 同字节
+        现值:  setView('thread')⏎ setStageTitleText(session.title)⏎ setPrompt('')⏎ // 1095 B2：正文已随本轮发出，框
+  未交  docs/02-需求/1081-AI上下文电量指示/1081-AI上下文电量指示-方案验收.md:28 → WorkspaceView.tsx:2349-2357  受改动 0 行  该行 与 HEAD 同字节
+        现值:  // 锁定载体随会话走：清空线程同时丢掉旧投影，避免确认后新会话沿用上一会话的锁值。⏎ setProjection(null)⏎ setMessages([])⏎ setProm
+  未交  docs/02-需求/1081-AI上下文电量指示/1081-AI上下文电量指示-需求清单.md:37 → WorkspaceView.tsx:2308-2336  受改动 0 行  该行 与 HEAD 同字节
+        现值: ⏎ async function confirmDeleteSession() {⏎ const session = deleteTargetRef.current⏎ if (!session 
+  未交  docs/02-需求/1082-斜杠指令改为智能体调用/1082-斜杠指令改为智能体调用-方案评估.md:20 → WorkspaceView.tsx:2719  受改动 0 行  该行 与 HEAD 同字节
+        现值:  function applySkillSlot(id: SkillId): SkillId {
+  未交  docs/02-需求/1082-斜杠指令改为智能体调用/1082-斜杠指令改为智能体调用-方案评估.md:22 → WorkspaceView.tsx:1929  受改动 0 行  该行 与 HEAD 同字节
+        现值:  if (!disposedRef.current) syncEngineRef.current?.schedule()
+  未交  docs/02-需求/1082-斜杠指令改为智能体调用/1082-斜杠指令改为智能体调用-方案评估.md:23 → WorkspaceView.tsx:2439  受改动 0 行  该行 与 HEAD 同字节
+        现值:  showToast(t('workspace.toasts.workspaceArchivedSelect'))
+  未交  docs/02-需求/1082-斜杠指令改为智能体调用/1082-斜杠指令改为智能体调用-需求清单.md:38 → WorkspaceView.tsx:2719  受改动 0 行  该行 与 HEAD 同字节
+        现值:  function applySkillSlot(id: SkillId): SkillId {
+  未交  docs/02-需求/1082-斜杠指令改为智能体调用/1082-斜杠指令改为智能体调用-需求清单.md:40 → WorkspaceView.tsx:1929  受改动 0 行  该行 与 HEAD 同字节
+        现值:  if (!disposedRef.current) syncEngineRef.current?.schedule()
+  未交  docs/02-需求/1082-斜杠指令改为智能体调用/1082-斜杠指令改为智能体调用-需求清单.md:41 → WorkspaceView.tsx:2439  受改动 0 行  该行 与 HEAD 同字节
+        现值:  showToast(t('workspace.toasts.workspaceArchivedSelect'))
+  未交  docs/02-需求/1088-智能体运行并入会话输入/1088-智能体运行并入会话输入-实施方案.md:104 → WorkspaceView.tsx:289-290  受改动 0 行  该行 与 HEAD 同字节
+        现值: ⏎export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>(
+  未交  docs/02-需求/1088-智能体运行并入会话输入/1088-智能体运行并入会话输入-实施方案.md:107 → WorkspaceView.tsx:1298-1356  受改动 0 行  该行 与 HEAD 同字节
+        现值: ⏎ function refreshSearchIndex(sessionId: string) {⏎ const session = sessionsRef.current.find((item) =>
+  未交  docs/02-需求/1088-智能体运行并入会话输入/1088-智能体运行并入会话输入-实施方案.md:111 → WorkspaceView.tsx:2736  受改动 0 行  该行 与 HEAD 同字节
+        现值: 
+  未交  docs/02-需求/1088-智能体运行并入会话输入/1088-智能体运行并入会话输入-方案评估.md:29 → WorkspaceView.tsx:1369-1398  受改动 0 行  该行 与 HEAD 同字节
+        现值:  pruneAgentContext(docs.map((doc) => doc.id)); pruneSessionTiers(docs.map((doc) => doc.id)) // 1097 第 23b
+  未交  docs/02-需求/1088-智能体运行并入会话输入/1088-智能体运行并入会话输入-方案验收.md:39 → WorkspaceView.tsx:488-489  受改动 0 行  该行 与 HEAD 同字节
+        现值:  */⏎ function pickSeat(value: string) {
+  未交  docs/02-需求/1088-智能体运行并入会话输入/1088-智能体运行并入会话输入-需求清单.md:47 → WorkspaceView.tsx:337-340  受改动 0 行  该行 与 HEAD 同字节
+        现值:  // 默认工作区（系统自动创建）在用户已有目录工作区且自身无会话时从侧栏隐藏；⏎ // 数据仍保留在库中，云端/历史会话恢复后会自动重新出现。⏎ const railWorkspaces = useM
+  未交  docs/02-需求/1088-智能体运行并入会话输入/1088-智能体运行并入会话输入-需求清单.md:55 → WorkspaceView.tsx:2456-2467  受改动 0 行  该行 与 HEAD 同字节
+        现值:  return⏎ }⏎ // 1069：工作区按账号归属，未登录时引导登录而非触发必然失败的 IPC⏎ if (!authStore.get().session) {⏎ 
+  未交  docs/02-需求/1089-极简模式与分析模式/1089-极简模式与分析模式-前端对接文档.md:32 → WorkspaceView.tsx:398-399  受改动 0 行  该行 与 HEAD 同字节
+        现值:  const agentRunState = useAgentRunState()⏎ // FE-15：已绑定会话不原地换智能体——先弹确认面，确认后新建会话再落目标 preset。
+  未交  docs/02-需求/1089-极简模式与分析模式/1089-极简模式与分析模式-方案验收.md:189 → WorkspaceView.tsx:2852-2858  受改动 0 行  该行 与 HEAD 同字节
+        现值:  const meta = {⏎ count,⏎ ratio: request.ratio.ratio,⏎ ratioCss: request.rati
+  未交  docs/02-需求/1089-极简模式与分析模式/1089-极简模式与分析模式-需求清单.md:53 → WorkspaceView.tsx:313  受改动 0 行  该行 与 HEAD 同字节
+        现值: 
+  未交  docs/02-需求/1089-极简模式与分析模式/1089-极简模式与分析模式-需求清单.md:55 → WorkspaceView.tsx:961  受改动 0 行  该行 与 HEAD 同字节
+        现值:  : []
+  未交  docs/02-需求/1089-极简模式与分析模式/1089-极简模式与分析模式-需求清单.md:56 → WorkspaceView.tsx:848  受改动 0 行  该行 与 HEAD 同字节
+        现值:  setWorkspaceEnv(info)
+  未交  docs/02-需求/1089-极简模式与分析模式/1089-极简模式与分析模式-需求清单.md:64 → WorkspaceView.tsx:133  受改动 0 行  该行 与 HEAD 同字节
+        现值: import { WorkspaceWelcome } from '@/components/workspace/WorkspaceWelcome'
+  未交  docs/02-需求/1089-极简模式与分析模式/1089-极简模式与分析模式-需求清单.md:66 → WorkspaceView.tsx:2668-2701  受改动 0 行  该行 与 HEAD 同字节
+        现值:  if (resolved.stale && resolved.staleValue) {⏎ showToast(t('composer.toasts.unknownMode', {⏎ 
+  未交  docs/02-需求/1089-极简模式与分析模式/1089-极简模式与分析模式-需求清单.md:67 → WorkspaceView.tsx:2621-2665  受改动 0 行  该行 与 HEAD 同字节
+        现值:  if (!workspace || savingWorkspaceRef.current) return⏎ if (isWorkspaceRunning(workspace)) {⏎ 
+  未交  docs/02-需求/1089-极简模式与分析模式/1089-极简模式与分析模式-需求清单.md:68 → WorkspaceView.tsx:439-446  受改动 0 行  该行 与 HEAD 同字节
+        现值:  const initialSyncTimerRef = useRef<number | null>(null)⏎ const scrollListenElementRef = useRef<HTMLElem
+  未交  docs/02-需求/1089-极简模式与分析模式/1089-极简模式与分析模式-需求清单.md:69 → WorkspaceView.tsx:708-711  受改动 0 行  该行 与 HEAD 同字节
+        现值:  presetId,⏎ mode,⏎ source,⏎ // 帧 19 ③：提交只是落「这一轮归属了谁」，形态来源沿用既有值（提交不是用户改态）
+  未交  docs/02-需求/1089-极简模式与分析模式/1089-极简模式与分析模式-需求清单.md:71 → WorkspaceView.tsx:2339-2356  受改动 0 行  该行 与 HEAD 同字节
+        现值:  ? t('workspace.toasts.linkOnline', {⏎ endpoint: comfyEndpointValue().replace(/^https?:\
+  未交  docs/02-需求/1089-极简模式与分析模式/1089-极简模式与分析模式-需求清单.md:79 → WorkspaceView.tsx:2668-2701  受改动 0 行  该行 与 HEAD 同字节
+        现值:  if (resolved.stale && resolved.staleValue) {⏎ showToast(t('composer.toasts.unknownMode', {⏎ 
+  未交  docs/02-需求/1089-极简模式与分析模式/1089-极简模式与分析模式-需求清单.md:81 → WorkspaceView.tsx:2806-2818  受改动 0 行  该行 与 HEAD 同字节
+        现值:  : []⏎⏎ const session = ensureActiveSession(request, workspace.id)⏎ const generationId = cr
+  未交  docs/02-需求/1089-极简模式与分析模式/1089-极简模式与分析模式-需求清单.md:83 → WorkspaceView.tsx:2657  受改动 0 行  该行 与 HEAD 同字节
+        现值:  if (staleAgent) clearAgentContext(session.id)
+  未交  docs/02-需求/1089-极简模式与分析模式/1089-极简模式与分析模式-需求清单.md:86 → WorkspaceView.tsx:2726  受改动 0 行  该行 与 HEAD 同字节
+        现值:  const clamped = clampSkillSlot(id)
+  未交  docs/02-需求/1089-极简模式与分析模式/1089-极简模式与分析模式-需求清单.md:165 → WorkspaceView.tsx:2736-2745  受改动 0 行  该行 与 HEAD 同字节
+        现值: ⏎ function updateSessionAfterSuccess(session: WorkspaceSession, images: WorkspaceImage[]) {⏎ const fir
+  未交  docs/02-需求/1089-极简模式与分析模式/1089-极简模式与分析模式-需求清单.md:167 → WorkspaceView.tsx:2825-2838  受改动 0 行  该行 与 HEAD 同字节
+        现值:  bump()⏎ const isCurrent = () => activeSessionIdRef.current === session.id⏎⏎ try {⏎ if (
+  未交  docs/02-需求/1089-极简模式与分析模式/1089-极简模式与分析模式-需求清单.md:168 → WorkspaceView.tsx:942  受改动 0 行  该行 与 HEAD 同字节
+        现值:  }
+  未交  docs/02-需求/1090-五层链路重构与会话锁定/1090-五层链路重构与会话锁定-前端对接文档.md:8 → WorkspaceView.tsx:555  受改动 0 行  该行 与 HEAD 同字节
+        现值:  })
+  未交  docs/02-需求/1090-五层链路重构与会话锁定/1090-五层链路重构与会话锁定-前端对接文档.md:55 → WorkspaceView.tsx:3244  受改动 0 行  该行 与 HEAD 同字节
+        现值:  seedDraftFromSource(draft)
+  未交  docs/02-需求/1090-五层链路重构与会话锁定/1090-五层链路重构与会话锁定-前端对接文档.md:55 → WorkspaceView.tsx:3178  受改动 0 行  该行 与 HEAD 同字节
+        现值:  if (!canStartDraftGeneration(activeSessionIdRef.current ?? '')) return
+  未交  docs/02-需求/1090-五层链路重构与会话锁定/1090-五层链路重构与会话锁定-前端对接文档.md:65 → WorkspaceView.tsx:555  受改动 0 行  该行 与 HEAD 同字节
+        现值:  })
+  未交  docs/02-需求/1090-五层链路重构与会话锁定/1090-五层链路重构与会话锁定-前端对接文档.md:78 → WorkspaceView.tsx:950  受改动 0 行  该行 与 HEAD 同字节
+        现值:  'FORGE'
+  未交  docs/02-需求/1090-五层链路重构与会话锁定/1090-五层链路重构与会话锁定-前端对接文档.md:79 → WorkspaceView.tsx:883-895  受改动 0 行  该行 与 HEAD 同字节
+        现值:  }⏎ // Q-08：投影把归属钉回锁值时，来源也按本机记忆重读（缺字段的老记录读作 manual）⏎ const source = readAgentSeatSource(session
+  未交  docs/02-需求/1090-五层链路重构与会话锁定/1090-五层链路重构与会话锁定-前端对接文档.md:143 → WorkspaceView.tsx:2027-2035  受改动 0 行  该行 与 HEAD 同字节
+        现值:  prompt: message.prompt,⏎ status: message.status,⏎ time: message.time,⏎ duration: 
+  未交  docs/02-需求/1090-五层链路重构与会话锁定/1090-五层链路重构与会话锁定-前端对接文档.md:146 → WorkspaceView.tsx:336  受改动 0 行  该行 与 HEAD 同字节
+        现值: 
+  未交  docs/02-需求/1090-五层链路重构与会话锁定/1090-五层链路重构与会话锁定-前端对接文档.md:170 → WorkspaceView.tsx:3225  受改动 0 行  该行 与 HEAD 同字节
+        现值:  */
+  未交  docs/02-需求/1090-五层链路重构与会话锁定/1090-五层链路重构与会话锁定-前端对接文档.md:209 → WorkspaceView.tsx:2546  受改动 0 行  该行 与 HEAD 同字节
+        现值:  } catch (error) {
+  未交  docs/02-需求/1090-五层链路重构与会话锁定/1090-五层链路重构与会话锁定-前端对接文档.md:216 → WorkspaceView.tsx:2353  受改动 0 行  该行 与 HEAD 同字节
+        现值:  setActiveAgentId(null)
+  未交  docs/02-需求/1090-五层链路重构与会话锁定/1090-五层链路重构与会话锁定-前端对接文档.md:339 → WorkspaceView.tsx:2027-2035  受改动 0 行  该行 与 HEAD 同字节
+        现值:  prompt: message.prompt,⏎ status: message.status,⏎ time: message.time,⏎ duration: 
+  未交  docs/02-需求/1090-五层链路重构与会话锁定/1090-五层链路重构与会话锁定-实施方案.md:52 → WorkspaceView.tsx:2368  受改动 0 行  该行 与 HEAD 同字节
+        现值:  writeLastSession(userIdRef.current, null)
+  未交  docs/02-需求/1090-五层链路重构与会话锁定/1090-五层链路重构与会话锁定-实施方案.md:164 → WorkspaceView.tsx:2546  受改动 0 行  该行 与 HEAD 同字节
+        现值:  } catch (error) {
+  未交  docs/02-需求/1090-五层链路重构与会话锁定/1090-五层链路重构与会话锁定-实施方案.md:164 → WorkspaceView.tsx:2835  受改动 0 行  该行 与 HEAD 同字节
+        现值:  if (skillsRef.current.length === 0) {
+  未交  docs/02-需求/1090-五层链路重构与会话锁定/1090-五层链路重构与会话锁定-实施方案.md:164 → WorkspaceView.tsx:1499  受改动 0 行  该行 与 HEAD 同字节
+        现值:  // 本地存储不可写时，本轮同步仍以内存游标推进
+  未交  docs/02-需求/1090-五层链路重构与会话锁定/1090-五层链路重构与会话锁定-实施方案.md:164 → WorkspaceView.tsx:1482-1509  受改动 0 行  该行 与 HEAD 同字节
+        现值:  function syncCursorKey(id: string) {⏎ return `spaceforge.workspace.sync.cursor.${id}`⏎ }⏎⏎ func
+  未交  docs/02-需求/1090-五层链路重构与会话锁定/1090-五层链路重构与会话锁定-实施方案.md:164 → WorkspaceView.tsx:2869  受改动 0 行  该行 与 HEAD 同字节
+        现值:  thread.push({
+  未交  docs/02-需求/1090-五层链路重构与会话锁定/1090-五层链路重构与会话锁定-实施方案.md:178 → WorkspaceView.tsx:2368  受改动 0 行  该行 与 HEAD 同字节
+        现值:  writeLastSession(userIdRef.current, null)
+  未交  docs/02-需求/1090-五层链路重构与会话锁定/1090-五层链路重构与会话锁定-实施方案.md:184 → WorkspaceView.tsx:2976-3001  受改动 0 行  该行 与 HEAD 同字节
+        现值:  sessionId: session.id,⏎ endpoint: request.endpoint || comfyEndpointValue(),⏎ 
+  未交  docs/02-需求/1090-五层链路重构与会话锁定/1090-五层链路重构与会话锁定-实施方案.md:185 → WorkspaceView.tsx:2546  受改动 0 行  该行 与 HEAD 同字节
+        现值:  } catch (error) {
+  未交  docs/02-需求/1090-五层链路重构与会话锁定/1090-五层链路重构与会话锁定-实施方案.md:185 → WorkspaceView.tsx:2835  受改动 0 行  该行 与 HEAD 同字节
+        现值:  if (skillsRef.current.length === 0) {
+  未交  docs/02-需求/1090-五层链路重构与会话锁定/1090-五层链路重构与会话锁定-实施方案.md:185 → WorkspaceView.tsx:1482-1509  受改动 0 行  该行 与 HEAD 同字节
+        现值:  function syncCursorKey(id: string) {⏎ return `spaceforge.workspace.sync.cursor.${id}`⏎ }⏎⏎ func
+  未交  docs/02-需求/1090-五层链路重构与会话锁定/1090-五层链路重构与会话锁定-实施方案.md:185 → WorkspaceView.tsx:466-530  受改动 0 行  该行 与 HEAD 同字节
+        现值:  mode: composerModeRef.current,⏎ source: 'manual',⏎ modeSource,⏎ })⏎
+  未交  docs/02-需求/1090-五层链路重构与会话锁定/1090-五层链路重构与会话锁定-实施方案.md:185 → WorkspaceView.tsx:891  受改动 0 行  该行 与 HEAD 同字节
+        现值:  // 的去重比的是归一后的值，拦不住这次改写。故：默认值补的那一档只纠界面、不写盘，
+  未交  docs/02-需求/1090-五层链路重构与会话锁定/1090-五层链路重构与会话锁定-实施方案.md:192 → WorkspaceView.tsx:2027-2035  受改动 0 行  该行 与 HEAD 同字节
+        现值:  prompt: message.prompt,⏎ status: message.status,⏎ time: message.time,⏎ duration: 
+  未交  docs/02-需求/1090-五层链路重构与会话锁定/1090-五层链路重构与会话锁定-实施方案.md:192 → WorkspaceView.tsx:3178-3182  受改动 0 行  该行 与 HEAD 同字节
+        现值:  if (!canStartDraftGeneration(activeSessionIdRef.current ?? '')) return⏎ const workspace = activeWor
+  未交  docs/02-需求/1090-五层链路重构与会话锁定/1090-五层链路重构与会话锁定-实施方案.md:192 → WorkspaceView.tsx:3246  受改动 0 行  该行 与 HEAD 同字节
+        现值: 
+  未交  docs/02-需求/1090-五层链路重构与会话锁定/1090-五层链路重构与会话锁定-实施方案.md:192 → WorkspaceView.tsx:3225  受改动 0 行  该行 与 HEAD 同字节
+        现值:  */
+  未交  docs/02-需求/1090-五层链路重构与会话锁定/1090-五层链路重构与会话锁定-实施方案.md:198 → WorkspaceView.tsx:555  受改动 0 行  该行 与 HEAD 同字节
+        现值:  })
+  未交  docs/02-需求/1090-五层链路重构与会话锁定/1090-五层链路重构与会话锁定-实施方案.md:199 → WorkspaceView.tsx:953  受改动 0 行  该行 与 HEAD 同字节
+        现值:  const operator = accountName.toUpperCase()
+  未交  docs/02-需求/1090-五层链路重构与会话锁定/1090-五层链路重构与会话锁定-实施方案.md:235 → WorkspaceView.tsx:2546  受改动 0 行  该行 与 HEAD 同字节
+        现值:  } catch (error) {
+  未交  docs/02-需求/1090-五层链路重构与会话锁定/1090-五层链路重构与会话锁定-实施方案.md:235 → WorkspaceView.tsx:2835  受改动 0 行  该行 与 HEAD 同字节
+        现值:  if (skillsRef.current.length === 0) {
+  未交  docs/02-需求/1090-五层链路重构与会话锁定/1090-五层链路重构与会话锁定-实施方案.md:247 → WorkspaceView.tsx:555  受改动 0 行  该行 与 HEAD 同字节
+        现值:  })
+  未交  docs/02-需求/1090-五层链路重构与会话锁定/1090-五层链路重构与会话锁定-实施方案.md:248 → WorkspaceView.tsx:555  受改动 0 行  该行 与 HEAD 同字节
+        现值:  })
+  未交  docs/02-需求/1090-五层链路重构与会话锁定/1090-五层链路重构与会话锁定-实施方案.md:267 → WorkspaceView.tsx:894  受改动 0 行  该行 与 HEAD 同字节
+        现值:  if (ownsMode) {
+  未交  docs/02-需求/1090-五层链路重构与会话锁定/1090-五层链路重构与会话锁定-方案评估.md:23 → WorkspaceView.tsx:2546  受改动 0 行  该行 与 HEAD 同字节
+        现值:  } catch (error) {
+  未交  docs/02-需求/1090-五层链路重构与会话锁定/1090-五层链路重构与会话锁定-方案评估.md:221 → WorkspaceView.tsx:2546  受改动 0 行  该行 与 HEAD 同字节
+        现值:  } catch (error) {
+  未交  docs/02-需求/1090-五层链路重构与会话锁定/1090-五层链路重构与会话锁定-方案评估.md:221 → WorkspaceView.tsx:2835  受改动 0 行  该行 与 HEAD 同字节
+        现值:  if (skillsRef.current.length === 0) {
+  未交  docs/02-需求/1090-五层链路重构与会话锁定/1090-五层链路重构与会话锁定-方案评估.md:221 → WorkspaceView.tsx:1482-1509  受改动 0 行  该行 与 HEAD 同字节
+        现值:  function syncCursorKey(id: string) {⏎ return `spaceforge.workspace.sync.cursor.${id}`⏎ }⏎⏎ func
+  未交  docs/02-需求/1090-五层链路重构与会话锁定/1090-五层链路重构与会话锁定-方案评估.md:221 → WorkspaceView.tsx:1499  受改动 0 行  该行 与 HEAD 同字节
+        现值:  // 本地存储不可写时，本轮同步仍以内存游标推进
+  未交  docs/02-需求/1090-五层链路重构与会话锁定/1090-五层链路重构与会话锁定-方案评估.md:221 → WorkspaceView.tsx:2869  受改动 0 行  该行 与 HEAD 同字节
+        现值:  thread.push({
+  未交  docs/02-需求/1090-五层链路重构与会话锁定/1090-五层链路重构与会话锁定-方案评估.md:230 → WorkspaceView.tsx:953  受改动 0 行  该行 与 HEAD 同字节
+        现值:  const operator = accountName.toUpperCase()
+  未交  docs/02-需求/1090-五层链路重构与会话锁定/1090-五层链路重构与会话锁定-方案验收.md:129 → WorkspaceView.tsx:2546  受改动 0 行  该行 与 HEAD 同字节
+        现值:  } catch (error) {
+  未交  docs/02-需求/1090-五层链路重构与会话锁定/1090-五层链路重构与会话锁定-方案验收.md:129 → WorkspaceView.tsx:2835  受改动 0 行  该行 与 HEAD 同字节
+        现值:  if (skillsRef.current.length === 0) {
+  未交  docs/02-需求/1090-五层链路重构与会话锁定/1090-五层链路重构与会话锁定-方案验收.md:129 → WorkspaceView.tsx:2869  受改动 0 行  该行 与 HEAD 同字节
+        现值:  thread.push({
+  未交  docs/02-需求/1090-五层链路重构与会话锁定/1090-五层链路重构与会话锁定-方案验收.md:130 → WorkspaceView.tsx:894  受改动 0 行  该行 与 HEAD 同字节
+        现值:  if (ownsMode) {
+  未交  docs/02-需求/1090-五层链路重构与会话锁定/1090-五层链路重构与会话锁定-方案验收.md:130 → WorkspaceView.tsx:970  受改动 0 行  该行 与 HEAD 同字节
+        现值:  * 1095 B1：再并上「`agents:run` 在途」这一段窗口——首条用户消息此刻还没进消息流，
+  未交  docs/02-需求/1090-五层链路重构与会话锁定/1090-五层链路重构与会话锁定-方案验收.md:135 → WorkspaceView.tsx:1340  受改动 0 行  该行 与 HEAD 同字节
+        现值:  setSessions(docs.map(
+  未交  docs/02-需求/1090-五层链路重构与会话锁定/1090-五层链路重构与会话锁定-方案验收.md:195 → WorkspaceView.tsx:409  受改动 0 行  该行 与 HEAD 同字节
+        现值:  const [uploadSources, setUploadSources] = useLive<UploadSource[]>([])
+  未交  docs/02-需求/1090-五层链路重构与会话锁定/1090-五层链路重构与会话锁定-方案验收.md:225 → WorkspaceView.tsx:2546  受改动 0 行  该行 与 HEAD 同字节
+        现值:  } catch (error) {
+  未交  docs/02-需求/1090-五层链路重构与会话锁定/1090-五层链路重构与会话锁定-方案验收.md:225 → WorkspaceView.tsx:2835  受改动 0 行  该行 与 HEAD 同字节
+        现值:  if (skillsRef.current.length === 0) {
+  未交  docs/02-需求/1090-五层链路重构与会话锁定/1090-五层链路重构与会话锁定-方案验收.md:225 → WorkspaceView.tsx:2869  受改动 0 行  该行 与 HEAD 同字节
+        现值:  thread.push({
+  未交  docs/02-需求/1090-五层链路重构与会话锁定/1090-五层链路重构与会话锁定-设计预览.html:193 → WorkspaceView.tsx:3244  受改动 0 行  该行 与 HEAD 同字节
+        现值:  seedDraftFromSource(draft)
+  未交  docs/02-需求/1090-五层链路重构与会话锁定/1090-五层链路重构与会话锁定-设计预览.html:194 → WorkspaceView.tsx:3178  受改动 0 行  该行 与 HEAD 同字节
+        现值:  if (!canStartDraftGeneration(activeSessionIdRef.current ?? '')) return
+  未交  docs/02-需求/1090-五层链路重构与会话锁定/1090-五层链路重构与会话锁定-设计预览.html:243 → WorkspaceView.tsx:2011-2013  受改动 0 行  该行 与 HEAD 同字节
+        现值:  ...(message.structured ? { structured: { ...message.structured } } : {}),⏎ ...(message.prom
+  未交  docs/02-需求/1090-五层链路重构与会话锁定/1090-五层链路重构与会话锁定-设计预览.html:311 → WorkspaceView.tsx:2546  受改动 0 行  该行 与 HEAD 同字节
+        现值:  } catch (error) {
+  未交  docs/02-需求/1090-五层链路重构与会话锁定/1090-五层链路重构与会话锁定-设计预览.html:562 → WorkspaceView.tsx:883-895  受改动 0 行  该行 与 HEAD 同字节
+        现值:  }⏎ // Q-08：投影把归属钉回锁值时，来源也按本机记忆重读（缺字段的老记录读作 manual）⏎ const source = readAgentSeatSource(session
+  未交  docs/02-需求/1090-五层链路重构与会话锁定/1090-五层链路重构与会话锁定-设计预览.html:659 → WorkspaceView.tsx:2546  受改动 0 行  该行 与 HEAD 同字节
+        现值:  } catch (error) {
+  未交  docs/02-需求/1090-五层链路重构与会话锁定/1090-五层链路重构与会话锁定-设计预览.html:659 → WorkspaceView.tsx:2835  受改动 0 行  该行 与 HEAD 同字节
+        现值:  if (skillsRef.current.length === 0) {
+  未交  docs/02-需求/1090-五层链路重构与会话锁定/1090-五层链路重构与会话锁定-设计预览.html:659 → WorkspaceView.tsx:2869  受改动 0 行  该行 与 HEAD 同字节
+        现值:  thread.push({
+  未交  docs/02-需求/1090-五层链路重构与会话锁定/1090-五层链路重构与会话锁定-设计预览.html:747 → WorkspaceView.tsx:555  受改动 0 行  该行 与 HEAD 同字节
+        现值:  })
+  未交  docs/02-需求/1090-五层链路重构与会话锁定/1090-五层链路重构与会话锁定-需求清单.md:89 → WorkspaceView.tsx:1499  受改动 0 行  该行 与 HEAD 同字节
+        现值:  // 本地存储不可写时，本轮同步仍以内存游标推进
+  未交  docs/02-需求/1090-五层链路重构与会话锁定/1090-五层链路重构与会话锁定-需求清单.md:96 → WorkspaceView.tsx:555  受改动 0 行  该行 与 HEAD 同字节
+        现值:  })
+  未交  docs/02-需求/1090-五层链路重构与会话锁定/1090-五层链路重构与会话锁定-需求清单.md:96 → WorkspaceView.tsx:3272-3273  受改动 0 行  该行 与 HEAD 同字节
+        现值:  )⏎ }
+  未交  docs/02-需求/1090-五层链路重构与会话锁定/1090-五层链路重构与会话锁定-需求清单.md:99 → WorkspaceView.tsx:953  受改动 0 行  该行 与 HEAD 同字节
+        现值:  const operator = accountName.toUpperCase()
+  未交  docs/02-需求/1090-五层链路重构与会话锁定/1090-五层链路重构与会话锁定-需求清单.md:306 → WorkspaceView.tsx:3246  受改动 0 行  该行 与 HEAD 同字节
+        现值: 
+  未交  docs/02-需求/1090-五层链路重构与会话锁定/1090-五层链路重构与会话锁定-需求清单.md:311 → WorkspaceView.tsx:3178-3182  受改动 0 行  该行 与 HEAD 同字节
+        现值:  if (!canStartDraftGeneration(activeSessionIdRef.current ?? '')) return⏎ const workspace = activeWor
+  未交  docs/02-需求/1090-五层链路重构与会话锁定/1090-五层链路重构与会话锁定-需求清单.md:373 → WorkspaceView.tsx:555  受改动 0 行  该行 与 HEAD 同字节
+        现值:  })
+  未交  docs/02-需求/1090-五层链路重构与会话锁定/1090-五层链路重构与会话锁定-需求清单.md:410 → WorkspaceView.tsx:2976-3001  受改动 0 行  该行 与 HEAD 同字节
+        现值:  sessionId: session.id,⏎ endpoint: request.endpoint || comfyEndpointValue(),⏎ 
+  未交  docs/02-需求/1090-五层链路重构与会话锁定/1090-五层链路重构与会话锁定-需求清单.md:410 → WorkspaceView.tsx:466-470  受改动 0 行  该行 与 HEAD 同字节
+        现值:  mode: composerModeRef.current,⏎ source: 'manual',⏎ modeSource,⏎ })⏎
+  未交  docs/02-需求/1093-DSH架构全量对齐/1093-DSH架构全量对齐-前端对接文档.md:70 → WorkspaceView.tsx:433  受改动 0 行  该行 与 HEAD 同字节
+        现值:  const searchIndexRef = useRef<Record<string, string>>({})
+  未交  docs/02-需求/1093-DSH架构全量对齐/1093-DSH架构全量对齐-前端对接文档.md:248 → WorkspaceView.tsx:433  受改动 0 行  该行 与 HEAD 同字节
+        现值:  const searchIndexRef = useRef<Record<string, string>>({})
+  未交  docs/02-需求/1093-DSH架构全量对齐/1093-DSH架构全量对齐-实施方案.md:10 → WorkspaceView.tsx:923  受改动 0 行  该行 与 HEAD 同字节
+        现值:  setPlanBusy(true)
+  未交  docs/02-需求/1093-DSH架构全量对齐/1093-DSH架构全量对齐-实施方案.md:489 → WorkspaceView.tsx:433  受改动 0 行  该行 与 HEAD 同字节
+        现值:  const searchIndexRef = useRef<Record<string, string>>({})
+  未交  docs/02-需求/1093-DSH架构全量对齐/1093-DSH架构全量对齐-实施方案.md:547 → WorkspaceView.tsx:923  受改动 0 行  该行 与 HEAD 同字节
+        现值:  setPlanBusy(true)
+  未交  docs/02-需求/1093-DSH架构全量对齐/1093-DSH架构全量对齐-方案评估.md:73 → WorkspaceView.tsx:1053  受改动 0 行  该行 与 HEAD 同字节
+        现值:  const frame = requestAnimationFrame(updateScrollCue)
+  未交  docs/02-需求/1093-DSH架构全量对齐/1093-DSH架构全量对齐-方案评估.md:104 → WorkspaceView.tsx:1193  受改动 0 行  该行 与 HEAD 同字节
+        现值:  imageCount: doc.imageCount,
+  未交  docs/02-需求/1093-DSH架构全量对齐/1093-DSH架构全量对齐-方案评估.md:247 → WorkspaceView.tsx:1053  受改动 0 行  该行 与 HEAD 同字节
+        现值:  const frame = requestAnimationFrame(updateScrollCue)
+  未交  docs/02-需求/1093-DSH架构全量对齐/1093-DSH架构全量对齐-方案评估.md:300 → WorkspaceView.tsx:1350  受改动 0 行  该行 与 HEAD 同字节
+        现值:  : { ...doc.sync }
+  未交  docs/02-需求/1093-DSH架构全量对齐/1093-DSH架构全量对齐-方案验收.md:108 → WorkspaceView.tsx:902  受改动 0 行  该行 与 HEAD 同字节
+        现值:  if (!sessionId || !userIdRef.current || !hasDesktopBridge()) {
+  未交  docs/02-需求/1093-DSH架构全量对齐/1093-DSH架构全量对齐-方案验收.md:162 → WorkspaceView.tsx:1193  受改动 0 行  该行 与 HEAD 同字节
+        现值:  imageCount: doc.imageCount,
+  未交  docs/02-需求/1093-DSH架构全量对齐/1093-DSH架构全量对齐-方案验收.md:345 → WorkspaceView.tsx:1193  受改动 0 行  该行 与 HEAD 同字节
+        现值:  imageCount: doc.imageCount,
+  未交  docs/02-需求/1093-DSH架构全量对齐/1093-DSH架构全量对齐-方案验收.md:358 → WorkspaceView.tsx:1350  受改动 0 行  该行 与 HEAD 同字节
+        现值:  : { ...doc.sync }
+  未交  docs/02-需求/1093-DSH架构全量对齐/1093-DSH架构全量对齐-需求清单.md:174 → WorkspaceView.tsx:1053  受改动 0 行  该行 与 HEAD 同字节
+        现值:  const frame = requestAnimationFrame(updateScrollCue)
+  未交  docs/02-需求/1093-DSH架构全量对齐/1093-DSH架构全量对齐-需求清单.md:176 → WorkspaceView.tsx:418  受改动 0 行  该行 与 HEAD 同字节
+        现值:  const [tick, setTick] = useState(0)
+  未交  docs/02-需求/1093-DSH架构全量对齐/1093-DSH架构全量对齐-需求清单.md:283 → WorkspaceView.tsx:1193  受改动 0 行  该行 与 HEAD 同字节
+        现值:  imageCount: doc.imageCount,
+  未交  docs/02-需求/1093-DSH架构全量对齐/1093-DSH架构全量对齐-需求清单.md:284 → WorkspaceView.tsx:418  受改动 0 行  该行 与 HEAD 同字节
+        现值:  const [tick, setTick] = useState(0)
+  未交  docs/02-需求/1093-DSH架构全量对齐/1093-DSH架构全量对齐-需求清单.md:296 → WorkspaceView.tsx:1193  受改动 0 行  该行 与 HEAD 同字节
+        现值:  imageCount: doc.imageCount,
+  未交  docs/02-需求/1093-DSH架构全量对齐/1093-DSH架构全量对齐-需求清单.md:296 → WorkspaceView.tsx:1350  受改动 0 行  该行 与 HEAD 同字节
+        现值:  : { ...doc.sync }
+  未交  docs/02-需求/1093-DSH架构全量对齐/1093-DSH架构全量对齐-需求清单.md:459 → WorkspaceView.tsx:1053  受改动 0 行  该行 与 HEAD 同字节
+        现值:  const frame = requestAnimationFrame(updateScrollCue)
+  未交  docs/02-需求/1097-授权控制交互/1097-授权控制交互-前端对接文档.md:44 → auth-tier-prefs.ts:315  受改动 0 行  该行 内容已变
+        现值: function hydrateAuthTierMemory(): void {
+  未交  docs/02-需求/1097-授权控制交互/1097-授权控制交互-前端对接文档.md:70 → auth-tier-prefs.ts:197  受改动 0 行  该行 与 HEAD 同字节
+        现值: export function tierDefaultOptions(): AuthTierId[] {
+  未交  docs/02-需求/1097-授权控制交互/1097-授权控制交互-前端对接文档.md:78 → auth-tier-prefs.ts:322  受改动 0 行  该行 内容已变
+        现值:  if (!sessionId || !row || row[OWNER_FIELD] !== uid) continue
+  未交  docs/02-需求/1097-授权控制交互/1097-授权控制交互-实施方案.md:35 → auth-tier-prefs.ts:217  受改动 0 行  该行 与 HEAD 同字节
+        现值: export function authTierRunPolicy(sessionId: string | null | undefined): AuthTierPolicyProduct {
+  未交  docs/02-需求/1097-授权控制交互/1097-授权控制交互-实施方案.md:36 → auth-tier-prefs.ts:83  受改动 0 行  该行 与 HEAD 同字节
+        现值: function pushExternalConfirmPolicy(tier: AuthTierId): void {
+  未交  docs/02-需求/1097-授权控制交互/1097-授权控制交互-实施方案.md:51 → auth-tier-prefs.ts:141  受改动 0 行  该行 与 HEAD 同字节
+        现值: export function pruneSessionTiers(validSessionIds: Iterable<string>): void {
+  未交  docs/02-需求/1097-授权控制交互/1097-授权控制交互-实施方案.md:51 → WorkspaceView.tsx:1100  受改动 0 行  该行 与 HEAD 同字节
+        现值:  resetAuthTierMemory(); void handlersRef.current?.loadSessions() // 1097 第 29 轮 A1：`authSave` 换账号不登出也会让宿主
+  未交  docs/02-需求/1097-授权控制交互/1097-授权控制交互-实施方案.md:51 → WorkspaceView.tsx:1369  受改动 0 行  该行 与 HEAD 同字节
+        现值:  pruneAgentContext(docs.map((doc) => doc.id)); pruneSessionTiers(docs.map((doc) => doc.id)) // 1097 第 23b
+  未交  docs/02-需求/1097-授权控制交互/1097-授权控制交互-实施方案.md:51 → auth-tier-host-mirror-reset.test.ts:69  受改动 0 行  该行 与 HEAD 同字节
+        现值:  expect(app.match(/resetAuthTierMemory\(\)/g)).toHaveLength(3) // 第 25 轮 R-3 起是三处：挂载同步 / 登出 / 令牌过期。本枚是全文件计数
+  相交  docs/02-需求/1097-授权控制交互/1097-授权控制交互-实施方案.md:55 → WorkspaceView.tsx:82  受改动 1 行  该行 内容已变
+        现值: } from '@/services/agent-context-prefs'; import { pruneSessionTiers, pruneWorkspaceTierDefaults, resetAuthTier
+        HEAD: } from '@/services/agent-context-prefs'; import { pruneSessionTiers, resetAuthTierMemory } from '@/services/au
+fatal: path 'apps/desktop/tests/renderer/auth-tier-storage.test.ts' exists on disk, but not in 'HEAD'
+  未交  docs/02-需求/1097-授权控制交互/1097-授权控制交互-实施方案.md:55 → auth-tier-storage.test.ts:146  受改动 0 行  该行 HEAD 无此文件（r33 新建）
+        现值:  expect(readWorkspaceDefaultTier()).toBe('ask-every-time')
+  未交  docs/02-需求/1097-授权控制交互/1097-授权控制交互-实施方案.md:61 → auth-tier-prefs.ts:263  受改动 0 行  该行 内容已变
+        现值: function storedSessionTierIds(): string[] {
+  未交  docs/02-需求/1097-授权控制交互/1097-授权控制交互-方案评估.md:25 → auth-tier-prefs.ts:234  受改动 0 行  该行 内容已变
+        现值: const NAMESPACE = 'spaceforge.authRunTier'
+  未交  docs/02-需求/1097-授权控制交互/1097-授权控制交互-方案评估.md:40 → auth-tier-prefs.ts:271  受改动 0 行  该行 内容已变
+        现值: function storeSessionTier(sessionId: string, tier: AuthTierId): void {
+  未交  docs/02-需求/1097-授权控制交互/1097-授权控制交互-方案评估.md:56 → auth-tier-prefs.ts:234  受改动 0 行  该行 内容已变
+        现值: const NAMESPACE = 'spaceforge.authRunTier'
+  未交  docs/02-需求/1097-授权控制交互/1097-授权控制交互-方案验收.md:49 → WorkspaceView.tsx:1100  受改动 0 行  该行 与 HEAD 同字节
+        现值:  resetAuthTierMemory(); void handlersRef.current?.loadSessions() // 1097 第 29 轮 A1：`authSave` 换账号不登出也会让宿主
+  未交  docs/02-需求/1097-授权控制交互/1097-授权控制交互-方案验收.md:51 → auth-tier-composer-dom.test.tsx:235  受改动 0 行  该行 与 HEAD 同字节
+        现值:  test('注入一枚假档 → 菜单当场多一行，四处界面代码一行未改', async () => {
+  未交  docs/02-需求/1097-授权控制交互/1097-授权控制交互-方案验收.md:115 → auth-tier-composer-dom.test.tsx:235  受改动 0 行  该行 与 HEAD 同字节
+        现值:  test('注入一枚假档 → 菜单当场多一行，四处界面代码一行未改', async () => {
+  未交  docs/02-需求/1097-授权控制交互/1097-授权控制交互-需求清单.md:39 → auth-tier-prefs.ts:27  受改动 0 行  该行 内容已变
+        现值:  * `startAgentRun` → `agents:run`）；接线批原话「**写侧仍不落盘**」（prefs 键 `ws.<id>.defaultAuthTier` 属未授权
+  未交  docs/02-需求/1097-授权控制交互/1097-授权控制交互-需求清单.md:39 → auth-tier-prefs.ts:238  受改动 0 行  该行 内容已变
+        现值: const DEFAULT_TIER_FIELD = 'defaultAuthTier'
+  未交  docs/02-需求/1097-授权控制交互/1097-授权控制交互-需求清单.md:73 → auth-tier-prefs.ts:16  受改动 0 行  该行 内容已变
+        现值:  * 1097 授权档位 L1-7 / L2-② / 第 33 轮落盘：接线批那句「落库面（prefs 键）仍未授权」自本批起作废——
+  未交  docs/02-需求/1097-授权控制交互/1097-授权控制交互-需求清单.md:102 → auth-tier-prefs.ts:271  受改动 0 行  该行 内容已变
+        现值: function storeSessionTier(sessionId: string, tier: AuthTierId): void {
+  未交  docs/02-需求/1097-授权控制交互/1097-授权控制交互-需求清单.md:117 → auth-tier-prefs.ts:271  受改动 0 行  该行 内容已变
+        现值: function storeSessionTier(sessionId: string, tier: AuthTierId): void {
+  未交  docs/02-需求/1097-授权控制交互/1097-授权控制交互-需求清单.md:135 → auth-tier-prefs.ts:91  受改动 0 行  该行 与 HEAD 同字节
+        现值:  void bridge.setExternalConfirmPolicy(value).then(() => { pushedTier = tier }, () => undefined) // 1097 第 29 
+  未交  docs/02-需求/1097-授权控制交互/1097-授权控制交互-需求清单.md:135 → WorkspaceView.tsx:1100  受改动 0 行  该行 与 HEAD 同字节
+        现值:  resetAuthTierMemory(); void handlersRef.current?.loadSessions() // 1097 第 29 轮 A1：`authSave` 换账号不登出也会让宿主
+  未交  docs/02-需求/1097-授权控制交互/1097-授权控制交互-需求清单.md:144 → auth-tier-prefs.ts:234  受改动 0 行  该行 内容已变
+        现值: const NAMESPACE = 'spaceforge.authRunTier'
+  未交  docs/ARCHITECTURE-REVIEW-2026-12-04.md:428 → WorkspaceView.tsx:2479  受改动 0 行  该行 与 HEAD 同字节
+        现值:  ? sessionsRef.current.find((item) => item.id === activeSessionIdRef.current)
+  未交  docs/ARCHITECTURE-REVIEW-2026-12-06.md:286 → WorkspaceView.tsx:902  受改动 0 行  该行 与 HEAD 同字节
+        现值:  if (!sessionId || !userIdRef.current || !hasDesktopBridge()) {
+  未交  docs/ARCHITECTURE-REVIEW-2026-12-06.md:288 → WorkspaceView.tsx:1550  受改动 0 行  该行 与 HEAD 同字节
+        现值:  setWorkspaces(sorted)
+  未交  docs/ARCHITECTURE-REVIEW-2026-12-06.md:292 → WorkspaceView.tsx:1193  受改动 0 行  该行 与 HEAD 同字节
+        现值:  imageCount: doc.imageCount,
+  未交  docs/ARCHITECTURE-REVIEW-2026-12-06.md:294 → WorkspaceView.tsx:18  受改动 0 行  该行 与 HEAD 同字节
+        现值: import { createWorkspaceSync, type WorkspaceSyncSummary } from '@core/workspace/data/workspaceSync'
+  未交  docs/ARCHITECTURE-REVIEW-2026-12-06.md:296 → WorkspaceView.tsx:418  受改动 0 行  该行 与 HEAD 同字节
+        现值:  const [tick, setTick] = useState(0)
+  未交  docs/ARCHITECTURE-REVIEW-2026-12-06.md:548 → WorkspaceView.tsx:3374  受改动 0 行  该行 与 HEAD 同字节
+        现值: 
+  未交  docs/ARCHITECTURE-REVIEW-2026-12-06.md:551 → WorkspaceView.tsx:1550  受改动 0 行  该行 与 HEAD 同字节
+        现值:  setWorkspaces(sorted)
+  未交  docs/ARCHITECTURE-REVIEW-2026-12-06.md:567 → WorkspaceView.tsx:437  受改动 0 行  该行 与 HEAD 同字节
+        现值:  const syncEngineRef = useRef<ReturnType<typeof createWorkspaceSync> | null>(null)
+  未交  docs/ARCHITECTURE-REVIEW-2026-12-06.md:608 → WorkspaceView.tsx:520-521  受改动 0 行  该行 与 HEAD 同字节
+        现值:  presetId: activeAgentIdRef.current ?? '',⏎ mode,
+  未交  docs/CONTRACTS.md:330 → auth-tier-prefs.ts:141  受改动 0 行  该行 与 HEAD 同字节
+        现值: export function pruneSessionTiers(validSessionIds: Iterable<string>): void {
+  未交  docs/CONTRACTS.md:330 → auth-tier-prefs.ts:263  受改动 0 行  该行 内容已变
+        现值: function storedSessionTierIds(): string[] {
+  未交  docs/CONTRACTS.md:330 → auth-tier-prefs.ts:39  受改动 0 行  该行 与 HEAD 同字节
+        现值: let runtimeDefaultTier: AuthTierId | null = null; let pushedTier: AuthTierId | null = null // 最近一次推给宿主的档位：`pru
+  未交  docs/CONTRACTS.md:330 → auth-tier-prefs.ts:149  受改动 0 行  该行 与 HEAD 同字节
+        现值: export function resetAuthTierMemory(): void {
+  未交  docs/CONTRACTS.md:330 → auth-tier-prefs.ts:150  受改动 0 行  该行 与 HEAD 同字节
+        现值:  sessionTiers.clear()
+  未交  docs/CONTRACTS.md:330 → auth-tier-prefs.ts:151  受改动 0 行  该行 内容已变
+        现值:  runtimeDefaultTier = null; hydrateAuthTierMemory() // 顺序要紧：先清内存、再载盘（只认当下归属），最后才按**默认链**推镜像（:152）——工作区默认档落盘后重
+  未交  docs/CONTRACTS.md:330 → auth-tier-prefs.ts:152  受改动 0 行  该行 与 HEAD 同字节
+        现值:  pushExternalConfirmPolicy(resolveEffectiveTier(null).tier)
+  未交  docs/CONTRACTS.md:330 → auth-tier-prefs.ts:234  受改动 0 行  该行 内容已变
+        现值: const NAMESPACE = 'spaceforge.authRunTier'
+  未交  docs/CONTRACTS.md:330 → WorkspaceView.tsx:1100  受改动 0 行  该行 与 HEAD 同字节
+        现值:  resetAuthTierMemory(); void handlersRef.current?.loadSessions() // 1097 第 29 轮 A1：`authSave` 换账号不登出也会让宿主
+  未交  docs/CONTRACTS.md:330 → WorkspaceView.tsx:1369  受改动 0 行  该行 与 HEAD 同字节
+        现值:  pruneAgentContext(docs.map((doc) => doc.id)); pruneSessionTiers(docs.map((doc) => doc.id)) // 1097 第 23b
+  未交  docs/CONTRACTS.md:330 → auth-tier-host-mirror-reset.test.ts:69  受改动 0 行  该行 与 HEAD 同字节
+        现值:  expect(app.match(/resetAuthTierMemory\(\)/g)).toHaveLength(3) // 第 25 轮 R-3 起是三处：挂载同步 / 登出 / 令牌过期。本枚是全文件计数
+  未交  docs/CONTRACTS.md:330 → auth-tier-host-mirror-reset.test.ts:189  受改动 0 行  该行 与 HEAD 同字节
+        现值:  expect(sites, '第 29 轮 A1 起渲染层复位是四处：挂载同步 / 登出 / 令牌过期 / 同机换账号').toBe(4) // 第 30 轮登记：这枚计数锁在回退探针的注入态下不单独变红——同用
+  未交  docs/CONTRACTS.md:337 → auth-tier-prefs.ts:95  受改动 0 行  该行 与 HEAD 同字节
+        现值: export function writeSessionTier(sessionId: string | null | undefined, tier: AuthTierId | null): void {
+  未交  docs/design-preview/1094-会话输入区交互重构-设计预览.html:104 → WorkspaceView.tsx:105  受改动 0 行  该行 与 HEAD 同字节
+        现值:  composerInstructionMode,
+  未交  docs/design-preview/1094-会话输入区交互重构-设计预览.html:504 → WorkspaceView.tsx:340  受改动 0 行  该行 与 HEAD 同字节
+        现值:  const visibleIds = new Set(
+  未交  docs/design-preview/1094-会话输入区交互重构-设计预览.html:695 → WorkspaceView.tsx:345  受改动 0 行  该行 与 HEAD 同字节
+        现值:  )
+  未交  docs/design-preview/1094-会话输入区交互重构-设计预览.html:696 → WorkspaceView.tsx:345  受改动 0 行  该行 与 HEAD 同字节
+        现值:  )
+  未交  docs/design-preview/1094-会话输入区交互重构-设计预览.html:791 → WorkspaceView.tsx:350  受改动 0 行  该行 与 HEAD 同字节
+        现值:  const [stageState, setStageState] = useLive<StageState | null>(null)
+  未交  docs/design-preview/1094-会话输入区交互重构-设计预览.html:798 → WorkspaceView.tsx:491  受改动 0 行  该行 与 HEAD 同字节
+        现值:  const sessionId = activeSessionIdRef.current
+  未交  docs/design-preview/1094-会话输入区交互重构-设计预览.html:830 → WorkspaceView.tsx:607  受改动 0 行  该行 与 HEAD 同字节
+        现值:  }
+  未交  docs/design-preview/1094-会话输入区交互重构-设计预览.html:850 → WorkspaceView.tsx:607  受改动 0 行  该行 与 HEAD 同字节
+        现值:  }
+  未交  docs/design-preview/1094-会话输入区交互重构-设计预览.html:934 → WorkspaceView.tsx:1262  受改动 0 行  该行 与 HEAD 同字节
+        现值:  ...(doc.promptPresetIds?.length ? { promptPresetIds: [...doc.promptPresetIds] } : {}),
+  未交  docs/design-preview/1094-会话输入区交互重构-设计预览.html:934 → WorkspaceView.tsx:1320  受改动 0 行  该行 与 HEAD 同字节
+        现值:  }
+  未交  docs/design-preview/1094-会话输入区交互重构-设计预览.html:943 → WorkspaceView.tsx:861  受改动 0 行  该行 与 HEAD 同字节
+        现值: 
+  未交  docs/design-preview/1094-会话输入区交互重构-设计预览.html:948 → WorkspaceView.tsx:607  受改动 0 行  该行 与 HEAD 同字节
+        现值:  }
+  未交  docs/design-preview/1094-会话输入区交互重构-设计预览.html:966 → WorkspaceView.tsx:569  受改动 0 行  该行 与 HEAD 同字节
+        现值:  if (!undo) return
+  未交  docs/design-preview/1094-会话输入区交互重构-设计预览.html:979 → WorkspaceView.tsx:105  受改动 0 行  该行 与 HEAD 同字节
+        现值:  composerInstructionMode,
+  未交  docs/design-preview/1094-会话输入区交互重构-设计预览.html:979 → WorkspaceView.tsx:2638  受改动 0 行  该行 与 HEAD 同字节
+        现值:  setActiveWorkspaceId(session.workspaceId)
+  未交  docs/design-preview/1094-会话输入区交互重构-设计预览.html:987 → WorkspaceView.tsx:689  受改动 0 行  该行 与 HEAD 同字节
+        现值:  // 提交面的兜底改由注册表的内置层给，本文件仍不点名任何形态字面量。
+  未交  docs/design-preview/1094-会话输入区交互重构-设计预览.html:1018 → WorkspaceView.tsx:581-587  受改动 0 行  该行 与 HEAD 同字节
+        现值:  * 1096 第 3 轮 N3-05（P2）：本腿**会替换框里已有草稿**，故不再静默——点击前菜单项说明已写明「替换框里内容」，导入后再播一次结果。⏎ */⏎ function importC
+  未交  docs/design-preview/1094-会话输入区交互重构-设计预览.html:1028 → WorkspaceView.tsx:607  受改动 0 行  该行 与 HEAD 同字节
+        现值:  }
+  未交  docs/design-preview/1094-会话输入区交互重构-设计预览.html:1037 → WorkspaceView.tsx:581  受改动 0 行  该行 与 HEAD 同字节
+        现值:  * 1096 第 3 轮 N3-05（P2）：本腿**会替换框里已有草稿**，故不再静默——点击前菜单项说明已写明「替换框里内容」，导入后再播一次结果。
+  未交  docs/design-preview/1094-会话输入区交互重构-设计预览.html:1038 → WorkspaceView.tsx:607  受改动 0 行  该行 与 HEAD 同字节
+        现值:  }
+  未交  docs/design-preview/1094-会话输入区交互重构-设计预览.html:1038 → WorkspaceView.tsx:2638  受改动 0 行  该行 与 HEAD 同字节
+        现值:  setActiveWorkspaceId(session.workspaceId)
+  未交  docs/design-preview/1094-会话输入区交互重构-设计预览.html:1039 → WorkspaceView.tsx:105  受改动 0 行  该行 与 HEAD 同字节
+        现值:  composerInstructionMode,
+  未交  docs/design-preview/1094-会话输入区交互重构-设计预览.html:1040 → WorkspaceView.tsx:2638  受改动 0 行  该行 与 HEAD 同字节
+        现值:  setActiveWorkspaceId(session.workspaceId)
+  未交  docs/design-preview/1094-会话输入区交互重构-设计预览.html:1040 → WorkspaceView.tsx:607  受改动 0 行  该行 与 HEAD 同字节
+        现值:  }
+  未交  docs/design-preview/1094-会话输入区交互重构-设计预览.html:1059 → WorkspaceView.tsx:689  受改动 0 行  该行 与 HEAD 同字节
+        现值:  // 提交面的兜底改由注册表的内置层给，本文件仍不点名任何形态字面量。
+  未交  docs/design-preview/1097-授权控制交互-设计预览.html:104 → WorkspaceView.tsx:3894  受改动 0 行  该行 与 HEAD 同字节
+        现值: 
+  未交  docs/design-preview/1097-授权控制交互-设计预览.html:116 → auth-tier-prefs.ts:178  受改动 0 行  该行 与 HEAD 同字节
+        现值: function lowerTierLayers(): EffectiveTierResolution {
+  未交  docs/design-preview/1097-授权控制交互-设计预览.html:157 → WorkspaceView.tsx:3895  受改动 0 行  该行 与 HEAD 同字节
+        现值: /** 阶段头用的「存在待审批」位：随 `ToolApprovalOverlay` 的请求进出翻转 */
+  未交  docs/design-preview/1097-授权控制交互-设计预览.html:158 → WorkspaceView.tsx:3596  受改动 0 行  该行 与 HEAD 同字节
+        现值:  state={approvalPending.active ? { labelKey: 'workspace.stageState.awaitingApproval', tone: 'await'
+  未交  docs/design-preview/1097-授权控制交互-设计预览.html:287 → auth-tier-prefs.ts:42  受改动 0 行  该行 内容已变
+        现值: export type EffectiveTierSource = 'session' | 'workspace' | 'builtin' | 'registry'
+  未交  docs/design-preview/1097-授权控制交互-设计预览.html:287 → auth-tier-prefs.ts:167  受改动 0 行  该行 与 HEAD 同字节
+        现值: export function resolveEffectiveTier(sessionId: string | null | undefined): EffectiveTierResolution {
+  未交  docs/design-preview/1097-授权控制交互-设计预览.html:292 → WorkspaceView.tsx:3895  受改动 0 行  该行 与 HEAD 同字节
+        现值: /** 阶段头用的「存在待审批」位：随 `ToolApprovalOverlay` 的请求进出翻转 */
+  未交  docs/design-preview/1097-授权控制交互-设计预览.html:433 → auth-tier-prefs.ts:177  受改动 0 行  该行 内容已变
+        现值: /** 会话层以下三层（工作区用户层（盘上） > 内置层 > 注册表首项） */
+  未交  docs/design-preview/1097-授权控制交互-设计预览.html:433 → WorkspaceView.tsx:3895  受改动 0 行  该行 与 HEAD 同字节
+        现值: /** 阶段头用的「存在待审批」位：随 `ToolApprovalOverlay` 的请求进出翻转 */
+  未交  docs/design-preview/1097-授权控制交互-设计预览.html:557 → WorkspaceView.tsx:3596  受改动 0 行  该行 与 HEAD 同字节
+        现值:  state={approvalPending.active ? { labelKey: 'workspace.stageState.awaitingApproval', tone: 'await'
+  未交  docs/design-preview/1097-授权控制交互-设计预览.html:630 → WorkspaceView.tsx:3894  受改动 0 行  该行 与 HEAD 同字节
+        现值: 
+  未交  docs/design-preview/1097-授权控制交互-设计预览.html:700 → auth-tier-prefs.ts:177  受改动 0 行  该行 内容已变
+        现值: /** 会话层以下三层（工作区用户层（盘上） > 内置层 > 注册表首项） */
+  未交  docs/design-preview/1097-授权控制交互-设计预览.html:713 → auth-tier-prefs.ts:177  受改动 0 行  该行 内容已变
+        现值: /** 会话层以下三层（工作区用户层（盘上） > 内置层 > 注册表首项） */
+  未交  docs/design-preview/1097-授权控制交互-设计预览.html:714 → auth-tier-prefs.ts:31  受改动 0 行  该行 与 HEAD 同字节
+        现值:  * `confirm:set-external-policy` 推给宿主的进程内位，供没有会话 id 的外部技能链取档
+  未交  docs/design-preview/1097-授权控制交互-设计预览.html:747 → auth-tier-prefs.ts:178  受改动 0 行  该行 与 HEAD 同字节
+        现值: function lowerTierLayers(): EffectiveTierResolution {
+  未交  docs/design-preview/1097-授权控制交互-设计预览.html:761 → auth-tier-prefs.ts:31  受改动 0 行  该行 与 HEAD 同字节
+        现值:  * `confirm:set-external-policy` 推给宿主的进程内位，供没有会话 id 的外部技能链取档
+  未交  docs/README.md:27 → WorkspaceView.tsx:1482-1509  受改动 0 行  该行 与 HEAD 同字节
+        现值:  function syncCursorKey(id: string) {⏎ return `spaceforge.workspace.sync.cursor.${id}`⏎ }⏎⏎ func
+  未交  docs/REQUIREMENTS.md:80 → WorkspaceView.tsx:1350  受改动 0 行  该行 与 HEAD 同字节
+        现值:  : { ...doc.sync }
+  未交  docs/test-evidence/1097-accept/r19-verdict.md:142 → auth-tier-prefs.ts:101  受改动 0 行  该行 内容已变
+        现值:  // 1097 R-1（第 25 轮修）：这里曾有 `if (sessionTiers.get(sessionId) === tier) return` 的同值早退，已撤。宿主位是进程级单值、会被登出 / 换账号
+  未交  docs/test-evidence/1097-accept/r19-verdict.md:143 → WorkspaceView.tsx:3690  受改动 0 行  该行 与 HEAD 同字节
+        现值:  authTierSessionId={activeSessionId}
+  未交  docs/test-evidence/1097-accept/r19-verdict.md:185 → auth-tier-prefs.ts:95  受改动 0 行  该行 与 HEAD 同字节
+        现值: export function writeSessionTier(sessionId: string | null | undefined, tier: AuthTierId | null): void {
+  未交  docs/test-evidence/1097-accept/r19-verdict.md:185 → auth-tier-prefs.ts:101  受改动 0 行  该行 内容已变
+        现值:  // 1097 R-1（第 25 轮修）：这里曾有 `if (sessionTiers.get(sessionId) === tier) return` 的同值早退，已撤。宿主位是进程级单值、会被登出 / 换账号
+  未交  docs/test-evidence/1097-accept/r19-verdict.md:186 → auth-tier-host-mirror-reset.test.ts:138  受改动 0 行  该行 与 HEAD 同字节
+        现值:  test('效力层（R-1）：同值重选照旧镜像宿主——「重选同一档」必须是可用的重新授权入口', () => {
+  未交  docs/test-evidence/1097-accept-r26/r26-verdict.md:41 → auth-tier-prefs.ts:101  受改动 0 行  该行 内容已变
+        现值:  // 1097 R-1（第 25 轮修）：这里曾有 `if (sessionTiers.get(sessionId) === tier) return` 的同值早退，已撤。宿主位是进程级单值、会被登出 / 换账号
+  相交  docs/test-evidence/1097-accept-r26/r26-verdict.md:55 → SettingsAuthTierSection.tsx:56-65  受改动 1 行  该行 内容已变
+        现值:  <UiSelect⏎ className="settings-row-select"⏎ size="small"⏎ 
+        HEAD:  <UiSelect⏎ className="settings-row-select"⏎ size="small"⏎ 
+  未交  docs/test-evidence/1097-accept-r26/r26-verdict.md:68 → auth-tier-prefs.ts:83-91  受改动 0 行  该行 与 HEAD 同字节
+        现值: function pushExternalConfirmPolicy(tier: AuthTierId): void {⏎ const bridge = desktopBridge()⏎ if (!bridge) r
+  未交  docs/test-evidence/1097-accept-r26/r26-verdict.md:68 → SettingsAuthTierSection.tsx:62-64  受改动 0 行  该行 与 HEAD 同字节
+        现值:  onChange={(value) => {⏎ if (typeof value === 'string') commit(value as AuthTi
+  未交  docs/test-evidence/1097-accept-r26/r26-verdict.md:85 → auth-tier-host-mirror-reset.test.ts:138-146  受改动 0 行  该行 与 HEAD 同字节
+        现值:  test('效力层（R-1）：同值重选照旧镜像宿主——「重选同一档」必须是可用的重新授权入口', () => {⏎ // 现场：会话层已落高危档、宿主位被上一次推送抬到免应答。真机上此刻宿主位可能已被登出 / 
+  相交  docs/test-evidence/1097-accept-r26/r26-verdict.md:100 → SettingsAuthTierSection.tsx:56-65  受改动 1 行  该行 内容已变
+        现值:  <UiSelect⏎ className="settings-row-select"⏎ size="small"⏎ 
+        HEAD:  <UiSelect⏎ className="settings-row-select"⏎ size="small"⏎ 
+  未交  docs/test-evidence/1097-accept-r26/r26-verdict.md:100 → auth-tier-host-mirror-reset.test.ts:138-146  受改动 0 行  该行 与 HEAD 同字节
+        现值:  test('效力层（R-1）：同值重选照旧镜像宿主——「重选同一档」必须是可用的重新授权入口', () => {⏎ // 现场：会话层已落高危档、宿主位被上一次推送抬到免应答。真机上此刻宿主位可能已被登出 / 
+  未交  docs/test-evidence/1097-accept-r26/r26-verdict.md:151 → auth-tier-prefs.ts:101  受改动 0 行  该行 内容已变
+        现值:  // 1097 R-1（第 25 轮修）：这里曾有 `if (sessionTiers.get(sessionId) === tier) return` 的同值早退，已撤。宿主位是进程级单值、会被登出 / 换账号
+  未交  docs/test-evidence/1097-accept-r28/r28-verdict.md:67 → auth-tier-prefs.ts:95  受改动 0 行  该行 与 HEAD 同字节
+        现值: export function writeSessionTier(sessionId: string | null | undefined, tier: AuthTierId | null): void {
+  相交  docs/test-evidence/1097-accept-r28/r28-verdict.md:67 → auth-tier-prefs.ts:141-145  受改动 3 行  该行 内容已变
+        现值: export function pruneSessionTiers(validSessionIds: Iterable<string>): void {⏎ const valid = new Set(validSess
+        HEAD: export function pruneSessionTiers(validSessionIds: Iterable<string>): void {⏎ const valid = new Set(validSess
+  未交  docs/test-evidence/1097-accept-r28/r28-verdict.md:67 → auth-tier-host-mirror-reset.test.ts:138  受改动 0 行  该行 与 HEAD 同字节
+        现值:  test('效力层（R-1）：同值重选照旧镜像宿主——「重选同一档」必须是可用的重新授权入口', () => {
+  未交  docs/test-evidence/1097-accept-r28/r28-verdict.md:79 → auth-tier-prefs.ts:149  受改动 0 行  该行 与 HEAD 同字节
+        现值: export function resetAuthTierMemory(): void {
+  未交  docs/test-evidence/1097-accept-r28/r28-verdict.md:81 → auth-tier-host-mirror-reset.test.ts:57  受改动 0 行  该行 与 HEAD 同字节
+        现值:  test('源码锁①：挂载 effect（`}, []` 那一处）里调 `resetAuthTierMemory()`，且全文件三处复位三缺一即红', () => {
+  未交  docs/test-evidence/1097-accept-r33/d33-05-change-manifest.md:63 → auth-tier-prefs.ts:16  受改动 0 行  该行 内容已变
+        现值:  * 1097 授权档位 L1-7 / L2-② / 第 33 轮落盘：接线批那句「落库面（prefs 键）仍未授权」自本批起作废——
+  未交  docs/test-evidence/1097-accept-r33/d33s-04-change-manifest.md:20 → auth-tier-storage.test.ts:312  受改动 0 行  该行 HEAD 无此文件（r33 新建）
+        现值:  owner: 'user-1',
+  相交  docs/test-evidence/1097-accept-r33/d33s-04-change-manifest.md:27 → WorkspaceView.tsx:82  受改动 1 行  该行 内容已变
+        现值: } from '@/services/agent-context-prefs'; import { pruneSessionTiers, pruneWorkspaceTierDefaults, resetAuthTier
+        HEAD: } from '@/services/agent-context-prefs'; import { pruneSessionTiers, resetAuthTierMemory } from '@/services/au
+  未交  docs/test-evidence/1097-accept-r33/d33s-04-change-manifest.md:32 → auth-tier-prefs.ts:238  受改动 0 行  该行 内容已变
+        现值: const DEFAULT_TIER_FIELD = 'defaultAuthTier'
+  未交  docs/test-evidence/1097-accept-r33/d33s-04-change-manifest.md:45 → auth-tier-prefs.ts:149  受改动 0 行  该行 与 HEAD 同字节
+        现值: export function resetAuthTierMemory(): void {
+  相交  docs/test-evidence/1097-accept-r33/d33s-04-change-manifest.md:103 → WorkspaceView.tsx:82  受改动 1 行  该行 内容已变
+        现值: } from '@/services/agent-context-prefs'; import { pruneSessionTiers, pruneWorkspaceTierDefaults, resetAuthTier
+        HEAD: } from '@/services/agent-context-prefs'; import { pruneSessionTiers, resetAuthTierMemory } from '@/services/au
+  未交  docs/test-report.md:545 → WorkspaceView.tsx:975-977  受改动 0 行  该行 与 HEAD 同字节
+        现值:  const seatLocked =⏎ messages.some((item) => item.kind === 'user') ||⏎ (agentRunStarting !== null
+  未交  docs/test-report.md:581 → WorkspaceView.tsx:551-563  受改动 0 行  该行 与 HEAD 同字节
+        现值:  function switchComposerMode(next: unknown, opts: { chapterLoaded?: boolean; undo?: boolean } = {}) {⏎ 
+  未交  docs/test-report.md:582 → WorkspaceView.tsx:566-574  受改动 0 行  该行 与 HEAD 同字节
+        现值:  function undoComposerMode() {⏎ const undo = modeUndo⏎ dismissModeUndo()⏎ if (!undo) return⏎
+  未交  docs/test-report.md:766 → WorkspaceView.tsx:963  受改动 0 行  该行 与 HEAD 同字节
+        现值:  (item): item is WorkspacePlanMessageDoc => item.kind === 'plan',
+  未交  docs/test-report.md:787 → WorkspaceView.tsx:560  受改动 0 行  该行 与 HEAD 同字节
+        现值:  if (opts.undo !== false) armModeUndo(plan.undo)
+  未交  docs/test-report.md:787 → WorkspaceView.tsx:528  受改动 0 行  该行 与 HEAD 同字节
+        现值:  const MODE_UNDO_TTL_MS = 6000
+  未交  docs/test-report.md:796 → WorkspaceView.tsx:1805  受改动 0 行  该行 与 HEAD 同字节
+        现值:  list.splice(index, 1)
+  未交  docs/test-report.md:812 → WorkspaceView.tsx:635  受改动 0 行  该行 与 HEAD 同字节
+        现值:  async function startAgentFromComposer(
+  未交  docs/test-report.md:838 → WorkspaceView.tsx:963  受改动 0 行  该行 与 HEAD 同字节
+        现值:  (item): item is WorkspacePlanMessageDoc => item.kind === 'plan',
+  未交  docs/test-report.md:839 → WorkspaceView.tsx:560  受改动 0 行  该行 与 HEAD 同字节
+        现值:  if (opts.undo !== false) armModeUndo(plan.undo)
+  未交  docs/test-report.md:1168 → WorkspaceView.tsx:2931  受改动 0 行  该行 与 HEAD 同字节
+        现值:  ? { references: await Promise.all(request.references.map(toHarnessReference)) }
+  未交  docs/test-report.md:1169 → WorkspaceView.tsx:1193  受改动 0 行  该行 与 HEAD 同字节
+        现值:  imageCount: doc.imageCount,
+  未交  docs/test-report.md:1172 → WorkspaceView.tsx:1190-1201  受改动 0 行  该行 与 HEAD 同字节
+        现值:  workspaceId: uiWorkspaceId(doc.workspaceId),⏎ title: doc.title,⏎ thumb: doc.cover ? imag
+  未交  docs/test-report.md:1173 → WorkspaceView.tsx:902  受改动 0 行  该行 与 HEAD 同字节
+        现值:  if (!sessionId || !userIdRef.current || !hasDesktopBridge()) {
+  未交  docs/test-report.md:1205 → WorkspaceView.tsx:2447  受改动 0 行  该行 与 HEAD 同字节
+        现值:  ? sessionsRef.current.find((item) => item.id === activeSessionIdRef.current)
+  未交  docs/test-report.md:1205 → WorkspaceView.tsx:641-648  受改动 0 行  该行 与 HEAD 同字节
+        现值:  if (!authStore.get().session) {⏎ onLoginRequired()⏎ return⏎ }⏎ if (!memberActive
+  未交  docs/test-report.md:1235 → WorkspaceView.tsx:1351  受改动 0 行  该行 与 HEAD 同字节
+        现值:  sessionRevisionsRef.current.set(doc.id, reconciled.revision)
+  未交  docs/test-report.md:1248 → WorkspaceView.tsx:1193  受改动 0 行  该行 与 HEAD 同字节
+        现值:  imageCount: doc.imageCount,
+  未交  docs/test-report.md:1251 → WorkspaceView.tsx:1044-1058  受改动 0 行  该行 与 HEAD 同字节
+        现值:  const frame = requestAnimationFrame(() => {⏎ bindStageScroller()⏎ updateScrollCue()⏎ 
+  未交  docs/test-report.md:1345 → WorkspaceView.tsx:3187  受改动 0 行  该行 与 HEAD 同字节
+        现值:  if (draftSubmitRef.current === session.id) return
+  未交  docs/test-report.md:1347 → WorkspaceView.tsx:3213  受改动 0 行  该行 与 HEAD 同字节
+        现值:  queueMicrotask(() => { if (draftSubmitRef.current === session.id) draftSubmitRef.current = null })
+  未交  docs/test-report.md:1348 → WorkspaceView.tsx:682  受改动 0 行  该行 与 HEAD 同字节
+        现值:  setAgentRunStarting(session.id); const seatPrev: readonly [string | null, AgentSeatSource] = [activeAgen
+  未交  docs/test-report.md:1349 → WorkspaceView.tsx:2428  受改动 0 行  该行 与 HEAD 同字节
+        现值:  name: record.name || directoryName || null,
+  未交  docs/test-report.md:1352 → WorkspaceView.tsx:2252  受改动 0 行  该行 与 HEAD 同字节
+        现值:  if (hasLiveRun(session.id) || liveAgentSessionIds().includes(session.id)) { // 轻②：排队中的智能体运行同样在入口给原因，不让确认
+  未交  docs/test-report.md:1436 → auth-tier-prefs.ts:141  受改动 0 行  该行 与 HEAD 同字节
+        现值: export function pruneSessionTiers(validSessionIds: Iterable<string>): void {
+  未交  docs/test-report.md:1436 → auth-tier-prefs.ts:145  受改动 0 行  该行 与 HEAD 同字节
+        现值:  if (droppedMirror && ![...sessionTiers.values()].some((survivor) => survivor === pushedTier)) pushExternalCo
+  未交  docs/test-report.md:1436 → auth-tier-prefs.ts:149  受改动 0 行  该行 与 HEAD 同字节
+        现值: export function resetAuthTierMemory(): void {
+  未交  docs/test-report.md:1436 → WorkspaceView.tsx:1100  受改动 0 行  该行 与 HEAD 同字节
+        现值:  resetAuthTierMemory(); void handlersRef.current?.loadSessions() // 1097 第 29 轮 A1：`authSave` 换账号不登出也会让宿主
+  未交  docs/test-report.md:1436 → WorkspaceView.tsx:1369  受改动 0 行  该行 与 HEAD 同字节
+        现值:  pruneAgentContext(docs.map((doc) => doc.id)); pruneSessionTiers(docs.map((doc) => doc.id)) // 1097 第 23b
+  未交  docs/test-report.md:1436 → auth-tier-host-mirror-reset.test.ts:188  受改动 0 行  该行 与 HEAD 同字节
+        现值:  const sites = [APP, WORKSPACE].reduce((total, rel) => total + (read(rel).match(/resetAuthTierMemory\(\)/g)
+  未交  docs/test-report.md:1436 → auth-tier-host-mirror-reset.test.ts:69  受改动 0 行  该行 与 HEAD 同字节
+        现值:  expect(app.match(/resetAuthTierMemory\(\)/g)).toHaveLength(3) // 第 25 轮 R-3 起是三处：挂载同步 / 登出 / 令牌过期。本枚是全文件计数
+  未交  docs/test-report.md:1436 → auth-tier-host-mirror-reset.test.ts:189  受改动 0 行  该行 与 HEAD 同字节
+        现值:  expect(sites, '第 29 轮 A1 起渲染层复位是四处：挂载同步 / 登出 / 令牌过期 / 同机换账号').toBe(4) // 第 30 轮登记：这枚计数锁在回退探针的注入态下不单独变红——同用
+  未交  docs/test-report.md:1436 → auth-tier-host-mirror-reset.test.ts:185  受改动 0 行  该行 与 HEAD 同字节
+        现值:  expect(effect).toContain('resetAuthTierMemory(); void handlersRef.current?.loadSessions()')
+  未交  docs/test-report.md:1438 → auth-tier-host-mirror-reset.test.ts:138  受改动 0 行  该行 与 HEAD 同字节
+        现值:  test('效力层（R-1）：同值重选照旧镜像宿主——「重选同一档」必须是可用的重新授权入口', () => {
+  未交  docs/test-report.md:1440 → auth-tier-prefs.ts:95  受改动 0 行  该行 与 HEAD 同字节
+        现值: export function writeSessionTier(sessionId: string | null | undefined, tier: AuthTierId | null): void {
+  未交  docs/test-report.md:1465 → WorkspaceView.tsx:1100  受改动 0 行  该行 与 HEAD 同字节
+        现值:  resetAuthTierMemory(); void handlersRef.current?.loadSessions() // 1097 第 29 轮 A1：`authSave` 换账号不登出也会让宿主
+  未交  docs/test-report.md:1465 → WorkspaceView.tsx:1098  受改动 0 行  该行 与 HEAD 同字节
+        现值:  if (storeSignaturePrevRef.current === storeSignature) return
+  未交  docs/test-report.md:1465 → WorkspaceView.tsx:1096  受改动 0 行  该行 与 HEAD 同字节
+        现值:  const storeSignaturePrevRef = useRef<string | null>(null)
+  相交  docs/test-report.md:1465 → WorkspaceView.tsx:82  受改动 1 行  该行 内容已变
+        现值: } from '@/services/agent-context-prefs'; import { pruneSessionTiers, pruneWorkspaceTierDefaults, resetAuthTier
+        HEAD: } from '@/services/agent-context-prefs'; import { pruneSessionTiers, resetAuthTierMemory } from '@/services/au
+  未交  docs/test-report.md:1465 → auth-tier-host-mirror-reset.test.ts:185  受改动 0 行  该行 与 HEAD 同字节
+        现值:  expect(effect).toContain('resetAuthTierMemory(); void handlersRef.current?.loadSessions()')
+  未交  docs/test-report.md:1466 → auth-tier-prefs.ts:91  受改动 0 行  该行 与 HEAD 同字节
+        现值:  void bridge.setExternalConfirmPolicy(value).then(() => { pushedTier = tier }, () => undefined) // 1097 第 29 
+  未交  docs/test-report.md:1466 → auth-tier-prefs.ts:76  受改动 0 行  该行 与 HEAD 同字节
+        现值:  * ③ **推送失败不记账**（第 29 轮 A2；原句「失败不改变本模块状态」在 `pushedTier` 上并不成立）：桥面缺失
+  未交  docs/test-report.md:1467 → auth-tier-prefs.ts:145  受改动 0 行  该行 与 HEAD 同字节
+        现值:  if (droppedMirror && ![...sessionTiers.values()].some((survivor) => survivor === pushedTier)) pushExternalCo
+  未交  docs/test-report.md:1467 → auth-tier-prefs.ts:141  受改动 0 行  该行 与 HEAD 同字节
+        现值: export function pruneSessionTiers(validSessionIds: Iterable<string>): void {
+  未交  docs/test-report.md:1467 → auth-tier-host-mirror-reset.test.ts:197  受改动 0 行  该行 与 HEAD 同字节
+        现值:  pruneSessionTiers(['sess-other'])
+  未交  docs/test-report.md:1468 → auth-tier-prefs.ts:2  受改动 0 行  该行 内容已变
+        现值: import { desktopBridge } from '@/runtime/adapters/electron/bridge'; import { prefsService, readLastWorkspace }
+  未交  docs/test-report.md:1468 → auth-tier-host-mirror-reset.test.ts:10  受改动 0 行  该行 与 HEAD 同字节
+        现值: const flushPushes = (): Promise<void> => new Promise((resolve) => void setTimeout(resolve, 0)) // 第 29 轮 B2：原这
+  相交  docs/test-report.md:1469 → WorkspaceView.tsx:82  受改动 1 行  该行 内容已变
+        现值: } from '@/services/agent-context-prefs'; import { pruneSessionTiers, pruneWorkspaceTierDefaults, resetAuthTier
+        HEAD: } from '@/services/agent-context-prefs'; import { pruneSessionTiers, resetAuthTierMemory } from '@/services/au
+  相交  docs/test-report.md:1469 → auth-tier-host-mirror-reset.test.ts:89  受改动 1 行  该行 内容已变
+        现值:  expect(wv).toContain("} from '@/services/agent-context-prefs'; import { pruneSessionTiers, pruneWorkspaceT
+        HEAD:  expect(wv).toContain("} from '@/services/agent-context-prefs'; import { pruneSessionTiers, resetAuthTierMe
+  未交  docs/test-report.md:1478 → WorkspaceView.tsx:1100  受改动 0 行  该行 与 HEAD 同字节
+        现值:  resetAuthTierMemory(); void handlersRef.current?.loadSessions() // 1097 第 29 轮 A1：`authSave` 换账号不登出也会让宿主
+  未交  docs/test-report.md:1479 → auth-tier-prefs.ts:91  受改动 0 行  该行 与 HEAD 同字节
+        现值:  void bridge.setExternalConfirmPolicy(value).then(() => { pushedTier = tier }, () => undefined) // 1097 第 29 
+  未交  docs/test-report.md:1480 → auth-tier-prefs.ts:145  受改动 0 行  该行 与 HEAD 同字节
+        现值:  if (droppedMirror && ![...sessionTiers.values()].some((survivor) => survivor === pushedTier)) pushExternalCo
+  未交  docs/test-report.md:1499 → auth-tier-prefs.ts:149  受改动 0 行  该行 与 HEAD 同字节
+        现值: export function resetAuthTierMemory(): void {
+  未交  docs/test-report.md:1499 → WorkspaceView.tsx:1100  受改动 0 行  该行 与 HEAD 同字节
+        现值:  resetAuthTierMemory(); void handlersRef.current?.loadSessions() // 1097 第 29 轮 A1：`authSave` 换账号不登出也会让宿主
+  未交  docs/test-report.md:1503 → auth-tier-prefs.ts:150  受改动 0 行  该行 与 HEAD 同字节
+        现值:  sessionTiers.clear()
+  未交  docs/test-report.md:1503 → auth-tier-prefs.ts:149-152  受改动 0 行  该行 内容已变
+        现值: export function resetAuthTierMemory(): void {⏎ sessionTiers.clear()⏎ runtimeDefaultTier = null; hydrateAuthT
+  未交  docs/test-report.md:1503 → auth-tier-prefs.ts:217  受改动 0 行  该行 与 HEAD 同字节
+        现值: export function authTierRunPolicy(sessionId: string | null | undefined): AuthTierPolicyProduct {
+  未交  docs/test-report.md:1503 → auth-tier-host-mirror-reset.test.ts:133  受改动 0 行  该行 与 HEAD 同字节
+        现值:  await flushPushes(); pruneSessionTiers(['sess-other'])
+  未交  docs/test-report.md:1525 → WorkspaceView.tsx:1100  受改动 0 行  该行 与 HEAD 同字节
+        现值:  resetAuthTierMemory(); void handlersRef.current?.loadSessions() // 1097 第 29 轮 A1：`authSave` 换账号不登出也会让宿主
+  未交  docs/test-report.md:1526 → auth-tier-prefs.ts:77  受改动 0 行  该行 与 HEAD 同字节
+        现值:  * （非桌面环境、单测）在函数开头早退，IPC 落空则赋值不执行 ⇒ prune 按最后一次**成功**推送判镜像源。失败方向分两头（第 30 轮精确化）：**抬档**落空＝多问一次（保守，可被下一次成功推送自纠
+  未交  docs/test-report.md:1529 → auth-tier-host-mirror-reset.test.ts:189  受改动 0 行  该行 与 HEAD 同字节
+        现值:  expect(sites, '第 29 轮 A1 起渲染层复位是四处：挂载同步 / 登出 / 令牌过期 / 同机换账号').toBe(4) // 第 30 轮登记：这枚计数锁在回退探针的注入态下不单独变红——同用
+  未交  docs/test-report.md:1530 → auth-tier-host-mirror-reset.test.ts:69  受改动 0 行  该行 与 HEAD 同字节
+        现值:  expect(app.match(/resetAuthTierMemory\(\)/g)).toHaveLength(3) // 第 25 轮 R-3 起是三处：挂载同步 / 登出 / 令牌过期。本枚是全文件计数
+  未交  docs/test-report.md:1530 → auth-tier-host-mirror-reset.test.ts:189  受改动 0 行  该行 与 HEAD 同字节
+        现值:  expect(sites, '第 29 轮 A1 起渲染层复位是四处：挂载同步 / 登出 / 令牌过期 / 同机换账号').toBe(4) // 第 30 轮登记：这枚计数锁在回退探针的注入态下不单独变红——同用
+  未交  docs/test-report.md:1531 → WorkspaceView.tsx:1096  受改动 0 行  该行 与 HEAD 同字节
+        现值:  const storeSignaturePrevRef = useRef<string | null>(null)
+  未交  docs/test-report.md:1531 → WorkspaceView.tsx:1098  受改动 0 行  该行 与 HEAD 同字节
+        现值:  if (storeSignaturePrevRef.current === storeSignature) return
+  未交  docs/test-report.md:1538 → auth-tier-host-mirror-reset.test.ts:133  受改动 0 行  该行 与 HEAD 同字节
+        现值:  await flushPushes(); pruneSessionTiers(['sess-other'])
+  未交  docs/test-report.md:1539 → auth-tier-prefs.ts:149-152  受改动 0 行  该行 内容已变
+        现值: export function resetAuthTierMemory(): void {⏎ sessionTiers.clear()⏎ runtimeDefaultTier = null; hydrateAuthT
+  未交  docs/test-report.md:1539 → auth-tier-prefs.ts:150  受改动 0 行  该行 与 HEAD 同字节
+        现值:  sessionTiers.clear()
+  未交  docs/test-report.md:1559 → auth-tier-host-mirror-reset.test.ts:189  受改动 0 行  该行 与 HEAD 同字节
+        现值:  expect(sites, '第 29 轮 A1 起渲染层复位是四处：挂载同步 / 登出 / 令牌过期 / 同机换账号').toBe(4) // 第 30 轮登记：这枚计数锁在回退探针的注入态下不单独变红——同用
+  未交  docs/test-report.md:1576 → auth-tier-prefs.ts:91  受改动 0 行  该行 与 HEAD 同字节
+        现值:  void bridge.setExternalConfirmPolicy(value).then(() => { pushedTier = tier }, () => undefined) // 1097 第 29 
+  未交  docs/test-report.md:1581 → SettingsAuthTierSection.tsx:28  受改动 0 行  该行 与 HEAD 同字节
+        现值:  const [resolution, setResolution] = useState(() => resolveEffectiveTier(null))
+  未交  docs/test-report.md:1586 → auth-tier-prefs.ts:76-77  受改动 0 行  该行 与 HEAD 同字节
+        现值:  * ③ **推送失败不记账**（第 29 轮 A2；原句「失败不改变本模块状态」在 `pushedTier` 上并不成立）：桥面缺失⏎ * （非桌面环境、单测）在函数开头早退，IPC 落空则赋值不执行 ⇒ pru
+  未交  docs/变更说明-2026-12-04-极简模式与分析模式.md:237 → WorkspaceView.tsx:848  受改动 0 行  该行 与 HEAD 同字节
+        现值:  setWorkspaceEnv(info)
+  未交  docs/变更说明-2026-12-08-会话态可扩展轮纠偏与形态白名单复位.md:126 → WorkspaceView.tsx:641-648  受改动 0 行  该行 与 HEAD 同字节
+        现值:  if (!authStore.get().session) {⏎ onLoginRequired()⏎ return⏎ }⏎ if (!memberActive
+  未交  docs/变更说明-2026-12-08-会话态可扩展轮纠偏与形态白名单复位.md:126 → WorkspaceView.tsx:1351  受改动 0 行  该行 与 HEAD 同字节
+        现值:  sessionRevisionsRef.current.set(doc.id, reconciled.revision)
+  未交  AGENTS.md:51 → auth-tier-prefs.ts:141  受改动 0 行  该行 与 HEAD 同字节
+        现值: export function pruneSessionTiers(validSessionIds: Iterable<string>): void {
+  未交  AGENTS.md:51 → WorkspaceView.tsx:1100  受改动 0 行  该行 与 HEAD 同字节
+        现值:  resetAuthTierMemory(); void handlersRef.current?.loadSessions() // 1097 第 29 轮 A1：`authSave` 换账号不登出也会让宿主
+
+== ④ S-5b：裸 `:NN` 锚补扫（启发式：按同一行内**最近的前置文件名**归属）==
+  裸锚相交 40 枚（仅列出行号落在本批受改动区间的那些）
+  docs/02-需求/1089-极简模式与分析模式/1089-极简模式与分析模式-方案评估.md:200 → WorkspaceView.tsx:82  受改动行 82
+        现值: } from '@/services/agent-context-prefs'; import { pruneSessionTiers, pruneWorkspaceTierDefaults, resetAuthTier
+  docs/02-需求/1089-极简模式与分析模式/1089-极简模式与分析模式-方案验收.md:42 → WorkspaceView.tsx:82  受改动行 82
+        现值: } from '@/services/agent-context-prefs'; import { pruneSessionTiers, pruneWorkspaceTierDefaults, resetAuthTier
+  docs/02-需求/1090-五层链路重构与会话锁定/1090-五层链路重构与会话锁定-前端对接文档.md:8 → WorkspaceView.tsx:81-86  受改动行 82
+        现值:  type AgentModeSource,⏎} from '@/services/agent-context-prefs'; import { pruneSessionTiers, pruneWorkspaceTie
+  docs/02-需求/1090-五层链路重构与会话锁定/1090-五层链路重构与会话锁定-前端对接文档.md:65 → WorkspaceView.tsx:82  受改动行 82
+        现值: } from '@/services/agent-context-prefs'; import { pruneSessionTiers, pruneWorkspaceTierDefaults, resetAuthTier
+  docs/02-需求/1090-五层链路重构与会话锁定/1090-五层链路重构与会话锁定-实施方案.md:9 → WorkspaceView.tsx:82  受改动行 82
+        现值: } from '@/services/agent-context-prefs'; import { pruneSessionTiers, pruneWorkspaceTierDefaults, resetAuthTier
+  docs/02-需求/1090-五层链路重构与会话锁定/1090-五层链路重构与会话锁定-实施方案.md:248 → WorkspaceView.tsx:82  受改动行 82
+        现值: } from '@/services/agent-context-prefs'; import { pruneSessionTiers, pruneWorkspaceTierDefaults, resetAuthTier
+  docs/02-需求/1090-五层链路重构与会话锁定/1090-五层链路重构与会话锁定-需求清单.md:96 → WorkspaceView.tsx:82-95  受改动行 82
+        现值: } from '@/services/agent-context-prefs'; import { pruneSessionTiers, pruneWorkspaceTierDefaults, resetAuthTier
+  docs/02-需求/1097-授权控制交互/1097-授权控制交互-方案评估.md:56 → auth-tier-prefs.ts:334  受改动行 334
+        现值:  const valid = new Set(validWorkspaceIds)
+  docs/02-需求/1097-授权控制交互/1097-授权控制交互-实施方案.md:28 → auth-tier-prefs.ts:334  受改动行 334
+        现值:  const valid = new Set(validWorkspaceIds)
+  docs/02-需求/1097-授权控制交互/1097-授权控制交互-实施方案.md:35 → auth-tier-prefs.ts:144  受改动行 144
+        现值:  for (const sessionId of [...new Set([...sessionTiers.keys(), ...storedIds])]) if (!valid.has(sessionId)) { i
+  docs/02-需求/1097-授权控制交互/1097-授权控制交互-实施方案.md:36 → auth-tier-prefs.ts:333  受改动行 333
+        现值: export function pruneWorkspaceTierDefaults(validWorkspaceIds: Iterable<string>): void {
+  docs/02-需求/1097-授权控制交互/1097-授权控制交互-实施方案.md:36 → auth-tier-prefs.ts:350  受改动行 350
+        现值: export function hasTierScope(): boolean {
+  docs/02-需求/1097-授权控制交互/1097-授权控制交互-实施方案.md:51 → WorkspaceView.tsx:82  受改动行 82
+        现值: } from '@/services/agent-context-prefs'; import { pruneSessionTiers, pruneWorkspaceTierDefaults, resetAuthTier
+  docs/02-需求/1097-授权控制交互/1097-授权控制交互-实施方案.md:51 → auth-tier-prefs.ts:144  受改动行 144
+        现值:  for (const sessionId of [...new Set([...sessionTiers.keys(), ...storedIds])]) if (!valid.has(sessionId)) { i
+  docs/02-需求/1097-授权控制交互/1097-授权控制交互-实施方案.md:55 → auth-tier-prefs.ts:334  受改动行 334
+        现值:  const valid = new Set(validWorkspaceIds)
+  docs/02-需求/1097-授权控制交互/1097-授权控制交互-实施方案.md:55 → WorkspaceView.tsx:82  受改动行 82
+        现值: } from '@/services/agent-context-prefs'; import { pruneSessionTiers, pruneWorkspaceTierDefaults, resetAuthTier
+  docs/02-需求/1097-授权控制交互/1097-授权控制交互-实施方案.md:55 → auth-tier-storage.test.ts:263  受改动行 263
+        现值:  // 改判理由：那三条把「u2 的名单里没有 u1 的行」当成「该删」，而 u1 的行只是**当下不可见**，不是孤儿——
+  docs/02-需求/1097-授权控制交互/1097-授权控制交互-需求清单.md:66 → auth-tier-prefs.ts:144  受改动行 144
+        现值:  for (const sessionId of [...new Set([...sessionTiers.keys(), ...storedIds])]) if (!valid.has(sessionId)) { i
+  docs/02-需求/1097-授权控制交互/1097-授权控制交互-需求清单.md:73 → auth-tier-prefs.ts:334  受改动行 334
+        现值:  const valid = new Set(validWorkspaceIds)
+  docs/02-需求/1097-授权控制交互/1097-授权控制交互-需求清单.md:102 → auth-tier-prefs.ts:334  受改动行 334
+        现值:  const valid = new Set(validWorkspaceIds)
+  docs/02-需求/1097-授权控制交互/1097-授权控制交互-需求清单.md:144 → auth-tier-prefs.ts:334  受改动行 334
+        现值:  const valid = new Set(validWorkspaceIds)
+  docs/CONTRACTS.md:330 → auth-tier-prefs.ts:144  受改动行 144
+        现值:  for (const sessionId of [...new Set([...sessionTiers.keys(), ...storedIds])]) if (!valid.has(sessionId)) { i
+  docs/design-preview/1094-会话输入区交互重构-设计预览.html:106 → WorkspaceView.tsx:74-87  受改动行 82
+        现值:  readAgentContext,⏎ readAgentModeSource,⏎ readAgentSeatSource,⏎ readPromptOrganizeEnabled,⏎ resolveEffect
+  docs/design-preview/1097-授权控制交互-设计预览.html:116 → auth-tier-prefs.ts:144  受改动行 144
+        现值:  for (const sessionId of [...new Set([...sessionTiers.keys(), ...storedIds])]) if (!valid.has(sessionId)) { i
+  docs/design-preview/1097-授权控制交互-设计预览.html:433 → auth-tier-prefs.ts:144  受改动行 144
+        现值:  for (const sessionId of [...new Set([...sessionTiers.keys(), ...storedIds])]) if (!valid.has(sessionId)) { i
+  docs/design-preview/1097-授权控制交互-设计预览.html:700 → auth-tier-prefs.ts:144  受改动行 144
+        现值:  for (const sessionId of [...new Set([...sessionTiers.keys(), ...storedIds])]) if (!valid.has(sessionId)) { i
+  docs/design-preview/1097-授权控制交互-设计预览.html:713 → auth-tier-prefs.ts:144  受改动行 144
+        现值:  for (const sessionId of [...new Set([...sessionTiers.keys(), ...storedIds])]) if (!valid.has(sessionId)) { i
+  docs/README.md:27 → WorkspaceView.tsx:82  受改动行 82
+        现值: } from '@/services/agent-context-prefs'; import { pruneSessionTiers, pruneWorkspaceTierDefaults, resetAuthTier
+  docs/test-evidence/1097-accept-r26/r26-verdict.md:55 → SettingsAuthTierSection.tsx:56-65  受改动行 61
+        现值:  <UiSelect⏎ className="settings-row-select"⏎ size="small"⏎ 
+  docs/test-evidence/1097-accept-r26/r26-verdict.md:68 → auth-tier-prefs.ts:142-153  受改动行 142,143,144
+        现值:  const valid = new Set(validSessionIds) // 1097 第 34 轮 S-2：空名单不再读成「会话全被删光」——`WorkspaceView.tsx:1430` 那条腿在无桥 /
+  docs/test-evidence/1097-accept-r26/r26-verdict.md:100 → SettingsAuthTierSection.tsx:56-65  受改动行 61
+        现值:  <UiSelect⏎ className="settings-row-select"⏎ size="small"⏎ 
+  docs/test-evidence/1097-accept-r26/r26-verdict.md:100 → SettingsAuthTierSection.tsx:57-63  受改动行 61
+        现值:  className="settings-row-select"⏎ size="small"⏎ aria-label={t('au
+  docs/test-evidence/1097-accept-r28/r28-verdict.md:67 → auth-tier-prefs.ts:141-145  受改动行 142,143,144
+        现值: export function pruneSessionTiers(validSessionIds: Iterable<string>): void {⏎ const valid = new Set(validSess
+  docs/test-evidence/1097-accept-r28/r28-verdict.md:67 → auth-tier-storage.test.ts:33  受改动行 33
+        现值:  writePluginValue: vi.fn(), // 1097 第 34 轮 S-4：写侧必须是可计数的替身，否则「同值重写有没有真写盘」这件事在断言里不可见
+  docs/test-evidence/1097-accept-r33/d33s-04-change-manifest.md:27 → WorkspaceView.tsx:82  受改动行 82
+        现值: } from '@/services/agent-context-prefs'; import { pruneSessionTiers, pruneWorkspaceTierDefaults, resetAuthTier
+  docs/test-evidence/1097-accept-r33/d33s-04-change-manifest.md:103 → WorkspaceView.tsx:82  受改动行 82
+        现值: } from '@/services/agent-context-prefs'; import { pruneSessionTiers, pruneWorkspaceTierDefaults, resetAuthTier
+  docs/test-report.md:1465 → WorkspaceView.tsx:82  受改动行 82
+        现值: } from '@/services/agent-context-prefs'; import { pruneSessionTiers, pruneWorkspaceTierDefaults, resetAuthTier
+  docs/test-report.md:1469 → auth-tier-host-mirror-reset.test.ts:89  受改动行 89
+        现值:  expect(wv).toContain("} from '@/services/agent-context-prefs'; import { pruneSessionTiers, pruneWorkspaceT
+  docs/test-report.md:1469 → WorkspaceView.tsx:82  受改动行 82
+        现值: } from '@/services/agent-context-prefs'; import { pruneSessionTiers, pruneWorkspaceTierDefaults, resetAuthTier
+  docs/test-report.md:1503 → auth-tier-prefs.ts:231  受改动行 231
+        现值:  * ⇒ 宿主位被打回逐次确认；删会话 / 删工作区再由两条 prune 把盘上孤儿行收走（第 34 轮 M-1：两条 prune 都只收当下归属的行，S-2：名单取不到时整轮跳过）。
+  注：这是启发式补扫，可能把同行别的文件的裸行号挂错；③ 的具名锚才是硬账。
+
+== ⑤ 每文件锚计数汇总 ==
+  auth-tier-prefs.ts：锚 73 枚 / 相交 1 枚 / 文档 13 份
+  WorkspaceView.tsx：锚 240 枚 / 相交 5 枚 / 文档 46 份
+  SettingsAuthTierSection.tsx：锚 4 枚 / 相交 2 枚 / 文档 2 份
+  auth-tier-storage.test.ts：锚 2 枚 / 相交 0 枚 / 文档 2 份
+  auth-tier-composer-dom.test.tsx：锚 2 枚 / 相交 0 枚 / 文档 1 份
+  auth-tier-host-mirror-reset.test.ts：锚 23 枚 / 相交 1 枚 / 文档 6 份
+
+注：等行改写与整块重写都不改行数 ⇒ 未相交锚的行号仍指同一行；相交锚的行号也未漂，要判的是「同行内容已变」是否让该句文案失真。

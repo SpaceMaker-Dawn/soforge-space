@@ -1,0 +1,704 @@
+== date ==
+2026-12-10T18:21:11
+
+== 待改文档行数（wc -l）==
+  1590 docs/test-report.md
+   337 docs/CONTRACTS.md
+   162 docs/README.md
+   144 docs/REQUIREMENTS.md
+    88 docs/02-需求/1097-授权控制交互/1097-授权控制交互-前端对接文档.md
+    91 docs/02-需求/1097-授权控制交互/1097-授权控制交互-实施方案.md
+    92 docs/02-需求/1097-授权控制交互/1097-授权控制交互-方案评估.md
+   115 docs/02-需求/1097-授权控制交互/1097-授权控制交互-方案验收.md
+   198 docs/02-需求/1097-授权控制交互/1097-授权控制交互-需求清单.md
+  2817 total
+
+== 两份索引前缀 md5（tr -d '\r' 后）==
+README 1,135   609d9bd8bac5dc87f2ea9190efb877db *-
+REQ    1,117   6ae8209c36206e6bc97854e88e82f97d *-
+
+== test-report.md 分段 md5（tr -d '\r' 后）==
+seg 1,95           e89719e1364f8ba9199c4ec33ef7774b *-
+seg 97,1455        6f5b6f4691d74468c023648250932c3f *-
+seg 1457,1464      7299ac579a7429ae8c264260b22b8f2e *-
+seg 1466,1467      2b0f3698d407c4b0e066ea2639e0a48a *-
+seg 1470,1502      f9ee3a855b9d442a58078015d09a92b1 *-
+seg 1504,1516      a8029b7a9cfc77467fd27397871d271b *-
+seg 1518,1538      2d9c3b2c1808418cbe8a7520b902ca70 *-
+seg 1540,1590      24c8870773daba67903e4552afeeb96f *-
+complement(除 96,1456,1465,1468,1469,1503,1517,1539 外全量) f70e08a11399c18793f7abed41fdf037 *-
+
+== 本批将改写的行（BEFORE 原文）==
+--- test-report.md:96 ---
+- 档位内存态收尾停在 `auto-approve` / 个别会话 `ask-every-time`（**刷新即回默认**，本就不落盘，无需清理）。
+--- test-report.md:1456 ---
+| 零源码改动 | `md5sum` 四枚代码件 | 0 | `apps/desktop/src/renderer/src/App.tsx` = `2d037efdf501b97715d76909be3552f9`（700 行）、`apps/desktop/src/renderer/src/services/auth-tier-prefs.ts` = `ca93441b494f47edacfa3df1184fce63`（219 行）、`apps/desktop/tests/renderer/auth-tier-host-mirror-reset.test.ts` = `8d658d4e69cbcfa4f461d3c189f29dac`（176 行）、`host/tests/main/external-policy-account-reset.test.ts` = `2d401f3b5cab84afd2ec83f9b1443049`（203 行）——四枚与第 26/27 轮记录的基线逐字相同 |
+--- test-report.md:1465 ---
+- **A1 同机换账号复位**：`apps/desktop/src/renderer/src/components/WorkspaceView.tsx:1100` 的 `resetAuthTierMemory()` 是 `storeSignature` effect 内的同行扩写，排在同值守卫之后——守卫语句是 `apps/desktop/src/renderer/src/components/WorkspaceView.tsx:1098` 的 `storeSignaturePrevRef.current` 比较（行内 `storeSignaturePrevRef` 的声明在 `apps/desktop/src/renderer/src/components/WorkspaceView.tsx:1096`，第 30 轮按实测把两行分列）——重载会话之前（prune 就在 `loadSessions()` 里跑，晚一步会拿上一账号残留的档位把宿主位又镜像回去）；import 侧同行扩写在 `apps/desktop/src/renderer/src/components/WorkspaceView.tsx:82` 的 `pruneSessionTiers` 那条上。成因由三枚实测坐实：宿主 `host/src/main/bindings/ipc/auth-ipc.ts:20` 的 `notifyAccountChange` 只要 `previousUserId !== nextUserId` 就广播（不需要登出）、渲染层此前只有挂载 / 登出 / 过期三处复位、渲染层自身没有自发的整页重载。第 30 轮更正：上一批把第三枚成因写成「renderer 没有任何整页重载手段」不实——宿主侧确有一枚，在归档导入收尾的 `host/src/main/bindings/ipc/data-ipc.ts:60` 的 `reload()`（计数口径见第 30 轮那节，登记句自身不带被计数模式串），而那枚重载之后接住档位内存的正是 `apps/desktop/src/renderer/src/App.tsx:575` 的挂载腿，`authSave` 换账号不触发重载 ⇒ 这条腿的必要性反而更强。该文件行数 **3991 不变**（同形锁 `apps/desktop/tests/renderer/auth-tier-host-mirror-reset.test.ts:185` 的 `resetAuthTierMemory` 串）。
+--- test-report.md:1468 ---
+- **B2 死 mock 撤除（选零位移路线）**：`apps/desktop/tests/renderer/auth-tier-host-mirror-reset.test.ts:10` 现在放 `flushPushes` 助句，替换掉原先那枚 `vi.mock('@/services/desktop', …)`——它打在不在被测模块 import 图里的包上（`apps/desktop/src/renderer/src/services/auth-tier-prefs.ts:2` 的 `desktopBridge` 是唯一桥面入口，而 bridge 已在同文件上层整层 mock），属死代码。选「换成一条真正需要的同形语句」而不是删行：删一行会让本文件行号整体 −1，把闸内引用的 `:57/:69/:138` 与既有证据件的行锚一起漂。A2 之后记账在异步成功分支，用例断言 prune 前必须让队列走完 ⇒ `:114` 与 `:133` 的 `pruneSessionTiers` 调用改为 `await flushPushes(); pruneSessionTiers(...)`，**期望值一字未改**。本文件 176 → **228 行**（末尾新增一个 describe、三枚用例）。
+--- test-report.md:1469 ---
+- **改既有断言一枚（原值 / 新值对比）**：`apps/desktop/tests/renderer/auth-tier-host-mirror-reset.test.ts:89` 的 import 同形串——原值以 `import { pruneSessionTiers } from` 结尾，新值改为含 `resetAuthTierMemory` 的同形串（A1 改了 `apps/desktop/src/renderer/src/components/WorkspaceView.tsx:82` 的 `pruneSessionTiers` import 形制，锁不跟着改就是一次假绿）。
+--- test-report.md:1503 ---
+- **A2 的两条竞态残余（第 30 轮按实测改判，勿再读成第 29 轮的口径）**：① 同一 tick 内「推送在途 + 立刻删掉该会话」⇒ `pushedTier` 尚未结算，prune 判不出镜像源、少一次重镜像；可达窗口比上一批记的窄——人手序「点档 → 删会话」的间隔远大于一次 invoke 往返，而「复位 → `loadSessions()` → prune」这一支不构成危害，因为 `apps/desktop/src/renderer/src/services/auth-tier-prefs.ts:150` 的 `sessionTiers.clear()` 是同步的、prune 随后无键可比（`apps/desktop/src/renderer/src/services/auth-tier-prefs.ts:149-152` 的 `resetAuthTierMemory` 不清 `pushedTier`，镜像源照旧留着）。② 「多次快速改档时 `.then()` 乱序结算、把镜像源记成最后落地那一枚」**改判为当前装配下不可达**，三条实测支撑：`host/src/main/bindings/ipc/app-ipc.ts:122-125` 的 `handle` 是同步体、`apps/desktop/src/preload/index.ts:161` 是唯一一条 `invoke` 通道、`host/src/main/index.ts:231` 是全仓唯一 `new BrowserWindow`；既有 `apps/desktop/tests/renderer/auth-tier-host-mirror-reset.test.ts:133` 的 `flushPushes` 那枚用例本身就依赖 FIFO 结算序才成立。前提一变（handler 改异步 / 多窗口 / 新增通道）即回到可达，故按**条件性残余**留账。序号令牌收严方案按复评结论**不采**：它会把「重镜像推送在途、被更晚发出的旧推送覆盖」这一新形状引进来，收益不抵不确定性。两者都只影响 prune 的比较基准，不影响运行载荷取档（那条走 `apps/desktop/src/renderer/src/services/auth-tier-prefs.ts:217` 的 `authTierRunPolicy`，现取生效链）。
+--- test-report.md:1517 ---
+- 行位复算（改写后与第 29 轮同值）：`apps/desktop/src/renderer/src/services/auth-tier-prefs.ts` 219 行、`apps/desktop/src/renderer/src/components/WorkspaceView.tsx` 3991 行（CRLF 3991）、`apps/desktop/tests/renderer/auth-tier-host-mirror-reset.test.ts` 228 行、`AGENTS.md` 116 行（CRLF 116）、`docs/CONTRACTS.md` 337 行。
+--- test-report.md:1539 ---
+- ① 的窗口写窄：`apps/desktop/src/renderer/src/services/auth-tier-prefs.ts:149-152` 的 `resetAuthTierMemory` 不清镜像源记账，但它同步执行 `apps/desktop/src/renderer/src/services/auth-tier-prefs.ts:150` 的 `sessionTiers.clear()` ⇒ 复位之后 prune 无键可比，不构成危害；有害的只剩「同一 tick 内推送在途 + 删掉承载镜像源那枚会话」，而人手序「点档 → 删会话」的间隔远大于一次 invoke 往返。
+--- CONTRACTS.md:330 尾部 60 字 ---
+��力例 + 两枚反证）；真机面第 19 轮取到四条腿读数，第 26–28 轮的收口口径与未执行腿见 `docs/test-report.md` 的当前态段，第 29 轮的探针与门禁读数在 `docs/test-evidence/1097-accept-r29/`。
+
+--- README.md:156 / REQUIREMENTS.md:137,139 ---
+  档位落盘（prefs 键 `ws.<id>.defaultAuthTier`）已于 2026-12-10 授权并排批实现中，落码前界面实况仍是内存态。
+  验收面：`AC-01`…`AC-24` = 通过 14 / 部分通过 4 / 未执行 3 / 不可执行 1 / 未闭 2，偏差 `DEF-01`…`DEF-06` 已登记。
+  **已授权、排批实现中**——落码前界面实况仍是内存态「刷新即回默认」，相关文案与 `FE-14` 待落码批同步。
+
+== 五个 1097 文档将改行（BEFORE 原文）==
+### 需求清单
+198 docs/02-需求/1097-授权控制交互/1097-授权控制交互-需求清单.md
+### 方案评估
+92 docs/02-需求/1097-授权控制交互/1097-授权控制交互-方案评估.md
+### 实施方案
+91 docs/02-需求/1097-授权控制交互/1097-授权控制交互-实施方案.md
+### 方案验收
+115 docs/02-需求/1097-授权控制交互/1097-授权控制交互-方案验收.md
+### 前端对接文档
+88 docs/02-需求/1097-授权控制交互/1097-授权控制交互-前端对接文档.md
+--- 需求清单:39,73,102,144 ---
+| 归属-2 | 「按工作区存」 | 1097 用户签的是预览页 Q-06「两层都要（`ws.<id>.defaultAuthTier` + 会话层）」，但**落盘写侧未授权、未落码**：`apps/desktop/src/renderer/src/services/auth-tier-prefs.ts:27` 明写「写侧仍不落盘（prefs 键 `ws.<id>.defaultAuthTier` 属未授权的存储形状变更）」，全仓 `defaultAuthTier` 只三处命中且全为该文件的注释（本批实测）。1094 侧确有「Q-15 默认值按工作区存」的签字 | **已裁定（2026-12-10 用户）：按盘上出处归 1094/1095**（「按工作区存」的拍板面在 1094 Q-15）——1097 本文盘写口径成立：按会话存于进程内存、刷新即回默认；落盘同日另批授权，见 §6.2 待确认-2 |
+| B-11 | 档位不落盘：只活在本机进程内，刷新即回默认，界面把这句话照直写出来 | `apps/desktop/src/renderer/src/services/auth-tier-prefs.ts:16`「落库面（prefs 键）仍未授权」、`:27`「写侧仍不落盘」、`:37` 的 `sessionTiers` Map；词条出口 `authTier.menu.unstored` |
+| 手动切换的持久化 | **未落码**（B-11 / N-07）：今天切的是进程内运行期层，刷新回内置档。与 dsh 的「配置默认会话态模式」相比，缺的正是这一层落盘。〔2026-12-10 第 33 轮〕**已授权、排批实现中**（prefs 键 `ws.<id>.defaultAuthTier` + 会话层的存储形状变更获用户批准）——本行「未落码」按**本批落笔盘上实况**保留，实现批落库后以落码实况为准同步，界面文案（`authTier.menu.unstored`、「刷新即回默认」）在同批一起改 | 见 §6.2 待确认-2（同日已拍） |
+| 待确认-2 | 档位落盘（工作区默认 + 会话覆盖）要不要排批 | **已拍（2026-12-10 用户）：排批落盘**——授权 prefs 键 `ws.<id>.defaultAuthTier` + 会话层的存储形状变更，兑现原「按工作区存」口径；本轮另有实现批在接线。**落码前现状仍为内存态**，故本行与 §4 末行、方案验收 AC-08、`FE-14` / `authTier.menu.unstored` 的「刷新即回默认」文案本轮一律不改，同步延后到落码批。原代价登记保留：须接受存储形状进契约与回退粒度变化（预览页 L2-②b） | R-08/R-13 的完成定义；本文 §4 末行 |
+--- 方案评估:40,56 ---
+| D-06 | 档位作用域：仅工作区默认，还是允许会话内覆盖 | Q-06 | **两层都要**（工作区默认 + 会话覆盖），与 1094 的四层链同构 | 用户 · 2026-12-09 | `I-05` · `N-07` | ⚠ **只交付了内存两层**：落盘写侧属 L2-②b 未授权 ⇒ 刷新即回默认。这是本表与实况的最大落差。〔2026-12-10 第 33 轮〕落差已拍：L2-②b **落盘授权已批、排批实现中**（见需求清单 §6.2 待确认-2），本行「未授权 / 刷新即回默认」按落笔时盘上实况保留，界面文案待落码批同步 |
+| 落盘档位 | 未落码（L2-②b）；〔2026-12-10 第 33 轮〕**授权已给、排批实现中**——prefs 键 `ws.<id>.defaultAuthTier` + 会话层的存储形状变更获用户批准 | 待确认-2 → **同日已拍** |
+--- 实施方案:21,28,55 ---
+| 未落码三块（命令面 / 落盘 / 审计键） | R-03 · R-08 · R-07 | D-07 · D-09 · D-11 | **本轮不实施** |
+| 渲染层生效链 `apps/desktop/src/renderer/src/services/auth-tier-prefs.ts`（219 行） | 四层解析（会话 > 运行期用户 > 内置 > 首项）、内存态 `sessionTiers`、镜像推送与记账、prune、复位 | 不持久化（写侧不落盘） |
+| I-12 | L2-②b 落盘 / L2-③ 审计键 | 落盘候选 `apps/desktop/src/renderer/src/services/agent-context-prefs.ts`（279 行，本文不钉其行锚：本批未在盘上找到预览页所记的 `inner` 字段声明符号，需实现批复取）；审计键若要做得同改 `packages/harness-core/src/services.ts` 与 `packages/harness-runtime/src/contracts.ts` 两处同形定义 | **未开工**（③ 按已签口径推荐不做） | 存储形状登记 / 契约快照 | 不适用 | 落盘后：老数据无该键 → 按内置档解析且**不回写**；存了未注册 id → `stale=true` 且通知不改写；回退旧版本不炸 | **未落码，需另行授权** |
+--- 方案验收:6,40 ---
+| 状态 | **部分通过（第 32 轮 2026-12-10 汇总历轮取证）**：`AC-01`…`AC-24` 共 **24** 条，其中 **通过 14 / 部分通过 4 / 未执行 3 / 不可执行 1 / 未闭 2**（逐条见 §2）。总判定沿用第 6 轮已答死的那句话：**档位不是装饰**——在智能体链上真生效（有差值、有审计、有 OS 侧证据），但生效载体是「会话级注入 + 进程级镜像」两套作用域，且命令面/网络面不受管辖。取证时点与被测产物指纹不在本文重述，见 §1.2 的事实源 |
+| AC-08 | R-08 · D-06 | 新会话/新工作区取档 | 会话覆盖 > 工作区默认 > 内置 | 内存两层实测可用；**落盘未授权**，刷新即回默认 | 部分通过（挂 DEF-02 与待确认-2） |
+--- 前端对接:15,45,78,79 ---
+3. 档位是**会话作用域的授权**，不是全局开关；界面必须让「只对后续调用生效」和「刷新即回默认」这两件事可见（`FE-11`、`FE-14`）。
+| FE-14 | 未存储 / 已过期 | 弹层内明示「本次选择只记在本机内存里，刷新即回默认（落库待授权）」（词条键 `authTier.menu.unstored`）；存了未注册档位 id 时 `stale=true` 且通知不改写。**注意**：该句今天为真，若 L2-②b 落盘授权通过，此句与 `FE-12` 的降级口径必须同步改。〔2026-12-10 第 33 轮〕该授权已拍（排批落盘，见需求清单 §6.2 待确认-2），**该句与词条键 `authTier.menu.unstored` 本轮一字未改**，同步点顺延到实现批落库；见 §8 偏差-c |
+| 偏差-c | `FE-14` 那句「刷新即回默认」是**当前实况**，不是永久契约 | 若 L2-②b 授权落盘，须同步改句子与 `FE-12`。〔2026-12-10 第 33 轮〕落盘已按「排批落盘」拍板授权，**本句仍按落码前实况保留、一字未改**；同步点顺延到实现批落库那一批 |
+| 偏差-d | 归属待确认五条（需求清单 §1.4）中含「协议枚举已抬」「按工作区存」两条 | **已裁定（2026-12-10 用户）：五条按盘上出处归 1094/1095，1097 只登记同形物** ⇒ 本文 `FE-08`/`FE-09` 的「未抬枚举」表述**成立、不需重写**；`FE-14` 的「未落盘」仍是落码前实况，其授权口径见 偏差-c |
+
+== 落码件当前读数 ==
+2d037efdf501b97715d76909be3552f9 *apps/desktop/src/renderer/src/App.tsx
+49dcbcfc30d6b31652bac148edb60ef6 *apps/desktop/src/renderer/src/services/auth-tier-prefs.ts
+ed25f9a2894ee38186671609deff376e *apps/desktop/src/renderer/src/components/WorkspaceView.tsx
+26ddd01c1396d06754f25a7d68e499dd *apps/desktop/tests/renderer/auth-tier-host-mirror-reset.test.ts
+ae2f03c42eee0a1c3c645bb64fb09e9e *apps/desktop/tests/renderer/auth-tier-storage.test.ts
+2d401f3b5cab84afd2ec83f9b1443049 *host/tests/main/external-policy-account-reset.test.ts
+   342 apps/desktop/src/renderer/src/services/auth-tier-prefs.ts
+  3991 apps/desktop/src/renderer/src/components/WorkspaceView.tsx
+   324 apps/desktop/tests/renderer/auth-tier-storage.test.ts
+   116 AGENTS.md
+   337 docs/CONTRACTS.md
+  5110 total
+git diff --unified=0 --numstat（本轮落码批的源码/测试改动量）
+warning: in the working copy of 'apps/desktop/src/renderer/src/components/settings/SettingsAuthTierSection.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/desktop/src/renderer/src/locales/de-DE/workspace.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/desktop/src/renderer/src/locales/en-US/workspace.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/desktop/src/renderer/src/locales/ja-JP/workspace.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/desktop/src/renderer/src/locales/ko-KR/workspace.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/desktop/src/renderer/src/locales/zh-CN/workspace.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/desktop/src/renderer/src/locales/zh-TW/workspace.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/desktop/src/renderer/src/services/auth-tier-prefs.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/desktop/tests/renderer/auth-tier-composer-dom.test.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/desktop/tests/renderer/auth-tier-host-mirror-reset.test.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/desktop/tests/renderer/auth-tier-run-payload.test.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/desktop/tests/renderer/locale-auth-tier-terms.test.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/desktop/src/renderer/src/components/settings/SettingsAuthTierSection.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/desktop/src/renderer/src/locales/de-DE/workspace.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/desktop/src/renderer/src/locales/en-US/workspace.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/desktop/src/renderer/src/locales/ja-JP/workspace.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/desktop/src/renderer/src/locales/ko-KR/workspace.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/desktop/src/renderer/src/locales/zh-CN/workspace.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/desktop/src/renderer/src/locales/zh-TW/workspace.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/desktop/src/renderer/src/services/auth-tier-prefs.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/desktop/tests/renderer/auth-tier-composer-dom.test.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/desktop/tests/renderer/auth-tier-host-mirror-reset.test.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/desktop/tests/renderer/auth-tier-run-payload.test.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/desktop/tests/renderer/locale-auth-tier-terms.test.ts', LF will be replaced by CRLF the next time Git touches it
+3	3	apps/desktop/src/renderer/src/components/WorkspaceView.tsx
+7	7	apps/desktop/src/renderer/src/components/settings/SettingsAuthTierSection.tsx
+4	4	apps/desktop/src/renderer/src/locales/de-DE/workspace.json
+4	4	apps/desktop/src/renderer/src/locales/en-US/workspace.json
+4	4	apps/desktop/src/renderer/src/locales/ja-JP/workspace.json
+4	4	apps/desktop/src/renderer/src/locales/ko-KR/workspace.json
+4	4	apps/desktop/src/renderer/src/locales/zh-CN/workspace.json
+4	4	apps/desktop/src/renderer/src/locales/zh-TW/workspace.json
+159	36	apps/desktop/src/renderer/src/services/auth-tier-prefs.ts
+83	7	apps/desktop/tests/renderer/auth-tier-composer-dom.test.tsx
+3	3	apps/desktop/tests/renderer/auth-tier-host-mirror-reset.test.ts
+3	3	apps/desktop/tests/renderer/auth-tier-run-payload.test.ts
+14	14	apps/desktop/tests/renderer/locale-auth-tier-terms.test.ts
+
+diff --git a/apps/desktop/src/renderer/src/components/WorkspaceView.tsx b/apps/desktop/src/renderer/src/components/WorkspaceView.tsx
+index bd75d5a..8438029 100644
+--- a/apps/desktop/src/renderer/src/components/WorkspaceView.tsx
++++ b/apps/desktop/src/renderer/src/components/WorkspaceView.tsx
+@@ -82 +82 @@ import {
+-} from '@/services/agent-context-prefs'; import { pruneSessionTiers, resetAuthTierMemory } from '@/services/auth-tier-prefs'
++} from '@/services/agent-context-prefs'; import { pruneSessionTiers, resetAuthTierMemory } from '@/services/auth-tier-prefs'; import { pruneWorkspaceTierDefaults } from '@/services/auth-tier-prefs' // 1097 第 33 轮：档位的工作区默认档落盘，回收面同处收敛
+@@ -1438 +1438 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
+-        pruneWorkspaceDefaults(workspaceRecords.flatMap((item) => [item.id, item.remoteId]))
++        pruneWorkspaceDefaults(workspaceRecords.flatMap((item) => [item.id, item.remoteId])); pruneWorkspaceTierDefaults(workspaceRecords.flatMap((item) => [item.id, item.remoteId])) // 1097 第 33 轮：档位用户层与工作区的绑定与模式轴同一条 prune 口径
+@@ -1552 +1552 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
+-      pruneWorkspaceDefaults(records.flatMap((item) => [item.id, item.remoteId]))
++      pruneWorkspaceDefaults(records.flatMap((item) => [item.id, item.remoteId])); pruneWorkspaceTierDefaults(records.flatMap((item) => [item.id, item.remoteId])) // 1097 第 33 轮：同上，同步刷新那条腿也收敛
+diff --git a/apps/desktop/src/renderer/src/components/settings/SettingsAuthTierSection.tsx b/apps/desktop/src/renderer/src/components/settings/SettingsAuthTierSection.tsx
+index c42d355..a189655 100644
+--- a/apps/desktop/src/renderer/src/components/settings/SettingsAuthTierSection.tsx
++++ b/apps/desktop/src/renderer/src/components/settings/SettingsAuthTierSection.tsx
+@@ -5 +5 @@ import {
+-  hasRuntimeDefaultTier,
++  hasWorkspaceDefaultTier,
+@@ -8 +8 @@ import {
+-  writeRuntimeDefaultTier,
++  writeWorkspaceDefaultTier,
+@@ -17 +17 @@ import {
+- * 1097 授权档位 L1-7（F-12）：设置页「默认授权档位」= **已落库两行形制的镜像**，本批零落库。
++ * 1097 授权档位 L1-7（F-12）+ 第 33 轮落盘：设置页「默认授权档位」= **工作区用户层**，写侧即落本机偏好。
+@@ -23,2 +23,2 @@ import {
+- * 唯一与模式轴不同的地方写在徽章里：本批 L2-②（存储形状）未授权，
+- * 所以这一层是**进程内运行期层**——`settings.scope` 直说「未落盘」，界面上不假装它是设置项。
++ * 第 33 轮起两侧都是 `ws.<id>` 一行盘上偏好（作用域取自已记的「最后工作区」指针，与模式轴同源）；
++ * 仍然不同的一点是档位多一条**宿主镜像**：写侧每落一次都把生效档解析出的策略值推给宿主（见档位模块）。
+@@ -29 +29 @@ export function SettingsAuthTierSection() {
+-  const stored = hasRuntimeDefaultTier()
++  const stored = hasWorkspaceDefaultTier()
+@@ -37 +37 @@ export function SettingsAuthTierSection() {
+-    writeRuntimeDefaultTier(tier)
++    writeWorkspaceDefaultTier(tier)
+diff --git a/apps/desktop/src/renderer/src/locales/de-DE/workspace.json b/apps/desktop/src/renderer/src/locales/de-DE/workspace.json
+index d4d7d3d..e7eec64 100644
+--- a/apps/desktop/src/renderer/src/locales/de-DE/workspace.json
++++ b/apps/desktop/src/renderer/src/locales/de-DE/workspace.json
+@@ -493 +493 @@
+-      "unstored": "Nur im lokalen Speicher dieser Maschine – nach Neuladen gilt wieder der Standard (Persistierung noch nicht freigegeben)",
++      "unstored": "Auf diesem Gerät gespeichert – übersteigt Neuladen und Neustart; Abmelden oder Konto wechseln entzieht sie",
+@@ -519,2 +519,2 @@
+-      "desc": "Stufe, die in diesem Lauf jede Sitzung ohne eigene Wahl nutzt",
+-      "scope": "Nur für diesen Lauf gesetzt (nicht persistiert)",
++      "desc": "Stufe, die in diesem Workspace jede Sitzung ohne eigene Wahl nutzt (lokal gespeichert)",
++      "scope": "Pro Workspace auf diesem Gerät gespeichert (übersteigt Neustarts)",
+@@ -522 +522 @@
+-      "effectiveSource": "Quelle: lokaler Speicher dieser Maschine (ohne Einstellung gilt der eingebaute Standard, Zurücksetzen deaktiviert)",
++      "effectiveSource": "Quelle: lokal gespeicherte Einstellung auf diesem Gerät (ohne Einstellung gilt der eingebaute Standard, Zurücksetzen deaktiviert)",
+diff --git a/apps/desktop/src/renderer/src/locales/en-US/workspace.json b/apps/desktop/src/renderer/src/locales/en-US/workspace.json
+index c394e2e..52ec3ed 100644
+--- a/apps/desktop/src/renderer/src/locales/en-US/workspace.json
++++ b/apps/desktop/src/renderer/src/locales/en-US/workspace.json
+@@ -493 +493 @@
+-      "unstored": "Kept in this machine only — a reload falls back to the default (persistence not yet approved)",
++      "unstored": "Saved on this machine — it survives reloads and restarts; signing out or switching accounts revokes it",
+@@ -519,2 +519,2 @@
+-      "desc": "The tier this run applies to any session without its own pick",
+-      "scope": "Set for this run only (not persisted)",
++      "desc": "The tier this workspace applies to any session without its own pick (saved locally)",
++      "scope": "Saved per workspace on this machine (survives restarts)",
+@@ -522 +522 @@
+-      "effectiveSource": "Source: this machine’s memory (falls back to the built-in default; reset disabled)",
++      "effectiveSource": "Source: this machine’s saved preference (falls back to the built-in default; reset disabled)",
+diff --git a/apps/desktop/src/renderer/src/locales/ja-JP/workspace.json b/apps/desktop/src/renderer/src/locales/ja-JP/workspace.json
+index 0c3d426..9e13475 100644
+--- a/apps/desktop/src/renderer/src/locales/ja-JP/workspace.json
++++ b/apps/desktop/src/renderer/src/locales/ja-JP/workspace.json
+@@ -493 +493 @@
+-      "unstored": "この選択はローカルメモリにのみ保持（再読み込みで既定に戻る。保存は未承認）",
++      "unstored": "この端末に保存されました。再読み込み・再起動後も有効で、ログアウトやアカウント切替で回収されます",
+@@ -519,2 +519,2 @@
+-      "desc": "この実行中、段階を個別に選んでいないセッションが使う段階",
+-      "scope": "この実行中のみ（未保存）",
++      "desc": "このワークスペースで段階を個別に選んでいないセッションが使う段階（端末に保存）",
++      "scope": "ワークスペース単位で端末に保存（再起動後も有効）",
+@@ -522 +522 @@
+-      "effectiveSource": "取得元：ローカルメモリ（未設定時は組み込み既定、リセットボタンは無効）",
++      "effectiveSource": "取得元：端末に保存した設定（未設定時は組み込み既定、リセットボタンは無効）",
+diff --git a/apps/desktop/src/renderer/src/locales/ko-KR/workspace.json b/apps/desktop/src/renderer/src/locales/ko-KR/workspace.json
+index 76ad170..d07b930 100644
+--- a/apps/desktop/src/renderer/src/locales/ko-KR/workspace.json
++++ b/apps/desktop/src/renderer/src/locales/ko-KR/workspace.json
+@@ -493 +493 @@
+-      "unstored": "이번 선택은 이 기기 메모리에만 저장됩니다(새로 고침하면 기본값, 저장은 미승인)",
++      "unstored": "이 기기에 저장되었습니다. 새로 고침과 재시작 후에도 유지되며, 로그아웃이나 계정 전환 시 회수됩니다",
+@@ -519,2 +519,2 @@
+-      "desc": "이 실행에서 단계를 따로 고르지 않은 세션이 사용하는 단계",
+-      "scope": "이 실행에서만 설정(저장되지 않음)",
++      "desc": "이 워크스페이스에서 단계를 따로 고르지 않은 세션이 사용하는 단계(이 기기에 저장)",
++      "scope": "워크스페이스별로 이 기기에 저장(재시작 후에도 유지)",
+@@ -522 +522 @@
+-      "effectiveSource": "출처: 이 기기 메모리(미설정 시 내장 기본값, 복원 버튼 비활성)",
++      "effectiveSource": "출처: 이 기기에 저장한 설정(미설정 시 내장 기본값, 복원 버튼 비활성)",
+diff --git a/apps/desktop/src/renderer/src/locales/zh-CN/workspace.json b/apps/desktop/src/renderer/src/locales/zh-CN/workspace.json
+index 4ab1cc4..b25b6d1 100644
+--- a/apps/desktop/src/renderer/src/locales/zh-CN/workspace.json
++++ b/apps/desktop/src/renderer/src/locales/zh-CN/workspace.json
+@@ -493 +493 @@
+-      "unstored": "本次选择只记在本机内存里，刷新即回默认（落库待授权）",
++      "unstored": "本次选择已存本机，刷新与重启后仍生效；登出或换账号即回收",
+@@ -519,2 +519,2 @@
+-      "desc": "本次运行内，未单独选档的会话采用的档位",
+-      "scope": "本次运行内设置（未落盘）",
++      "desc": "本工作区内未单独选档的会话采用的档位（存本机）",
++      "scope": "按工作区存本机（重启仍生效）",
+@@ -522 +522 @@
+-      "effectiveSource": "来源：本机内存（未配置时取内置默认，恢复键置灰）",
++      "effectiveSource": "来源：本机已存偏好（未配置时取内置默认，恢复键置灰）",
+diff --git a/apps/desktop/src/renderer/src/locales/zh-TW/workspace.json b/apps/desktop/src/renderer/src/locales/zh-TW/workspace.json
+index ac2de21..a765c62 100644
+--- a/apps/desktop/src/renderer/src/locales/zh-TW/workspace.json
++++ b/apps/desktop/src/renderer/src/locales/zh-TW/workspace.json
+@@ -493 +493 @@
+-      "unstored": "本次選擇只記在本機記憶體裡，重新整理即回到預設（寫入資料庫待授權）",
++      "unstored": "本次選擇已存本機，重新整理與重新啟動後仍生效；登出或換帳號即回收",
+@@ -519,2 +519,2 @@
+-      "desc": "本次執行內，未單獨選層級的工作階段採用的層級",
+-      "scope": "本次執行內設定（未寫入資料庫）",
++      "desc": "本工作區內未單獨選層級的工作階段採用的層級（存本機）",
++      "scope": "依工作區存本機（重新啟動仍生效）",
+@@ -522 +522 @@
+-      "effectiveSource": "來源：本機記憶體（未設定時取內建預設，復原鈕置灰）",
++      "effectiveSource": "來源：本機已存偏好（未設定時取內建預設，復原鈕置灰）",
+diff --git a/apps/desktop/src/renderer/src/services/auth-tier-prefs.ts b/apps/desktop/src/renderer/src/services/auth-tier-prefs.ts
+index d9c5d7a..4c2f798 100644
+--- a/apps/desktop/src/renderer/src/services/auth-tier-prefs.ts
++++ b/apps/desktop/src/renderer/src/services/auth-tier-prefs.ts
+@@ -2 +2 @@ import type { ExternalConfirmPolicy } from '@desktop/shared/ipc'
+-import { desktopBridge } from '@/runtime/adapters/electron/bridge'
++import { desktopBridge } from '@/runtime/adapters/electron/bridge'; import { prefsService, readLastWorkspace } from '@/services/prefs'; import { authStore } from '@/services/auth'
+@@ -16,2 +16,2 @@ import {
+- * 1097 授权档位 L1-7 / L2-②：L2-② 授权的是**传输面**（运行载荷加字段），落库面（prefs 键）仍未授权
+- * ⇒ 档位态照旧只活在本机内存里。
++ * 1097 授权档位 L1-7 / L2-② / 第 33 轮落盘：接线批那句「落库面（prefs 键）仍未授权」自本批起作废——
++ * 用户 2026-12-10 签字「排批落盘、兑现按工作区存」，两层都接进既有 prefs 通道（键布局见文末第 33 轮段）。
+@@ -19,5 +19,5 @@ import {
+- * 为什么不复用 `agent-context-prefs.ts` 的 prefs 命名空间：那条通道一旦写键就是持久化，
+- * 而「默认档位」这件事的用户层（`ws.<id>.defaultAuthTier`）属未签字的存储形状变更。
+- * 所以这里保持同一条**读链形状**（会话层 > 用户层 > 内置层 > 注册表首项）与同一套降级口径
+- * （坏值只让本层不生效、带 `stale` 提示，绝不回填），把持久层换成进程内的运行期层：
+- * 刷新即回默认，界面上也照这句话写（`authTier.menu.unstored`），不假装它是设置。
++ * 复用 `agent-context-prefs.ts` 同一条通道（`prefsService.readPluginValue / writePluginValue`，命名空间独立为
++ * `spaceforge.authRunTier`）⇒ **零 DB 迁移、零新表、零新 IPC 频道**：`PluginPrefs.values` 的内层键是自由
++ * `Record<string, unknown>`（`core/domain/prefs.ts` 原样透传），新命名空间属「命名空间内键布局」变更，
++ * 老版本读到 `ws.*` / `session.*` 只当普通键透传，可回退。读链形状与降级口径一字未改（会话层 > 用户层 >
++ * 内置层 > 注册表首项；坏值只让本层不生效、带 `stale` 提示、绝不回填），只是用户层从裸变量改成带作用域。
+@@ -27,2 +27,2 @@ import {
+- * `startAgentRun` → `agents:run`）；**写侧仍不落盘**（prefs 键 `ws.<id>.defaultAuthTier` 属未授权
+- * 的存储形状变更），所以刷新即回默认档，界面也照这句话写（`authTier.menu.unstored`），不假装它是设置。
++ * `startAgentRun` → `agents:run`）；接线批原话「**写侧仍不落盘**」（prefs 键 `ws.<id>.defaultAuthTier` 属未授权
++ * 的存储形状变更）已在第 33 轮改成写侧落盘（`ws.<id>.defaultAuthTier` + `session.<id>.tier`，各带一枚 `owner`），界面上的「未落盘」说明随之改成已存本机口径。
+@@ -32,2 +32,2 @@ import {
+- * （见下方 `pushExternalConfirmPolicy()`）。它同样是刷新即失效——宿主位不落盘、不进 DB，
+- * 与本文件的内存态同一条承诺，`authTier.menu.unstored` 那句话对外部链同样成立——第 23b 轮起这条承诺有了接线的执行面：`App.tsx` 的挂载 `useEffect` 与 `handleLogout`、`handleAuthExpired`（第 25 轮 R-3 补的令牌过期腿）、`WorkspaceView.tsx` 的会话收敛处都会重镜像（`pruneSessionTiers()` 自己也会），宿主位不再停在刷新前的 `allow`。
++ * （见下方 `pushExternalConfirmPolicy()`）。宿主位本身仍不落盘、不进 DB——本批落的是渲染层偏好，重启后由 `resetAuthTierMemory()` 的四条腿（挂载同步 / 登出 / 令牌过期 / 同机换账号）按当下作用域先载盘再重镜像，
++ * `pruneSessionTiers()` 自己也会，宿主位不会停在刷新前的 `allow`。回收面五条腿一条没减：盘上行的可见性由 `owner` 过滤（登出后 uid 塌成空串 ⇒ 任何归属都配不上 ⇒ 生效链落回内置层 ⇒ 推 `ask`），删会话 / 删工作区由两条 prune 收盘。
+@@ -36 +36 @@ import {
+-/** 会话层：`sessionId → 档位`，只活在本机进程内 */
++/** 会话层工作集：`sessionId → 档位`；第 33 轮起每次写都镜像到盘上 `session.<id>.tier`（文末落盘段），载盘点是 `hydrateAuthTierMemory()` */
+@@ -38 +38 @@ const sessionTiers = new Map<string, AuthTierId>()
+-/** 运行期用户层（设置页写这一枚，等价于未来 `ws.<id>.defaultAuthTier` 的内存替身） */
++/** 无工作区作用域时的用户层退路（非桌面环境 / 未开任何工作区）；有作用域时这一层由盘上 `ws.<id>.defaultAuthTier` 承担，本标量不参与 */
+@@ -42 +42 @@ let runtimeDefaultTier: AuthTierId | null = null; let pushedTier: AuthTierId | n
+-export type EffectiveTierSource = 'session' | 'runtime' | 'builtin' | 'registry'
++export type EffectiveTierSource = 'session' | 'workspace' | 'builtin' | 'registry'
+@@ -98 +98 @@ export function writeSessionTier(sessionId: string | null | undefined, tier: Aut
+-    sessionTiers.delete(sessionId)
++    sessionTiers.delete(sessionId); dropStoredSessionTier(sessionId)
+@@ -101,2 +101,2 @@ export function writeSessionTier(sessionId: string | null | undefined, tier: Aut
+-    // 1097 R-1（第 25 轮修）：这里曾有 `if (sessionTiers.get(sessionId) === tier) return` 的同值早退，已撤。宿主位是进程级单值、会被登出 / 换账号 / 删会话三条腿打回逐次确认，而本模块的会话内存与它同进程存活（只有刷新才清空）——早退把「宿主位已是该值」与「宿主位已被回收」混为一谈，令芯片上「重选同一档」这个唯一的重新授权入口不再推送：界面显示完全访问、外部技能链照旧逐次问（真机读数：判据 5(c) 的 `REPICK_SAME` 仍 ASKED，靠两跳抬档才回到 SILENT）。撤掉后同值写照旧走末尾推送：`Map.set` 本身幂等，省一次写入换不来正确性。写侧校验一字未松——表外值仍在上一行被拒收、不推。
+-    sessionTiers.set(sessionId, tier)
++    // 1097 R-1（第 25 轮修）：这里曾有 `if (sessionTiers.get(sessionId) === tier) return` 的同值早退，已撤。宿主位是进程级单值、会被登出 / 换账号 / 删会话三条腿打回逐次确认，而本模块的会话内存与它同进程存活（只有刷新才清空）——早退把「宿主位已是该值」与「宿主位已被回收」混为一谈，令芯片上「重选同一档」这个唯一的重新授权入口不再推送：界面显示完全访问、外部技能链照旧逐次问（真机读数：判据 5(c) 的 `REPICK_SAME` 仍 ASKED，靠两跳抬档才回到 SILENT）。撤掉后同值写照旧走末尾推送：`Map.set` 本身幂等，省一次写入换不来正确性。写侧校验一字未松——表外值仍在上一行被拒收、不推。第 33 轮起会话档同时落盘（`session.<id>.tier`，见文末落盘段），但这条「同值写照旧推」的理由一字未变——盘上行只解决「刷新后还在不在」，宿主位照旧会被回收，重选同档仍是唯一的重新授权入口。
++    sessionTiers.set(sessionId, tier); storeSessionTier(sessionId, tier)
+@@ -113 +113 @@ function rawRuntimeDefault(): unknown {
+-  return runtimeDefaultTier
++  return tierScopeId() ? rawWorkspaceTier() : runtimeDefaultTier // 作用域（`readLastWorkspace(currentUserId())`）解析得到就读盘上行，解析不到就读进程内标量
+@@ -116,3 +116,3 @@ function rawRuntimeDefault(): unknown {
+-/** 运行期用户层读侧：非可选/不可作默认的档位按「未配置」读 */
+-export function readRuntimeDefaultTier(): AuthTierId | null {
+-  const tier = authTierSelectableId(runtimeDefaultTier)
++/** 用户层读侧（第 33 轮起＝工作区盘上行优先）：非可选/不可作默认的档位按「未配置」读，盘上行与标量共用这一条校验 */
++export function readWorkspaceDefaultTier(): AuthTierId | null {
++  const tier = authTierSelectableId(rawRuntimeDefault())
+@@ -123,3 +123,3 @@ export function readRuntimeDefaultTier(): AuthTierId | null {
+-/** 用户层是否显式配过（设置页的「恢复内置默认」置灰判据） */
+-export function hasRuntimeDefaultTier(): boolean {
+-  return runtimeDefaultTier !== null
++/** 用户层是否显式配过（设置页「恢复内置默认」的置灰判据）；盘上的坏值也算「配过」，否则那枚坏行没有清除入口 */
++export function hasWorkspaceDefaultTier(): boolean {
++  const raw = rawRuntimeDefault(); return raw !== undefined && raw !== null
+@@ -128,2 +128,2 @@ export function hasRuntimeDefaultTier(): boolean {
+-/** 传 null = 「恢复内置默认」：清掉运行期层，刷新后同样回到内置默认（本批不落盘） */
+-export function writeRuntimeDefaultTier(tier: AuthTierId | null): void {
++/** 传 null = 「恢复内置默认」：删盘上键而非写 `null`（与 `writeWorkspaceDefaultMode` 同形），作用域取不到才退回复位标量 */
++export function writeWorkspaceDefaultTier(tier: AuthTierId | null): void {
+@@ -131 +131 @@ export function writeRuntimeDefaultTier(tier: AuthTierId | null): void {
+-    runtimeDefaultTier = null
++    runtimeDefaultTier = null; dropStoredWorkspaceTier()
+@@ -135 +135 @@ export function writeRuntimeDefaultTier(tier: AuthTierId | null): void {
+-    runtimeDefaultTier = next
++    if (tierScopeId()) storeWorkspaceTier(next); else runtimeDefaultTier = next // 有作用域就只认盘上行、标量不留影子——否则切到没配过的工作区会读到上一个工作区的档；无作用域（非桌面 / 未开窗）才退回进程内标量
+@@ -140 +140 @@ export function writeRuntimeDefaultTier(tier: AuthTierId | null): void {
+-/** 会话删除 / 换账号后收敛（与 `pruneAgentContext` 同一条诚实口径：靠 prune，不靠「ULID 不相撞」搪塞）。第 23b 轮补一条：宿主位是**进程级单值**，若被删掉的会话正是当前镜像那一档，删完必须重镜像生效链默认层——否则唯一选了 `full-access` 的会话被删后，外部链会一直免应答下去。第 29 轮 B1 把这条例收严成「删完仍有存活会话持同一档就不重镜像」，B2/A2 之后镜像源按最后一次**成功**推送认定。 */
++/** 会话删除 / 换账号后收敛（与 `pruneAgentContext` 同一条诚实口径：靠 prune，不靠「ULID 不相撞」搪塞）。第 23b 轮补一条：宿主位是**进程级单值**，若被删掉的会话正是当前镜像那一档，删完必须重镜像生效链默认层——否则唯一选了 `full-access` 的会话被删后，外部链会一直免应答下去。第 29 轮 B1 把这条例收严成「删完仍有存活会话持同一档就不重镜像」，B2/A2 之后镜像源按最后一次**成功**推送认定。第 33 轮落盘后同一条循环扫的是「内存键 ∪ 盘上键」，被删会话不在名单里就顺手删掉 `session.<id>.tier` 行——不留孤儿授权行。 */
+@@ -144 +144 @@ export function pruneSessionTiers(validSessionIds: Iterable<string>): void {
+-  for (const sessionId of [...sessionTiers.keys()]) if (!valid.has(sessionId)) { if (sessionTiers.get(sessionId) === pushedTier) droppedMirror = true; sessionTiers.delete(sessionId) }
++  for (const sessionId of [...new Set([...sessionTiers.keys(), ...storedSessionTierIds()])]) if (!valid.has(sessionId)) { if (sessionTiers.get(sessionId) === pushedTier) droppedMirror = true; sessionTiers.delete(sessionId); dropStoredSessionTier(sessionId) } // 第 33 轮落盘：内存键与盘上键一起扫，删掉的会话不留孤儿行（盘上行的归属只是载盘过滤条件，不作为保留理由——回收方向保守）
+@@ -148 +148 @@ export function pruneSessionTiers(validSessionIds: Iterable<string>): void {
+-/** 清空气味：登出/切账号与单测复位用（运行期层一并清掉，回到「刷新即回默认」的承诺） */
++/** 清空气味：登出/切账号与单测复位用（运行期层一并清掉；第 33 轮起这里还是**载盘点**——`hydrateAuthTierMemory()` 按当下 uid 把盘上行读回内存，uid 为空时什么都不载，于是登出腿仍然只剩「清空 + 重镜像」这一种效果） */
+@@ -151 +151 @@ export function resetAuthTierMemory(): void {
+-  runtimeDefaultTier = null
++  runtimeDefaultTier = null; hydrateAuthTierMemory() // 顺序要紧：先清内存、再载盘（只认当下归属），最后才按**默认链**推镜像（:152）——工作区默认档落盘后重启会照原样抬宿主位，而只配了会话档的框不会自动抬（宿主位是进程级单值，无会话作用域），那条档走运行载荷 `authTierRunPolicy(sessionId)`
+@@ -161 +161 @@ export function authTierMemorySize(): number {
+- * 生效档位的唯一取数入口（会话层 > 运行期用户层 > 内置层 > 注册表首项）。
++ * 生效档位的唯一取数入口（会话层 > 工作区用户层 > 内置层 > 注册表首项）。
+@@ -177 +177 @@ export function resolveEffectiveTier(sessionId: string | null | undefined): Effe
+-/** 会话层以下三层（运行期用户层 > 内置层 > 注册表首项） */
++/** 会话层以下三层（工作区用户层（盘上） > 内置层 > 注册表首项） */
+@@ -182 +182 @@ function lowerTierLayers(): EffectiveTierResolution {
+-    if (tier && authTierOf(tier)?.defaultable) return { tier, source: 'runtime', stale: false }
++    if (tier && authTierOf(tier)?.defaultable) return { tier, source: 'workspace', stale: false }
+@@ -219,0 +220,123 @@ export function authTierRunPolicy(sessionId: string | null | undefined): AuthTie
++
++/* ── 1097 第 33 轮 · 落盘层（本批新增，一律后置：上面 1–219 行的行位被文档引用闸锁定，插一行就漂一片锚） ──
++ *
++ * 键布局与参照轴 `agent-context-prefs.ts` 同形、命名空间独立：`spaceforge.authRunTier` 下
++ * `session.<sessionId> = { tier, owner }`、`ws.<workspaceId> = { defaultAuthTier, owner }`。三条口径：
++ * ① **只走既有 prefs 读写通道**（`prefsService.readPluginValue / writePluginValue`）⇒ 零 DB 迁移、零新表、
++ *    零新 IPC 频道，属「命名空间内键布局」变更，老版本读到这些键只当普通键透传，可回退；
++ * ② **写侧校验一字未松**：只有过了 `authTierSelectableId`（用户层再加 `defaultable`）的值才走到这里，
++ *    表外值既不写内存也不写盘（见 `writeSessionTier` / `writeWorkspaceDefaultTier` 的上一行）；
++ * ③ **回收靠归属与 prune，不靠「ULID 不相撞」搪塞**：行里带 `owner`，`hydrateAuthTierMemory()` 只认
++ *    `owner === 当下 uid` 的行，登出后 uid 塌成空串 ⇒ 上一账号的行当场整体不可见 ⇒ 生效链落回内置层
++ *    ⇒ 宿主位被打回逐次确认；删会话 / 删工作区再由两条 prune 把盘上孤儿行收走。
++ * 坏值（表外串、非对象行）一律按「本层没配」读，**绝不回填、绝不改写盘上原值**——与模式轴 1089 B6 同一条。
++ */
++const NAMESPACE = 'spaceforge.authRunTier'
++const SESSION_PREFIX = 'session.'
++const WS_PREFIX = 'ws.'
++const TIER_FIELD = 'tier'
++const DEFAULT_TIER_FIELD = 'defaultAuthTier'
++const OWNER_FIELD = 'owner'
++
++/** 与 `services/agents.ts:282` 同一条取法；不经 `agents.ts` 导入是为了避开「agents → 档位 → agents」的环 */
++function currentUid(): string {
++  return authStore.get().session?.user.id ?? ''
++}
++
++/** 用户层作用域指针：与模式轴设置页同一枚 `readLastWorkspace`（`SettingsAgentsPanel.tsx:96`），取不到即「无作用域」 */
++function tierScopeId(): string | null {
++  return readLastWorkspace(currentUid())
++}
++
++function rowOf(key: string): Record<string, unknown> | null {
++  const value = prefsService.readPluginValue(NAMESPACE, key)
++  return value && typeof value === 'object' ? (value as Record<string, unknown>) : null
++}
++
++/** 盘上行的归属判定：与当下 uid 同值才算本层配过（无登录态时两侧都是空串，与旧「进程级单变量」等价） */
++function ownedRow(key: string): Record<string, unknown> | null {
++  const row = rowOf(key)
++  return row && row[OWNER_FIELD] === currentUid() ? row : null
++}
++
++/** 盘上出现过的会话 id（含别的账号留下的行）——`pruneSessionTiers` 据此连盘上键一起扫，删掉的会话不留行 */
++function storedSessionTierIds(): string[] {
++  return Object.keys(prefsService.pluginValues(NAMESPACE))
++    .filter((key) => key.startsWith(SESSION_PREFIX))
++    .map((key) => key.slice(SESSION_PREFIX.length))
++    .filter(Boolean)
++}
++
++/** 会话档落盘（写侧已校验过）：`owner` 记当下 uid，未登录时记空串——那种行载不回来，只会被 prune 收走 */
++function storeSessionTier(sessionId: string, tier: AuthTierId): void {
++  prefsService.writePluginValue(NAMESPACE, SESSION_PREFIX + sessionId, {
++    [TIER_FIELD]: tier,
++    [OWNER_FIELD]: currentUid(),
++  })
++}
++
++function dropStoredKey(key: string): void {
++  if (prefsService.readPluginValue(NAMESPACE, key) === undefined) return
++  prefsService.writePluginValue(NAMESPACE, key, undefined)
++}
++
++/** 恢复内置 = 删键而非写 `null`（与模式轴 `writeWorkspaceDefaultMode` 同形）：老版本读到该键缺失就是「未配置」 */
++function dropStoredWorkspaceTier(): void {
++  const scope = tierScopeId()
++  if (scope) dropStoredKey(WS_PREFIX + scope)
++}
++
++/** 工作区默认档的盘上原值（未过注册表）：无作用域或归属不匹配都读成「本层没配」 */
++function rawWorkspaceTier(): unknown {
++  const scope = tierScopeId()
++  if (!scope) return undefined
++  return ownedRow(WS_PREFIX + scope)?.[DEFAULT_TIER_FIELD]
++}
++
++function storeWorkspaceTier(tier: AuthTierId): void {
++  const scope = tierScopeId()
++  if (!scope) return
++  prefsService.writePluginValue(NAMESPACE, WS_PREFIX + scope, {
++    [DEFAULT_TIER_FIELD]: tier,
++    [OWNER_FIELD]: currentUid(),
++  })
++}
++
++/** 会话行的删除入口（`writeSessionTier(null)` 与 `pruneSessionTiers` 共用）：同样只写 `undefined`，不留 `{}` 空行 */
++function dropStoredSessionTier(sessionId: string): void {
++  dropStoredKey(SESSION_PREFIX + sessionId)
++}
++
++/**
++ * 载盘（`resetAuthTierMemory()` 的持久面）：把属于当下账号的会话行读回内存工作集。
++ * 无登录态**不载盘**——登出腿 / 令牌过期腿要的就是「清空」，不是「清空后又把同一批行读回来」。
++ * 表外串按「本层没配」跳过，盘上原值一字不动；坏行不会把宿主位抬起来，因为它进不了生效链。
++ */
++function hydrateAuthTierMemory(): void {
++  const uid = currentUid()
++  if (!uid) return
++  for (const [key, value] of Object.entries(prefsService.pluginValues(NAMESPACE))) {
++    if (!key.startsWith(SESSION_PREFIX)) continue
++    const sessionId = key.slice(SESSION_PREFIX.length)
++    const row = value && typeof value === 'object' ? (value as Record<string, unknown>) : null
++    if (!sessionId || !row || row[OWNER_FIELD] !== uid) continue
++    const tier = authTierSelectableId(row[TIER_FIELD])
++    if (!tier) continue
++    sessionTiers.set(sessionId, tier)
++  }
++}
++
++/**
++ * 第 33 轮 · 工作区默认档的回收面（与模式轴 `pruneWorkspaceDefaults` 同一条诚实口径，各扫各前缀、互不越界）。
++ * 调用点是 `WorkspaceView.tsx` 里那两处工作区名单收敛。盘上键按「不在名单里就删」处理，与
++ * `pruneSessionTiers` 同向保守：宁可丢一次设置，也不给换走的账号留一枚免应答默认档。
++ */
++export function pruneWorkspaceTierDefaults(validWorkspaceIds: Iterable<string>): void {
++  const valid = new Set(validWorkspaceIds)
++  for (const key of Object.keys(prefsService.pluginValues(NAMESPACE))) {
++    if (!key.startsWith(WS_PREFIX)) continue
++    const workspaceId = key.slice(WS_PREFIX.length)
++    if (!workspaceId || valid.has(workspaceId)) continue
++    prefsService.writePluginValue(NAMESPACE, key, undefined)
++  }
++}
+diff --git a/apps/desktop/tests/renderer/auth-tier-composer-dom.test.tsx b/apps/desktop/tests/renderer/auth-tier-composer-dom.test.tsx
+index b56f4e3..0d37a67 100644
+--- a/apps/desktop/tests/renderer/auth-tier-composer-dom.test.tsx
++++ b/apps/desktop/tests/renderer/auth-tier-composer-dom.test.tsx
+@@ -39 +39 @@ vi.mock('@/services/desktop', async (importOriginal) => ({
+-import { WorkspaceComposer } from '@/components/WorkspaceComposer'
++import { WorkspaceComposer } from '@/components/WorkspaceComposer'; import { prefsService } from '@/services/prefs'
+@@ -45 +45 @@ import {
+-  hasRuntimeDefaultTier,
++  hasWorkspaceDefaultTier,
+@@ -163 +163 @@ beforeEach(() => {
+-  resetAuthTierMemory()
++  resetAuthTierMemory(); clearAuthTierRows() // 第 33 轮：档位现在有盘上行，逐例从空盘起（否则上一例写的 `ws.*` 会串到下一例的生效链）
+@@ -169 +169 @@ afterEach(() => {
+-  resetAuthTierMemory()
++  resetAuthTierMemory(); clearAuthTierRows()
+@@ -471,2 +471,2 @@ describe('1097 L1-7 设置页镜像段（F-12）', () => {
+-    expect(hasRuntimeDefaultTier()).toBe(true)
+-    expect(resolveEffectiveTier(null)).toEqual({ tier: 'ask-every-time', source: 'runtime', stale: false })
++    expect(hasWorkspaceDefaultTier()).toBe(true)
++    expect(resolveEffectiveTier(null)).toEqual({ tier: 'ask-every-time', source: 'workspace', stale: false })
+@@ -476 +476 @@ describe('1097 L1-7 设置页镜像段（F-12）', () => {
+-    expect(hasRuntimeDefaultTier()).toBe(false)
++    expect(hasWorkspaceDefaultTier()).toBe(false)
+@@ -576,0 +577,76 @@ describe('1097 第 18c 轮 D-16-01 弹层说明行两行折行与 title 兜底',
++
++/**
++ * 1097 第 33 轮 · 落盘装配锁（硬约束「只测函数自身不算，必须证明写侧真的挂上调用点」的 dom 那一半）。
++ *
++ * 前三例走的是**真入口**：渲染 `WorkspaceComposer` / `SettingsAgentsPanel`，用 `userEvent` 点芯片行与
++ * 设置页下拉，然后直接读 prefs 假件里 `spaceforge.authRunTier` 命名空间的键——不是先调
++ * `writeSessionTier()` 再夸口「它会落盘」。反向注入：把 `storeSessionTier` / `storeWorkspaceTier` 的调用
++ * 从 `writeSessionTier` / `writeWorkspaceDefaultTier` 里删掉，本组第一、二例当场红（结果见
++ * `docs/test-evidence/1097-accept-r33/e33-probes-storage.out` 的 P2 / P4 两条）。
++ *
++ * 本文件的 uid 是空串（没挂 `@/services/auth` 的替身），所以行里的 `owner` 记空串、`hydrateAuthTierMemory()`
++ * 不载盘——会话层的「重启读回」那一条由 `tests/renderer/auth-tier-storage.test.ts` 用可控 uid 钉住。
++ */
++describe('1097 第 33 轮 · 芯片与设置页真的写进本机偏好', () => {
++  const NS = 'spaceforge.authRunTier'
++
++  test('点芯片一行 ⇒ 盘上出现 `session.<会话>` 行（带 tier 与 owner），恢复默认则删键', async () => {
++    render(<WorkspaceComposer {...composerProps()} />)
++    const menu = await openTierMenu()
++    const row = rowOf(menu, 'ask-every-time') as HTMLElement
++    await userEvent.click(row)
++    const stored = prefsService.readPluginValue(NS, `session.${SESSION}`) as Record<string, unknown>
++    expect(stored, '芯片那一下没落盘 ⇒ 写侧调用点没挂上').toMatchObject({ tier: 'ask-every-time' })
++    expect(Object.keys(stored)).toContain('owner') // 归属位是回收把手，缺它等于「换账号还在生效」
++    expect(prefsService.pluginValues(NS)[`ws.ws-auth-tier`], '会话档不该顺手写工作区层').toBeUndefined()
++    writeSessionTier(SESSION, null)
++    expect(prefsService.readPluginValue(NS, `session.${SESSION}`)).toBeUndefined()
++  })
++
++  test('点设置页下拉 ⇒ 盘上出现 `ws.<工作区>` 行；「恢复内置默认」删键而不是写 null', async () => {
++    render(<SettingsAgentsPanel />)
++    const trigger = screen
++      .getByTestId('settings-default-tier')
++      .querySelector('[data-testid="settings-default-tier-select"] [role="combobox"]') as HTMLElement
++    await userEvent.click(trigger)
++    const target = (await screen.findAllByRole('option')).find((node) =>
++      (node.textContent ?? '').includes(tierCopy['ask-every-time.label']),
++    ) as HTMLElement
++    await userEvent.click(target)
++    const stored = prefsService.readPluginValue(NS, 'ws.ws-auth-tier') as Record<string, unknown>
++    expect(stored, '设置页那一下没落盘 ⇒ 档位用户层仍是内存替身').toMatchObject({
++      defaultAuthTier: 'ask-every-time',
++      owner: '',
++    })
++    await userEvent.click(screen.getByTestId('settings-default-tier-reset') as HTMLButtonElement)
++    expect(prefsService.readPluginValue(NS, 'ws.ws-auth-tier')).toBeUndefined() // 删键：老版本读到缺键就是「未配置」
++  })
++
++  test('复位那条腿之后（挂载同步 / 同机换账号都会走）工作区档仍从盘上读回，界面与生效链一致', async () => {
++    const first = render(<SettingsAgentsPanel />)
++    const trigger = first.getByTestId('settings-default-tier').querySelector('[role="combobox"]') as HTMLElement
++    await userEvent.click(trigger)
++    const target = (await screen.findAllByRole('option')).find((node) =>
++      (node.textContent ?? '').includes(tierCopy['ask-every-time.label']),
++    ) as HTMLElement
++    await userEvent.click(target)
++    first.unmount()
++    resetAuthTierMemory() // 内存工作集清空——旧口径下这里就回内置档了
++    expect(resolveEffectiveTier(null)).toEqual({
++      tier: 'ask-every-time',
++      source: 'workspace',
++      stale: false,
++    })
++    const again = render(<SettingsAgentsPanel />)
++    expect(
++      again.getByTestId('settings-default-tier-effective').textContent,
++    ).toContain(tierCopy['ask-every-time.label'])
++  })
++})
++
++/** 逐例清场：把本批命名空间整片抹掉（假件的 `values` 不在测试作用域里，只能经服务面删） */
++function clearAuthTierRows(): void {
++  for (const key of Object.keys(prefsService.pluginValues('spaceforge.authRunTier'))) {
++    prefsService.writePluginValue('spaceforge.authRunTier', key, undefined)
++  }
++}
+diff --git a/apps/desktop/tests/renderer/auth-tier-host-mirror-reset.test.ts b/apps/desktop/tests/renderer/auth-tier-host-mirror-reset.test.ts
+index bc7cc33..bdecd7b 100644
+--- a/apps/desktop/tests/renderer/auth-tier-host-mirror-reset.test.ts
++++ b/apps/desktop/tests/renderer/auth-tier-host-mirror-reset.test.ts
+@@ -18 +18 @@ import {
+-  writeRuntimeDefaultTier,
++  writeWorkspaceDefaultTier,
+@@ -130 +130 @@ describe('1097 第 23b 轮 P1-1 渲染层腿：挂载 / 登出 / 会话收敛都
+-    writeRuntimeDefaultTier('full-access')
++    writeWorkspaceDefaultTier('full-access')
+@@ -220 +220 @@ describe('1097 第 29 轮：同机换账号复位（A1）／镜像源按成功
+-    writeRuntimeDefaultTier('ask-every-time') // 这一枚落空 ⇒ 不得把意图记成实况
++    writeWorkspaceDefaultTier('ask-every-time') // 这一枚落空 ⇒ 不得把意图记成实况
+diff --git a/apps/desktop/tests/renderer/auth-tier-run-payload.test.ts b/apps/desktop/tests/renderer/auth-tier-run-payload.test.ts
+index 0a15ba7..4413141 100644
+--- a/apps/desktop/tests/renderer/auth-tier-run-payload.test.ts
++++ b/apps/desktop/tests/renderer/auth-tier-run-payload.test.ts
+@@ -19 +19 @@ import {
+-  writeRuntimeDefaultTier,
++  writeWorkspaceDefaultTier,
+@@ -97 +97 @@ describe('1097 L2-② 运行载荷的策略面', () => {
+-    writeRuntimeDefaultTier(ask)
++    writeWorkspaceDefaultTier(ask)
+@@ -106 +106 @@ describe('1097 L2-② 运行载荷的策略面', () => {
+-    writeRuntimeDefaultTier(full)
++    writeWorkspaceDefaultTier(full)
+diff --git a/apps/desktop/tests/renderer/locale-auth-tier-terms.test.ts b/apps/desktop/tests/renderer/locale-auth-tier-terms.test.ts
+index 0f42f12..0d7afdc 100644
+--- a/apps/desktop/tests/renderer/locale-auth-tier-terms.test.ts
++++ b/apps/desktop/tests/renderer/locale-auth-tier-terms.test.ts
+@@ -222 +222 @@ describe('1097 L1-8 · 第 7 轮 F1 修订后的文案红线', () => {
+- * 全程 `resolveEffectiveTier(null)` + `writeRuntimeDefaultTier()`，而 `services/auth-tier-prefs.ts:30-32`
++ * 全程 `resolveEffectiveTier(null)` + `writeRuntimeDefaultTier()`（第 33 轮改名 `writeWorkspaceDefaultTier()` 并按工作区落盘），而 `services/auth-tier-prefs.ts:30-32`
+@@ -224 +224 @@ describe('1097 L1-8 · 第 7 轮 F1 修订后的文案红线', () => {
+- * 且这层不只给新建会话：任何未单独选档的**既有**会话都吃它（生效链 `:127` 会话层未命中即下探）。
++ * 且这层不只给新建会话：任何未单独选档的**既有**会话都吃它（生效链 `:127` 会话层未命中即下探）。（此句到第 33 轮为止成立：那批落的是内存替身；落盘批之后工作区层真实存在，故本文件 :253/:270 的禁词随之改判为「必须点明工作区 + 已存本机」）
+@@ -234,8 +234,8 @@ describe('1097 第 18c 轮 P1-2 设置层口径与 D-16-03 ko 助词', () => {
+-  /** 「本次运行内」的逐语限定：这层是进程内运行期层，不是工作区设置 */
+-  const RUN_MARK: Record<string, string> = {
+-    'zh-CN': '本次运行',
+-    'zh-TW': '本次執行',
+-    'en-US': 'this run',
+-    'ja-JP': 'この実行中',
+-    'de-DE': 'diesem Lauf',
+-    'ko-KR': '이 실행',
++  /** 「已存本机」的逐语定稿短语：第 33 轮起用户层落 prefs（`ws.<id>.defaultAuthTier`），不再是运行期内存 */
++  const PERSIST_MARK: Record<string, string> = {
++    'zh-CN': '存本机',
++    'zh-TW': '存本機',
++    'en-US': 'saved locally',
++    'ja-JP': '端末に保存',
++    'de-DE': 'lokal gespeichert',
++    'ko-KR': '이 기기에 저장',
+@@ -253 +253 @@ describe('1097 第 18c 轮 P1-2 设置层口径与 D-16-03 ko 助词', () => {
+-  const SCOPE_BAN = /工作区|工作區|Workspace/
++  const WORKSPACE_MENTION = /工作区|工作區|[Ww]orkspace|ワークスペース|워크스페이스/ // 第 33 轮改判：18c 的禁词前提（代码里没有工作区层）已随落盘消失
+@@ -266 +266 @@ describe('1097 第 18c 轮 P1-2 设置层口径与 D-16-03 ko 助词', () => {
+-  test('settings.desc 六语零「工作区 / 新建会话」措辞，且带「本次运行 + 未单独选档」双限定', () => {
++  test('settings.desc 六语点明「工作区 + 已存本机 + 未单独选档」三重限定，且仍零「新建会话」窄化措辞', () => {
+@@ -270 +270 @@ describe('1097 第 18c 轮 P1-2 设置层口径与 D-16-03 ko 助词', () => {
+-      expect(value, `${locale}.settings.desc 仍在说代码里没有的工作区层`).not.toMatch(SCOPE_BAN)
++      expect(value, `${locale}.settings.desc 未点明第 33 轮起的工作区层`).toMatch(WORKSPACE_MENTION)
+@@ -272 +272 @@ describe('1097 第 18c 轮 P1-2 设置层口径与 D-16-03 ko 助词', () => {
+-      expect(value, `${locale}.settings.desc 缺「本次运行」限定`).toContain(RUN_MARK[locale])
++      expect(value, `${locale}.settings.desc 缺「已存本机」限定`).toContain(PERSIST_MARK[locale])
+
+== 复算断言 ==
+auth-tier-prefs.ts 内 sessionTiers.get(sessionId) === tier 命中 1
+  位置 101 
+全仓 defaultAuthTier 命中文件数 1
+全仓 defaultAuthTier 行数命中 5
+apps/desktop/src/renderer/src/services/auth-tier-prefs.ts:27: * `startAgentRun` → `agents:run`）；接线批原话「**写侧仍不落盘
+apps/desktop/src/renderer/src/services/auth-tier-prefs.ts:28: * 的存储形状变更）已在第 33 轮改成写侧落盘（`ws.<id>.defaul
+apps/desktop/src/renderer/src/services/auth-tier-prefs.ts:38:/** 无工作区作用域时的用户层退路（非桌面环境 / 未开任何
+apps/desktop/src/renderer/src/services/auth-tier-prefs.ts:224: * `session.<sessionId> = { tier, owner }`、`ws.<workspaceId> = { defaultAuth
+apps/desktop/src/renderer/src/services/auth-tier-prefs.ts:238:const DEFAULT_TIER_FIELD = 'defaultAuthTier'
+六语 authTier 叶子键数（JSON 解析） zh-CN=25 zh-TW=25 en-US=25 ja-JP=25 ko-KR=25 de-DE=25
+产物 out/renderer/assets 内 spaceforge.authRunTier 命中 0
+产物内 spaceforge.agentRunContext 命中 1
+-rw-r--r-- 1 jsong 197609 2274788 2026-12-10_16:07:10 apps/desktop/out/renderer/assets/index-CgSwn3La.js
+-rw-r--r-- 1 jsong 197609   23040 2026-12-10_17:52:57 apps/desktop/src/renderer/src/services/auth-tier-prefs.ts
+
+== WorkspaceView / prefs 关键锚点复算 ==
+apps/desktop/src/renderer/src/components/WorkspaceView.tsx:1100 ->       resetAuthTierMemory(); void handlersRef.current?.loadSessions() // 1097 第 29 轮 A1：`
+apps/desktop/src/renderer/src/components/WorkspaceView.tsx:1369 ->       pruneAgentContext(docs.map((doc) => doc.id)); pruneSessionTiers(docs.map((doc) => doc.id)
+apps/desktop/src/renderer/src/components/WorkspaceView.tsx:1438 ->         pruneWorkspaceDefaults(workspaceRecords.flatMap((item) => [item.id, item.remoteId])); p
+apps/desktop/src/renderer/src/components/WorkspaceView.tsx:1552 ->       pruneWorkspaceDefaults(records.flatMap((item) => [item.id, item.remoteId])); pruneWorkspa
+prefs:2 -> import { desktopBridge } from '@/runtime/adapters/electron/bridge'; import { prefsService, read
+prefs:39 -> let runtimeDefaultTier: AuthTierId | null = null; let pushedTier: AuthTierId | null = null // �
+prefs:91 ->   void bridge.setExternalConfirmPolicy(value).then(() => { pushedTier = tier }, () => undefined
+prefs:95 -> export function writeSessionTier(sessionId: string | null | undefined, tier: AuthTierId | null)
+prefs:101 ->     // 1097 R-1（第 25 轮修）：这里曾有 `if (sessionTiers.get(sessionId) === tier) re
+prefs:117 -> export function readWorkspaceDefaultTier(): AuthTierId | null {
+prefs:124 -> export function hasWorkspaceDefaultTier(): boolean {
+prefs:129 -> export function writeWorkspaceDefaultTier(tier: AuthTierId | null): void {
+prefs:141 -> export function pruneSessionTiers(validSessionIds: Iterable<string>): void {
+prefs:144 ->   for (const sessionId of [...new Set([...sessionTiers.keys(), ...storedSessionTierIds()])]) if
+prefs:149 -> export function resetAuthTierMemory(): void {
+prefs:150 ->   sessionTiers.clear()
+prefs:151 ->   runtimeDefaultTier = null; hydrateAuthTierMemory() // 顺序要紧：先清内存、再载盘
+prefs:152 ->   pushExternalConfirmPolicy(resolveEffectiveTier(null).tier)
+prefs:167 -> export function resolveEffectiveTier(sessionId: string | null | undefined): EffectiveTierResolu
+prefs:217 -> export function authTierRunPolicy(sessionId: string | null | undefined): AuthTierPolicyProduct 
+prefs:234 -> const NAMESPACE = 'spaceforge.authRunTier'
+prefs:247 -> function tierScopeId(): string | null {
+prefs:271 -> function storeSessionTier(sessionId: string, tier: AuthTierId): void {
+prefs:290 -> function rawWorkspaceTier(): unknown {
+prefs:296 -> function storeWorkspaceTier(tier: AuthTierId): void {
+prefs:306 -> function dropStoredSessionTier(sessionId: string): void {
+prefs:315 -> function hydrateAuthTierMemory(): void {
+prefs:334 -> export function pruneWorkspaceTierDefaults(validWorkspaceIds: Iterable<string>): void {
+== mirror 测试同形锁位置 ==
+test:89 ->     expect(wv).toContain("} from '@/services/agent-context-prefs'; import { pruneSessionTiers, resetAuthTierMemory } from '@/services/auth-t
+DONE

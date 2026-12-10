@@ -1,0 +1,122 @@
+# 1097 第 33 轮 · 实现批收尾（工单「收尾与读数补交」6 项索引）
+
+生成时间：2026-12-10T09:5xZ 之后（盘稳定复测通过）
+本文件只做**索引与结论**；原始读数在同目录既有件里，未同名覆盖任何取证件。
+
+## 1. 盘稳定
+
+- 脚本：`scripts/e33-04-stability.mjs`（轮询 `apps/desktop/src` + `apps/desktop/tests` 全部源文件的
+  `mtime+size` 清单哈希，60 s 窗口不变才判 STABLE；同时 dump `tasklist` 里的 node PID 供对照）
+- 首轮 `e33-stability.out`：**UNSTABLE** —— 写者是本轮我自己（`auth-tier-storage.test.ts` 补
+  `authTierMemorySize()` 断言、`auth-tier-composer-dom.test.tsx` :585 注释改真实取证件名），
+  不是隐形进程。这点如实登记，不掩饰成「环境噪声」。
+- 复跑 `e33-stability-rerun.out`：**RESULT=STABLE**，222 个源文件，60 s 窗口哈希 `884df73d1ad38cd0` 不变。
+- 闸门跑完后再测 5 s 窗口仍 STABLE；四个关键文件 mtime 停在 09:50–09:53，无后续跳变。
+
+## 2. 探针已回退
+
+- 注入器 `scripts/e33-03-probes.mjs`：P1…P12（含 P11b），每条都是**等长替换**（P6 是 :151↔:152 相邻两行互换），
+  注入后按原始字节回写，并复算 md5 与行数与基线同值。
+- 首轮 `e33-probes-storage.out`：11 条 RED，**P8 GREEN（探针不敏感）**，P11 SKIP（锚漏两格缩进）。
+- 复跑 `e33-probes-storage-rerun.out`：P8 / P9 / P11 / P11b 全 RED，`PROBES_EXIT=0`。
+  - P8 的假绿是我加的这条断言救回来的：`auth-tier-storage.test.ts:151`
+    `expect(authTierMemorySize()).toBe(0)` —— 生效链在解析处还会再过一次注册表，
+    只断言「读回 null / 落回 builtin」时去掉载盘校验仍全绿。
+  - P11b 首轮假红是注入串用 `//` 把行尾右花括号吃进注释 ⇒ collection error；改块注释后是真红。
+- 残留计数见同次运行的 `e33c-revert-census.out`。**权威口径是注入串字面量**：
+  `// probe:` 与 `/* probe:` 在两文件里各 **0** 命中。
+  裸词 `probe` 在 `WorkspaceView.tsx` 命中 2 处 = 既有代码 `probeEngine`（:50 / :2336）；
+  裸中文串在 `auth-tier-prefs.ts` 命中 2 处 = 本批新写的说明文案（:228 「既不写内存也不写盘」、
+  :312 「无登录态**不载盘**」），在 `WorkspaceView.tsx` 命中 1 处 = HEAD 既有文案 :891（已与
+  `git show HEAD` 同行逐字对照同值）。⇒ 假阳性，全部排除，不当残留计入也不当证据省略。
+- 回退后指纹与探针基线同值：`auth-tier-prefs.ts` md5 `49dcbcfc` / `wc -l` 342（脚本口径 343＝含末尾换行空串）；
+  `WorkspaceView.tsx` md5 `ed25f9a2` / 3991。活代码计数：`storeSessionTier(sessionId, tier)`=1、
+  `storeWorkspaceTier(next)`=1、`dropStoredSessionTier(sessionId)`=2、`dropStoredWorkspaceTier()`=2、
+  `hydrateAuthTierMemory()`=5、`tierScopeId() ? rawWorkspaceTier() : runtimeDefaultTier`=1、
+  WV `pruneWorkspaceTierDefaults(`=2。
+
+## 3. 闸门读数（本轮复跑，ANSI 已剥）
+
+- 脚本 `scripts/e33-06-gates-rerun.mjs`（注：该脚本 `OUT` 少算一层 `..`，首跑产物落进 `scripts/`，
+  已 `mv` 归位为 `e33b-*`；**脚本本身未修**，留此登记）。汇总 `e33b-summary.out`，逐条原文 `e33b-*.out`，控制台 `e33b-console.out`。
+- node `EXIT 0` 102 files / 941 tests；dom `EXIT 0` 15 / 120；react-ui `EXIT 0` 9 / 73；
+  typecheck `EXIT 0`（入口＝仓根 `npm run typecheck` → `npm run typecheck --workspaces --if-present`）；
+  check:docs `EXIT 0`；contract-snapshot `EXIT 0` 零漂移（4 工具 `4bff648958c6…`、11 字段 `5e6eb34f8caa…`）。
+- 基线对照：desktop 116 文件 / 1042 例 → **117 / 1061**（+1 文件＝新增 `auth-tier-storage.test.ts` 16 例；
+  +3 例＝composer-dom 落盘三例）。仓级 125 / 1115 → **126 / 1134**。
+  反向核对：`e33b-node.out`(102/941) + `e33b-dom.out`(15/120) = 117/1061 ⇒ 与 desktop 口径逐值对齐，无静默增减。
+
+## 4. 行位与锚
+
+- 脚本 `scripts/e33-05-anchor-audit.mjs`，输出 `e33-anchor-audit.out` / `e33-anchor-audit-full.out`。
+- 改动文件的 hunk 表：`auth-tier-prefs.ts` 24 个 hunk，23 个等行改写，唯一非等行 `-219,0 +220,123`
+  ⇒ **1–219 行号零位移，净增 123 行全落 220–342**（numstat 159/36，159−36=123）。
+- 全仓点名 + 取证引用共 **41 枚** `auth-tier-prefs.ts:N` 锚：test-report.md 20 枚、CONTRACTS.md 3 枚、
+  AGENTS.md 1 枚、1097 五件套 7 枚、取证目录 10 枚。
+  **因本批插入而漂号的锚：0 枚**；锚起点 >219 的：0 枚。
+- 闸门未红（check:docs EXIT 0），但下面 11 枚是「行号未漂、同行内容已被本批改写」——引文仍逐字在位，
+  **语义却已从「现状陈述」变成「原话引述」**，须由文档批改判：
+  | 引用处 | 锚 | 现值该行的形制 |
+  | --- | --- | --- |
+  | `docs/test-report.md:1468` | `:2` | 该行已由单 import 变三分号同行（新增 `prefsService/readLastWorkspace`、`authStore`） |
+  | `docs/test-report.md:1503` | `:149-152` | `:151` 追加 `; hydrateAuthTierMemory()` 与顺序说明 |
+  | `docs/test-report.md:1539` | `:149-152` | 同上；且「复位之后 prune 无键可比」的前提已被 `:144` 的盘上键扫描削弱（见下） |
+  | `…需求清单.md:39` | `:27` | 「**写侧仍不落盘**」现以引号原话保留 |
+  | `…需求清单.md:73` | `:16` | 「落库面（prefs 键）仍未授权」现以引号原话保留 |
+  | `r19-verdict.md:142` / `:185` | `:101` | 行尾追加「第 33 轮起会话档同时落盘…」，同值早退原话仍在引号内 |
+  | `r26-verdict.md:41` / `:151` | `:101` | 同上 |
+  | `r28-verdict.md:67` | `:141-145` | `:144` 现为「内存键 ∪ 盘上键」并同删盘上键 |
+  | `d33-05-change-manifest.md:63` | `:16` | 该 manifest 自己预言了这两枚锚会失效——现已失效并需改判 |
+- 扫描面外的三条口径同样交文档批（我不改 `docs/**`）：
+  ① `docs/test-report.md:96`「**刷新即回默认**，本就不落盘，无需清理」——自本批起为假；
+  ② `docs/CONTRACTS.md:330` 回收面句——五条腿行号未变，但需补「复位＝清内存→按当下归属载盘→按默认链推镜像」；
+  ③ `…实施方案.md` 里「`auth-tier-prefs.ts`（219 行）」的行数陈述——现 342 行。
+- 符号级复核（文档点名的行仍装着那个符号，逐行直读）：`:83 pushExternalConfirmPolicy` /
+  `:91 pushedTier 记账` / `:104 resolveEffectiveTier(sessionId)` / `:141 pruneSessionTiers` /
+  `:145 B1 存活判定` / `:197 tierDefaultOptions` / `:217 authTierRunPolicy` 全部在位。
+
+## 5. 零 schema / 零 IPC 的可复算证据
+
+- 键布局定义：`core/domain/prefs.ts:1-6` `values: Record<string, Record<string, unknown>>`
+  （注释即「扩展自己的键值偏好，按扩展 id 隔离」）——自由键，无白名单。
+- 归一化不拒未知命名空间：`core/domain/prefs.ts:69-93 normalizePrefs()`，`:90` 原样把
+  `pluginValues(...)` 结果带回（注释「未知字段忽略」指未知**字段**，非未知 pluginId）；
+  `:59-67 pluginValues()` 只跳过非对象值。
+- 渲染层读写面：`apps/desktop/src/renderer/src/runtime/services/prefs.ts:46-61`
+  （`pluginValues` / `readPluginValue` / `writePluginValue`，`:54` 注释「undefined 表示删除该键」）、
+  `:63-77 snapshot()` 全命名空间复制、`:32-40 update()` try/catch 吞写入异常。
+- 持久落点单键：`apps/desktop/src/renderer/src/runtime/adapters/storage/local-storage.ts:30-38`
+  → localStorage `sf.desktop.prefs`（既有键，未新增存储面）。
+- **旧版本读到未知命名空间键的行为**（用例级证据，非我新写）：
+  `apps/desktop/tests/renderer/prefs-persistence.test.ts:26-47` 新实例恢复两个任意命名空间 + 自由键；
+  `:84-94` 旧 blob 缺字段归一为默认；`:96-110` 写入失败不向调用方抛出。
+- 本批 `git diff --numstat -- host packages ui core` 输出为空 ⇒ 宿主 / 协议 / 包 / domain 零改动；
+  `ToolPolicy` 三值枚举未抬，IPC 频道清单未动（契约快照零漂移即侧证）。
+
+## 6. 回收面回归
+
+- 五条腿现位（行号未变）：`host/src/main/harness-plugins.ts:228`、`App.tsx:501` / `:516` / `:575`、
+  `WorkspaceView.tsx:1100`；prune 调用点 `WorkspaceView.tsx:1438` / `:1552`（本批各追加一次
+  `pruneWorkspaceTierDefaults(...)`，调用在 `//` 注释之前＝活代码）。A2 成功分支记账 `:91`、
+  B1 存活者判定 `:145` 原位原逻辑。
+- 四条新断言 → 反向注入映射（RED 读数见 §2 两份 probes 件）：
+  | 新断言（用例位置） | 变红的探针 |
+  | --- | --- |
+  | 刷新后读回同档 `auth-tier-storage.test.ts:100-118` / `:120-132` | P1、P2、P3、P4、P5、P10、P12 |
+  | 盘上坏值不回填 `:146-154` / `:156-166` | P8、P9 |
+  | 工作区 A 不影响 B `:179-192` / `:203-212` | P3、P4、P10、P11 |
+  | 换账号盘上与内存一起复位 `:216-240` / `:260-270` | P7、P11b |
+- dom 腿（真 `PrefsService` + jsdom localStorage）另有 P2 / P4 各红 1 / 3 例。
+
+## 已知边界（未做 / 未验证）
+
+1. 重启后**只配了会话档**的输入框不会自动抬宿主外部链镜像位（宿主位是进程级单值、无会话作用域）；
+   该档仍经运行载荷 `authTierRunPolicy(sessionId)` 生效。已在 `:151` 注释与测试里写明，不是漏实现。
+2. 同机多账号时，`prune*` 会把另一账号留下的 `session.*` / `ws.*` 行按「不在当前名单里」保守收走。
+   方向是「少留一档」而非「多留一档」，但属真实副作用。
+3. 真机 Electron 腿仍未执行（无可用凭据链，与前几轮同因）。替代覆盖＝node 层 16 例 + dom 层真 `PrefsService`。
+   本批未启动 Electron、未建临时 `--user-data-dir`；`%TEMP%` 下无 `sf-accept-*` 残留。
+4. 真实档案只读比对未变：`auth.bin` 1399 B / mtime `2026-12-09T09:13:34.774Z` /
+   sha256 前缀 `8c613f8d…`（sha256 非 md5；md5 是 `8b8bd957…`）。
+5. 未 commit / 未 push / 未 `git add`；`main` 仍领先 `origin/main` 4 个提交（前批留下）。
+   工作树＝13 改 + 1 新测试文件未跟踪。
