@@ -79,7 +79,7 @@ import {
   writeAgentContext,
   writePromptOrganizeEnabled,
   type AgentModeSource,
-} from '@/services/agent-context-prefs'; import { pruneSessionTiers } from '@/services/auth-tier-prefs'
+} from '@/services/agent-context-prefs'; import { pruneSessionTiers, resetAuthTierMemory } from '@/services/auth-tier-prefs'
 import { startAgentRunBridge, stopAgentRunBridge } from '@/services/agent-run-bridge'
 import { readSessionProjection, writeSessionPlan } from '@/services/session-plan'
 import {
@@ -1097,7 +1097,7 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
     useEffect(() => {
       if (storeSignaturePrevRef.current === storeSignature) return
       storeSignaturePrevRef.current = storeSignature
-      void handlersRef.current?.loadSessions()
+      resetAuthTierMemory(); void handlersRef.current?.loadSessions() // 1097 第 29 轮 A1：`authSave` 换账号不登出也会让宿主侧 `previousUserId !== nextUserId` 广播 `auth/account-changed`，而渲染层此前只有挂载/登出/过期三处复位、渲染层自身也没有任何自发的整页重载（宿主侧唯一一处在归档导入收尾的 `host/src/main/bindings/ipc/data-ipc.ts:60` 的 `reload()`，而那枚重载之后接住档位内存的正是 `apps/desktop/src/renderer/src/App.tsx:575` 的挂载复位；`authSave` 换账号这条路径上没有重载）⇒ 上一账号留在内存的档位会被 `services/agents.ts` 的运行载荷与这里的 `pruneSessionTiers()` 各自复活；signature 变化即先清内存再重载会话（首挂载一并复位，与 `App.tsx` 挂载 effect 同源同向）
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [storeSignature])
 

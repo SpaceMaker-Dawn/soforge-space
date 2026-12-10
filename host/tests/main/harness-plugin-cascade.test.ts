@@ -69,7 +69,7 @@ function deps(db: { listSkills: () => unknown[]; listCustomSkills: () => unknown
     authStore: { currentUserId: () => 'user-1' },
     license: { requireAccess: (userId: string) => ({ userId }) },
     auditStore: { audit: vi.fn(), auditRequired: vi.fn() } as never,
-    confirm: async () => true,
+    confirm: async () => 'allowed-once' as const,
     comfy: comfy as never,
     engine: engine as never,
     transportStore: {} as never,

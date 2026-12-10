@@ -73,8 +73,8 @@ export function hasSessionTier(sessionId: string | null | undefined): boolean {
  *    本函数不 switch 档名），协议面出现档名 = 词表越界，由 `protocol-auth-tier-terms` 串锁拦；
  * ② **只 `allow` 有意义**：非 `allow` 一律推 `ask`（= 逐次确认 = 现状），宿主位在 `ask` 时不注入
  *    任何覆盖值，判定核原链一字不动——`auto-approve` 那枚内置默认档因此**不会**静默外部框；
- * ③ **推送失败不改变本模块状态**：桥面缺失（非桌面环境、单测）或 IPC 落空时直接返回，宿主位
- *    仍是缺省 `ask` ⇒ 失败方向是「多问一次」，不是「少问一次」。
+ * ③ **推送失败不记账**（第 29 轮 A2；原句「失败不改变本模块状态」在 `pushedTier` 上并不成立）：桥面缺失
+ *    （非桌面环境、单测）在函数开头早退，IPC 落空则赋值不执行 ⇒ prune 按最后一次**成功**推送判镜像源。失败方向分两头（第 30 轮精确化）：**抬档**落空＝多问一次（保守，可被下一次成功推送自纠）；**回收**（推 `ask`）落空＝少问一次的 fail-open——宿主还停在 `allow`，而本模块内存与界面已回默认档，且协议面只开写侧通道（`host/src/main/bindings/ipc/app-ipc.ts:122` 的 `handle`）、无重试无读回，只能靠下一次成功推送纠正。
  *
  * 收在写侧而不在组件里推（芯片 / 设置页两处各写一次会造出第二真相源）。设置页那层也推：
  * `full-access` 的六语文案写的是「外部 AI 技能调用同样免应答」，而运行期默认层对**未单独选档的
@@ -88,7 +88,7 @@ function pushExternalConfirmPolicy(tier: AuthTierId): void {
     product.policyOverride === 'allow'
       ? { policyOverride: 'allow', ...(product.policyReason ? { policyReason: product.policyReason } : {}) }
       : { policyOverride: 'ask' }
-  pushedTier = tier; void bridge.setExternalConfirmPolicy(value).catch(() => undefined)
+  void bridge.setExternalConfirmPolicy(value).then(() => { pushedTier = tier }, () => undefined) // 1097 第 29 轮 A2：记账搬进成功分支——落空的那次推送不得冒充「宿主已经是这一档」，否则 prune 的镜像源判定会比出不等、把永久免应答留在宿主里
 }
 
 /** 传 null = 「恢复默认」：删键而非写 `null`，读侧与「从未改过」一致；同值重写**照旧镜像宿主**（理由见函数体内 R-1 那条） */
@@ -137,12 +137,12 @@ export function writeRuntimeDefaultTier(tier: AuthTierId | null): void {
   pushExternalConfirmPolicy(resolveEffectiveTier(null).tier)
 }
 
-/** 会话删除 / 换账号后收敛（与 `pruneAgentContext` 同一条诚实口径：靠 prune，不靠「ULID 不相撞」搪塞）。第 23b 轮补一条：宿主位是**进程级单值**，若被删掉的会话正是当前镜像那一档，删完必须重镜像生效链默认层——否则唯一选了 `full-access` 的会话被删后，外部链会一直免应答下去。 */
+/** 会话删除 / 换账号后收敛（与 `pruneAgentContext` 同一条诚实口径：靠 prune，不靠「ULID 不相撞」搪塞）。第 23b 轮补一条：宿主位是**进程级单值**，若被删掉的会话正是当前镜像那一档，删完必须重镜像生效链默认层——否则唯一选了 `full-access` 的会话被删后，外部链会一直免应答下去。第 29 轮 B1 把这条例收严成「删完仍有存活会话持同一档就不重镜像」，B2/A2 之后镜像源按最后一次**成功**推送认定。 */
 export function pruneSessionTiers(validSessionIds: Iterable<string>): void {
   const valid = new Set(validSessionIds)
   let droppedMirror = false
   for (const sessionId of [...sessionTiers.keys()]) if (!valid.has(sessionId)) { if (sessionTiers.get(sessionId) === pushedTier) droppedMirror = true; sessionTiers.delete(sessionId) }
-  if (droppedMirror) pushExternalConfirmPolicy(resolveEffectiveTier(null).tier)
+  if (droppedMirror && ![...sessionTiers.values()].some((survivor) => survivor === pushedTier)) pushExternalConfirmPolicy(resolveEffectiveTier(null).tier) // 1097 第 29 轮 B1：删掉的那会话之外若仍有存活会话正持同一档，宿主位就不是被删空的，此时重镜像会把存活会话的档位冲掉（界面显示完全访问、外部链照旧逐次问）
 }
 
 /** 清空气味：登出/切账号与单测复位用（运行期层一并清掉，回到「刷新即回默认」的承诺） */

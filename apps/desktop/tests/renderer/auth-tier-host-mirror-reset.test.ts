@@ -7,7 +7,7 @@ const mocks = vi.hoisted(() => ({
   setExternalConfirmPolicy: vi.fn(async (_value: unknown) => null), // 真桥面替身：本文件的断言正是要读它收到的值
 }))
 
-vi.mock('@/services/desktop', () => ({ hasDesktopBridge: () => true }))
+const flushPushes = (): Promise<void> => new Promise((resolve) => void setTimeout(resolve, 0)) // 第 29 轮 B2：原这行是死 mock（`@/services/desktop` 不在被测模块的 import 图里——`auth-tier-prefs.ts` 只 import `@/runtime/adapters/electron/bridge`，而 bridge 已整层 mock），换成 A2 之后用例真正需要的「等推送结算」助句：`pushedTier` 改在成功分支记账 ⇒ 断言 prune 前须让队列走完
 vi.mock('@/runtime/adapters/electron/bridge', () => ({ desktopBridge: () => mocks }))
 
 import {
@@ -35,7 +35,7 @@ import { authTierPolicyOverride, BUILTIN_DEFAULT_TIER, type AuthTierId } from '@
  *   桥面**真的**收到复位值 `{ policyOverride: 'ask' }`，且不残留 `policyReason`、不出现档名字符串。
  *
  * 回退探针（结果写回报告）：删掉 `App.tsx` 的两处接线行 ⇒ 第 1/2 例红；把 `pruneSessionTiers()`
- * 退回「只删键不重推」的原形 ⇒ 第 5 例红；把 `WorkspaceView.tsx:1369` 的调用删掉 ⇒ 第 3 例红。**第 25 轮追加两枚**：把 `writeSessionTier()` 的同值早退补回来 ⇒ R-1 效力例红（其余例不受影响）；拆掉 `handleAuthExpired()` 里那句复位 ⇒ 锁①的计数锁与锁④同时红。三枚探针都是整行替换，行号零位移。
+ * 退回「只删键不重推」的原形 ⇒ 第 5 例红；把 `WorkspaceView.tsx:1369` 的调用删掉 ⇒ 第 3 例红。**第 25 轮追加两枚**：把 `writeSessionTier()` 的同值早退补回来 ⇒ R-1 效力例红（其余例不受影响）；拆掉 `handleAuthExpired()` 里那句复位 ⇒ 锁①的计数锁与锁④同时红。三枚探针都是整行替换，行号零位移。**第 29 轮追加三枚**：拆掉 `WorkspaceView.tsx` 的换账号复位接线 ⇒ 锁⑤红；去掉 `pruneSessionTiers()` 的存活会话那一眼 ⇒ B1 反证 B 红；把 `pushedTier` 的赋值搬回结算前 ⇒ A2 效力例红（三枚也都是整行替换）。
  */
 
 // tests/renderer → apps/desktop → apps → 仓根：四跳（上跳数同 `tests/renderer/external-confirm-wait.test.ts`、`tests/renderer/auth-tier-registry.test.ts` 的 ROOT）
@@ -86,7 +86,7 @@ describe('1097 第 23b 轮 P1-1 渲染层腿：挂载 / 登出 / 会话收敛都
     )
     // 反证：唯一调用点，且参数就是那份 `docs` 清单（写成注释里的名字、或换了 id 来源都不算接上）
     expect(wv.match(/pruneSessionTiers\(docs\.map/g)).toHaveLength(1)
-    expect(wv).toContain("} from '@/services/agent-context-prefs'; import { pruneSessionTiers } from '@/services/auth-tier-prefs'")
+    expect(wv).toContain("} from '@/services/agent-context-prefs'; import { pruneSessionTiers, resetAuthTierMemory } from '@/services/auth-tier-prefs'")
   })
 
   test('效力层：`resetAuthTierMemory()` 真推一次 `{ policyOverride: ask }`，不残留 reason、不漏档名', () => {
@@ -107,11 +107,11 @@ describe('1097 第 23b 轮 P1-1 渲染层腿：挂载 / 登出 / 会话收敛都
     expect(authTierPolicyOverride(BUILTIN_DEFAULT_TIER).policyOverride ?? 'ask').not.toBe('allow')
   })
 
-  test('效力层：删掉镜像中那一档的会话后重推默认层；没删到镜像源就不重推', () => {
+  test('效力层：删掉镜像中那一档的会话后重推默认层；没删到镜像源就不重推', async () => {
     // 主案（Leader 点名的判据）：唯一选了 full-access 的会话被删 ⇒ 宿主位必须离开 allow
     writeSessionTier('sess-allow', 'full-access')
     expect(pushes()).toHaveLength(1)
-    pruneSessionTiers(['sess-other'])
+    await flushPushes(); pruneSessionTiers(['sess-other']) // 第 29 轮 A2：`pushedTier` 在成功分支记账，结算前 prune 看不见镜像源
     expect(pushes()).toHaveLength(2)
     expect(pushes().at(-1)).toEqual({ policyOverride: 'ask' })
     expect(readSessionTier('sess-allow')).toBeNull()
@@ -130,7 +130,7 @@ describe('1097 第 23b 轮 P1-1 渲染层腿：挂载 / 登出 / 会话收敛都
     writeRuntimeDefaultTier('full-access')
     writeSessionTier('sess-ask', 'ask-every-time')
     expect(pushes().at(-1)).toEqual({ policyOverride: 'ask' })
-    pruneSessionTiers(['sess-other'])
+    await flushPushes(); pruneSessionTiers(['sess-other'])
     expect(pushes()).toHaveLength(3)
     expect(pushes().at(-1)).toMatchObject({ policyOverride: 'allow' })
   })
@@ -172,5 +172,57 @@ describe('1097 第 23b 轮 P1-1 渲染层腿：挂载 / 登出 / 会话收敛都
     // 视图守卫仍在位，本批不为复位绕过它：登录 / 启动态直接 return，那条路径由挂载同步与账号变更链兜
     // （残余面按实测登记在第 25 轮交付报告，不写成界面上的第二真相源）
     expect(body).toContain("if (viewRef.current === 'signin' || viewRef.current === 'boot') return")
+  })
+})
+
+describe('1097 第 29 轮：同机换账号复位（A1）／镜像源按成功推送认定（A2）／prune 不再过回收（B1）', () => {
+  test('源码锁⑤（A1）：`storeSignature` effect 先复位档位内存再重载会话，渲染层复位面共四处', () => {
+    const wv = read(WORKSPACE)
+    const effect = wv.slice(wv.indexOf('const storeSignature = store ? userId :'), wv.indexOf('}, [storeSignature])'))
+    expect(effect.length, '取不到 storeSignature effect ⇒ 形制被改动，本锁须按实测改写').toBeGreaterThan(0)
+    // 同形锁：接线是同行扩写（本批硬约束＝该文件行数不变），且必须排在 `loadSessions()` **之前**——
+    // prune 就在 loadSessions 里跑，晚一步会拿上一账号残留的档位把宿主位又镜像回去。
+    expect(effect).toContain('resetAuthTierMemory(); void handlersRef.current?.loadSessions()')
+    expect(wv.match(/resetAuthTierMemory\(\)/g)).toHaveLength(1) // 本文件只有这一处调用（import 那枚不带括号，不计）
+    // 反证：渲染层复位面少任何一处即红（`App.tsx` 三处 + `WorkspaceView.tsx` 一处）
+    const sites = [APP, WORKSPACE].reduce((total, rel) => total + (read(rel).match(/resetAuthTierMemory\(\)/g)?.length ?? 0), 0)
+    expect(sites, '第 29 轮 A1 起渲染层复位是四处：挂载同步 / 登出 / 令牌过期 / 同机换账号').toBe(4) // 第 30 轮登记：这枚计数锁在回退探针的注入态下不单独变红——同用例 :185 的同形锁先失败截住它（逐条读数自陈于 docs/test-evidence/1097-accept-r29/p940-probes29.out:16）；要逐枚观察「缺一即红」须拆掉前一条锁
+  })
+
+  test('效力层（B1）：删掉同档两会话之一不重镜像；唯一镜像源被删仍重推缺省', async () => {
+    // 反证 A（第 23b 轮主案不得坏）：唯一持档会话被删 ⇒ 宿主位必须离开 allow
+    writeSessionTier('sess-b1-only', 'full-access')
+    await flushPushes()
+    mocks.setExternalConfirmPolicy.mockClear()
+    pruneSessionTiers(['sess-other'])
+    expect(pushes()).toHaveLength(1)
+    expect(pushes().at(-1)).toEqual({ policyOverride: 'ask' })
+
+    // 反证 B（B1 新增）：另一枚存活会话仍持同一档 ⇒ 宿主位没被删空，一律不重推
+    resetAuthTierMemory()
+    await flushPushes()
+    mocks.setExternalConfirmPolicy.mockClear()
+    writeSessionTier('sess-b1-a', 'full-access')
+    writeSessionTier('sess-b1-b', 'full-access')
+    await flushPushes()
+    expect(pushes()).toHaveLength(2)
+    pruneSessionTiers(['sess-b1-b']) // 只删 a：b 存活且同为 full-access
+    await flushPushes()
+    expect(pushes(), '存活会话还持着同一档时重镜像＝把它的档位冲掉：界面显示完全访问、外部链照旧逐次问').toHaveLength(2)
+    expect(readSessionTier('sess-b1-a')).toBeNull()
+    expect(readSessionTier('sess-b1-b')).toBe('full-access')
+  })
+
+  test('效力层（A2）：推送落空不记账 ⇒ 删掉真正抬过宿主的那枚会话仍会重镜像', async () => {
+    writeSessionTier('sess-a2', 'full-access') // 这一枚成功 ⇒ 镜像源记为 full-access
+    await flushPushes()
+    mocks.setExternalConfirmPolicy.mockRejectedValueOnce(new Error('ipc down'))
+    writeRuntimeDefaultTier('ask-every-time') // 这一枚落空 ⇒ 不得把意图记成实况
+    await flushPushes()
+    expect(pushes()).toHaveLength(2)
+    pruneSessionTiers([]) // 删掉 sess-a2：宿主实况仍停在它抬起来的 allow
+    await flushPushes()
+    expect(pushes(), '落空的推送若记了账，prune 就比不出镜像源 ⇒ 外部链永久免应答').toHaveLength(3)
+    expect(pushes().at(-1)).toEqual({ policyOverride: 'ask' })
   })
 })
