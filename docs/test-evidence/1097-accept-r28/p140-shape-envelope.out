@@ -1,0 +1,4 @@
+AT 06:11:15.073
+SHAPE_ENVELOPE {"topKeys":["ok","data"],"dataKeys":["session","persisted"],"OLD_PATH_a_dot_session":false,"NEW_PATH_a_dot_data_dot_session":true,"persisted":true,"sessionKeys":["token","refreshToken","expiresAt","user"],"userKeys":["id","email","nickname","avatarUrl","role","levelCode","vipLevel","vipExpireAt"],"tokenLen":519,"refreshLen":520,"expiresAtType":"number","uidHash":"sha224cb1040c55","view":"workspace","rows":29,"activeRow":0,"chip":null,"signinBtn":false,"railUser":2,"composer":true}
+NOTE 只落键名/布尔/长度/哈希；未读 token 与 refreshToken 内容，未读会话正文
+DONE p140

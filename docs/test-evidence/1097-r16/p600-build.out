@@ -1,0 +1,34 @@
+
+> @soforge/desktop@0.1.0 build
+> npm run typecheck && electron-vite build
+
+
+> @soforge/desktop@0.1.0 typecheck
+> tsc -p tsconfig.web.json --noEmit && tsc -p tsconfig.node.json --noEmit
+
+vite v6.4.6 building SSR bundle for production...
+transforming...
+✓ 284 modules transformed.
+rendering chunks...
+out/main/index.js  1,045.87 kB
+✓ built in 856ms
+vite v6.4.6 building SSR bundle for production...
+transforming...
+✓ 9 modules transformed.
+rendering chunks...
+out/preload/index.js  18.66 kB
+✓ built in 26ms
+vite v6.4.6 building for production...
+transforming...
+✓ 1811 modules transformed.
+rendering chunks...
+../../out/renderer/index.html                                           9.18 kB
+../../out/renderer/assets/icon-DCKY_bfX.png                            91.32 kB
+../../out/renderer/assets/hero-Dfny6U8b.jpg                           402.14 kB
+../../out/renderer/assets/HarmonyOS_Sans_SC_Regular-Dtw-igCj.woff2    932.75 kB
+../../out/renderer/assets/HarmonyOS_Sans_SC_Medium-DTIzO_or.woff2     942.98 kB
+../../out/renderer/assets/HarmonyOS_Sans_SC_Bold-BzM8-smt.woff2       948.30 kB
+../../out/renderer/assets/index-C4GhfXU3.css                          583.28 kB
+../../out/renderer/assets/index-9Q_wNWTn.js                         2,272.17 kB
+✓ built in 3.73s
+BUILD_EXIT=0

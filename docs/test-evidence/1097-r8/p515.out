@@ -1,0 +1,14 @@
+视口 {"innerWidth":1320,"innerHeight":860,"dpr":1.5,"realOuter":[1384,780]}
+路由 {"inSettings":false,"newSessionVisible":true,"hasComposer":true,"hasTextarea":true,"chip":true,"bodyTextLen":1342}
+入口 {"scripts":["./assets/index-BjxuADRQ.js"],"css":["./assets/index-C4GhfXU3.css"],"href":"app://spaceforge/index.html"}
+S0 {"tier":"auto-approve","chip":"自动审批","menu":false,"confirm":false,"ann":null}
+OPEN {"open":true}
+ROW1 {"clicked":true,"confirm":true}
+S1 {"tier":"auto-approve","chip":"自动审批","menu":true,"confirm":true,"ann":null}
+ROW2_AGAIN {"clicked":true,"tierAfter":"auto-approve","confirmStill":false,"menuAfter":true}
+S2_0 {"tier":"auto-approve","chip":"自动审批","menu":true,"confirm":false,"ann":null}
+S2_1 {"tier":"auto-approve","chip":"自动审批","menu":true,"confirm":false,"ann":null}
+S2_2 {"tier":"auto-approve","chip":"自动审批","menu":true,"confirm":false,"ann":null}
+CANCEL_OR_RESTORE {"cancelled":false,"tier":"auto-approve"}
+END {"tier":"auto-approve","chip":"自动审批","menu":false,"confirm":false,"ann":"已切到「自动审批」：仅在工具自身声明需确认时询问；凭据与红线不受影响"}
+DONE p515

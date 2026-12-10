@@ -1,0 +1,7 @@
+P701 收尾动作（2026-12-10T07:1x 本地 · 只杀自己启的隔离实例）
+KILLED 19280(主) + 子进程 16644/27072/15796：taskkill /PID 19280 /T /F，命令行为 electron.exe --user-data-dir=<PROFILE>/userdata --remote-debugging-port=9333（先按命令行确认属主再杀）
+PORTS 9333/9229/49917 kill 后均无 LISTENING（netstat 复核，见本文件原始抓取）
+PROFILE <PROFILE>/userdata 已整目录删除：ls 返回 No such file or directory
+PROBE_SCRIPTS <PROFILE>/p6**.mjs / p6**.ps1 / 原始未遮罩截图 仍留在临时目录（含会话正文，不入仓、不外发），本轮判据引用的是已脱敏副本
+1094 sf-accept-1094 未触碰（p699 记录 mtime=2026-12-08T15:33:53Z 前后一致）
+GIT 零写操作：仅 git status/log/diff 只读；HEAD 仍 09b7f8c；docs/test-evidence/1097-r16/ 为未跟踪新目录

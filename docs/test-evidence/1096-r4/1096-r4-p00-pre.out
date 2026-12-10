@@ -1,0 +1,36 @@
+{
+ "pageUrl": "ap<PATH>",
+ "entryScripts": [
+  "index-CDXoO_99.js"
+ ],
+ "wsRows": 1,
+ "wsSessions": 0,
+ "sessions": 0,
+ "loggedIn": true,
+ "signIn": false,
+ "emailHits": 0,
+ "phoneHits": 0,
+ "modeBadge": "分析模式",
+ "placeholder": "粘贴或上传小说章节文本…",
+ "seat": true,
+ "seatLocked": false,
+ "seatLockedText": null,
+ "routing": null,
+ "modeUndo": null,
+ "msgUser": 0,
+ "cards": 0,
+ "nsKeys": [],
+ "nsNulls": [],
+ "nsRaw": "{}",
+ "heroWorkspace": "<WSID>",
+ "heroTitle": "<PATH><SID>\\<WSID>",
+ "absPathTitles": [
+  "<PATH>",
+  "打开目录：<PATH>"
+ ],
+ "viewport": [
+  1369,
+  772
+ ]
+}
+connectedTo=ap<PATH>

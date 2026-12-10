@@ -1,0 +1,12 @@
+视口 {"innerWidth":1320,"innerHeight":860,"dpr":1.5,"realOuter":[1381,777]}
+路由 {"inSettings":false,"newSessionVisible":true,"hasComposer":true,"hasTextarea":true,"chip":false,"bodyTextLen":440}
+入口 {"scripts":["./assets/index-BjxuADRQ.js"],"css":["./assets/index-C4GhfXU3.css"],"href":"app://spaceforge/index.html"}
+OBSERVE {"installed":1,"seen":0}
+ENTER_SESSION {"chip":1,"thread":1,"plan":1}
+TIER_BEFORE_RUN {"chipText":"自动审批","chipAria":"自动化任务授权档位 · 自动审批","chipTitle":"自动审批","chipTier":"auto-approve","chipTone":"neutral","chipStale":null,"chipExpanded":"false","chipRect":{"x":388,"y":782,"w":110,"h":26},"chipColor":"rgb(222, 217, 205)","chipBg":"rgba(0, 0, 0, 0)","chipActive":false,"menuOpen":false,"menuRows":[],"menuCount":null,"menuRect":null,"confirm":0,"runHint":0,"staleHint":0,"unstored":null,"announce":null,"announceRole":null,"modeBadge":null,"seat":null,"planChip":null,"modalCount":0}
+DRAFT_SET 21
+SUBMITTED, polling for approval dialog…
+NO_DIALOG_WITHIN_60S
+STATE {"cards":0,"bubbles":2,"toasts":[""]}
+APREQ []
+EXIT=2

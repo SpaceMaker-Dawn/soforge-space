@@ -1,0 +1,33 @@
+P666 判据前置：构建指纹比对（1097 第 16 轮 · 所有结论都锚在这份产物上）
+
+一、本轮重新构建
+命令：cd apps/desktop && npm run build（用户已授权）
+产物 mtime（UTC）：
+  out/renderer/index.html                  9182      2026-12-09T20:51:58.410Z
+  out/renderer/assets/index-9Q_wNWTn.js    2272169   2026-12-09T20:51:58.410Z
+  out/renderer/assets/index-C4GhfXU3.css   583276    2026-12-09T20:51:58.410Z
+  out/main/index.js                        1045874   2026-12-09T20:51:54.644Z
+  out/preload/index.js                     18664     2026-12-09T20:51:54.675Z
+
+二、页面实际加载入口（CDP 读 document.querySelectorAll('script[src]')）
+LIVE_ENTRY {"scripts":["./assets/index-9Q_wNWTn.js"],"css":["./assets/index-C4GhfXU3.css"]}
+⇒ 与构建产物逐字一致，且早于本轮全部探针（首段探针 21:0xZ 起）；结论不跑在旧 bundle 上。
+
+三、与历轮入口对照（证明「旧构建假象」这一归因所指的确实是不同产物）
+  第 5 轮 renderer 入口  index-BlzP8hYe.js（docs/test-report.md 第 12 行）
+  第 6 轮 renderer 入口  index-DIAVucp6.js（同上）
+  第 8 轮 legD 取证入口  index-BjxuADRQ.js（docs/test-evidence/1097-r8/p500-legD2.out 第 3 行 ENTRY）
+  第 16 轮（本轮）       index-9Q_wNWTn.js
+  css 自第 6 轮起未变：index-C4GhfXU3.css（本轮与第 6 轮同哈希，说明样式面无改动，档位/审批面都在 JS 与主进程）
+
+四、主进程侧断点行在本次产物上的有效性
+  out/main/index.js:13080 处上下文（sed -n '13078,13082p'）：
+        release();
+      });
+      this.active.add(notification);
+      notification.show();
+      return true;
+  ⇒ WPNS 唤回取证（判据 6）所依赖的 notify 断点行在本轮构建仍存在，无需重定位。
+
+五、探针自检约定
+  每个 app 探针开头都读一次 script[src]（见各 p*.out 的 ENTRY/BUILD 行），本轮所有入仓读数的入口指纹均为 index-9Q_wNWTn.js。

@@ -1,0 +1,9 @@
+视口 {"innerWidth":1320,"innerHeight":860,"dpr":1.5,"realOuter":[1381,777]}
+路由 {"inSettings":false,"newSessionVisible":true,"hasComposer":true,"hasTextarea":true,"chip":false,"bodyTextLen":429}
+入口 {"scripts":["./assets/index-BjxuADRQ.js"],"css":["./assets/index-C4GhfXU3.css"],"href":"app://spaceforge/index.html"}
+CTAS ["最小化","最大化","关闭","新会话 N","1","添加工作区","工作区","工作区操作","把这段文案翻译成英文：山雾未散，塔灯已熄。","会话操作","画一张雾中守塔人的立绘。只填 prompt 与 …","会话操作","给雾中守塔人画一张立绘，档位验收 T2a","会话操作","给雾中守塔人画一张立绘，p180 乙首发。（本地副本）","会话操作","dawn-forge","工作区操作","‹user›","ComfyUI 设置","设置","新建会话","智能体创作","自动（按需求）","添加内容或指令","高级","DeepSeek-V4.1 Flash","生成","工作区"]
+NEW_SESSION {"hero":true,"chip":0,"composer":true,"url":"app://spaceforge/index.html","bodyLen":440}
+TIER {"chipText":null,"chipAria":null,"chipTitle":null,"chipTier":null,"chipTone":null,"chipStale":null,"chipExpanded":null,"chipRect":null,"chipColor":null,"chipBg":null,"chipActive":null,"menuOpen":false,"menuRows":[],"menuCount":null,"menuRect":null,"confirm":0,"runHint":0,"staleHint":0,"unstored":null,"announce":null,"announceRole":null,"modeBadge":"创作模式","seat":"自动（按需求）","planChip":null,"modalCount":0}
+TOASTS ["已切换到新的铸造会话"]
+WS {"n":0,"items":[]}
+DONE p410

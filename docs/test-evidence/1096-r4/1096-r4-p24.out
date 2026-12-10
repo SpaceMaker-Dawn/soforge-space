@@ -1,0 +1,12 @@
+  [新会话] @232,62
+分派预览 "已分派给 角色智能体 命中词 立绘 改选 按纯生成"
+t+150 {"msgUser":1,"cards":1,"states":["is-queued"],"seat":"直接生成（不归属智能体）"}
+t+400 {"msgUser":1,"cards":1,"states":["is-queued"],"seat":"直接生成（不归属智能体）"}
+t+1000 {"msgUser":1,"cards":1,"states":["is-queued"],"seat":"直接生成（不归属智能体）"}
+t+2000 {"msgUser":1,"cards":1,"states":["is-queued"],"seat":"直接生成（不归属智能体）"}
+t+3500 {"msgUser":1,"cards":1,"states":["is-queued"],"seat":"直接生成（不归属智能体）"}
+t+6000 {"msgUser":1,"cards":1,"states":["is-queued"],"seat":"直接生成（不归属智能体）"}
+prefs {"wsKeys":1,"sessionKeys":3,"nullKeys":[],"hasWsPrefix":true,"shape":"{\"ws.<WSID>\":{\"defaultMode\":\"analyze\"},\"session.<SID>\":{\"presetId\":\"agent-character\",\"mode\":\"create\",\"source\":\"auto\"},\"session.<SID>\":{\"presetId\":\"agent-character\",\"mode\":\"create\",\"source\":\"auto\"},\"session.<SID>\":{\"presetId\":\"agent-character\",\"mode\":\"create\",\"source\":\"auto\"}}"}
+
+--- 重载后再数一次（库内真值） ---
+重载后 {"msgUser":1,"cards":1,"states":["is-interrupted"],"seat":"角色智能体"} {"wsKeys":1,"sessionKeys":3,"nullKeys":[],"hasWsPrefix":true,"shape":"{\"ws.<WSID>\":{\"defaultMode\":\"analyze\"},\"session.<SID>\":{\"presetId\":\"agent-character\",\"mode\":\"create\",\"source\":\"auto\"},\"session.<SID>\":{\"presetId\":\"agent-character\",\"mode\":\"create\",\"source\":\"auto\"},\"session.<SID>\":{\"presetId\":\"agent-character\",\"mode\":\"create\",\"source\":\"auto\"}}"}

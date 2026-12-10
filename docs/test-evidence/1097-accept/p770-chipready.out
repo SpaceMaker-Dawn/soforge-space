@@ -1,0 +1,4 @@
+OPEN_SESSION {"ok":true,"chip":true,"tier":"auto-approve","chipText":"自动审批","active":1,"composer":true,"sendBtn":true,"textareaText":""}
+LOCALSTORAGE {"n":6,"keys":["sf.desktop.lastWorkspace.01M68QD71B0Q0XAFFP2S8ZWJZY","sf.desktop.prefs","spaceforge.workspace.sync.cursor.01M68QD71B0Q0XAFFP2S8ZWJZY","sf.desktop.lastSession.01M68QD71B0Q0XAFFP2S8ZWJZY","locale","spaceforge.workspace.comfyEndpoint"],"localeHits":[["sf.desktop.prefs","{\"restoreLastSession\":true,\"autoProbe\":t"],["locale","zh-CN"]]}
+THEME {"htmlClass":"","dataTheme":null,"bodyClass":"","themeBtns":[]}
+DONE p770

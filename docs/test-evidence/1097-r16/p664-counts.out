@@ -1,0 +1,28 @@
+P664 判据 7 计数复核（1097 第 16 轮 · 闸级用例数逐文件实测）
+命令：cd apps/desktop && npx vitest run <文件名片段>（vitest CLI 参数是文件名过滤器，故按 basename 单跑，逐条读数）
+时间：2026-12-09T22:0xZ；工作树未改动任何测试码（`git status` 见收尾段）
+
+文件                                             路径                                          例数
+auth-tier-composer-dom.test.tsx    apps/desktop/tests/renderer/                              20
+auth-tier-registry.test.ts         apps/desktop/tests/renderer/                              17
+auth-tier-run-payload.test.ts      apps/desktop/tests/renderer/                               5
+locale-auth-tier-terms.test.ts     apps/desktop/tests/renderer/                              10
+protocol-auth-tier-terms.test.ts   apps/desktop/tests/renderer/                               3
+  ⇒ 档位闸小计 **5 文件 55 例**（与用户口径一致）
+agent-plan-mode.test.ts            host/tests/main/                                          12
+  ⇒ 追加后 **6 文件 67 例**（与用户口径一致）
+
+notification-policy.test.ts        host/tests/                                                4
+tool-approval-ipc.test.ts          host/tests/main/                                           6
+confirm-agent-approval.test.ts     host/tests/main/                                           7
+tool-approval-dom.test.tsx         apps/desktop/tests/renderer/                               9
+  ⇒ 审批闸 **4 文件 26 例**（与用户口径一致；「前两位成员报的 3 文件 22」= 6+7+9，即漏了 notification-policy 的 4 例）
+
+confirm-external-wait.test.ts      host/tests/main/                                           9
+external-confirm-wait.test.ts      apps/desktop/tests/renderer/                              14
+  ⇒ 外部确认等待新增 **2 文件 23 例**（host 9 + renderer 14，与用户口径一致）
+
+全部 12 个文件 EXIT=0、0 skipped、0 failed。
+注：本轮此前有两次误跑——把 host 侧文件写成 `host/tests/renderer/...` 与在 `apps/desktop` 下写 `host/tests/main/...` 的相对路径，
+vitest 的 basename 过滤恰好仍命中真文件，但 `host/tests/renderer/external-confirm-wait.test.ts` 这类不存在的路径会静默不匹配
+（表现为「Test Files 2 passed (2) / Tests 19 passed (19)」这种只跑到部分文件的结果）。已用逐文件单跑排除该歧义，登记为本轮取证方法偏差。

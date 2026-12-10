@@ -1,0 +1,29 @@
+START {"pid":31900,"endpointHost":"http://127.0.0.1:53178","tokenLen":43}
+OPEN0 {"ok":true,"hasSection":true,"hasSelect":true}
+SET_FA {"ok":true,"selected":"完全访问"}
+STATE_FA {"effective":"默认档生效 来源：本机内存（未配置时取内置默认，恢复键置灰） 完全访问 内置：自动审批（未配置时生效）","selectedText":"完全访问","resetDisabled":false}
+ROWS_FA {"at":"04:25:24.157","rows":7}
+PROBE_FA {"verdict":"SILENT","at":"04:25:26.716","sec":3,"autoapprove":[{"t":"04:25:24.165","c":"mcp:legacy-mcp-client","skill":"t2i","conf":"allowed","keys":["client","confirmation","skillId","time","tool"],"unknown":[]}],"delta":2,"tally":{"mcp:legacy-mcp-client/skills.autoapprove/conf=allowed/st=null":1,"legacy-mcp-client/skills.invoke/conf=null/st=null":1},"settled":{"at":"04:25:24.165","sec":0,"status":200,"runId":null,"err":null,"payload":"{\"jsonrpc\":\"2.0\",\"id\":\"de711af4\",\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"error\\\":{\\\"code\\\":\\\"not_authenticated\\\",\\\"message\\\":\\\"桌面尚未登录\\\"}}\"}],\"isError\":true}}"}}
+P1 {"verdict":"SILENT","autoapprove":1,"dialog":false,"settled":{"at":"04:25:24.165","sec":0,"status":200,"runId":null,"err":null,"payload":"{\"jsonrpc\":\"2.0\",\"id\":\"de711af4\",\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"error\\\":{\\\"code\\\":\\\"not_authenticated\\\",\\\"message\\\":\\\"桌面尚未登录\\\"}}\"}],\"isError\":true}}"},"expect":"SILENT"}
+SHOT_FA {"ok":true,"path":"D:/code/github/soforge-space/docs/test-evidence/1097-accept-r26/shots/r26-settings-fa.png","box":{"x":292,"y":520,"width":1020,"height":170}}
+ARM_NULL {"ok":true,"returns":"{\"ok\":true,\"data\":null}"}
+STATE_AFTER_NULL {"effective":"默认档生效 来源：本机内存（未配置时取内置默认，恢复键置灰） 完全访问 内置：自动审批（未配置时生效）","selectedText":"完全访问","resetDisabled":false}
+PROBE_RECLAIMED {"verdict":"NEITHER","at":"04:25:33.318","sec":2,"autoapprove":[],"delta":1,"tally":{"legacy-mcp-client/skills.invoke/conf=null/st=null":1},"settled":{"at":"04:25:30.847","sec":0,"status":200,"runId":null,"err":null,"payload":"{\"jsonrpc\":\"2.0\",\"id\":\"f3d1d3f1\",\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"error\\\":{\\\"code\\\":\\\"not_authenticated\\\",\\\"message\\\":\\\"桌面尚未登录\\\"}}\"}],\"isError\":true}}"}}
+P2 {"verdict":"NEITHER","autoapprove":0,"dialog":false,"settled":{"at":"04:25:30.847","sec":0,"status":200,"runId":null,"err":null,"payload":"{\"jsonrpc\":\"2.0\",\"id\":\"f3d1d3f1\",\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"error\\\":{\\\"code\\\":\\\"not_authenticated\\\",\\\"message\\\":\\\"桌面尚未登录\\\"}}\"}],\"isError\":true}}"},"expect":"非 SILENT（autoapprove 必须为 0）"}
+SHOT_RECLAIMED {"ok":true,"path":"D:/code/github/soforge-space/docs/test-evidence/1097-accept-r26/shots/r26-settings-after-reclaim.png","box":{"x":292,"y":520,"width":1020,"height":170}}
+REPICK_SAME {"ok":true,"selected":"完全访问"}
+PROBE_REPICK_SAME {"verdict":"NEITHER","at":"04:25:42.450","sec":2,"autoapprove":[],"delta":1,"tally":{"legacy-mcp-client/skills.invoke/conf=null/st=null":1},"settled":{"at":"04:25:39.961","sec":0,"status":200,"runId":null,"err":null,"payload":"{\"jsonrpc\":\"2.0\",\"id\":\"f06fc67b\",\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"error\\\":{\\\"code\\\":\\\"not_authenticated\\\",\\\"message\\\":\\\"桌面尚未登录\\\"}}\"}],\"isError\":true}}"}}
+P3 {"verdict":"NEITHER","autoapprove":0,"dialog":false,"settled":{"at":"04:25:39.961","sec":0,"status":200,"runId":null,"err":null,"payload":"{\"jsonrpc\":\"2.0\",\"id\":\"f06fc67b\",\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"error\\\":{\\\"code\\\":\\\"not_authenticated\\\",\\\"message\\\":\\\"桌面尚未登录\\\"}}\"}],\"isError\":true}}"},"expect":"R-1 断言点：同值重选后必须再有 autoapprove 行"}
+SHOT_REPICK {"ok":true,"path":"D:/code/github/soforge-space/docs/test-evidence/1097-accept-r26/shots/r26-settings-repick-same.png","box":{"x":292,"y":520,"width":1020,"height":170}}
+HOP1_ASK {"ok":true,"selected":"每次询问"}
+HOP1_AUTOAPPROVE_TOTAL {"before":2,"at":"04:25:49.072"}
+HOP2_FA {"ok":true,"selected":"完全访问"}
+PROBE_TWOHOP {"verdict":"SILENT","at":"04:25:54.124","sec":3,"autoapprove":[{"t":"04:25:51.629","c":"mcp:legacy-mcp-client","skill":"t2i","conf":"allowed","keys":["client","confirmation","skillId","time","tool"],"unknown":[]}],"delta":2,"tally":{"mcp:legacy-mcp-client/skills.autoapprove/conf=allowed/st=null":1,"legacy-mcp-client/skills.invoke/conf=null/st=null":1},"settled":{"at":"04:25:51.631","sec":0,"status":200,"runId":null,"err":null,"payload":"{\"jsonrpc\":\"2.0\",\"id\":\"3caa2684\",\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"error\\\":{\\\"code\\\":\\\"not_authenticated\\\",\\\"message\\\":\\\"桌面尚未登录\\\"}}\"}],\"isError\":true}}"}}
+P4 {"verdict":"SILENT","autoapprove":1,"dialog":false,"settled":{"at":"04:25:51.631","sec":0,"status":200,"runId":null,"err":null,"payload":"{\"jsonrpc\":\"2.0\",\"id\":\"3caa2684\",\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"error\\\":{\\\"code\\\":\\\"not_authenticated\\\",\\\"message\\\":\\\"桌面尚未登录\\\"}}\"}],\"isError\":true}}"},"expect":"SILENT ⇒ 解释 B 成立（组件层同值短路），出口未坏"}
+SHOT_TWOHOP {"ok":true,"path":"D:/code/github/soforge-space/docs/test-evidence/1097-accept-r26/shots/r26-settings-twohop.png","box":{"x":292,"y":520,"width":1020,"height":170}}
+VERDICT {"faSilent":true,"reclaimLost":true,"repickSameRestores":false,"twoHopRestores":true,"split":"出口活、同值写被吞（组件层）"}
+RESET {"ok":true,"wasDisabled":false}
+STATE_RESET {"effective":"默认档生效 来源：本机内存（未配置时取内置默认，恢复键置灰） 自动审批 内置：自动审批（未配置时生效）","selectedText":"自动审批","resetDisabled":true}
+BACK {"view":"workspace","chip":false}
+AUDIT_TOTAL {"n":13,"tally":{"legacy-mcp-client/skills.invoke/conf=null/st=null":10,"mcp:legacy-mcp-client/skills.autoapprove/conf=allowed/st=null":3}}
+DONE p922

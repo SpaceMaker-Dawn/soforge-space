@@ -1,0 +1,55 @@
+CFG {"endpoint":"http://localhost:63162/mcp","tokenLen":43,"keys":["version","endpoint","token","protocolVersions"]}
+SKILLS_LIST {"status":200,"ids":[],"shape":"{\"jsonrpc\":\"2.0\",\"id\":\"3f2e3110\",\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"skills\\\":[{\\\"skillId\\\":\\\"t2i\\\",\\\"kind\\\":\\\"builtin\\\",\\\"name\\\":\\\"文生图\\\",\\\"description\\\":\\\"从提示词直接生成概念立绘\\\",\\\"toolId\\\":\\\"image"}
+CHIP0 {"present":true,"text":"完全访问","tier":"full-access"}
+==== LEG A 渲染层刷新 ====
+IDLE_ARM_A {"sec":11,"shape":{"dialogs":0,"stop":false,"chip":"full-access"}}
+ARM_A_SET {"step":"pick","opened":{"ok":true,"menu":true,"rows":["每次询问 工具调用一律先询问（含自声明免","自动审批 仅在工具自身声明需确认时询问（","完全访问 不再询问工具调用授权；外部 A"]},"picked":true,"confirmPresent":true,"okPresent":true,"okText":"确认授予","clickedOk":true,"chipAfter":{"present":true,"text":"完全访问","tier":"full-access"}}
+ARM_A_CHIP {"present":true,"text":"完全访问","tier":"full-access"}
+PROBE_ARM_A {"verdict":"NEITHER","at":"02:31:28.100","sec":3,"autoapprove":[],"delta":3,"tally":{"undefined/undefined/conf=null/st=null":3},"settled":{"at":"02:31:25.596","sec":0,"status":200,"runId":"81efce38-f","payload":"{\"jsonrpc\":\"2.0\",\"id\":\"d4c38fd8\",\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"runId\\\":\\\"81efce38-f201-49d2-a03c-abd7a3627c77\\\",\\\"skillId\\\":\\\"t2i\\\",\\\"status\\\":\\\"queued\\\",\\\"progress\\\":0,\\\"step\\\":0,\\\"s"}}
+PROBE_ARM_A_CANCEL {"rid":"81efce38-f","out":"{\"jsonrpc\":\"2.0\",\"id\":\"269a75e7\",\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"runId\\\":\\\"81efce38-f201-49d2-a03c-abd7a3627c77\\\",\\\"skillId\\\""}
+ARM_A_RESULT {"verdict":"NEITHER","autoapprove":0,"dialog":false,"expect":"SILENT"}
+LEG_A_ERROR value is not defined
+==== LEG D 删会话 ====
+D_SESSION_COUNT_BEFORE {"n":29}
+D_CREATE {"ok":false,"chip":null,"n":29}
+IDLE_ARM_D {"sec":11,"shape":{"dialogs":0,"stop":false,"chip":null}}
+ARM_D_SET {"step":"open","ok":false,"why":"no-chip"}
+ARM_D_CHIP {"present":false,"text":null,"tier":null}
+PROBE_ARM_D {"verdict":"NEITHER","at":"02:31:49.765","sec":2,"autoapprove":[],"delta":3,"tally":{"undefined/undefined/conf=null/st=null":3},"settled":{"at":"02:31:47.297","sec":0,"status":200,"runId":"1d754525-a","payload":"{\"jsonrpc\":\"2.0\",\"id\":\"c2ec151f\",\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"runId\\\":\\\"1d754525-a716-4c23-bf36-8bc2d3f2f0ad\\\",\\\"skillId\\\":\\\"t2i\\\",\\\"status\\\":\\\"queued\\\",\\\"progress\\\":0,\\\"step\\\":0,\\\"s"}}
+PROBE_ARM_D_CANCEL {"rid":"1d754525-a","out":"{\"jsonrpc\":\"2.0\",\"id\":\"59787ca6\",\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"runId\\\":\\\"1d754525-a716-4c23-bf36-8bc2d3f2f0ad\\\",\\\"skillId\\\""}
+ARM_D_RESULT {"verdict":"NEITHER","autoapprove":0,"dialog":false,"expect":"SILENT"}
+D_DELETE {"ok":true,"btns":["取消","删除"],"n":28}
+D_UI_AFTER {"chip":null,"chipText":"","n":28}
+PROBE_D_RECLAIM_NATIVE {"at":"02:32:11.417","sec":3,"hwnd":9111404,"title":"�ⲿ AI ���ܵ���","rect":"663,343,1029,532","en":"en=True","mainEn":"en=False"}
+PROBE_D_RECLAIM_CLOSE CLOSED hwnd=9111404 posted=True 02:32:13.140
+PROBE_D_RECLAIM {"verdict":"ASKED","at":"02:32:13.141","sec":4,"autoapprove":[],"delta":2,"tally":{"undefined/undefined/conf=null/st=null":2},"settled":{"at":"02:32:13.141","sec":4,"status":200,"runId":null,"payload":"{\"jsonrpc\":\"2.0\",\"id\":\"04e072d1\",\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"error\\\":{\\\"code\\\":\\\"TOOL_APPROVAL_REJECTED\\\",\\\"message\\\":\\\"用户拒绝执行工具 文生图工作流\\\"}}\"}],\"isError\":true}}"}}
+D_VERDICT {"verdict":"ASKED","autoapprove":0,"dialog":true,"expect":"ASKED"}
+==== LEG C 切账号 ====
+IDLE_ARM_C {"sec":11,"shape":{"dialogs":0,"stop":false,"chip":null}}
+ARM_C_SET {"step":"open","ok":false,"why":"no-chip"}
+ARM_C_CHIP {"present":false,"text":null,"tier":null}
+PROBE_ARM_C_NATIVE {"at":"02:32:30.731","sec":3,"hwnd":7668694,"title":"�ⲿ AI ���ܵ���","rect":"663,343,1029,532","en":"en=True","mainEn":"en=False"}
+PROBE_ARM_C_CLOSE CLOSED hwnd=7668694 posted=True 02:32:32.497
+PROBE_ARM_C {"verdict":"ASKED","at":"02:32:32.498","sec":4,"autoapprove":[],"delta":2,"tally":{"undefined/undefined/conf=null/st=null":2},"settled":{"at":"02:32:32.498","sec":4,"status":200,"runId":null,"payload":"{\"jsonrpc\":\"2.0\",\"id\":\"33bc4cfd\",\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"error\\\":{\\\"code\\\":\\\"TOOL_APPROVAL_REJECTED\\\",\\\"message\\\":\\\"用户拒绝执行工具 文生图工作流\\\"}}\"}],\"isError\":true}}"}}
+ARM_C_RESULT {"verdict":"ASKED","autoapprove":0,"dialog":true,"expect":"SILENT"}
+C_SWITCH {"ok":false,"why":"no-current-user","keys":["ok","data"]}
+C_UI_AFTER {"chip":null,"chipText":""}
+PROBE_C_RECLAIM_NATIVE {"at":"02:32:39.034","sec":3,"hwnd":17892638,"title":"�ⲿ AI ���ܵ���","rect":"663,343,1029,532","en":"en=True","mainEn":"en=False"}
+PROBE_C_RECLAIM_CLOSE CLOSED hwnd=17892638 posted=True 02:32:40.766
+PROBE_C_RECLAIM {"verdict":"ASKED","at":"02:32:40.767","sec":4,"autoapprove":[],"delta":2,"tally":{"undefined/undefined/conf=null/st=null":2},"settled":{"at":"02:32:40.767","sec":4,"status":200,"runId":null,"payload":"{\"jsonrpc\":\"2.0\",\"id\":\"21b7d175\",\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"error\\\":{\\\"code\\\":\\\"TOOL_APPROVAL_REJECTED\\\",\\\"message\\\":\\\"用户拒绝执行工具 文生图工作流\\\"}}\"}],\"isError\":true}}"}}
+C_VERDICT {"verdict":"ASKED","autoapprove":0,"dialog":true,"expect":"ASKED"}
+C_RESTORE {"restored":false,"why":"no-saved-A"}
+==== LEG B 登出 ====
+IDLE_ARM_B {"sec":11,"shape":{"dialogs":0,"stop":false,"chip":null}}
+ARM_B_SET {"step":"open","ok":false,"why":"no-chip"}
+ARM_B_CHIP {"present":false,"text":null,"tier":null}
+PROBE_ARM_B_NATIVE {"at":"02:32:58.356","sec":3,"hwnd":5441534,"title":"�ⲿ AI ���ܵ���","rect":"663,343,1029,532","en":"en=True","mainEn":"en=False"}
+PROBE_ARM_B_CLOSE CLOSED hwnd=5441534 posted=True 02:33:00.104
+PROBE_ARM_B {"verdict":"ASKED","at":"02:33:00.105","sec":4,"autoapprove":[],"delta":2,"tally":{"undefined/undefined/conf=null/st=null":2},"settled":{"at":"02:33:00.105","sec":4,"status":200,"runId":null,"payload":"{\"jsonrpc\":\"2.0\",\"id\":\"856408b0\",\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"error\\\":{\\\"code\\\":\\\"TOOL_APPROVAL_REJECTED\\\",\\\"message\\\":\\\"用户拒绝执行工具 文生图工作流\\\"}}\"}],\"isError\":true}}"}}
+ARM_B_RESULT {"verdict":"ASKED","autoapprove":0,"dialog":true,"expect":"SILENT"}
+B_LOGOUT_CLICK {"ok":true,"toasts":[],"chip":null,"views":"SOFORGE HARNESS 工作台 新会话 LOCAL ENGINE / 新会话 N 工作区 NO WORKSPAC"}
+PROBE_B_RECLAIM {"verdict":"NEITHER","at":"02:33:20.655","sec":3,"autoapprove":[],"delta":1,"tally":{"undefined/undefined/conf=null/st=null":1},"settled":{"at":"02:33:18.145","sec":0,"status":200,"runId":null,"payload":"{\"jsonrpc\":\"2.0\",\"id\":\"83b26160\",\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"error\\\":{\\\"code\\\":\\\"not_authenticated\\\",\\\"message\\\":\\\"桌面尚未登录\\\"}}\"}],\"isError\":true}}"}}
+B_VERDICT {"verdict":"NEITHER","autoapprove":0,"dialog":false,"expect":"ASKED","note":"「再登」半腿无凭据 ⇒ 未执行"}
+AUDIT_TOTAL 58
+WIN_END {"mine":1,"mine32770":0,"mainEn":"en=True"}
+DONE p742

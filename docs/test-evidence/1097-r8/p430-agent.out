@@ -1,0 +1,11 @@
+视口 {"innerWidth":1320,"innerHeight":860,"dpr":1.5,"realOuter":[1381,777]}
+路由 {"inSettings":false,"newSessionVisible":true,"hasComposer":true,"hasTextarea":true,"chip":true,"bodyTextLen":678}
+入口 {"scripts":["./assets/index-BjxuADRQ.js"],"css":["./assets/index-C4GhfXU3.css"],"href":"app://spaceforge/index.html"}
+OBSERVE {"already":1,"seen":1,"outcomes":0}
+SEAT_PICK "no-seat-trigger"
+SUBMITTED
+MIDWAY {"kind":"none","draftCls":null,"agentCls":null,"agentTextLen":0}
+GIVE_AT_90 {"kind":"none","draftCls":null,"agentCls":null,"agentTextLen":0}
+NO_DIALOG_RESULT {"drafts":0,"cards":0,"forge":1,"toasts":[""]}
+APREQ []
+EXIT=2

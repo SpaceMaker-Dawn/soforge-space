@@ -1,0 +1,17 @@
+视口 {"innerWidth":1320,"innerHeight":860,"dpr":1.5,"realOuter":[1384,780]}
+路由 {"inSettings":false,"newSessionVisible":true,"hasComposer":true,"hasTextarea":true,"chip":false,"bodyTextLen":637}
+入口 {"scripts":["./assets/index-BjxuADRQ.js"],"css":["./assets/index-C4GhfXU3.css"],"href":"app://spaceforge/index.html"}
+ENTRY ["./assets/index-BjxuADRQ.js"]
+ROWS 12
+OPEN[0] {"ok":true,"n":12,"chip":0,"ta":true}
+S1_TIER0 {"chipText":null,"chipTier":null}
+file:///<PROFILE>/cdp.mjs:75
+  if (!p) throw new Error(`no element for ${selectorOrPoint} (${label})`)
+                ^
+
+Error: no element for [data-testid="auth-tier-chip"] (chip)
+    at click (file:///<PROFILE>/cdp.mjs:75:17)
+    at async setChip (file:///<PROFILE>/p496-legF2.mjs:22:3)
+    at async file:///<PROFILE>/p496-legF2.mjs:43:1
+
+Node.js v24.21.0

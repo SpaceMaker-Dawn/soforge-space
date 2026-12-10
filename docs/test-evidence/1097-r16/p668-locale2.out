@@ -1,0 +1,24 @@
+VIEWPORT {"innerWidth":1024,"innerHeight":700,"dpr":1.5,"realOuter":[1384,780]}
+ENTRY ["./assets/index-9Q_wNWTn.js"]
+SETTINGS0 {"view":"settings","nav":13}
+LOCALE_PANEL {"present":true,"idx":0,"navText":"智能体管理","opts":["始终通知","仅在未聚焦时","从不","等待 2 分钟后取消","等待 5 分钟后取消","一直等待","每次询问","最小化到托盘","退出应用","小 13px","中 15px","大 17px","小 90%","中 100%","大 110%","简体中文","繁體中文","English","日本語","한국어","Deutsch"]}
+==== zh-CN 22:21:19.044 ====
+PICK_LOCALE {"ok":true,"before":"zh-CN","after":"zh-CN","selText":"仅在未聚焦时"}
+BACK_WS {"view":"workspace","lang":"zh-CN"}
+BASE {"lang":"zh-CN","chipPresent":true,"chipText":"","chipAria":"自动化任务授权档位 · 每次询问","chipTitle":"每次询问","tier":"ask-every-time"}
+MENU {"ok":true,"rows":[{"tier":"ask-every-time","text":"每次询问 工具调用一律先询问（含自声明免确认的工具）；命令与落盘类操作尚未纳入档位治理","label":{"sw":56,"cw":56,"clip":false,"ell":"clip","oh":22,"lh":"22.4px"},"desc":{"sw":437,"cw":286,"clip":true,"ell":"ellipsis","oh":18,"lh":"18.4px"},"rowRect":{"w":417,"h":36,"right":724,"bottom":488}},{"tier":"auto-approve","text":"自动审批 仅在工具自身声明需确认时询问（文生图、参考图编辑、自定义工作流）","label":{"sw":56,"cw":56,"clip":false,"ell":"clip","oh":22,"lh":"22.4px"},"desc":{"sw":368,"cw":309,"clip":true,"ell":"ellipsis","oh":18,"lh":"18.4px"},"rowRect":{"w":417,"h":36,"right":724,"bottom":524}},{"tier":"full-access","text":"完全访问 不再询问工具调用授权；凭据、数据迁移与 commit/push、部署红线不受影响；命令类操作尚未纳入档位治理","label":{"sw":56,"cw":56,"clip":false,"ell":"clip","oh":22,"lh":"22.4px"},"desc":{"sw":555,"cw":309,"clip":true,"ell":"ellipsis","oh":18,"lh":"18.4px"},"rowRect":{"w":417,"h":36,"right":724,"bottom":560}}],"menu":{"w":430,"h":189,"right":730,"bottom":601,"vw":1024,"vh":700,"offRight":false,"offBottom":false}}
+FA_PICK {"ok":false,"why":"no-row","seen":["ask-every-time"]}
+CONFIRM_BOX {"present":false}
+ANNOUNCE {"present":false}
+SCAN {"chars":26,"banned":[],"keyish":false,"sample":" | 自动化任务授权档位 · 每次询问 | 每次询问"}
+RESET_TIER {"ok":true,"confirmPresent":false,"okText":null}
+==== zh-TW 22:21:27.895 ====
+file:///<PROFILE>/cdp.mjs:60
+  if (out.exceptionDetails) throw new Error('JS: ' + JSON.stringify(out.exceptionDetails.exception?.description || out.exceptionDetails.text).slice(0, 800))
+                                  ^
+
+Error: JS: "TypeError: Cannot read properties of undefined (reading 'click')\n    at <anonymous>:3:12\n    at <anonymous>:17:4"
+    at js (file:///<PROFILE>/cdp.mjs:60:35)
+    at async file:///<PROFILE>/p668-locale2.mjs:85:35
+
+Node.js v24.21.0

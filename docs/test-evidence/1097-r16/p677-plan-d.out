@@ -1,0 +1,16 @@
+ENTRY ["./assets/index-9Q_wNWTn.js"]
+PICK {"done":true,"idx":0,"scan":[{"i":0,"locked":"角色智能体","plan":{"pressed":"false","disabled":false}}]}
+PLAN_TOGGLE {"ok":true,"pressed":"true","text":"退出规划"}
+SHAPE_PRE {"view":"workspace","locked":"角色智能体","tier":"auto-approve","plan":{"pressed":"true","disabled":false,"text":"退出规划"},"cards":1,"phase":"规划中","cardBtns":[{"id":"plan-save","t":"保存","dis":true},{"id":"plan-submit","t":"提交评审","dis":true}],"reviewBtns":0,"dialogs":0,"outcomes":["已拒绝本次工具调用；该工具未执行，可在需要时重新发起"],"runs":0,"lastMsg":null,"toasts":[]}
+SUBMIT1 {"ok":true,"ziso":"2026-12-09T22:31:15.658Z","at":"22:31:15.658","toasts":[],"auditBase":89}
+SAW1 {"at":"22:31:16.878","shape":{"view":"workspace","locked":"角色智能体","tier":"auto-approve","plan":{"pressed":"true","disabled":false,"text":"退出规划"},"cards":1,"phase":"规划中","cardBtns":[{"id":"plan-save","t":"保存","dis":true},{"id":"plan-submit","t":"提交评审","dis":true}],"reviewBtns":0,"dialogs":0,"outcomes":["已拒绝本次工具调用；该工具未执行，可在需要时重新发起"],"runs":0,"lastMsg":null,"toasts":[]},"audit":[]}
+CARD_BTNS [{"id":"plan-save","t":"保存","dis":true},{"id":"plan-submit","t":"提交评审","dis":true}]
+CARD_ACT {"clicked":true,"id":"plan-submit","reviewBtns":0,"dialogs":0}
+REVIEW_APPROVE {"clicked":false}
+SHAPE_MID {"view":"workspace","locked":"角色智能体","tier":"auto-approve","plan":{"pressed":"true","disabled":false,"text":"退出规划"},"cards":1,"phase":"规划中","cardBtns":[{"id":"plan-save","t":"保存","dis":true},{"id":"plan-submit","t":"提交评审","dis":true}],"reviewBtns":0,"dialogs":0,"outcomes":["已拒绝本次工具调用；该工具未执行，可在需要时重新发起"],"runs":0,"lastMsg":null,"toasts":[]}
+SUBMIT2 {"ok":true,"ziso":"2026-12-09T22:31:20.322Z","at":"22:31:20.322","toasts":[],"auditBase":89}
+SAW2 null
+REJECT_END {"clicked":false,"dialogs":0}
+PLAN_TOGGLE_OFF {"ok":true,"pressed":"false"}
+AUDIT_FINAL []
+DONE p677

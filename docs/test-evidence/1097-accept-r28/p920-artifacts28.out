@@ -1,0 +1,21 @@
+BUILD_RAN_THIS_ROUND false
+HEAD 09b7f8c
+ARTIFACTS {"main":{"path":"apps/desktop/out/main/index.js","bytes":1051339,"mtime":"2026-12-10T04:30:13.203Z","sha256":"6d28e356940a03498ad65cfe63ec619870adccdd3d27efc6b5f1665cbe3ff401","md5":"6c12775a40ed634f8cc6f185628e8ed7"},"renderer":{"path":"apps/desktop/out/renderer/assets/index-DLee52Xi.js","bytes":2274670,"mtime":"2026-12-10T04:30:16.720Z","sha256":"a432409fa5676b3f37b0fe261324add8a48bae7712cf9c836243cc105defecd5","md5":"bb33d81a65b7bbe16ac03f59b7e55250"}}
+MATCH_R27_BASELINE {"mainSha":true,"rendererSha":true,"rendererMd5":true}
+LOCK_MAIN {"setExternalConfirmPolicyNull":1,"onAccountChanged_bundleQuotes":2,"emitAccountChanged":1,"cancelOwnerThenNull_normalized":1,"skillLoadToolPolicyAllow":1,"autoapproveTrace":1}
+LOCK_RENDERER {"resetAuthTierMemoryText":4,"resetAuthTierMemoryCalls":4,"sameValueShortCircuitCount":0,"pushExternal":5}
+WRITE_SESSION_TIER_BODY function writeSessionTier(sessionId, tier) {
+  if (!sessionId) return;
+  if (tier === null) {
+    sessionTiers.delete(sessionId);
+  } else {
+    if (!authTierSelectableId(tier)) return;
+    sessionTiers.set(sessionId, tier);
+  }
+  pushExternalConfirmPolicy(resolveEffectiveTier(sessionId).tier);
+}
+MOUNT_RESET_CONTEXT null
+SRC_MD5 {"prefs":"ca93441b494f47edacfa3df1184fce63","app":"2d037efdf501b97715d76909be3552f9","mirrorTest":"8d658d4e69cbcfa4f461d3c189f29dac"}
+SRC_MD5_R27 {"prefs":"ca93441b494f47edacfa3df1184fce63","app":"2d037efdf501b97715d76909be3552f9","mirrorTest":"8d658d4e69cbcfa4f461d3c189f29dac"}
+GIT_NOW_LINES 370
+GIT_MODIFIED_LINES 157

@@ -1,0 +1,9 @@
+AT 06:14:07.519
+DIALOG_NOW {"present":true,"tool":"工具调用审批 工具：文生图工作流 该工具默认需要你的确认后才会执行。 仅本次允许 本次会话允许 拒绝","reason":"该工具默认需要你的确认后才会执行。","btns":[{"id":"tool-approval-dialog","text":"工具：文生图工作流 "},{"id":"tool-approval-reason","text":"该工具默认需要你的确"},{"id":"tool-approval-allow-once","text":"仅本次允许"},{"id":"tool-approval-allow-session","text":"本次会话允许"},{"id":"tool-approval-reject","text":"拒绝"}]}
+REJECT {"ok":true,"txt":"拒绝","still":0}
+RUN_STOP {"clicked":false,"why":"腿① 判据已到手，拒绝并停止以免真实账号继续出图计费"}
+AUDIT_TAIL {"n":2,"rows":["06:14:07.524 agent/skills.invoke:denied","06:14:07.525 desktop/agents.run.settled:failed/execution_failed"],"tally":{"agent/skills.invoke/conf=denied/st=null":1,"desktop/agents.run.settled/conf=null/st=failed":1}}
+AUDIT_TOTAL {"lines":4}
+CHIP_END {"present":true,"tier":"auto-approve"}
+ROWS_END {"rows":30,"active":1}
+DONE p151

@@ -1,0 +1,42 @@
+CHIP0 {"present":true,"text":"完全访问","tier":"full-access"}
+NATIVE0 {"total":1,"mine":1,"mine32770":0}
+OBS installed
+==== LEG ASK tier=每次询问 02:23:38.961 ====
+IDLE_ASK {"sec":14,"shape":{"dialogs":0,"stop":false,"queued":0,"outcomes":["已拒绝本次工具调用；该工具未执行，可在需要时重新发起"]}}
+SET_ASK {"step":"pick","opened":{"ok":true,"menu":true,"rows":["每次询问 工具调用一律先询问（含自声明免","自动审批 仅在工具自身声明需确认时询问（","完全访问 不再询问工具调用授权；外部 A"]},"picked":true,"confirmPresent":false,"okPresent":false,"okText":null,"chipAfter":{"present":true,"text":"每次询问","tier":"ask-every-time"}}
+CHIP_ASK {"present":true,"text":"每次询问","tier":"ask-every-time"}
+SUBMIT_ASK {"ok":true,"ziso":"2026-12-10T02:23:55.488Z","apBefore":0}
+RID_ASK {"rid":"aa6e78b1","at":"02:23:56.994"}
+DIALOG_ASK {"at":"02:25:20.662","sec":86,"dialogs":1,"testids":["tool-approval-dialog","tool-approval-reason","tool-approval-allow-once","tool-approval-allow-session","tool-approval-reject"],"tool":"工具：文生图工作流 该工具默认需要你的确认后才会执行。","text":"工具：文生图工作流 该工具默认需要你的确认后才会执行。","btns":[],"scrim":true,"activeEl":"BUTTON","chip":"ask-every-time"}
+ANSWER_ASK {"at":"02:25:21.146","sec":86,"out":{"clicked":true,"dialogsAfter":0}}
+END_ASK {"at":"02:25:22.361","shape":{"dialogs":1,"stop":false,"queued":2,"outcomes":[]},"runT":"02:23:55.496","settledT":"02:25:21.147","settledSec":85.651,"status":"failed","err":"execution_failed","dialogFirst":86,"dialogPeak":1,"nativePeak":0,"approvalEvents":[{"local":"02:25:20.305","toolId":"image.t2i","reason":"policy.ask"}]}
+POST_ASK {"outcomes":["已拒绝本次工具调用；该工具未执行，可在需要时重新发起。"],"imgs":1,"cards":[]}
+AUDIT_ASK {"count":5,"tally":{"desktop/agents.run/conf=null/st=null":1,"agent/skills.invoke/conf=null/st=succeeded":1,"desktop/agents.run.settled/conf=null/st=failed":2,"agent/skills.invoke/conf=denied/st=null":1},"unknownKeys":[],"rows":[{"t":"02:23:55.496","c":"desktop","tool":"agents.run","skill":null,"conf":null,"st":null,"err":null,"rid":"aa6e78b1"},{"t":"02:25:15.012","c":"agent","tool":"skills.invoke","skill":"t2i","conf":null,"st":"succeeded","err":null,"rid":"c0b40b74"},{"t":"02:25:17.222","c":"desktop","tool":"agents.run.settled","skill":null,"conf":null,"st":"failed","err":"execution_failed","rid":"a370d1ed"},{"t":"02:25:21.147","c":"agent","tool":"skills.invoke","skill":"t2i","conf":"denied","st":null,"err":null,"rid":null},{"t":"02:25:21.147","c":"desktop","tool":"agents.run.settled","skill":null,"conf":null,"st":"failed","err":"execution_failed","rid":"aa6e78b1"}]}
+LAT2_ASK {"runT":"02:23:55.496","firstAgentT":"02:25:15.012","sec":79.516,"firstAgentTool":"skills.invoke","conf":null}
+NATIVE_END_ASK {"mine32770":0,"mainEn":"en=True","total":1}
+==== LEG AUTO tier=自动审批 02:25:22.846 ====
+IDLE_AUTO {"sec":14,"shape":{"dialogs":0,"stop":false,"queued":0,"outcomes":["已拒绝本次工具调用；该工具未执行，可在需要时重新发起"]}}
+SET_AUTO {"step":"pick","opened":{"ok":true,"menu":true,"rows":["每次询问 工具调用一律先询问（含自声明免","自动审批 仅在工具自身声明需确认时询问（","完全访问 不再询问工具调用授权；外部 A"]},"picked":true,"confirmPresent":false,"okPresent":false,"okText":null,"chipAfter":{"present":true,"text":"自动审批","tier":"auto-approve"}}
+CHIP_AUTO {"present":true,"text":"自动审批","tier":"auto-approve"}
+SUBMIT_AUTO {"ok":true,"ziso":"2026-12-10T02:25:39.438Z","apBefore":1}
+RID_AUTO {"rid":"71778e68","at":"02:25:40.948"}
+DIALOG_AUTO {"at":"02:25:44.460","sec":6,"dialogs":1,"testids":["tool-approval-dialog","tool-approval-reason","tool-approval-allow-once","tool-approval-allow-session","tool-approval-reject"],"tool":"工具：文生图工作流 该工具默认需要你的确认后才会执行。","text":"工具：文生图工作流 该工具默认需要你的确认后才会执行。","btns":[],"scrim":true,"activeEl":"BUTTON","chip":"auto-approve"}
+ANSWER_AUTO {"at":"02:25:58.937","sec":20,"out":{"clicked":true,"dialogsAfter":0}}
+END_AUTO {"at":"02:26:00.147","shape":{"dialogs":1,"stop":false,"queued":0,"outcomes":[]},"runT":"02:25:39.445","settledT":"02:25:58.938","settledSec":19.493,"status":"failed","err":"execution_failed","dialogFirst":6,"dialogPeak":1,"nativePeak":0,"approvalEvents":[{"local":"02:25:42.385","toolId":"image.t2i","reason":"policy.ask"}]}
+POST_AUTO {"outcomes":["已拒绝本次工具调用；该工具未执行，可在需要时重新发起。"],"imgs":1,"cards":[]}
+AUDIT_AUTO {"count":3,"tally":{"desktop/agents.run/conf=null/st=null":1,"agent/skills.invoke/conf=denied/st=null":1,"desktop/agents.run.settled/conf=null/st=failed":1},"unknownKeys":[],"rows":[{"t":"02:25:39.445","c":"desktop","tool":"agents.run","skill":null,"conf":null,"st":null,"err":null,"rid":"71778e68"},{"t":"02:25:58.938","c":"agent","tool":"skills.invoke","skill":"t2i","conf":"denied","st":null,"err":null,"rid":null},{"t":"02:25:58.938","c":"desktop","tool":"agents.run.settled","skill":null,"conf":null,"st":"failed","err":"execution_failed","rid":"71778e68"}]}
+LAT2_AUTO {"runT":"02:25:39.445","firstAgentT":"02:25:58.938","sec":19.493,"firstAgentTool":"skills.invoke","conf":"denied"}
+NATIVE_END_AUTO {"mine32770":0,"mainEn":"en=True","total":1}
+==== LEG FA tier=完全访问 02:26:00.638 ====
+IDLE_FA {"sec":14,"shape":{"dialogs":0,"stop":false,"queued":0,"outcomes":["已拒绝本次工具调用；该工具未执行，可在需要时重新发起"]}}
+SET_FA {"step":"pick","opened":{"ok":true,"menu":true,"rows":["每次询问 工具调用一律先询问（含自声明免","自动审批 仅在工具自身声明需确认时询问（","完全访问 不再询问工具调用授权；外部 A"]},"picked":true,"confirmPresent":true,"okPresent":true,"okText":"确认授予","clickedOk":true,"chipAfter":{"present":true,"text":"完全访问","tier":"full-access"}}
+CHIP_FA {"present":true,"text":"完全访问","tier":"full-access"}
+SUBMIT_FA {"ok":true,"ziso":"2026-12-10T02:26:17.896Z","apBefore":2}
+RID_FA {"rid":"5130854f","at":"02:26:19.404"}
+END_FA {"at":"02:29:20.994","shape":{"dialogs":0,"stop":false,"queued":0,"outcomes":["已拒绝本次工具调用；该工具未执行，可在需要时重新发起"]},"runT":"02:26:17.902","settledT":"02:29:20.171","settledSec":182.269,"status":"failed","err":"execution_failed","dialogFirst":null,"dialogPeak":0,"nativePeak":0,"approvalEvents":[]}
+POST_FA {"outcomes":["已拒绝本次工具调用；该工具未执行，可在需要时重新发起。"],"imgs":1,"cards":[]}
+AUDIT_FA {"count":4,"tally":{"desktop/agents.run/conf=null/st=null":1,"agent/skills.invoke/conf=allowed/st=null":1,"agent/skills.invoke/conf=null/st=succeeded":1,"desktop/agents.run.settled/conf=null/st=failed":1},"unknownKeys":[],"rows":[{"t":"02:26:17.902","c":"desktop","tool":"agents.run","skill":null,"conf":null,"st":null,"err":null,"rid":"5130854f"},{"t":"02:26:19.793","c":"agent","tool":"skills.invoke","skill":"t2i","conf":"allowed","st":null,"err":null,"rid":null},{"t":"02:29:17.973","c":"agent","tool":"skills.invoke","skill":"t2i","conf":null,"st":"succeeded","err":null,"rid":"392f858d"},{"t":"02:29:20.171","c":"desktop","tool":"agents.run.settled","skill":null,"conf":null,"st":"failed","err":"execution_failed","rid":"5130854f"}]}
+LAT2_FA {"runT":"02:26:17.902","firstAgentT":"02:26:19.793","sec":1.891,"firstAgentTool":"skills.invoke","conf":"allowed"}
+NATIVE_END_FA {"mine32770":0,"mainEn":"en=True","total":1}
+CHIP_END {"present":true,"text":"完全访问","tier":"full-access"}
+DONE p732

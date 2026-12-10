@@ -1,0 +1,18 @@
+CLICK {"clicked":true}
+==== VIEWPORT 1320x860
+视口 {"innerWidth":1320,"innerHeight":860,"dpr":1.5,"realOuter":[1384,780]}
+路由 {"inSettings":false,"newSessionVisible":true,"hasComposer":true,"hasTextarea":true,"chip":false,"bodyTextLen":721}
+入口 {"scripts":["./assets/index-BjxuADRQ.js"],"css":["./assets/index-C4GhfXU3.css"],"href":"app://spaceforge/index.html"}
+HERO {"text":"dawn-forge","title":"本地","icon":"#i-folder","w":96,"over":false}
+ROWS [{"text":"工作区","name":"工作区","active":false,"cls":"ws-row"},{"text":"dawn-forge","name":"dawn-forge","active":false,"cls":"ws-row"}]
+ROUTE {"newSessionVisible":true,"sessions":13,"chip":null} TOAST []
+VERDICT {"viewport":"1320x860","heroLen":10,"heroUuid":false,"sameAsRecord":true,"titleIsPath":false,"recNames":["dawn-forge"]}
+==== VIEWPORT 1024x700
+视口 {"innerWidth":1024,"innerHeight":700,"dpr":1.5,"realOuter":[1384,780]}
+路由 {"inSettings":false,"newSessionVisible":true,"hasComposer":true,"hasTextarea":true,"chip":false,"bodyTextLen":718}
+入口 {"scripts":["./assets/index-BjxuADRQ.js"],"css":["./assets/index-C4GhfXU3.css"],"href":"app://spaceforge/index.html"}
+HERO {"text":"dawn-forge","title":"本地","icon":"#i-folder","w":96,"over":false}
+ROWS [{"text":"工作区","name":"工作区","active":false,"cls":"ws-row"},{"text":"dawn-forge","name":"dawn-forge","active":false,"cls":"ws-row"}]
+ROUTE {"newSessionVisible":true,"sessions":13,"chip":null} TOAST []
+VERDICT {"viewport":"1024x700","heroLen":10,"heroUuid":false,"sameAsRecord":true,"titleIsPath":false,"recNames":["dawn-forge"]}
+DONE p507

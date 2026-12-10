@@ -1,0 +1,6 @@
+AT 05:17:00.245
+SHAPE {"hasSession":false,"persisted":false,"view":"workspace","rows":0,"signinButton":true,"signinAria":"登录账号","signinVisible":true,"loginForm":false,"chip":false,"railActionsAria":["ComfyUI 设置","设置"]}
+SHOT {"ok":true,"path":"D:/code/github/soforge-space/docs/test-evidence/1097-accept-r27/shots/r27-wait-signin-entry.png","box":{"x":0,"y":693,"width":274,"height":83}}
+ALL_SHOTS [{"f":"r27-wait-composer-off.png","bytes":39827,"md5":"87c079e777b57e22eb5ec1e7f55da9b2"},{"f":"r27-wait-new-session-off.png","bytes":7965,"md5":"90df3a432c9048448604edc00eec3826"},{"f":"r27-wait-rail-loggedout.png","bytes":40107,"md5":"9b0c4966206e18f5fa9d28b80c031e9a"},{"f":"r27-wait-rail-user-actions.png","bytes":1255,"md5":"129f7b1ebf43d91c01f8f8a2d47b9069"},{"f":"r27-wait-signin-entry.png","bytes":9682,"md5":"8b48c99bba34e25eca5f2cbdb8d17ea3"}]
+MD5_DISTINCT {"files":5,"distinctMd5":5,"dupGroups":[]}
+DONE p103

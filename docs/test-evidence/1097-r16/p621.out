@@ -1,0 +1,9 @@
+CHIP {"present":true,"text":"自动审批","tier":"auto-approve"}
+COMPOSER {"taPresent":true,"taLen":0,"taDisabled":false,"drafts":[],"modeBadge":null,"seat":null,"routing":null,"planToggle":"false","sessions":15,"hero":"工作区","btns":[{"t":"新会话 N","cls":"new-session","dis":false,"tid":null},{"t":"1","cls":"rail-archived-toggle","dis":false,"tid":null},{"t":"工作区","cls":"ws-row","dis":false,"tid":null},{"t":"‹prompt›","cls":"ws-session","dis":false,"tid":null},{"t":"‹prompt›","cls":"ws-session","dis":false,"tid":null},{"t":"‹session-title›","cls":"ws-session","dis":false,"tid":null},{"t":"‹session-title›","cls":"ws-session","dis":false,"tid":null},{"t":"‹session-title›","cls":"ws-session","dis":false,"tid":null},{"t":"‹session-title›","cls":"ws-session","dis":false,"tid":null},{"t":"‹session-title›","cls":"ws-session","dis":false,"tid":null},{"t":"‹session-title›","cls":"ws-session","dis":false,"tid":null},{"t":"‹session-title›","cls":"ws-session","dis":false,"tid":null},{"t":"‹session-title›","cls":"ws-session","dis":false,"tid":null},{"t":"‹session-title›","cls":"ws-session","dis":false,"tid":null},{"t":"‹session-title›","cls":"ws-session","dis":false,"tid":null},{"t":"画一张‹prompt›","cls":"ws-session","dis":false,"tid":null},{"t":"‹prompt›","cls":"ws-session","dis":false,"tid":null},{"t":"‹prompt›","cls":"ws-session","dis":false,"tid":null}],"bodyHead":"SOFORGE HARNESS 工作台 R16 ‹prompt› LOCAL ENGINE / 新会话 N 工作区 1 工作区 ‹prompt› ‹prompt› ‹session-title›"}
+OBS {"installed":true,"n":0}
+TYPE undefined
+AFTER_TYPE {"taLen":14,"drafts":[]}
+TRY_ENTER {"drafts":["msg msg-forge msg-draft is-ready"],"toasts":[]}
+TRY_SEND_BTN {"found":true,"label":"开始生成","cls":"btn btn-primary btn-sm","drafts":[],"req":0}
+REQ []
+DONE p621

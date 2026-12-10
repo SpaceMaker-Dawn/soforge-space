@@ -1,0 +1,18 @@
+
+> soforge-harness@0.1.0 check:ai
+> node scripts/check-ai-constraints.mjs
+
+harness-agent/character 检查通过。
+harness-agent/scene 检查通过。
+harness-agent/monster 检查通过。
+harness-agent/weapon 检查通过。
+harness-agent/vehicle 检查通过。
+harness-agent/ecommerce 检查通过。
+harness-agent/food 检查通过。
+harness-agent/furniture 检查通过。
+AGENT_PRESET_MANIFEST 检查通过：8 条；单计划非空且键唯一；计划/作用域/白名单/绑定/建议调用均由 composePreset 派生；每条计划恰 1 个确认门。
+  agent-character(steps:6,skills:2,tools:2,calls:2) agent-scene(steps:6,skills:2,tools:2,calls:2) agent-monster(steps:6,skills:2,tools:2,calls:2) agent-weapon(steps:6,skills:2,tools:2,calls:2) agent-vehicle(steps:6,skills:2,tools:2,calls:2) agent-ecommerce(steps:6,skills:3,tools:2,calls:3) agent-food(steps:6,skills:3,tools:2,calls:3) agent-furniture(steps:7,skills:4,tools:2,calls:4)
+内置技能扫描通过：扫描 3 ∪ 内置 3 = 3（t2i/edit/archive），无重复 id；archive agentCallable=false。
+内置技能文档检查通过。
+分辨率词表检查通过。
+AI 约束检查通过：3 个包内检查入口（内置智能体清单与 8 份 AGENT.md + 内置技能 + 分辨率词表）；根脚本只做聚合与覆盖检查，不 import 产品包。

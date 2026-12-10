@@ -1,0 +1,26 @@
+入口 {"scripts":["./assets/index-DIAVucp6.js"],"css":["./assets/index-C4GhfXU3.css"],"href":"app://spaceforge/index.html"}
+当前 h2 数 26
+子串命中 [
+ {
+  "nd": "http://",
+  "ctx": "<LOCAL-ENDPOINT>",
+  "cls": "",
+  "vis": true
+ },
+ {
+  "nd": "http://",
+  "ctx": "留空使用默认地址；必须包含 http:// 或 <ENDPOINT>",
+  "cls": "settings-field-hint",
+  "vis": true
+ },
+ {
+  "nd": "http://",
+  "ctx": "<LOCAL-ENDPOINT>",
+  "cls": "",
+  "vis": true
+ }
+]
+下拉触发 [{"t":"文生图","x":0,"y":0,"w":0},{"t":"DeepSeek-V4.1 Flash","x":0,"y":0,"w":0},{"t":"仅在未聚焦时","x":0,"y":0,"w":0},{"t":"最小化到托盘","x":0,"y":0,"w":0},{"t":"小","x":0,"y":0,"w":0},{"t":"中","x":0,"y":0,"w":0},{"t":"简体中文","x":0,"y":0,"w":0},{"t":"角色 / 身材","x":0,"y":0,"w":0},{"t":"euler","x":0,"y":0,"w":0},{"t":"simple","x":0,"y":0,"w":0},{"t":"创作模式","x":0,"y":0,"w":0},{"t":"自动审批","x":0,"y":0,"w":0},{"t":"默认外壳","x":0,"y":0,"w":0}]
+语言触发下标 6
+语言触发不可点
+DONE

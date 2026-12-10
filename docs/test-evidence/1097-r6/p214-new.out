@@ -1,0 +1,32 @@
+会话行数(前) 1
+  [新会话] @232,63
+路由 {"inSettings":false,"newSessionVisible":true,"hasComposer":true,"hasTextarea":true,"chip":false,"bodyTextLen":362}
+会话行数(后) 1
+读数 {
+ "chipText": null,
+ "chipAria": null,
+ "chipTitle": null,
+ "chipTier": null,
+ "chipTone": null,
+ "chipStale": null,
+ "chipExpanded": null,
+ "chipRect": null,
+ "chipColor": null,
+ "chipBg": null,
+ "chipActive": null,
+ "menuOpen": false,
+ "menuRows": [],
+ "menuCount": null,
+ "menuRect": null,
+ "confirm": 0,
+ "runHint": 0,
+ "staleHint": 0,
+ "unstored": null,
+ "announce": null,
+ "announceRole": null,
+ "modeBadge": "创作模式",
+ "seat": "自动（按需求）",
+ "planChip": null,
+ "modalCount": 0
+}
+DONE

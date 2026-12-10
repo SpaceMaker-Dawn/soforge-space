@@ -1,0 +1,24 @@
+  [新会话] @232,63
+正文长度 17
+
+--- 第 1 次：并发双 keydown（真键盘事件，无 await 串联） ---
+0:{"msgUser":1,"cards":0,"states":[],"toasts":["本轮不跑章节提取步：没有章节文本，已按创作指令提交"],"locked":1}
+120:{"msgUser":2,"cards":1,"states":["is-queued"],"toasts":["本轮不跑章节提取步：没有章节文本，已按创作指令提交"],"locked":1}
+240:{"msgUser":2,"cards":1,"states":["is-queued"],"toasts":["本轮不跑章节提取步：没有章节文本，已按创作指令提交"],"locked":1}
+360:{"msgUser":2,"cards":1,"states":["is-queued"],"toasts":["本轮不跑章节提取步：没有章节文本，已按创作指令提交"],"locked":1}
+480:{"msgUser":2,"cards":1,"states":["is-queued"],"toasts":["本轮不跑章节提取步：没有章节文本，已按创作指令提交"],"locked":1}
+600:{"msgUser":2,"cards":1,"states":["is-queued"],"toasts":["本轮不跑章节提取步：没有章节文本，已按创作指令提交"],"locked":1}
+720:{"msgUser":2,"cards":1,"states":["is-queued"],"toasts":["本轮不跑章节提取步：没有章节文本，已按创作指令提交"],"locked":1}
+840:{"msgUser":2,"cards":1,"states":["is-queued"],"toasts":["本轮不跑章节提取步：没有章节文本，已按创作指令提交"],"locked":1}
+960:{"msgUser":2,"cards":1,"states":["is-queued"],"toasts":["本轮不跑章节提取步：没有章节文本，已按创作指令提交"],"locked":1}
+1080:{"msgUser":2,"cards":1,"states":["is-queued"],"toasts":["本轮不跑章节提取步：没有章节文本，已按创作指令提交"],"locked":1}
+prefs {"wsKeys":1,"sessionKeys":2,"nullKeys":[],"hasWsPrefix":true,"shape":"{\"ws.<WSID>\":{\"defaultMode\":\"analyze\"},\"session.<SID>\":{\"presetId\":\"agent-character\",\"mode\":\"create\",\"source\":\"auto\"},\"session.<SID>\":{\"presetId\":\"agent-character\",\"mode\":\"create\",\"source\":\"auto\"}}"}
+
+--- 第 2 次：同一会话内隔 400ms 再按一次 Enter ---
+0:{"msgUser":2,"cards":1,"states":["is-running"],"toasts":["请填写创作指令或章节文本"],"locked":1}
+200:{"msgUser":2,"cards":1,"states":["is-running"],"toasts":["请填写创作指令或章节文本"],"locked":1}
+400:{"msgUser":2,"cards":1,"states":["is-running"],"toasts":["请填写创作指令或章节文本"],"locked":1}
+600:{"msgUser":2,"cards":1,"states":["is-running"],"toasts":["请填写创作指令或章节文本"],"locked":1}
+800:{"msgUser":2,"cards":1,"states":["is-running"],"toasts":["请填写创作指令或章节文本"],"locked":1}
+1000:{"msgUser":2,"cards":1,"states":["is-running"],"toasts":["请填写创作指令或章节文本"],"locked":1}
+prefs {"wsKeys":1,"sessionKeys":2,"nullKeys":[],"hasWsPrefix":true,"shape":"{\"ws.<WSID>\":{\"defaultMode\":\"analyze\"},\"session.<SID>\":{\"presetId\":\"agent-character\",\"mode\":\"create\",\"source\":\"auto\"},\"session.<SID>\":{\"presetId\":\"agent-character\",\"mode\":\"create\",\"source\":\"auto\"}}"}

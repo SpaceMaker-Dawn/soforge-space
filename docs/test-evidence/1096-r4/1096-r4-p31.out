@@ -1,0 +1,42 @@
+起点视图 {"modeBadge":"分析模式","ph":"粘贴家具商品资料：型","textLen":512,"seat":"家具智能体","locked":0,"lockedText":null,"badge":"自动分派","routing":"已分派给 家具智能体 命中词 抽屉 改选 按纯生成","undo":null,"msgUser":0,"cards":0,"cardStates":[],"combos":["家具智能体","DeepSeek-V4.1 "],"disabledCtl":0,"effective":null,"resetDisabled":null}
+起点正文长度 512
+
+--- 打开 + 菜单（导入后态） ---
+按钮矩形 {"x":367,"y":795,"ok":true}
+  [开菜单] 「」@367,795
+菜单项全量 [
+ {
+  "t": "导入章节文本 读入章节文本，替换框里内容并切到分析模式",
+  "dis": false
+ },
+ {
+  "t": "改用创作指令 正文保留并改按创作指令提交，回到默认会话态",
+  "dis": false
+ },
+ {
+  "t": "分析模式 当前",
+  "dis": false
+ },
+ {
+  "t": "创作模式 写创作指令，智能体从零生成",
+  "dis": false
+ },
+ {
+  "t": "指定智能体 跳到上方座位改选归属",
+  "dis": false
+ }
+]
+
+--- 点「改用创作指令」（对称回切） ---
+  [改用创作指令] 「改用创作指令 正文保留并改按创作指令提交」@521,567
+回切读数 {"x":521,"y":567,"ok":true,"t":"改用创作指令 正文保留并改按创作指令提交"} 视图 {"modeBadge":"创作模式","ph":"需求：L 型转角真皮","textLen":512,"seat":"家具智能体","locked":0,"lockedText":null,"badge":"自动分派","routing":"已分派给 家具智能体 命中词 抽屉 改选 按纯生成","undo":"已切到创作模式，正文仍保留 撤销","msgUser":0,"cards":0,"cardStates":[],"combos":["家具智能体","DeepSeek-V4.1 "],"disabledCtl":0,"effective":null,"resetDisabled":null}
+回切后正文长度 512
+回切后正文前 8 字 "<FIXTURE-BODY>"
+回切后播报 []
+
+--- 点撤销条的「撤销」 ---
+  [撤销] 「撤销」@1229,744
+撤销读数 {"x":1229,"y":744,"ok":true,"t":"撤销"} 视图 {"modeBadge":"分析模式","ph":"粘贴家具商品资料：型","textLen":512,"seat":"家具智能体","locked":0,"lockedText":null,"badge":"自动分派","routing":"已分派给 家具智能体 命中词 抽屉 改选 按纯生成","undo":null,"msgUser":0,"cards":0,"cardStates":[],"combos":["家具智能体","DeepSeek-V4.1 "],"disabledCtl":0,"effective":null,"resetDisabled":null}
+撤销后正文长度 512
+撤销后播报 []
+prefs {"wsKeys":1,"sessionKeys":4,"nullKeys":[],"hasWsPrefix":true,"shape":"{\"ws.<WSID>\":{\"defaultMode\":\"analyze\"},\"session.<SID>\":{\"presetId\":\"agent-character\",\"mode\":\"create\",\"source\":\"auto\"},\"session.<SID>\":{\"presetId\":\"agent-character\",\"mode\":\"create\",\"source\":\"auto\"},\"session.<SID>\":{\"presetId\":\"agent-character\",\"mode\":\"create\",\"source\":\"auto\"},\"session.<SID>\":{\"preset"}

@@ -1,0 +1,8 @@
+START {"at":"06:21:27.036"}
+BRIDGE_KEYS {"total":103,"authish":["authLoad","authSave","authClear","workbenchLicenseRefresh","workbenchLicenseStatus","sessionList","sessionListAll","sessionPut","sessionRemove","sessionProjection","sessionPlanSet"],"confirmish":["agentsRunConfirm","toolApprovalDecide","onToolApprovalEvent","skillConfirmTrust","confirmPrefs","setConfirmPrefs","setExternalConfirmPolicy"]}
+WINDOW_HOOKS {"sf":[],"testHooks":["ReadableByteStreamController","AuthenticatorAttestationResponse","XRHitTestResult","XRHitTestSource","XRLightEstimate","XRTransientInputHitTestResult","XRTransientInputHitTestSource"]}
+MODULE_REACH {"configureApi":"undefined","request":"undefined","authService":"undefined","windowFns":["XMLHttpRequestUpload","XMLHttpRequestEventTarget","XMLHttpRequest","Request","ReadableStreamBYOBRequest","IDBRequest","IDBOpenDBRequest","requestAnimationFrame","requestIdleCallback","webkitRequestAnimationFrame","AuthenticatorAssertionResponse","AuthenticatorAttestationResponse","AuthenticatorResponse","PaymentRequest","PaymentRequestUpdateEvent","PresentationRequest","requestResize","webkitRequestFileSystem"]}
+SESSION_SHAPE {"hasSession":true,"sessionKeys":["expiresAt","refreshToken","token","user"],"userKeys":["avatarUrl","email","id","levelCode","nickname","role","vipExpireAt","vipLevel"]}
+API_BASE_PROBE {"status":401,"body":"{\"code\":1001,\"message\":\"未登录\"}"}
+NOTE fetch 只用于测「身份 host 可达且会返回 401」这一件事；用的是常量假 token，不读、不用真实凭据；该响应不经过 request.ts（页面直接 fetch），故不会触发展开链
+DONE p130

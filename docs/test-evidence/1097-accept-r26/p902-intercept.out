@@ -1,0 +1,9 @@
+START {"url":"app://spaceforge/index.html"}
+PROBE {"profile":{"status":401,"code":1001,"nickname":null,"msg":"未登录"},"refresh":{"status":400,"code":2002},"control":{"ok":true,"type":"opaque","status":0}}
+DONE p902
+START {"url":"app://spaceforge/index.html"}
+PROBE {"profile":{"err":"Failed to fetch"},"refresh":{"err":"Failed to fetch"},"control":{"ok":true,"type":"opaque","status":0}}
+DONE p902
+START {"url":"app://spaceforge/index.html"}
+PROBE {"profile":{"status":200,"code":0,"nickname":"r26-mock","msg":"ok"},"refresh":{"status":200,"code":0},"control":{"ok":true,"type":"opaque","status":0}}
+DONE p902

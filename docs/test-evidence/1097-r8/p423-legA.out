@@ -1,0 +1,20 @@
+视口 {"innerWidth":1320,"innerHeight":860,"dpr":1.5,"realOuter":[1381,777]}
+路由 {"inSettings":false,"newSessionVisible":true,"hasComposer":true,"hasTextarea":true,"chip":true,"bodyTextLen":611}
+入口 {"scripts":["./assets/index-BjxuADRQ.js"],"css":["./assets/index-C4GhfXU3.css"],"href":"app://spaceforge/index.html"}
+OBSERVE {"already":1,"seen":0,"outcomes":0}
+DRAFT {"cls":"msg msg-forge msg-draft is-ready","textLen":132,"head":"提示词草稿 · 文生图 待确认 4 张 3:4 50 步 正","btns":[{"text":"复制正向","testid":null,"aria":null,"disabled":false},{"text":"取消","testid":null,"aria":null,"disabled":false},{"text":"开始生成","testid":null,"aria":null,"disabled":false}]}
+CONFIRM {"label":"开始生成","cards":0,"bubbles":2,"dialog":1}
+DIALOG_AT_SEC 1 {"dialog":1,"tool":"工具：文生图工作流","reason":"该工具默认需要你的确认后才会执行。","modals":1,"buttons":[{"text":"仅本次允许","disabled":false,"testid":"tool-approval-allow-once","grant":null},{"text":"本次会话允许","disabled":false,"testid":"tool-approval-allow-session","grant":null},{"text":"拒绝","disabled":false,"testid":"tool-approval-reject","grant":null}]}
+APREQ [{"at":"13:58:44.062","requestId":"‹uuid›","toolId":"image.t2i","toolName":"文生图工作流","reason":"policy.ask","hasSession":false,"hasAgentRun":false}]
+TIER_DURING {"chipText":"自动审批","chipAria":"自动化任务授权档位 · 自动审批","chipTitle":"自动审批","chipTier":"auto-approve","chipTone":"neutral","chipStale":null,"chipExpanded":"false","chipRect":{"x":388,"y":782,"w":110,"h":26},"chipColor":"rgb(222, 217, 205)","chipBg":"rgba(0, 0, 0, 0)","chipActive":false,"menuOpen":false,"menuRows":[],"menuCount":null,"menuRect":null,"confirm":0,"runHint":0,"staleHint":0,"unstored":null,"announce":null,"announceRole":null,"modeBadge":null,"seat":null,"planChip":null,"modalCount":1}
+SHOT_DONE
+…保持对话框 30 秒供外部 Win32 枚举
+DECIDE {"dialogAfter":0,"modals":0,"outcomes":[]}
+POLL 0 {"states":[],"imgs":0,"running":false}
+SETTLED_AT 12 s
+FINAL {"states":[],"imgs":0,"running":false}
+APREQ_TOTAL [{"at":"13:58:44.062","requestId":"‹uuid›","toolId":"image.t2i","toolName":"文生图工作流","reason":"policy.ask","hasSession":false,"hasAgentRun":false}]
+AUDIT_COUNT 1
+AUDIT_TAIL [{"time":"2026-12-09T13:59:17.667Z","client":"desktop","tool":"skills.invoke","skillId":"t2i","confirmation":"allowed"}]
+DONE p423
+EXIT=0

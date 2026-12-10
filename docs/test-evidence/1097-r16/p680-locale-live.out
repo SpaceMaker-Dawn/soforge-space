@@ -1,0 +1,78 @@
+P680 判据 4 六语真机渲染态（1024×700 · deviceMetricsOverride，视口已复原）
+源：p673-locale3.mjs v3（p668 两处探针事故已修：闭合下拉的隐藏 option 误命中、第二轮无 .settings-nav-item 直接抛）
+读数文件：p673b-locale3.out；截图：r16-90-menu-<locale>.png / r16-91-confirm-<locale>.png / r16-92-announce-<locale>.png
+构建指纹：./assets/index-9Q_wNWTn.js（与 p666-fingerprint.out 一致）
+
+locale | htmlLang | chipAria | menuRows(descClip sw/cw) | menuFit(offRight/offBottom/clipY) | confirmText | confirmFit | announceClip | banned/keyish
+zh-CN | zh-CN | 自动化任务授权档位 · 完全访问 | ask-every-time:CLIP 437/309 auto-approve:CLIP 368/309 full-access:CLIP 555/286 |  w430/vw1024 | 确认授予「完全访问」？ 取消 确认授予 |  397x37 vis=visible | fit | none/clean
+zh-TW | zh-Hant | 自動化工作授權層級 · 每次詢問 | ask-every-time:CLIP 449/286 auto-approve:CLIP 357/309 full-access:CLIP 555/309 |  w430/vw1024 | 確認授予「完全存取」？ 取消 確認授予 |  397x37 vis=visible | fit | none/clean
+en-US | en | Automation approval tier · Ask every time | ask-every-time:CLIP 684/243 auto-approve:CLIP 519/271 full-access:CLIP 826/294 |  w430/vw1024 | Grant full access? Cancel Grant access |  397x37 vis=visible | fit | none/clean
+de-DE | de | Freigabestufe für Automatisierungsaufgaben · I | ask-every-time:CLIP 720/252 auto-approve:CLIP 580/267 full-access:CLIP 932/296 |  w430/vw1024 | Vollzugriff gewähren? Abbrechen Gewähren |  397x37 vis=visible | fit | none/clean
+ja-JP | ja | 自動タスクの承認段階 · 毎回確認 | ask-every-time:CLIP 598/286 auto-approve:CLIP 551/309 full-access:CLIP 723/281 |  w430/vw1024 | 「フルアクセス」を許可しますか？ キャンセル 許可する |  397x37 vis=visible | fit | none/clean
+ko-KR | ko | 자동화 작업 승인 단계 · 매번 확인 | ask-every-time:CLIP 558/282 auto-approve:CLIP 508/305 full-access:CLIP 752/305 |  w430/vw1024 | “전체 접근”을 허용할까요? 취소 허용 |  397x37 vis=visible | fit | none/clean
+
+== 逐语最长句度量（de 为重点）==
+zh-CN ask-every-time labelSw=56/56 descSw=437/309 descWs=nowrap ell=ellipsis rowH=36 title=null
+zh-CN auto-approve labelSw=56/56 descSw=368/309 descWs=nowrap ell=ellipsis rowH=36 title=null
+zh-CN full-access labelSw=56/56 descSw=555/286 descWs=nowrap ell=ellipsis rowH=36 title=null
+zh-CN confirm: okText=确认授予 cancel=取消 okClip=false boxW=397 vw=1024
+zh-CN announce: oh=51 sw=665 cw=665 clip=false ws=normal
+zh-TW ask-every-time labelSw=56/56 descSw=449/286 descWs=nowrap ell=ellipsis rowH=36 title=null
+zh-TW auto-approve labelSw=56/56 descSw=357/309 descWs=nowrap ell=ellipsis rowH=36 title=null
+zh-TW full-access labelSw=56/56 descSw=555/309 descWs=nowrap ell=ellipsis rowH=36 title=null
+zh-TW confirm: okText=確認授予 cancel=取消 okClip=false boxW=397 vw=1024
+zh-TW announce: oh=51 sw=665 cw=665 clip=false ws=normal
+en-US ask-every-time labelSw=98/98 descSw=684/243 descWs=nowrap ell=ellipsis rowH=36 title=null
+en-US auto-approve labelSw=94/94 descSw=519/271 descWs=nowrap ell=ellipsis rowH=36 title=null
+en-US full-access labelSw=71/71 descSw=826/294 descWs=nowrap ell=ellipsis rowH=36 title=null
+en-US confirm: okText=Grant access cancel=Cancel okClip=false boxW=397 vw=1024
+en-US announce: oh=51 sw=665 cw=665 clip=false ws=normal
+de-DE ask-every-time labelSw=90/90 descSw=720/252 descWs=nowrap ell=ellipsis rowH=36 title=null
+de-DE auto-approve labelSw=98/98 descSw=580/267 descWs=nowrap ell=ellipsis rowH=36 title=null
+de-DE full-access labelSw=69/69 descSw=932/296 descWs=nowrap ell=ellipsis rowH=36 title=null
+de-DE confirm: okText=Gewähren cancel=Abbrechen okClip=false boxW=397 vw=1024
+de-DE announce: oh=51 sw=665 cw=665 clip=false ws=normal
+ja-JP ask-every-time labelSw=56/56 descSw=598/286 descWs=nowrap ell=ellipsis rowH=36 title=null
+ja-JP auto-approve labelSw=56/56 descSw=551/309 descWs=nowrap ell=ellipsis rowH=36 title=null
+ja-JP full-access labelSw=84/84 descSw=723/281 descWs=nowrap ell=ellipsis rowH=36 title=null
+ja-JP confirm: okText=許可する cancel=キャンセル okClip=false boxW=397 vw=1024
+ja-JP announce: oh=51 sw=665 cw=665 clip=false ws=normal
+ko-KR ask-every-time labelSw=60/60 descSw=558/282 descWs=nowrap ell=ellipsis rowH=36 title=null
+ko-KR auto-approve labelSw=60/60 descSw=508/305 descWs=nowrap ell=ellipsis rowH=36 title=null
+ko-KR full-access labelSw=60/60 descSw=752/305 descWs=nowrap ell=ellipsis rowH=36 title=null
+ko-KR confirm: okText=허용 cancel=취소 okClip=false boxW=397 vw=1024
+ko-KR announce: oh=51 sw=665 cw=665 clip=false ws=normal
+
+== 逐语菜单三行原文（判据 4「新文案」比对）==
+zh-CN ask-every-time :: 每次询问 工具调用一律先询问（含自声明免确认的工具）；命令与落盘类操作尚未纳入档位治理
+zh-CN auto-approve :: 自动审批 仅在工具自身声明需确认时询问（文生图、参考图编辑、自定义工作流）
+zh-CN full-access :: 完全访问 不再询问工具调用授权；凭据、数据迁移与 commit/push、部署红线不受影响；命令类操作尚未纳入档位治理
+zh-TW ask-every-time :: 每次詢問 工具呼叫一律先詢問（含自行宣告免確認的工具）；命令與寫入類操作尚未納入層級治理
+zh-TW auto-approve :: 自動核准 僅在工具自行宣告需確認時詢問（文生圖、參考圖編輯、自訂工作流）
+zh-TW full-access :: 完全存取 不再詢問工具呼叫授權；憑證、資料移轉與 commit/push、部署紅線不受影響；命令類操作尚未納入層級治理
+en-US ask-every-time :: Ask every time Asks before every tool call, even tools that self-declare no confirmation; command and write surfaces are not governed by tiers yet
+en-US auto-approve :: Auto-approve Asks only when a tool declares confirmation itself (text-to-image, reference edit, custom workflow)
+en-US full-access :: Full access No prompts for tool-call approvals; credential, data-migration, commit/push and deploy red lines still apply; the command surface is not governed by tiers yet
+de-DE ask-every-time :: Immer fragen Frage vor jedem Toolaufruf – auch bei Tools ohne erklärte Bestätigung; Befehl- und Schreibflächen sind von den Stufen noch nicht erfasst
+de-DE auto-approve :: Auto-Freigabe Frage nur, wenn ein Tool selbst eine Bestätigung erklärt (Text-zu-Bild, Referenzbearbeitung, eigener Workflow)
+de-DE full-access :: Vollzugriff Keine Rückfragen mehr zu Toolaufrufen; Zugangsdaten, Datenmigration, commit/push und Deployment bleiben rote Linien; die Befehlsfläche ist von den Stufen noch nicht erfasst
+ja-JP ask-every-time :: 毎回確認 ツール呼び出し前に毎回確認（確認不要を宣言したツールも含む）。コマンドと書き込み系操作はこの段階の対象外
+ja-JP auto-approve :: 自動承認 ツール自身が確認を宣言した場合のみ確認（テキストから画像、参照画像の編集、カスタムワークフロー）
+ja-JP full-access :: フルアクセス ツール呼び出しの確認は停止。認証情報・データ移行・commit/push・デプロイのレッドラインは維持。コマンド系操作はこの段階の対象外
+ko-KR ask-every-time :: 매번 확인 도구 호출 전에는 항상 확인(자체 면제를 선언한 도구 포함); 명령·쓰기 영역은 아직 단계 적용 대상이 아닙니다
+ko-KR auto-approve :: 자동 승인 도구 자체가 확인을 선언한 경우에만 확인(텍스트→이미지, 참조 이미지 편집, 사용자 지정 워크플로)
+ko-KR full-access :: 전체 접근 도구 호출 승인 확인을 멈춥니다. 자격 증명, 데이터 마이그레이션, commit/push, 배포 레드라인은 유지; 명령 영역은 아직 단계 적용 대상이 아닙니다
+
+== 确认框/播报原文 ==
+zh-CN CONFIRM :: 确认授予「完全访问」？ 取消 确认授予
+zh-CN ANNOUNCE :: 已切到「完全访问」：工具调用授权不再询问；计划确认门与凭据、数据迁移、commit/push、部署红线不受影响；命令类操作尚未纳入档位治理
+zh-TW CONFIRM :: 確認授予「完全存取」？ 取消 確認授予
+zh-TW ANNOUNCE :: 已切到「完全存取」：工具呼叫授權不再詢問；計畫確認門與憑證、資料移轉、commit/push、部署紅線不受影響；命令類操作尚未納入層級治理
+en-US CONFIRM :: Grant full access? Cancel Grant access
+en-US ANNOUNCE :: Switched to “Full access”: tool-call approvals no longer ask; the plan gate and the credential, data-migration, commit/push and deploy red lines still apply; the command surface is not governed by tiers yet
+de-DE CONFIRM :: Vollzugriff gewähren? Abbrechen Gewähren
+de-DE ANNOUNCE :: Gewechselt zu „Vollzugriff“: Toolaufrufe fragen nicht mehr; Plantor sowie Zugangsdaten, Datenmigration, commit/push und Deployment bleiben unberührt; die Befehlsfläche ist von den Stufen noch nicht erfasst
+ja-JP CONFIRM :: 「フルアクセス」を許可しますか？ キャンセル 許可する
+ja-JP ANNOUNCE :: 「フルアクセス」に切替：ツール呼び出しの確認は停止します。計画ゲートおよび認証情報・データ移行・commit/push・デプロイのレッドラインは影響を受けません。コマンド系操作はこの段階の対象外
+ko-KR CONFIRM :: “전체 접근”을 허용할까요? 취소 허용
+ko-KR ANNOUNCE :: “전체 접근”으로 전환: 도구 호출 승인은 확인하지 않습니다. 계획 게이트와 자격 증명·데이터 마이그레이션·commit/push·배포 레드라인은 영향을 받지 않습니다; 명령 영역은 아직 단계 적용 대상이 아닙니다

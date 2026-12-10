@@ -1,0 +1,3 @@
+[insp] target {"title":"--user-data-dir=<PROFILE>/userdata","url":"file://","type":"node"}
+BASIC {"pid":19716,"electron":"45.4.1","argvUd":"<PROFILE>/userdata","udTail":"sf-accept-1097-r8/userdata","hasRequire":"undefined"}
+ELECTRON_ERR MAIN JS: "ReferenceError: require is not defined\n    at <anonymous>:2:45\n    at <anonymous>:5:6"

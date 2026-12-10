@@ -1,0 +1,6 @@
+REFS 41
+MISSING ["harness-audit.json","p790-c6-skillload.out","p794-c6-clickproof.out","p784-c5c2.out","test-report.md","r19-verdict.md","r26-verdict.md","r27-wait-sessions-empty.png"]
+FILES ["err27.out","gitstatus-before.out","out27.out","p100-wait-login.out","p101-recheck.out","p102-poll2.out","p103-signin-probe.out","p130-c9-trigger-probe.out","p902-verify27-after.out","p902-verify27-before.out","p902-verify27-final.out","p920-artifacts.out","p921-skillload-policy.out","p922-locksites.out","p930-shots.out","p931-shots2.out","p945-script-pins.out","p946-checklinks.out","p947-final-check.out","r27-verdict.md","shots","vitest-r27-mirror.out","vitest-r27-tiergroup.out"]
+SHOTS ["r27-wait-composer-off.png","r27-wait-new-session-off.png","r27-wait-rail-loggedout.png","r27-wait-rail-user-actions.png","r27-wait-signin-entry.png"]
+VERDICT_BYTES 18374 LINES 168
+SELF_DIR_PRESENT true

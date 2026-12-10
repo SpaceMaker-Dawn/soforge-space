@@ -1,0 +1,11 @@
+﻿screen={X=0,Y=0,Width=1707,Height=960}
+[base] visibleWindows=17
+before foreground: hwnd=329066|pid=14436|Qoder|Chrome_WidgetWin_1|Qoder|-1714,-58,7,991
+[base-sf] 525914|10272|Code|Chrome_WidgetWin_1|soforge-space - Visual Studio Code|-21333,-21333,-21175,-21307|en=True
+[base-sf] 21169844|10272|Code|Chrome_WidgetWin_1|soforge-qingguo - Visual Studio Code|-21333,-21333,-21175,-21307|en=True
+[base-sf] 5375730|15344|electron|Chrome_WidgetWin_1|SoForge Harness|-21333,-21333,-21175,-21307|en=True
+NO_NEW_WINDOW_WITHIN=75s
+after foreground: hwnd=329066|pid=14436|Qoder|Chrome_WidgetWin_1|Qoder|-1714,-58,7,991
+[after-sf] 525914|10272|Code|Chrome_WidgetWin_1|soforge-space - Visual Studio Code|-21333,-21333,-21175,-21307|en=True
+[after-sf] 21169844|10272|Code|Chrome_WidgetWin_1|soforge-qingguo - Visual Studio Code|-21333,-21333,-21175,-21307|en=True
+[after-sf] 5375730|15344|electron|Chrome_WidgetWin_1|SoForge Harness|-21333,-21333,-21175,-21307|en=True

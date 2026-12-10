@@ -1,0 +1,38 @@
+AUD0_COUNT 0
+OBS installed
+SESS {"sessions":27,"chip":null,"chipText":null}
+CHIP0 {"present":false,"text":null,"tier":null}
+==== LEG ASK tier=每次询问 02:14:05.516 ====
+SET_ASK {"step":"open","ok":false,"why":"no-chip"}
+CHIP_ASK {"present":false,"text":null,"tier":null}
+SUBMIT_ASK {"ok":true,"ziso":"2026-12-10T02:14:06.127Z","toasts":[],"auditBefore":0,"apBefore":0}
+HIT_ASK {"apNow":0,"shape":{"dialogs":0,"stop":false,"outcomes":[],"toasts":[]},"firstDialogAt":null,"peakDialogs":0,"auditDelta":2}
+SETTLED_ASK {"waitedSec":4,"shape":{"dialogs":0,"stop":false,"outcomes":[],"toasts":[]}}
+AUDIT_ASK {"delta":2,"tally":{"desktop/agents.run/conf=null/st=null":1,"desktop/agents.run.settled/conf=null/st=succeeded":1},"rows":[{"t":"02:14:06.136","c":"desktop","tool":"agents.run","conf":null,"st":null,"err":null,"extra":[]},{"t":"02:14:08.505","c":"desktop","tool":"agents.run.settled","conf":null,"st":"succeeded","err":null,"extra":[]}]}
+LAT_ASK {"run":"2026-12-10T02:14:06.136Z","settled":"2026-12-10T02:14:08.505Z","sec":2.369,"firstDialogAt":null,"apEvents":0}
+AP_ASK []
+KEYS_ASK {"unknownKeys":[]}
+==== LEG AUTO tier=自动审批 02:14:35.712 ====
+SET_AUTO {"step":"pick","opened":{"ok":true,"menu":true,"rows":["每次询问 工具调用一律先询问（含自声明免","自动审批 仅在工具自身声明需确认时询问（","完全访问 不再询问工具调用授权；外部 A"]},"picked":true,"confirmPresent":false,"okPresent":false,"okText":null,"chipAfter":{"present":true,"text":"自动审批","tier":"auto-approve"}}
+CHIP_AUTO {"present":true,"text":"自动审批","tier":"auto-approve"}
+SUBMIT_AUTO {"ok":true,"ziso":"2026-12-10T02:14:37.641Z","toasts":[],"auditBefore":2,"apBefore":0}
+HIT_AUTO {"apNow":1,"shape":{"dialogs":1,"stop":false,"outcomes":[],"toasts":[]},"firstDialogAt":2,"peakDialogs":1,"auditDelta":1}
+REJECT_AUTO {"clicked":true,"dialogsAfter":0}
+SETTLED_AUTO {"waitedSec":4,"shape":{"dialogs":0,"stop":false,"outcomes":["已拒绝本次工具调用；该工具未执行，可在需要时重新发起。"],"toasts":[]}}
+AUDIT_AUTO {"delta":3,"tally":{"desktop/agents.run/conf=null/st=null":1,"agent/skills.invoke/conf=denied/st=null":1,"desktop/agents.run.settled/conf=null/st=failed":1},"rows":[{"t":"02:14:37.647","c":"desktop","tool":"agents.run","conf":null,"st":null,"err":null,"extra":[]},{"t":"02:15:03.154","c":"agent","tool":"skills.invoke","conf":"denied","st":null,"err":null,"extra":[]},{"t":"02:15:03.155","c":"desktop","tool":"agents.run.settled","conf":null,"st":"failed","err":"execution_failed","extra":[]}]}
+LAT_AUTO {"run":"2026-12-10T02:14:37.647Z","settled":"2026-12-10T02:15:03.155Z","sec":25.508,"firstDialogAt":2,"apEvents":1}
+AP_AUTO [{"local":"02:14:40.170","toolId":"image.t2i","reason":"policy.ask"}]
+KEYS_AUTO {"unknownKeys":[]}
+==== LEG FA tier=完全访问 02:15:08.684 ====
+SET_FA {"step":"pick","opened":{"ok":true,"menu":true,"rows":["每次询问 工具调用一律先询问（含自声明免","自动审批 仅在工具自身声明需确认时询问（","完全访问 不再询问工具调用授权；外部 A"]},"picked":true,"confirmPresent":true,"okPresent":true,"okText":"确认授予","clickedOk":true,"chipAfter":{"present":true,"text":"完全访问","tier":"full-access"}}
+CHIP_FA {"present":true,"text":"完全访问","tier":"full-access"}
+SUBMIT_FA {"ok":true,"ziso":"2026-12-10T02:15:11.306Z","toasts":[],"auditBefore":5,"apBefore":1}
+HIT_FA {"apNow":1,"shape":{"dialogs":0,"stop":false,"outcomes":["已拒绝本次工具调用；该工具未执行，可在需要时重新发起。"],"toasts":[]},"firstDialogAt":null,"peakDialogs":0,"auditDelta":2}
+SETTLED_FA {"waitedSec":4,"shape":{"dialogs":0,"stop":false,"outcomes":["已拒绝本次工具调用；该工具未执行，可在需要时重新发起。"],"toasts":[]}}
+AUDIT_FA {"delta":2,"tally":{"desktop/agents.run/conf=null/st=null":1,"agent/skills.invoke/conf=allowed/st=null":1},"rows":[{"t":"02:15:11.315","c":"desktop","tool":"agents.run","conf":null,"st":null,"err":null,"extra":[]},{"t":"02:15:15.053","c":"agent","tool":"skills.invoke","conf":"allowed","st":null,"err":null,"extra":[]}]}
+LAT_FA {"run":"2026-12-10T02:15:11.315Z","settled":null,"sec":null,"firstDialogAt":null,"apEvents":0}
+AP_FA []
+KEYS_FA {"unknownKeys":[]}
+CHIP_END {"present":true,"text":"完全访问","tier":"full-access"}
+AUDIT_FINAL_COUNT 7
+DONE p720

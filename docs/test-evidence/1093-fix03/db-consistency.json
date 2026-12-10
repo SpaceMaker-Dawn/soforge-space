@@ -1,0 +1,127 @@
+{
+  "runCount": 18,
+  "runStatuses": {
+    "succeeded": 18
+  },
+  "cardCount": 18,
+  "cardStatuses": {
+    "succeeded": 18
+  },
+  "mismatches": [],
+  "events": [
+    {
+      "kind": "agent/select",
+      "n": 1
+    }
+  ],
+  "cards": [
+    {
+      "sessionId": "01M98TZJJPYMVZVT7CFAP423F9",
+      "agentRunId": "2a5619ca-2639-4c09-97a2-015bfdbd83bd",
+      "status": "succeeded",
+      "input": "fix03 B1 A"
+    },
+    {
+      "sessionId": "01M98TZJJPYMVZVT7CFAP423F9",
+      "agentRunId": "77bd7faf-876a-4449-a11a-5aa25a1cd18b",
+      "status": "succeeded",
+      "input": "fix03 B1 B"
+    },
+    {
+      "sessionId": "01M98TZJJPYMVZVT7CFAP423F9",
+      "agentRunId": "e5ce8ee1-d471-4bf2-a3e4-7d4ed72b3615",
+      "status": "succeeded",
+      "input": "fix03 Q-A"
+    },
+    {
+      "sessionId": "01M98TZJJPYMVZVT7CFAP423F9",
+      "agentRunId": "c00d1d3e-c739-4d4c-8101-28143e461f9f",
+      "status": "succeeded",
+      "input": "fix03 Q-B"
+    },
+    {
+      "sessionId": "01M98TZJJPYMVZVT7CFAP423F9",
+      "agentRunId": "dc4964d9-a120-4e31-8c56-2fbcff62ab91",
+      "status": "succeeded",
+      "input": "fix03 FIFO-A"
+    },
+    {
+      "sessionId": "01M98TZJJPYMVZVT7CFAP423F9",
+      "agentRunId": "27cb0ea2-8e17-4f43-a78c-6c3914c9ecab",
+      "status": "succeeded",
+      "input": "fix03 FIFO-q1"
+    },
+    {
+      "sessionId": "01M98TZJJPYMVZVT7CFAP423F9",
+      "agentRunId": "ff4149b2-dd5f-485a-bcf1-75149df0b406",
+      "status": "succeeded",
+      "input": "fix03 FIFO2-A"
+    },
+    {
+      "sessionId": "01M98TZJJPYMVZVT7CFAP423F9",
+      "agentRunId": "242749d6-63c0-4172-8e2c-b1e59cc1a60c",
+      "status": "succeeded",
+      "input": "fix03 FIFO2-q1"
+    },
+    {
+      "sessionId": "01M98TZJJPYMVZVT7CFAP423F9",
+      "agentRunId": "c21aa9d8-cfe4-42d2-a95a-3f69a63834d5",
+      "status": "succeeded",
+      "input": "fix03 FIFO3-A"
+    },
+    {
+      "sessionId": "01M98TZJJPYMVZVT7CFAP423F9",
+      "agentRunId": "b082bbe7-897f-4529-b9b5-509ac235acd4",
+      "status": "succeeded",
+      "input": "fix03 FIFO3-q1"
+    },
+    {
+      "sessionId": "01M98TZJJPYMVZVT7CFAP423F9",
+      "agentRunId": "6d89da96-6939-4211-b360-1f77ec634bd8",
+      "status": "succeeded",
+      "input": "fix03 FIFO4-A"
+    },
+    {
+      "sessionId": "01M98TZJJPYMVZVT7CFAP423F9",
+      "agentRunId": "df018511-7bab-4a85-abf5-176597e1dc6b",
+      "status": "succeeded",
+      "input": "fix03 FIFO4-q1"
+    },
+    {
+      "sessionId": "01M98TZJJPYMVZVT7CFAP423F9",
+      "agentRunId": "b1b5d054-95ae-485b-bc3c-76f02d6351df",
+      "status": "succeeded",
+      "input": "fix03 FIFO5-A"
+    },
+    {
+      "sessionId": "01M98TZJJPYMVZVT7CFAP423F9",
+      "agentRunId": "5645f732-e72f-45de-9eeb-e77f78a1a93c",
+      "status": "succeeded",
+      "input": "fix03 FIFO5-q1"
+    },
+    {
+      "sessionId": "01M98TZJJPYMVZVT7CFAP423F9",
+      "agentRunId": "552a138b-316a-4cf3-93e3-9d6a8d3d1738",
+      "status": "succeeded",
+      "input": "fix03 FIFO5-B"
+    },
+    {
+      "sessionId": "01M98TZJJPYMVZVT7CFAP423F9",
+      "agentRunId": "585b8243-00f0-4d8d-bdb7-00c197a8e84f",
+      "status": "succeeded",
+      "input": "fix03 FIFO6-A"
+    },
+    {
+      "sessionId": "01M98TZJJPYMVZVT7CFAP423F9",
+      "agentRunId": "f82ff3b1-c60e-4267-a111-5e5f7b3f2141",
+      "status": "succeeded",
+      "input": "fix03 FIFO6-q1"
+    },
+    {
+      "sessionId": "01M98TZJJPYMVZVT7CFAP423F9",
+      "agentRunId": "52a0f85a-d328-4090-b6db-a52ba28a2263",
+      "status": "succeeded",
+      "input": "fix03 FIFO6-B"
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+视口 {"innerWidth":1320,"innerHeight":860,"dpr":1.5,"realOuter":[1381,777]}
+路由 {"inSettings":false,"newSessionVisible":true,"hasComposer":true,"hasTextarea":true,"chip":true,"bodyTextLen":678}
+入口 {"scripts":["./assets/index-BjxuADRQ.js"],"css":["./assets/index-C4GhfXU3.css"],"href":"app://spaceforge/index.html"}
+TAIL [
+ {
+  "cls": "thread-date",
+  "imgs": 0,
+  "textLen": 24,
+  "head": "2026.12.09 SESSION START",
+  "errNodes": 0
+ },
+ {
+  "cls": "msg msg-user",
+  "imgs": 1,
+  "textLen": 55,
+  "head": "‹user› 19:",
+  "errNodes": 0
+ },
+ {
+  "cls": "msg msg-user",
+  "imgs": 1,
+  "textLen": 55,
+  "head": "‹user› 21:",
+  "errNodes": 0
+ },
+ {
+  "cls": "msg msg-forge",
+  "imgs": 0,
+  "textLen": 192,
+  "head": "COMFYUI · 文生图 FORGE RUNNIN",
+  "errNodes": 0
+ }
+]
+IMG_SCOPES {".gen-grid img":0,".artifact img":0,".msg-forge img":0,".thread img":2,"figure img":0,"[data-testid*=image] img":0,"body img":4}
+GEN_CARDS [{"cls":"msg msg-forge","imgs":0,"textLen":192,"head":"COMFYUI · 文生图 FORGE RUNNIN"}]
+TOASTS []
+RUNS {"hasGet":true}
+DONE p425

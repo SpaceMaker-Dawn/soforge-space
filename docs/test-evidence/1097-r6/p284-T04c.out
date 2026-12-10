@@ -1,0 +1,17 @@
+入口 {"scripts":["./assets/index-DIAVucp6.js"],"css":["./assets/index-C4GhfXU3.css"],"href":"app://spaceforge/index.html"}
+视口 {"innerWidth":1320,"innerHeight":860,"dpr":1.5,"realOuter":[1411,808]}
+路由 {"inSettings":false,"newSessionVisible":true,"hasComposer":true,"hasTextarea":true,"chip":true,"bodyTextLen":1096}
+入口 {"scripts":["./assets/index-DIAVucp6.js"],"css":["./assets/index-C4GhfXU3.css"],"href":"app://spaceforge/index.html"}
+  [开菜单走确认] @443,795
+菜单在场 false 行数 0 行 
+选行后 {"menuOpen":false,"confirm":0,"chipTier":"ask-every-time"}
+  [按确认放开] 元素不存在
+确认后 {"chipTier":"ask-every-time","chipText":"每次询问","chipAria":"自动化任务授权档位 · 每次询问","chipTitle":"每次询问","chipTone":"neutral","chipActive":true,"menuOpen":false,"confirm":0,"announce":null,"announceRole":null,"modalCount":0,"unstored":null,"runHint":0}
+确认后外泄普查 {"visible":[],"title":[],"aria":[],"LS":[],"url":[]}
+播报节点 null
+  [开菜单降档] @443,795
+降回自动审批后 {"chipTier":"auto-approve","confirm":0,"menuOpen":false,"announce":"已切到「自动审批」：仅在工具自身声明需确认时询问；凭据与红线不受影响"}
+  [开菜单再升] @443,795
+同挂载二次升档确认框数 1 {"chipTier":"auto-approve","menuOpen":true}
+二次点同行结果 {"chipTier":"full-access","confirm":0,"menuOpen":false,"announce":"已切到「完全访问」：工具与命令授权不再询问；计划确认门与凭据、数据迁移、commit/push、部署红线不受影响"}
+DONE

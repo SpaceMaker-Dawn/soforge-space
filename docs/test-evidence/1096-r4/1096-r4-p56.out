@@ -1,0 +1,14 @@
+窄屏 1024×700 视口 {"iw":1024,"ih":700}
+  视图 {"modeBadge":"创作模式","ph":"创作指令（如：赛博朋","textLen":0,"seat":"自动（按需求）","locked":0,"lockedText":null,"badge":"创作模式","routing":null,"undo":null,"msgUser":0,"cards":0,"cardStates":[],"combos":["自动（按需求）","DeepSeek-V4.1 "],"disabledCtl":0,"effective":null,"resetDisabled":null}
+  横向溢出元素数 { n: 0, out: [] }
+  文档滚动宽 { sw: 1024, cw: 1024 }
+  枚举外泄反查 {"hits":[]}
+  座位下拉可选 {
+  seatExists: true,
+  combos: [ '自动（按需求）', 'DeepSeek-V4.1 ' ],
+  locked: 0
+}
+
+宽屏 1320×860 视图 {"modeBadge":"创作模式","ph":"创作指令（如：赛博朋","textLen":0,"seat":"自动（按需求）","locked":0,"lockedText":null,"badge":"创作模式","routing":null,"undo":null,"msgUser":0,"cards":0,"cardStates":[],"combos":["自动（按需求）","DeepSeek-V4.1 "],"disabledCtl":0,"effective":null,"resetDisabled":null}
+  路径泄漏反查 {"titleHits":0,"textHits":0,"ariaHits":0,"titles":0}
+  prefs {"wsKeys":0,"sessionKeys":0,"nullKeys":[],"hasWsPrefix":false,"shape":"{}"}

@@ -1,0 +1,5 @@
+CHIP {"present":true,"text":"自动审批","tier":"auto-approve"}
+DIALOG {"dialogs":0,"present":false,"tool":null,"btns":[],"visible":null}
+REQ [{"at":"21:12:46.098","toolId":"image.t2i","reason":"policy.ask","requestId":"‹uuid›","hasSession":true,"hasAgentRun":true}]
+STATE {"hero":"‹prompt›","seatText":null,"lockedText":"角色智能体","routing":null,"send":["发起运行"],"msgForge":[],"agentCards":30,"userMsgs":1,"overlays":0,"approvalTids":[],"sessionRows":16,"taLen":null}
+DONE p627

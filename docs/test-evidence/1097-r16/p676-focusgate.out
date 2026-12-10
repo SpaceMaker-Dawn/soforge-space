@@ -1,0 +1,11 @@
+PREFS {"ok":true,"data":{"turnComplete":"unfocused","permissionRequest":true,"waitingAnswer":true}}
+UNFOCUSED_TURN {"at":"22:23:04.916","ok":true,"data":{"shown":true}}
+PS_OUT CAND 19280 SoForge Harness
+
+FGNOW 329066 pid=14436
+
+SET 984352 targetpid=19280 now 984352 pid=19280
+PS_ERR 
+FOCUSED_TURN {"at":"22:23:06.026","ok":true,"data":{"shown":false}}
+PAGE_FOCUS {"hasFocus":true,"vis":"visible"}
+DONE p676

@@ -1,0 +1,85 @@
+START {"at":"02:46:54.314","pid":34504,"endpoint":"http://localhost:63162/mcp","tokenLen":43}
+WINDOW_MARK_PRE {"auditRows":58,"lastTime":"2026-12-10T02:33:18.144Z"}
+OPEN0 {"ok":true,"chip":"auto-approve","active":1}
+CHIP0 {"present":true,"text":"自动审批","tier":"auto-approve"}
+==== LEG A 渲染层刷新 ====
+LEG_A_ERROR TypeError: L is not a function
+    at waitIdle (file:///C:/Users/jsong/AppData/Local/Temp/sf-accept-1097-r19/r19c5lib.mjs:37:92)
+    at async armFA (file:///C:/Users/jsong/AppData/Local/Temp/sf-accept-1097-r19/r19c5lib.mjs:110:3)
+    at async file:///C:/Users/jsong/AppData/Local/Temp/sf-accept-1097-
+==== LEG C 切账号 ====
+LEG_C_ERROR TypeError: L is not a function
+    at waitIdle (file:///C:/Users/jsong/AppData/Local/Temp/sf-accept-1097-r19/r19c5lib.mjs:37:92)
+    at async armFA (file:///C:/Users/jsong/AppData/Local/Temp/sf-accept-1097-r19/r19c5lib.mjs:110:3)
+    at async file:///C:/Users/jsong/AppData/Local/Temp/sf-accept-1097-
+AUTOAPPROVE_ALL ["02:30:19.738 mcp:legacy-mcp-client/t2i","02:31:25.589 mcp:legacy-mcp-client/t2i","02:31:47.290 mcp:legacy-mcp-client/t2i"]
+WINDOW_MARK_END {"auditRows":58,"tail":["02:31:47 mcp:legacy-mcp-client/skills.autoapprove:allowed","02:31:47 mcp:legacy-mcp-client/skills.invoke:allowed","02:31:47 legacy-mcp-client/skills.invoke:queued","02:31:49 mcp:legacy-mcp-client/runs.cancel:cancelled","02:31:49 legacy-mcp-client/runs.cancel:cancelled","02:32:12 mcp:legacy-mcp-client/skills.invoke:denied","02:32:12 legacy-mcp-client/skills.invoke/TOOL_APPROVAL_REJECTED","02:32:31 mcp:legacy-mcp-client/skills.invoke:denied","02:32:31 legacy-mcp-client/skills.invoke/TOOL_APPROVAL_REJECTED","02:32:39 mcp:legacy-mcp-client/skills.invoke:denied","02:32:39 legacy-mcp-client/skills.invoke/TOOL_APPROVAL_REJECTED","02:32:59 mcp:legacy-mcp-client/skills.invoke:denied","02:32:59 legacy-mcp-client/skills.invoke/TOOL_APPROVAL_REJECTED","02:33:18 legacy-mcp-client/skills.invoke/not_authenticated"]}
+DONE p780
+START {"at":"02:47:44.926","pid":34504,"endpoint":"http://localhost:63162/mcp","tokenLen":43}
+WINDOW_MARK_PRE {"auditRows":58,"lastTime":"2026-12-10T02:33:18.144Z"}
+OPEN0 {"ok":true,"chip":"auto-approve","active":1}
+CHIP0 {"present":true,"text":"自动审批","tier":"auto-approve"}
+==== LEG A 渲染层刷新 ====
+IDLE_ARM_A {"sec":11,"shape":{"dialogs":0,"stop":false,"chip":"auto-approve","rows":28}}
+ARM_A_SET {"step":"pick","opened":{"ok":true,"menu":true,"rows":["每次询问 工具调用一律先询问（含自声明免","自动审批 仅在工具自身声明需确认时询问（","完全访问 不再询问工具调用授权；外部 A"]},"picked":true,"confirmPresent":true,"okPresent":true,"okText":"确认授予","clickedOk":true,"chipAfter":{"present":true,"text":"完全访问","tier":"full-access"}}
+ARM_A_CHIP {"present":true,"text":"完全访问","tier":"full-access"}
+PROBE_ARM_A {"verdict":"SILENT","at":"02:48:04.951","sec":2,"autoapprove":[{"t":"02:48:02.460","c":"mcp:legacy-mcp-client","skill":"t2i","conf":"allowed","keys":["client","confirmation","skillId","time","tool"],"unknown":[]}],"delta":3,"tally":{"mcp:legacy-mcp-client/skills.autoapprove/conf=allowed/st=null":1,"mcp:legacy-mcp-client/skills.invoke/conf=allowed/st=null":1,"legacy-mcp-client/skills.invoke/conf=null/st=queued":1},"settled":{"at":"02:48:02.471","sec":0,"status":200,"runId":"baecfd6c-e","err":null,"payload":"{\"jsonrpc\":\"2.0\",\"id\":\"58fd0707\",\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"runId\\\":\\\"baecfd6c-e254-4832-97e4-22e3e3f9c32e\\\",\\\"skillId\\\":\\\"t2i\\\",\\\"status\\\":\\\"queued\\\""}}
+PROBE_ARM_A_CANCEL {"rid":"baecfd6c-e","out":"{\"jsonrpc\":\"2.0\",\"id\":\"5e1985b5\",\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"runId\\\":\\\"baecfd6c-e254-4832-97e4-22e3e3f9c32e\\\",\\"}
+ARM_A_RESULT {"verdict":"SILENT","autoapprove":1,"dialog":false,"settled":{"at":"02:48:02.471","sec":0,"status":200,"runId":"baecfd6c-e","err":null,"payload":"{\"jsonrpc\":\"2.0\",\"id\":\"58fd0707\",\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"runId\\\":\\\"baecfd6c-e254-4832-97e4-22e3e3f9c32e\\\",\\\"skillId\\\":\\\"t2i\\\",\\\"status\\\":\\\"queued\\\""},"expect":"SILENT"}
+A_PRE_CHIP {"present":true,"text":"完全访问","tier":"full-access"}
+A_SHOT_ARMED {}
+A_PRE_STATE {"silent":true,"verdict":"SILENT"}
+LEG_A_ERROR ReferenceError: js is not defined
+    at file:///C:/Users/jsong/AppData/Local/Temp/sf-accept-1097-r19/p780-c5legs.mjs:25:3
+==== LEG C 切账号 ====
+IDLE_ARM_C {"sec":11,"shape":{"dialogs":0,"stop":false,"chip":"full-access","rows":28}}
+ARM_C_SET {"step":"pick","opened":{"ok":true,"menu":true,"rows":["每次询问 工具调用一律先询问（含自声明免","自动审批 仅在工具自身声明需确认时询问（","完全访问 不再询问工具调用授权；外部 A"]},"picked":true,"confirmPresent":true,"okPresent":true,"okText":"确认授予","clickedOk":true,"chipAfter":{"present":true,"text":"完全访问","tier":"full-access"}}
+ARM_C_CHIP {"present":true,"text":"完全访问","tier":"full-access"}
+PROBE_ARM_C {"verdict":"SILENT","at":"02:48:24.484","sec":2,"autoapprove":[{"t":"02:48:22.005","c":"mcp:legacy-mcp-client","skill":"t2i","conf":"allowed","keys":["client","confirmation","skillId","time","tool"],"unknown":[]}],"delta":3,"tally":{"mcp:legacy-mcp-client/skills.autoapprove/conf=allowed/st=null":1,"mcp:legacy-mcp-client/skills.invoke/conf=allowed/st=null":1,"legacy-mcp-client/skills.invoke/conf=null/st=queued":1},"settled":{"at":"02:48:22.010","sec":0,"status":200,"runId":"77b0ac4b-2","err":null,"payload":"{\"jsonrpc\":\"2.0\",\"id\":\"b25448d9\",\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"runId\\\":\\\"77b0ac4b-29ab-4f47-9c5c-d0cb3d173594\\\",\\\"skillId\\\":\\\"t2i\\\",\\\"status\\\":\\\"queued\\\""}}
+PROBE_ARM_C_CANCEL {"rid":"77b0ac4b-2","out":"{\"jsonrpc\":\"2.0\",\"id\":\"ce247eab\",\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"runId\\\":\\\"77b0ac4b-29ab-4f47-9c5c-d0cb3d173594\\\",\\"}
+ARM_C_RESULT {"verdict":"SILENT","autoapprove":1,"dialog":false,"settled":{"at":"02:48:22.010","sec":0,"status":200,"runId":"77b0ac4b-2","err":null,"payload":"{\"jsonrpc\":\"2.0\",\"id\":\"b25448d9\",\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"runId\\\":\\\"77b0ac4b-29ab-4f47-9c5c-d0cb3d173594\\\",\\\"skillId\\\":\\\"t2i\\\",\\\"status\\\":\\\"queued\\\""},"expect":"SILENT"}
+C_PRE_STATE {"silent":true,"verdict":"SILENT"}
+LEG_C_ERROR ReferenceError: js is not defined
+    at file:///C:/Users/jsong/AppData/Local/Temp/sf-accept-1097-r19/p780-c5legs.mjs:50:16
+AUTOAPPROVE_ALL ["02:30:19.738 mcp:legacy-mcp-client/t2i","02:31:25.589 mcp:legacy-mcp-client/t2i","02:31:47.290 mcp:legacy-mcp-client/t2i","02:48:02.460 mcp:legacy-mcp-client/t2i","02:48:22.005 mcp:legacy-mcp-client/t2i"]
+WINDOW_MARK_END {"auditRows":68,"tail":["02:32:39 legacy-mcp-client/skills.invoke/TOOL_APPROVAL_REJECTED","02:32:59 mcp:legacy-mcp-client/skills.invoke:denied","02:32:59 legacy-mcp-client/skills.invoke/TOOL_APPROVAL_REJECTED","02:33:18 legacy-mcp-client/skills.invoke/not_authenticated","02:48:02 mcp:legacy-mcp-client/skills.autoapprove:allowed","02:48:02 mcp:legacy-mcp-client/skills.invoke:allowed","02:48:02 legacy-mcp-client/skills.invoke:queued","02:48:04 mcp:legacy-mcp-client/runs.cancel:cancelled","02:48:04 legacy-mcp-client/runs.cancel:cancelled","02:48:22 mcp:legacy-mcp-client/skills.autoapprove:allowed","02:48:22 mcp:legacy-mcp-client/skills.invoke:allowed","02:48:22 legacy-mcp-client/skills.invoke:queued","02:48:24 mcp:legacy-mcp-client/runs.cancel:cancelled","02:48:24 legacy-mcp-client/runs.cancel:cancelled"]}
+DONE p780
+START {"at":"02:49:30.150","pid":34504,"endpoint":"http://localhost:63162/mcp","tokenLen":43}
+WINDOW_MARK_PRE {"auditRows":68,"lastTime":"2026-12-10T02:48:24.489Z"}
+OPEN0 {"ok":true,"chip":"full-access","active":1}
+CHIP0 {"present":true,"text":"完全访问","tier":"full-access"}
+==== LEG A 渲染层刷新 ====
+IDLE_ARM_A {"sec":11,"shape":{"dialogs":0,"stop":false,"chip":"full-access","rows":28}}
+ARM_A_SET {"step":"pick","opened":{"ok":true,"menu":true,"rows":["每次询问 工具调用一律先询问（含自声明免","自动审批 仅在工具自身声明需确认时询问（","完全访问 不再询问工具调用授权；外部 A"]},"picked":true,"confirmPresent":true,"okPresent":true,"okText":"确认授予","clickedOk":true,"chipAfter":{"present":true,"text":"完全访问","tier":"full-access"}}
+ARM_A_CHIP {"present":true,"text":"完全访问","tier":"full-access"}
+PROBE_ARM_A {"verdict":"SILENT","at":"02:49:50.205","sec":3,"autoapprove":[{"t":"02:49:47.712","c":"mcp:legacy-mcp-client","skill":"t2i","conf":"allowed","keys":["client","confirmation","skillId","time","tool"],"unknown":[]}],"delta":3,"tally":{"mcp:legacy-mcp-client/skills.autoapprove/conf=allowed/st=null":1,"mcp:legacy-mcp-client/skills.invoke/conf=allowed/st=null":1,"legacy-mcp-client/skills.invoke/conf=null/st=queued":1},"settled":{"at":"02:49:47.720","sec":0,"status":200,"runId":"e2551a08-d","err":null,"payload":"{\"jsonrpc\":\"2.0\",\"id\":\"f3bc80a4\",\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"runId\\\":\\\"e2551a08-de5b-48a0-8196-3405a9fecd3c\\\",\\\"skillId\\\":\\\"t2i\\\",\\\"status\\\":\\\"queued\\\""}}
+PROBE_ARM_A_CANCEL {"rid":"e2551a08-d","out":"{\"jsonrpc\":\"2.0\",\"id\":\"c904d299\",\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"runId\\\":\\\"e2551a08-de5b-48a0-8196-3405a9fecd3c\\\",\\"}
+ARM_A_RESULT {"verdict":"SILENT","autoapprove":1,"dialog":false,"settled":{"at":"02:49:47.720","sec":0,"status":200,"runId":"e2551a08-d","err":null,"payload":"{\"jsonrpc\":\"2.0\",\"id\":\"f3bc80a4\",\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"runId\\\":\\\"e2551a08-de5b-48a0-8196-3405a9fecd3c\\\",\\\"skillId\\\":\\\"t2i\\\",\\\"status\\\":\\\"queued\\\""},"expect":"SILENT"}
+A_PRE_CHIP {"present":true,"text":"完全访问","tier":"full-access"}
+A_SHOT_ARMED {"ok":true,"path":"D:/code/github/soforge-space/docs/test-evidence/1097-accept/shots/r19-c5a-armed-fa.png","box":{"x":379,"y":682,"width":130,"height":46}}
+A_PRE_STATE {"silent":true,"verdict":"SILENT"}
+A_CTRLR_KEY {"sent":"alive-02:49:54.252","afterKey":"alive-02:49:54.252","reloadedByKey":false}
+A_RELOAD_METHOD {"method":"CDP Page.reload（真渲染进程重载；本产物 Menu.setApplicationMenu(null) 无 Ctrl+R 快捷键）","sentinelAfter":null}
+A_UI_AFTER {"present":true,"text":"自动审批","tier":"auto-approve"}
+A_SHOT {"ok":true,"path":"D:/code/github/soforge-space/docs/test-evidence/1097-accept/shots/r19-c5a-after-reload.png","box":{"x":379,"y":682,"width":130,"height":46}}
+PROBE_A_RECLAIM_NATIVE {"at":"02:50:22.830","sec":3,"hwnd":2819320,"title":"�ⲿ AI ���ܵ���","rect":"663,343,1029,532","en":"en=True","mainEn":"en=False"}
+PROBE_A_RECLAIM_CLOSE CLOSED hwnd=2819320 posted=True 02:50:24.505
+PROBE_A_RECLAIM {"verdict":"ASKED","at":"02:50:24.506","sec":4,"autoapprove":[],"delta":2,"tally":{"mcp:legacy-mcp-client/skills.invoke/conf=denied/st=null":1,"legacy-mcp-client/skills.invoke/conf=null/st=null":1},"settled":{"at":"02:50:24.506","sec":4,"status":200,"runId":null,"err":null,"payload":"{\"jsonrpc\":\"2.0\",\"id\":\"5536534f\",\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"error\\\":{\\\"code\\\":\\\"TOOL_APPROVAL_REJECTED\\\",\\\"message\\\":\\\"用户拒绝执行工具 文生图工作流\\\"}}\"}],\"isError"}}
+A_VERDICT {"verdict":"ASKED","autoapprove":0,"dialog":true,"settled":{"at":"02:50:24.506","sec":4,"status":200,"runId":null,"err":null,"payload":"{\"jsonrpc\":\"2.0\",\"id\":\"5536534f\",\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"error\\\":{\\\"code\\\":\\\"TOOL_APPROVAL_REJECTED\\\",\\\"message\\\":\\\"用户拒绝执行工具 文生图工作流\\\"}}\"}],\"isError"},"expect":"ASKED","reclaimed":true}
+==== LEG C 切账号 ====
+IDLE_ARM_C {"sec":11,"shape":{"dialogs":0,"stop":false,"chip":"auto-approve","rows":28}}
+ARM_C_SET {"step":"pick","opened":{"ok":true,"menu":true,"rows":["每次询问 工具调用一律先询问（含自声明免","自动审批 仅在工具自身声明需确认时询问（","完全访问 不再询问工具调用授权；外部 A"]},"picked":true,"confirmPresent":true,"okPresent":true,"okText":"确认授予","clickedOk":true,"chipAfter":{"present":true,"text":"完全访问","tier":"full-access"}}
+ARM_C_CHIP {"present":true,"text":"完全访问","tier":"full-access"}
+PROBE_ARM_C {"verdict":"SILENT","at":"02:50:44.080","sec":2,"autoapprove":[{"t":"02:50:41.609","c":"mcp:legacy-mcp-client","skill":"t2i","conf":"allowed","keys":["client","confirmation","skillId","time","tool"],"unknown":[]}],"delta":3,"tally":{"mcp:legacy-mcp-client/skills.autoapprove/conf=allowed/st=null":1,"mcp:legacy-mcp-client/skills.invoke/conf=allowed/st=null":1,"legacy-mcp-client/skills.invoke/conf=null/st=queued":1},"settled":{"at":"02:50:41.615","sec":0,"status":200,"runId":"79ace4b6-b","err":null,"payload":"{\"jsonrpc\":\"2.0\",\"id\":\"fc9827ef\",\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"runId\\\":\\\"79ace4b6-b381-47d6-9c30-e92109bfbf01\\\",\\\"skillId\\\":\\\"t2i\\\",\\\"status\\\":\\\"queued\\\""}}
+PROBE_ARM_C_CANCEL {"rid":"79ace4b6-b","out":"{\"jsonrpc\":\"2.0\",\"id\":\"c3459b67\",\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"runId\\\":\\\"79ace4b6-b381-47d6-9c30-e92109bfbf01\\\",\\"}
+ARM_C_RESULT {"verdict":"SILENT","autoapprove":1,"dialog":false,"settled":{"at":"02:50:41.615","sec":0,"status":200,"runId":"79ace4b6-b","err":null,"payload":"{\"jsonrpc\":\"2.0\",\"id\":\"fc9827ef\",\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"runId\\\":\\\"79ace4b6-b381-47d6-9c30-e92109bfbf01\\\",\\\"skillId\\\":\\\"t2i\\\",\\\"status\\\":\\\"queued\\\""},"expect":"SILENT"}
+C_PRE_STATE {"silent":true,"verdict":"SILENT"}
+C_SNAPSHOT {"captured":true,"userHash":"hea25e6d4","keys":["token","refreshToken","expiresAt","user"],"persisted":true}
+C_SWITCH_APPLIED {"ok":true,"saveKeys":["ok","data"],"nowUserHash":"hf37cab6","switchedTo":"other"}
+PROBE_C_RECLAIM {"verdict":"NEITHER","at":"02:50:55.615","sec":3,"autoapprove":[],"delta":1,"tally":{"legacy-mcp-client/skills.invoke/conf=null/st=null":1},"settled":{"at":"02:50:53.108","sec":0,"status":200,"runId":null,"err":null,"payload":"{\"jsonrpc\":\"2.0\",\"id\":\"0425a322\",\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"error\\\":{\\\"code\\\":\\\"access_denied\\\",\\\"message\\\":\\\"当前账号没有工作台访问权限\\\"}}\"}],\"isError\":true}}"}}
+C_VERDICT {"verdict":"NEITHER","autoapprove":0,"dialog":false,"settled":{"at":"02:50:53.108","sec":0,"status":200,"runId":null,"err":null,"payload":"{\"jsonrpc\":\"2.0\",\"id\":\"0425a322\",\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"error\\\":{\\\"code\\\":\\\"access_denied\\\",\\\"message\\\":\\\"当前账号没有工作台访问权限\\\"}}\"}],\"isError\":true}}"},"expect":"ASKED","reclaimed":false}
+C_RESTORE {"ok":true,"userHash":"hea25e6d4"}
+C_UI_RESTORE {"ok":true,"chip":"full-access","active":1}
+AUTOAPPROVE_ALL ["02:30:19.738 mcp:legacy-mcp-client/t2i","02:31:25.589 mcp:legacy-mcp-client/t2i","02:31:47.290 mcp:legacy-mcp-client/t2i","02:48:02.460 mcp:legacy-mcp-client/t2i","02:48:22.005 mcp:legacy-mcp-client/t2i","02:49:47.712 mcp:legacy-mcp-client/t2i","02:50:41.609 mcp:legacy-mcp-client/t2i"]
+WINDOW_MARK_END {"auditRows":81,"tail":["02:48:24 legacy-mcp-client/runs.cancel:cancelled","02:49:47 mcp:legacy-mcp-client/skills.autoapprove:allowed","02:49:47 mcp:legacy-mcp-client/skills.invoke:allowed","02:49:47 legacy-mcp-client/skills.invoke:queued","02:49:50 mcp:legacy-mcp-client/runs.cancel:cancelled","02:49:50 legacy-mcp-client/runs.cancel:cancelled","02:50:23 mcp:legacy-mcp-client/skills.invoke:denied","02:50:23 legacy-mcp-client/skills.invoke/TOOL_APPROVAL_REJECTED","02:50:41 mcp:legacy-mcp-client/skills.autoapprove:allowed","02:50:41 mcp:legacy-mcp-client/skills.invoke:allowed","02:50:41 legacy-mcp-client/skills.invoke:queued","02:50:44 mcp:legacy-mcp-client/runs.cancel:cancelled","02:50:44 legacy-mcp-client/runs.cancel:cancelled","02:50:53 legacy-mcp-client/skills.invoke/access_denied"]}
+DONE p780

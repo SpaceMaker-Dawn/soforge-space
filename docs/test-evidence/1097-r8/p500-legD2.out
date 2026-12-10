@@ -1,0 +1,17 @@
+视口 {"innerWidth":1320,"innerHeight":860,"dpr":1.5,"realOuter":[1384,780]}
+路由 {"inSettings":false,"newSessionVisible":true,"hasComposer":true,"hasTextarea":true,"chip":true,"bodyTextLen":1025}
+入口 {"scripts":["./assets/index-BjxuADRQ.js"],"css":["./assets/index-C4GhfXU3.css"],"href":"app://spaceforge/index.html"}
+ENTRY ["./assets/index-BjxuADRQ.js"]
+OPEN_SETTINGS {"tierSection":1}
+SET_FULL {"picked":true,"badges":["完全访问","内置：自动审批（未配置时生效）"],"resetDisabled":false}
+BACK {"chip":1}
+TIER_NOW {"chipText":"完全访问","chipTier":"full-access"}
+SEAT "no-trigger"
+SUBMIT {"clicked":true,"at":0}
+D_POLL0 {"dialogs":1,"stop":true,"cards":["msg msg-forge"]}
+DIALOGS_SEEN_UNDER_FULL 1
+AUDIT [{"time":"14:42:25.154","tool":"skills.invoke","conf":"denied"},{"time":"14:47:34.902","tool":"skills.invoke","conf":"denied"},{"time":"14:50:35.634","tool":"skills.invoke","conf":"denied"},{"time":"14:50:41.697","tool":"skills.invoke","conf":"denied"}]
+STOP {"stop":false,"cards":["msg msg-forge is-cancelled"]}
+MODE_OPEN "no-mode-el"
+MODE_PICK "no-plan-option"
+AUDIT_END [{"time":"14:27:57.285","tool":"skills.invoke","conf":"denied"},{"time":"14:39:12.983","tool":"skills.invoke","conf":"denied"},{"time":"14:42:25.154","tool":"skills.invoke","conf":"denied"},{"time":"14:47:34.902","tool":"skills.invoke","conf":"denied"},{"time":"14:50:35.634","tool":"skills.invoke","conf":"denied"},{"time":"14:50:41.697","tool":"skills.invoke","conf":"denied"}]

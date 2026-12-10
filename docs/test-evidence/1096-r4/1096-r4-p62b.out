@@ -1,0 +1,4 @@
+开工 会话行 1 {"wsKeys":0,"sessionKeys":1,"nullKeys":[],"hasWsPrefix":false,"shape":"{\"session.<SID>\":{\"presetId\":\"agent-character\",\"mode\":\"create\",\"source\":\"auto\"}}"}
+终态 会话行 1 prefs {"wsKeys":0,"sessionKeys":1,"nullKeys":[],"hasWsPrefix":false,"shape":"{\"session.<SID>\":{\"presetId\":\"agent-character\",\"mode\":\"create\",\"source\":\"auto\"}}"}
+终态 视图 {"modeBadge":"创作模式","ph":"创作指令（如：赛博朋","textLen":0,"seat":null,"locked":1,"lockedText":"角色智能体","badge":"自动分派","routing":null,"undo":null,"msgUser":1,"cards":1,"cardStates":["is-queued"],"combos":["DeepSeek-V4.1 "],"disabledCtl":0,"effective":null,"resetDisabled":null}
+终态 工作区枚数 1 入口指纹 index-dNDO351x.js

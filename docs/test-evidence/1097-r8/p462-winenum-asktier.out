@@ -1,0 +1,8 @@
+=== enum sample 1 (t=+4s) ===
+hwnd=5375730 pid=15344 title=[SoForge Harness] cls=[Chrome_WidgetWin_1] rect=-21333,-21333,-21175,-21307 en=True
+=== enum sample 2 (t=+8s) ===
+hwnd=5375730 pid=15344 title=[SoForge Harness] cls=[Chrome_WidgetWin_1] rect=-21333,-21333,-21175,-21307 en=True
+=== enum sample 3 (t=+12s) ===
+hwnd=5375730 pid=15344 title=[SoForge Harness] cls=[Chrome_WidgetWin_1] rect=-21333,-21333,-21175,-21307 en=True
+=== win32 #32770 occurrences ===
+count=1

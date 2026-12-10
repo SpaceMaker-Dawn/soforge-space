@@ -1,0 +1,3 @@
+{"id":5050,"when":"2026-12-09T14:46:10.000Z","head":"<toast> <visual> <binding","texts":["Agent 正在等待你的回答","请返回工作台继续当前任务。"],"braceLeft":false,"hasClient":false,"audio":false,"attrs":["<visual>","<binding template=\"ToastGeneric\">"]}
+{"id":5049,"when":"2026-12-09T14:40:13.000Z","head":"<toast> <visual> <binding","texts":["Agent 正在等待你的回答","请返回工作台继续当前任务。"],"braceLeft":false,"hasClient":false,"audio":false,"attrs":["<visual>","<binding template=\"ToastGeneric\">"]}
+{"id":5030,"when":"2026-12-09T11:18:16.000Z","head":"<toast> <visual> <binding","texts":["Agent 请求授权","agent 请求执行技能 文生图，请返回工作台确认。"],"braceLeft":false,"hasClient":false,"audio":false,"attrs":["<visual>","<binding template=\"ToastGeneric\">"]}

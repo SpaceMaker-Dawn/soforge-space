@@ -1,0 +1,69 @@
+P702 判据 4 落库文案直读（apps/desktop/src/renderer/src/locales/<locale>/workspace.json 的 authTier 段，2026-12-10T07:2x 本地，只读）
+用途：与 docs/design-preview/1097-授权控制交互-设计预览.html 的表格行逐句对账；本轮六语渲染态读数见 p680-locale-live.out
+
+## zh-CN
+ask-every-time.label = 每次询问
+ask-every-time.desc = 工具调用一律先询问（含自声明免确认的工具）；命令与落盘类操作尚未纳入档位治理
+ask-every-time.announce = 已切到「每次询问」：工具调用一律先询问；命令与落盘类操作尚未纳入档位治理
+auto-approve.label = 自动审批
+auto-approve.desc = 仅在工具自身声明需确认时询问（文生图、参考图编辑、自定义工作流）
+auto-approve.announce = 已切到「自动审批」：仅在工具自身声明需确认时询问；凭据与红线不受影响
+full-access.label = 完全访问
+full-access.desc = 不再询问工具调用授权；凭据、数据迁移与 commit/push、部署红线不受影响；命令类操作尚未纳入档位治理
+full-access.announce = 已切到「完全访问」：工具调用授权不再询问；计划确认门与凭据、数据迁移、commit/push、部署红线不受影响；命令类操作尚未纳入档位治理
+confirmInline = {"title":"确认授予「完全访问」？","cancel":"取消","ok":"确认授予"}
+## zh-TW
+ask-every-time.label = 每次詢問
+ask-every-time.desc = 工具呼叫一律先詢問（含自行宣告免確認的工具）；命令與寫入類操作尚未納入層級治理
+ask-every-time.announce = 已切到「每次詢問」：工具呼叫一律先詢問；命令與寫入類操作尚未納入層級治理
+auto-approve.label = 自動核准
+auto-approve.desc = 僅在工具自行宣告需確認時詢問（文生圖、參考圖編輯、自訂工作流）
+auto-approve.announce = 已切到「自動核准」：僅在工具自行宣告需確認時詢問；憑證與紅線不受影響
+full-access.label = 完全存取
+full-access.desc = 不再詢問工具呼叫授權；憑證、資料移轉與 commit/push、部署紅線不受影響；命令類操作尚未納入層級治理
+full-access.announce = 已切到「完全存取」：工具呼叫授權不再詢問；計畫確認門與憑證、資料移轉、commit/push、部署紅線不受影響；命令類操作尚未納入層級治理
+confirmInline = {"title":"確認授予「完全存取」？","cancel":"取消","ok":"確認授予"}
+## en-US
+ask-every-time.label = Ask every time
+ask-every-time.desc = Asks before every tool call, even tools that self-declare no confirmation; command and write surfaces are not governed by tiers yet
+ask-every-time.announce = Switched to “Ask every time”: every tool call asks first; command and write surfaces are not governed by tiers yet
+auto-approve.label = Auto-approve
+auto-approve.desc = Asks only when a tool declares confirmation itself (text-to-image, reference edit, custom workflow)
+auto-approve.announce = Switched to “Auto-approve”: asks only when a tool declares confirmation itself; credentials and red lines unaffected
+full-access.label = Full access
+full-access.desc = No prompts for tool-call approvals; credential, data-migration, commit/push and deploy red lines still apply; the command surface is not governed by tiers yet
+full-access.announce = Switched to “Full access”: tool-call approvals no longer ask; the plan gate and the credential, data-migration, commit/push and deploy red lines still apply; the command surface is not governed by tiers yet
+confirmInline = {"title":"Grant full access?","cancel":"Cancel","ok":"Grant access"}
+## ja-JP
+ask-every-time.label = 毎回確認
+ask-every-time.desc = ツール呼び出し前に毎回確認（確認不要を宣言したツールも含む）。コマンドと書き込み系操作はこの段階の対象外
+ask-every-time.announce = 「毎回確認」に切替：ツール呼び出し前に毎回確認します。コマンドと書き込み系操作はこの段階の対象外
+auto-approve.label = 自動承認
+auto-approve.desc = ツール自身が確認を宣言した場合のみ確認（テキストから画像、参照画像の編集、カスタムワークフロー）
+auto-approve.announce = 「自動承認」に切替：ツール自身が確認を宣言した場合のみ確認します。認証情報とレッドラインは影響を受けません
+full-access.label = フルアクセス
+full-access.desc = ツール呼び出しの確認は停止。認証情報・データ移行・commit/push・デプロイのレッドラインは維持。コマンド系操作はこの段階の対象外
+full-access.announce = 「フルアクセス」に切替：ツール呼び出しの確認は停止します。計画ゲートおよび認証情報・データ移行・commit/push・デプロイのレッドラインは影響を受けません。コマンド系操作はこの段階の対象外
+confirmInline = {"title":"「フルアクセス」を許可しますか？","cancel":"キャンセル","ok":"許可する"}
+## de-DE
+ask-every-time.label = Immer fragen
+ask-every-time.desc = Frage vor jedem Toolaufruf – auch bei Tools ohne erklärte Bestätigung; Befehl- und Schreibflächen sind von den Stufen noch nicht erfasst
+ask-every-time.announce = Gewechselt zu „Immer fragen“: jeder Toolaufruf fragt zuerst; Befehl- und Schreibflächen sind von den Stufen noch nicht erfasst
+auto-approve.label = Auto-Freigabe
+auto-approve.desc = Frage nur, wenn ein Tool selbst eine Bestätigung erklärt (Text-zu-Bild, Referenzbearbeitung, eigener Workflow)
+auto-approve.announce = Gewechselt zu „Auto-Freigabe“: Frage nur bei erklärter Tool-Bestätigung; Zugangsdaten und rote Linien bleiben unberührt
+full-access.label = Vollzugriff
+full-access.desc = Keine Rückfragen mehr zu Toolaufrufen; Zugangsdaten, Datenmigration, commit/push und Deployment bleiben rote Linien; die Befehlsfläche ist von den Stufen noch nicht erfasst
+full-access.announce = Gewechselt zu „Vollzugriff“: Toolaufrufe fragen nicht mehr; Plantor sowie Zugangsdaten, Datenmigration, commit/push und Deployment bleiben unberührt; die Befehlsfläche ist von den Stufen noch nicht erfasst
+confirmInline = {"title":"Vollzugriff gewähren?","cancel":"Abbrechen","ok":"Gewähren"}
+## ko-KR
+ask-every-time.label = 매번 확인
+ask-every-time.desc = 도구 호출 전에는 항상 확인(자체 면제를 선언한 도구 포함); 명령·쓰기 영역은 아직 단계 적용 대상이 아닙니다
+ask-every-time.announce = “매번 확인”으로 전환: 도구 호출 전에는 항상 확인합니다. 명령·쓰기 영역은 아직 단계 적용 대상이 아닙니다
+auto-approve.label = 자동 승인
+auto-approve.desc = 도구 자체가 확인을 선언한 경우에만 확인(텍스트→이미지, 참조 이미지 편집, 사용자 지정 워크플로)
+auto-approve.announce = “자동 승인”으로 전환: 도구 자체가 확인을 선언한 경우에만 확인합니다. 자격 증명과의 레드라인는 영향을 받지 않습니다
+full-access.label = 전체 접근
+full-access.desc = 도구 호출 승인 확인을 멈춥니다. 자격 증명, 데이터 마이그레이션, commit/push, 배포 레드라인은 유지; 명령 영역은 아직 단계 적용 대상이 아닙니다
+full-access.announce = “전체 접근”으로 전환: 도구 호출 승인은 확인하지 않습니다. 계획 게이트와 자격 증명·데이터 마이그레이션·commit/push·배포 레드라인은 영향을 받지 않습니다; 명령 영역은 아직 단계 적용 대상이 아닙니다
+confirmInline = {"title":"“전체 접근”을 허용할까요?","cancel":"취소","ok":"허용"}

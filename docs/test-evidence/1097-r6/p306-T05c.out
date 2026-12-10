@@ -1,0 +1,45 @@
+入口 {"scripts":["./assets/index-DIAVucp6.js"],"css":["./assets/index-C4GhfXU3.css"],"href":"app://spaceforge/index.html"}
+视口 {"innerWidth":1320,"innerHeight":860,"dpr":1.5,"realOuter":[1411,808]}
+路由 {"inSettings":false,"newSessionVisible":true,"hasComposer":true,"hasTextarea":true,"chip":true,"bodyTextLen":987}
+入口 {"scripts":["./assets/index-DIAVucp6.js"],"css":["./assets/index-C4GhfXU3.css"],"href":"app://spaceforge/index.html"}
+起始 {"chip":"full-access","badge":"创作模式","planChip":"规划中","seat":null}
+输入框归属 not-composer
+已填，游标 120 前卡数 4
+  [点发送] @1235,795
+发送后 toast []
+轮0 {"cards":["is-failed","is-failed","is-failed","is-succeeded","is-failed"],"live":0,"stop":false} 新审计 [{"time":"2026-12-09T11:15:18.290Z","client":"desktop","tool":"agents.run","runId":"9ad3c6cf-9126-48d8-bddc-7c78d849d987"},{"time":"2026-12-09T11:15:19.263Z","client":"agent","tool":"skills.invoke","skillId":"t2i","confirmation":"denied"},{"time":"2026-12-09T11:15:19.264Z","client":"desktop","tool":"agents.run.settled","runId":"9ad3c6cf-9126-48d8-bddc-7c78d849d987","status":"failed","errorCode":"execution_failed"}]
+终态 @轮0
+收口 true
+末卡 {
+ "cls": "msg agent-card is-failed",
+ "text": "角色智能体 创作模式 失败 19:15 轮次 第 1 轮 已完成 1.0s 技能 文生图工作流 失败 0.0s 工具 文生图工作流 已被拒绝：规划态只读：只允许读取技能与改写/评审计划 工具 文生图工作流 已被拒绝：规划态只读：只允许读取技能与改写/评审计划"
+}
+拒绝文案 [
+ "角色智能体 创作模式 失败 19:15 轮次 第 1 轮 已完成 1.0s 技能 文生图工作流 失败 0.0s 工具 文生图工作流 已被拒绝：规划态只读：只允许读取技能与改写/评审计划 工具 文生图工作流 已被拒绝：规划态只读：只允许读取技能与改写/评审计划",
+ "技能 文生图工作流 失败 0.0s 工具 文生图工作流 已被拒绝：规划态只读：只允许读取技能与改写/评审计划",
+ "工具 文生图工作流 已被拒绝：规划态只读：只允许读取技能与改写/评审计划"
+]
+新审计 [
+ {
+  "time": "2026-12-09T11:15:18.290Z",
+  "client": "desktop",
+  "tool": "agents.run",
+  "runId": "9ad3c6cf-9126-48d8-bddc-7c78d849d987"
+ },
+ {
+  "time": "2026-12-09T11:15:19.263Z",
+  "client": "agent",
+  "tool": "skills.invoke",
+  "skillId": "t2i",
+  "confirmation": "denied"
+ },
+ {
+  "time": "2026-12-09T11:15:19.264Z",
+  "client": "desktop",
+  "tool": "agents.run.settled",
+  "runId": "9ad3c6cf-9126-48d8-bddc-7c78d849d987",
+  "status": "failed",
+  "errorCode": "execution_failed"
+ }
+]
+DONE

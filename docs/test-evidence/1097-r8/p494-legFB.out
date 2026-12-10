@@ -1,0 +1,24 @@
+视口 {"innerWidth":1320,"innerHeight":860,"dpr":1.5,"realOuter":[1384,780]}
+路由 {"inSettings":false,"newSessionVisible":true,"hasComposer":true,"hasTextarea":true,"chip":true,"bodyTextLen":796}
+入口 {"scripts":["./assets/index-BjxuADRQ.js"],"css":["./assets/index-C4GhfXU3.css"],"href":"app://spaceforge/index.html"}
+ENTRY ["./assets/index-BjxuADRQ.js"]
+ROUTE {"newSession":true,"chip":1,"settings":false,"dialogs":0,"stop":false}
+TIER0 {"chipText":"每次询问","chipTier":"ask-every-time"}
+SESS_A_ID null
+SET_CHIP 自动审批 {"rows":3,"picked":true,"confirmed":false,"confirmText":null,"after":{"chipText":"自动审批","chipTier":"auto-approve"}}
+LS {"keys":[],"all":6}
+NEW_SESSION {"chip":0}
+TIER_B {"chipText":null,"chipTier":null}
+AFTER_RELOAD_ENTRY ["./assets/index-BjxuADRQ.js"]
+AFTER_RELOAD_TIER {"chipText":null,"chipTier":null}
+AFTER_RELOAD_LS []
+file:///<PROFILE>/cdp.mjs:75
+  if (!p) throw new Error(`no element for ${selectorOrPoint} (${label})`)
+                ^
+
+Error: no element for [data-testid="auth-tier-chip"] (chip)
+    at click (file:///<PROFILE>/cdp.mjs:75:17)
+    at async setChip (file:///<PROFILE>/p494-legFB.mjs:12:3)
+    at async file:///<PROFILE>/p494-legFB.mjs:58:1
+
+Node.js v24.21.0

@@ -1,0 +1,6 @@
+开工 会话行 1 卡片态 ["is-queued"]
+开工 座位 {"modeBadge":"创作模式","ph":"创作指令（如：赛博朋","textLen":0,"seat":null,"locked":1,"lockedText":"角色智能体","badge":"自动分派","routing":null,"undo":null,"msgUser":1,"cards":1,"cardStates":["is-queued"],"combos":["DeepSeek-V4.1 "],"disabledCtl":0,"effective":null,"resetDisabled":null}
+取消钮命中 {"x":1211,"y":344,"ok":true}
+取消后 卡片态 ["is-cancelled"] 座位 {"modeBadge":"创作模式","ph":"创作指令（如：赛博朋","textLen":0,"seat":null,"locked":1,"lockedText":"角色智能体","badge":"自动分派","routing":null,"undo":null,"msgUser":1,"cards":1,"cardStates":["is-cancelled"],"combos":["DeepSeek-V4.1 "],"disabledCtl":0,"effective":null,"resetDisabled":null}
+删除后 会话行 0 prefs {"wsKeys":0,"sessionKeys":0,"nullKeys":[],"hasWsPrefix":false,"shape":"{}"}
+终态 视图 {"modeBadge":"创作模式","ph":"创作指令（如：赛博朋","textLen":0,"seat":"自动（按需求）","locked":0,"lockedText":null,"badge":"创作模式","routing":null,"undo":null,"msgUser":0,"cards":0,"cardStates":[],"combos":["自动（按需求）","DeepSeek-V4.1 "],"disabledCtl":0,"effective":null,"resetDisabled":null}

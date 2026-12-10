@@ -1,0 +1,10 @@
+file:///<PROFILE>/cdp.mjs:60
+  if (out.exceptionDetails) throw new Error('JS: ' + JSON.stringify(out.exceptionDetails.exception?.description || out.exceptionDetails.text).slice(0, 800))
+                                  ^
+
+Error: JS: "TypeError: Cannot read properties of null (reading 'click')\n    at <anonymous>:3:9\n    at <anonymous>:6:8"
+    at js (file:///<PROFILE>/cdp.mjs:60:35)
+    at async leg (file:///<PROFILE>/p652-matrix4.mjs:120:49)
+    at async file:///<PROFILE>/p652-matrix4.mjs:132:1
+
+Node.js v24.21.0

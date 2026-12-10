@@ -1,0 +1,4 @@
+
+DevTools listening on ws://127.0.0.1:9333/devtools/browser/7c95f1c7-113f-488e-9c75-d69987213cf2
+(electron) 'safeStorage.isEncryptionAvailable' is deprecated and will be removed. Please use 'safeStorage.isAsyncEncryptionAvailable' instead.
+(electron) 'safeStorage.encryptString' is deprecated and will be removed. Please use 'safeStorage.encryptStringAsync' instead.

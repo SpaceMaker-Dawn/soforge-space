@@ -1,0 +1,10 @@
+KEY HKCU:\Software\Microsoft\Windows\CurrentVersion\Notifications\Settings
+  QuietHoursTelemetryLastRun = 185 167 19 107 0 0 0 0
+KEY HKCU:\Software\Microsoft\Windows\CurrentVersion\Notifications\Settings\cn.krado.spaceforge.forge.dev
+  LastNotificationAddedTime = 134413008136967573
+  PeriodicNotificationCount = 45
+KEY HKCU:\Software\Microsoft\Windows\CurrentVersion\QuietHours
+KEY HKCU:\Software\Microsoft\Windows\CurrentVersion\Notifications\QuietHours
+  FullScreenProcess = QQ.exe
+  QuietHoursServiceState = 0
+KEY HKCU:\Software\Microsoft\Windows\Shell\QuietHours

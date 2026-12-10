@@ -1,0 +1,19 @@
+LOCALE {"locale":"zh-CN","topKeys":["ask-every-time","auto-approve","chip","confirmInline","full-access","menu","runScopedHint","settings"],"bannedInAuthTier":[],"tiers":[],"tierDesc":{},"confirm":null,"announceKeys":null,"announceVals":null,"menuUnstored":"本次选择只记在本机内存里，刷新即回默认（落库待授权）","chipAria":"自动化任务授权档位"}
+LOCALE {"locale":"zh-TW","topKeys":["ask-every-time","auto-approve","chip","confirmInline","full-access","menu","runScopedHint","settings"],"bannedInAuthTier":[],"tiers":[],"tierDesc":{},"confirm":null,"announceKeys":null,"announceVals":null,"menuUnstored":"本次選擇只記在本機記憶體裡，重新整理即回到預設（寫入資料庫待授權）","chipAria":"自動化工作授權層級"}
+LOCALE {"locale":"en-US","topKeys":["ask-every-time","auto-approve","chip","confirmInline","full-access","menu","runScopedHint","settings"],"bannedInAuthTier":[],"tiers":[],"tierDesc":{},"confirm":null,"announceKeys":null,"announceVals":null,"menuUnstored":"Kept in this machine only — a reload falls back to the default (persistence not yet approved)","chipAria":"Automation approval tier"}
+LOCALE {"locale":"ja-JP","topKeys":["ask-every-time","auto-approve","chip","confirmInline","full-access","menu","runScopedHint","settings"],"bannedInAuthTier":[],"tiers":[],"tierDesc":{},"confirm":null,"announceKeys":null,"announceVals":null,"menuUnstored":"この選択はローカルメモリにのみ保持（再読み込みで既定に戻る。保存は未承認）","chipAria":"自動タスクの承認段階"}
+LOCALE {"locale":"ko-KR","topKeys":["ask-every-time","auto-approve","chip","confirmInline","full-access","menu","runScopedHint","settings"],"bannedInAuthTier":[],"tiers":[],"tierDesc":{},"confirm":null,"announceKeys":null,"announceVals":null,"menuUnstored":"이번 선택은 이 기기 메모리에만 저장됩니다(새로 고침하면 기본값, 저장은 미승인)","chipAria":"자동화 작업 승인 단계"}
+LOCALE {"locale":"de-DE","topKeys":["ask-every-time","auto-approve","chip","confirmInline","full-access","menu","runScopedHint","settings"],"bannedInAuthTier":[],"tiers":[],"tierDesc":{},"confirm":null,"announceKeys":null,"announceVals":null,"menuUnstored":"Nur im lokalen Speicher dieser Maschine – nach Neuladen gilt wieder der Standard (Persistierung noch nicht freigegeben)","chipAria":"Freigabestufe für Automatisierungsaufgaben"}
+SCAN zh-CN/workspace.json banned=["网络","归档"]
+SCAN zh-CN/desktop.json banned=["终端","TERMINAL","归档"]
+SCAN zh-TW/workspace.json banned=["歸檔"]
+SCAN zh-TW/desktop.json banned=["TERMINAL","歸檔"]
+SCAN en-US/workspace.json banned=[]
+SCAN en-US/desktop.json banned=["terminal","TERMINAL"]
+SCAN ja-JP/workspace.json banned=[]
+SCAN ja-JP/desktop.json banned=["TERMINAL"]
+SCAN ko-KR/workspace.json banned=[]
+SCAN ko-KR/desktop.json banned=["TERMINAL"]
+SCAN de-DE/workspace.json banned=[]
+SCAN de-DE/desktop.json banned=["TERMINAL"]
+DONE p655

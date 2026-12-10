@@ -1,0 +1,14 @@
+WS_LIST {"n":2,"rows":[{"nameLen":3,"name":"工作区","idLen":32,"local":false,"hasPath":true,"keys":["id","remoteId","name","path","icon","color","pinned","archived","isDefault","createdAt","updatedAt","revision"]},{"nameLen":10,"name":"dawn-forge","idLen":36,"local":false,"hasPath":true,"keys":["id","remoteId","name","path","icon","color","pinned","archived","isDefault","createdAt","updatedAt","revision"]}]}
+==== VIEWPORT 1320x860
+视口 {"innerWidth":1320,"innerHeight":860,"dpr":1.5,"realOuter":[1384,780]}
+路由 {"inSettings":false,"newSessionVisible":true,"hasComposer":true,"hasTextarea":true,"chip":true,"bodyTextLen":1342}
+入口 {"scripts":["./assets/index-BjxuADRQ.js"],"css":["./assets/index-C4GhfXU3.css"],"href":"app://spaceforge/index.html"}
+HERO_A {"route":{"newSessionVisible":true,"sessions":13,"settings":false},"heroes":[{"text":"工作区","full":"工作区","title":"本地","icon":"#i-folder","w":69,"clipped":"clip","over":false}],"rows":[{"t":"工作区","active":false,"name":"工作区"},{"t":"dawn-forge","active":false,"name":"dawn-forge"}],"activeWs":[]}
+VERDICT {"viewport":"1320x860","heroText":"工作区","heroLen":3,"heroUuid":false,"sameAsRecord":true,"titleIsPath":false,"recordNames":["工作区","dawn-forge"]}
+==== VIEWPORT 1024x700
+视口 {"innerWidth":1024,"innerHeight":700,"dpr":1.5,"realOuter":[1384,780]}
+路由 {"inSettings":false,"newSessionVisible":true,"hasComposer":true,"hasTextarea":true,"chip":true,"bodyTextLen":1334}
+入口 {"scripts":["./assets/index-BjxuADRQ.js"],"css":["./assets/index-C4GhfXU3.css"],"href":"app://spaceforge/index.html"}
+HERO_A {"route":{"newSessionVisible":true,"sessions":13,"settings":false},"heroes":[{"text":"工作区","full":"工作区","title":"本地","icon":"#i-folder","w":69,"clipped":"clip","over":false}],"rows":[{"t":"工作区","active":false,"name":"工作区"},{"t":"dawn-forge","active":false,"name":"dawn-forge"}],"activeWs":[]}
+VERDICT {"viewport":"1024x700","heroText":"工作区","heroLen":3,"heroUuid":false,"sameAsRecord":true,"titleIsPath":false,"recordNames":["工作区","dawn-forge"]}
+DONE p506

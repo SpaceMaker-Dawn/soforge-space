@@ -1,0 +1,10 @@
+AT 05:15:55.171
+GATE {"hasSession":false,"view":"workspace","rows":0,"msgs":0}
+INVENTORY [{"s":".rail","hit":1,"w":292,"h":732},{"s":".rail-user","hit":0,"w":0,"h":0},{"s":".rail-user-action","hit":2,"w":14,"h":22},{"s":".ws-sessions","hit":0,"w":0,"h":0},{"s":".session-list","hit":0,"w":0,"h":0},{"s":".composer-wrap","hit":1,"w":1074,"h":191},{"s":".composer","hit":1,"w":981,"h":120},{"s":".new-session","hit":1,"w":94,"h":30},{"s":".sidebar","hit":0,"w":0,"h":0},{"s":".ws-session-row","hit":0,"w":0,"h":0},{"s":".topbar","hit":0,"w":0,"h":0},{"s":".app-shell","hit":0,"w":0,"h":0},{"s":".workspace","hit":0,"w":0,"h":0}]
+SHOT {"name":"r27-wait-rail-loggedout.png","sels":[".rail-user",".rail"],"hit":[0,1],"why":"未登录停靠态：左侧栏用户区（rail 登录入口）","ok":true,"path":"D:/code/github/soforge-space/docs/test-evidence/1097-accept-r27/shots/r27-wait-rail-loggedout.png","box":{"x":0,"y":24,"width":320,"height":760}}
+SHOT {"name":"r27-wait-sessions-empty.png","sels":[".ws-sessions",".session-list",".sidebar"],"hit":[0,0,0],"why":"no-region","ok":false,"selectors":[".ws-sessions",".session-list",".sidebar"]}
+SHOT {"name":"r27-wait-composer-off.png","sels":[".composer-wrap",".composer"],"hit":[1,1],"why":"未登录停靠态：输入区（无技能芯片）","ok":true,"path":"D:/code/github/soforge-space/docs/test-evidence/1097-accept-r27/shots/r27-wait-composer-off.png","box":{"x":278,"y":565,"width":1102,"height":219}}
+SHOT_HASHES [{"name":"r27-wait-rail-loggedout.png","bytes":40107,"md5":"9b0c4966206e18f5fa9d28b80c031e9a","sha256_12":"b80956f36a7d"},{"name":"r27-wait-sessions-empty.png","missing":true},{"name":"r27-wait-composer-off.png","bytes":39827,"md5":"87c079e777b57e22eb5ec1e7f55da9b2","sha256_12":"46204defe50c"}]
+MD5_DISTINCT {"files":3,"distinct":2,"duplicates":true}
+CHIP_PRESENT {"chip":false,"settingsTier":false}
+DONE p930

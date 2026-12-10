@@ -1,0 +1,54 @@
+首帧序列 [
+ {
+  "atMs": 1,
+  "badge": "分析模式",
+  "ph": "粘贴或上传小说章",
+  "seat": "自动（按需求）",
+  "ready": "complete"
+ },
+ {
+  "atMs": 404,
+  "badge": "分析模式",
+  "ph": "粘贴或上传小说章",
+  "seat": "自动（按需求）",
+  "ready": "complete"
+ },
+ {
+  "atMs": 804,
+  "badge": "分析模式",
+  "ph": "粘贴或上传小说章",
+  "seat": "自动（按需求）",
+  "ready": "complete"
+ },
+ {
+  "atMs": 1505,
+  "badge": "分析模式",
+  "ph": "粘贴或上传小说章",
+  "seat": "自动（按需求）",
+  "ready": "complete"
+ },
+ {
+  "atMs": 3007,
+  "badge": "分析模式",
+  "ph": "粘贴或上传小说章",
+  "seat": "自动（按需求）",
+  "ready": "complete"
+ },
+ {
+  "atMs": 6014,
+  "badge": "分析模式",
+  "ph": "粘贴或上传小说章",
+  "seat": "自动（按需求）",
+  "ready": "complete"
+ }
+]
+bundle index-dNDO351x.js
+视图 {"modeBadge":"分析模式","ph":"粘贴或上传小说章节文","textLen":0,"seat":"自动（按需求）","locked":0,"lockedText":null,"badge":"分析模式","routing":null,"undo":null,"msgUser":0,"cards":0,"cardStates":[],"combos":["自动（按需求）","DeepSeek-V4.1 "],"disabledCtl":0,"effective":null,"resetDisabled":null}
+prefs {"wsKeys":1,"sessionKeys":0,"nullKeys":[],"hasWsPrefix":true,"shape":"{\"ws.<WSID>\":{\"defaultMode\":\"analyze\"}}"}
+路径泄漏 {"titleHits":0,"textHits":0,"ariaHits":0,"titles":0}
+
+--- 冷重载后开设置页核生效行 ---
+  [设置入口] @266,831
+  [导航·智能体] 「智能体管理」@124,153
+生效行 "当前生效值 来源：本工作区默认值 分析模式 内置：创作模式"
+撤销钮 disabled false

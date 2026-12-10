@@ -1,0 +1,7 @@
+稳定拍（重载前） {"heroLen":4,"heroUuid":false,"heroB32":false,"nameLen":4,"nameUuid":false,"nameB32":false,"same":true,"titleLen":2}
+重载后 ~0ms {"heroLen":0,"heroUuid":false,"heroB32":false,"nameLen":0,"nameUuid":false,"nameB32":false,"same":true,"titleLen":0}
+重载后 ~400ms {"heroLen":36,"heroUuid":true,"heroB32":false,"nameLen":10,"nameUuid":false,"nameB32":false,"same":false,"titleLen":2}
+重载后 ~1200ms {"heroLen":36,"heroUuid":true,"heroB32":false,"nameLen":10,"nameUuid":false,"nameB32":false,"same":false,"titleLen":2}
+稳定拍（重载后） {"heroLen":36,"heroUuid":true,"heroB32":false,"nameLen":10,"nameUuid":false,"nameB32":false,"same":false,"titleLen":2}
+prefs {"wsKeys":0,"sessionKeys":0,"nullKeys":[],"hasWsPrefix":false,"shape":"{}"}
+采样序列（本次注入失效则空） []

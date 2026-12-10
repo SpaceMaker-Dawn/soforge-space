@@ -1,0 +1,41 @@
+CMD: npx vitest run tests/renderer/auth-tier-{registry,run-payload,locale-auth-tier-terms,protocol-auth-tier-terms,composer-dom}.test.ts*
+ [32m✓[39m [30m[43m node [49m[39m tests/renderer/protocol-auth-tier-terms.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m tests/renderer/auth-tier-registry.test.ts [2m([22m[2m17 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m tests/renderer/locale-auth-tier-terms.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m tests/renderer/auth-tier-run-payload.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m [30m[45m dom [49m[39m tests/renderer/auth-tier-composer-dom.test.tsx [2m([22m[2m18 tests[22m[2m)[22m[33m 1986[2mms[22m[39m
+   [33m[2m✓[22m[39m 1097 第 7 轮 F4 · 弹层键盘链[2m > [22m芯片方向键开层 → 焦点落当前行 → 方向键 / Home / End 漫游 → Enter 走行的原生语义 [33m 432[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m5 passed[39m[22m[90m (5)[39m
+[2m      Tests [22m [1m[32m51 passed[39m[22m[90m (51)[39m
+[2m   Start at [22m 23:16:46
+[2m   Duration [22m 3.59s[2m (transform 624ms, setup 88ms, collect 1.20s, tests 2.01s, environment 302ms, prepare 430ms)[22m
+
+EXIT_DESKTOP=0
+CMD: npx vitest run --root host tests/main/{confirm-agent-approval,tool-approval-ipc,harness-runtime}.test.ts
+[90m [2m❯[22m loadAndTransform ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:[2m36049:17[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m2 failed[39m[22m[2m | [22m[1m[32m1 passed[39m[22m[90m (3)[39m
+[2m      Tests [22m [1m[32m28 passed[39m[22m[90m (28)[39m
+[2m   Start at [22m 23:16:51
+[2m   Duration [22m 1.08s[2m (transform 352ms, setup 0ms, collect 307ms, tests 498ms, environment 0ms, prepare 308ms)[22m
+
+CMD2(修正): 在 apps/desktop 下跑 host 侧（--root host 是我命令行写错，非产品失败）: npx vitest run ../../host/tests/main/{confirm-agent-approval,tool-approval-ipc}.test.ts ../../host/tests/notification-policy.test.ts tests/renderer/tool-approval-dom.test.tsx
+ [32m✓[39m [30m[43m node [49m[39m ../../host/tests/notification-policy.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m ../../host/tests/main/tool-approval-ipc.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m ../../host/tests/main/confirm-agent-approval.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32m✓[39m [30m[45m dom [49m[39m tests/renderer/tool-approval-dom.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[33m 404[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m4 passed[39m[22m[90m (4)[39m
+[2m      Tests [22m [1m[32m22 passed[39m[22m[90m (22)[39m
+[2m   Start at [22m 23:17:10
+[2m   Duration [22m 1.68s[2m (transform 621ms, setup 90ms, collect 1.53s, tests 424ms, environment 313ms, prepare 346ms)[22m
+
+EXIT_CMD2=0
+CMD3: npx vitest run host/tests/main/harness-runtime.test.ts (repo root)
+ [32m✓[39m tests/main/harness-runtime.test.ts [2m([22m[2m28 tests[22m[2m)[22m[33m 491[2mms[22m[39m
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m28 passed[39m[22m[90m (28)[39m

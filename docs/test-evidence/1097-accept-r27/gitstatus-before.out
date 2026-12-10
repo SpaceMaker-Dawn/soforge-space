@@ -1,0 +1,368 @@
+ M AGENTS.md
+ M README.md
+ M apps/desktop/electron.vite.config.ts
+ M apps/desktop/package.json
+ M apps/desktop/src/preload/index.ts
+ M apps/desktop/src/renderer/src/App.tsx
+ M apps/desktop/src/renderer/src/components/SettingsScreen.tsx
+ M apps/desktop/src/renderer/src/components/WorkspaceComposer.tsx
+ M apps/desktop/src/renderer/src/components/WorkspaceView.tsx
+ M apps/desktop/src/renderer/src/components/settings/SettingsAgentsPanel.tsx
+ M apps/desktop/src/renderer/src/components/settings/SettingsGeneralPanel.tsx
+ D apps/desktop/src/renderer/src/components/settings/SettingsModesPanel.tsx
+ M apps/desktop/src/renderer/src/components/settings/SettingsSkillsPanel.tsx
+ M apps/desktop/src/renderer/src/components/workspace/WorkspaceAgentCard.tsx
+ M apps/desktop/src/renderer/src/components/workspace/WorkspaceStageHeader.tsx
+ M apps/desktop/src/renderer/src/components/workspace/WorkspaceThread.tsx
+ M apps/desktop/src/renderer/src/locales/de-DE/desktop.json
+ M apps/desktop/src/renderer/src/locales/de-DE/workspace.json
+ M apps/desktop/src/renderer/src/locales/en-US/desktop.json
+ M apps/desktop/src/renderer/src/locales/en-US/workspace.json
+ M apps/desktop/src/renderer/src/locales/ja-JP/desktop.json
+ M apps/desktop/src/renderer/src/locales/ja-JP/workspace.json
+ M apps/desktop/src/renderer/src/locales/ko-KR/desktop.json
+ M apps/desktop/src/renderer/src/locales/ko-KR/workspace.json
+ M apps/desktop/src/renderer/src/locales/zh-CN/desktop.json
+ M apps/desktop/src/renderer/src/locales/zh-CN/workspace.json
+ M apps/desktop/src/renderer/src/locales/zh-TW/desktop.json
+ M apps/desktop/src/renderer/src/locales/zh-TW/workspace.json
+ M apps/desktop/src/renderer/src/runtime/services/platform.ts
+ M apps/desktop/src/renderer/src/services/agent-context-prefs.ts
+ M apps/desktop/src/renderer/src/services/agent-run-bridge.ts
+ M apps/desktop/src/renderer/src/services/agents.ts
+ M apps/desktop/src/renderer/src/services/desktop.ts
+ M apps/desktop/src/renderer/src/styles/desktop.css
+ M apps/desktop/src/renderer/src/styles/workspace.css
+ M apps/desktop/src/renderer/src/workspace/agentCard.ts
+ M apps/desktop/src/renderer/src/workspace/composerMode.ts
+ M apps/desktop/src/renderer/src/workspace/promptDraft.ts
+ M apps/desktop/src/shared/workspace.ts
+ M apps/desktop/tests/domain/agent-preset-manifest.test.ts
+ D apps/desktop/tests/domain/agent-run-tier-wiring.test.ts
+ D apps/desktop/tests/domain/product-mode.test.ts
+ M apps/desktop/tests/domain/session-lock.test.ts
+ M apps/desktop/tests/renderer/agent-context-prefs.test.ts
+ M apps/desktop/tests/renderer/composer-dispatch.test.ts
+ M apps/desktop/tests/renderer/composer-mode.test.ts
+ M apps/desktop/tests/renderer/draft-reliability.test.ts
+ M apps/desktop/tests/renderer/locale-mode-terms.test.ts
+ M apps/desktop/tests/renderer/minimal-mode-gate.test.ts
+ M apps/desktop/tests/renderer/session-lock-view.test.ts
+ M apps/desktop/tests/workspace/workspace-sync-conflict.test.ts
+ M apps/desktop/vitest.config.ts
+ M core/domain/session.ts
+ M core/tests/domain.test.ts
+ M core/workspace/data/workspaceSync.ts
+ M "docs/02-\351\234\200\346\261\202/1070-\346\231\272\350\203\275\344\275\223\347\256\241\347\220\206\344\270\216IP\350\247\222\350\211\262\345\210\233\344\275\234/1070-\346\231\272\350\203\275\344\275\223\347\256\241\347\220\206\344\270\216IP\350\247\222\350\211\262\345\210\233\344\275\234-\345\211\215\347\253\257\345\257\271\346\216\245\346\226\207\346\241\243.md"
+ M "docs/02-\351\234\200\346\261\202/1078-\345\234\272\346\231\257\346\200\252\347\211\251\346\255\246\345\231\250\350\275\275\345\205\267\346\231\272\350\203\275\344\275\223/1078-\345\234\272\346\231\257\346\200\252\347\211\251\346\255\246\345\231\250\350\275\275\345\205\267\346\231\272\350\203\275\344\275\223-\345\211\215\347\253\257\345\257\271\346\216\245\346\226\207\346\241\243.md"
+ M "docs/02-\351\234\200\346\261\202/1084-\347\224\265\345\225\206\346\231\272\350\203\275\344\275\223/1084-\347\224\265\345\225\206\346\231\272\350\203\275\344\275\223-\345\211\215\347\253\257\345\257\271\346\216\245\346\226\207\346\241\243.md"
+ M "docs/02-\351\234\200\346\261\202/1085-\351\243\237\345\223\201\346\231\272\350\203\275\344\275\223/1085-\351\243\237\345\223\201\346\231\272\350\203\275\344\275\223-\345\211\215\347\253\257\345\257\271\346\216\245\346\226\207\346\241\243.md"
+ M "docs/02-\351\234\200\346\261\202/1086-\345\256\266\345\205\267\346\231\272\350\203\275\344\275\223/1086-\345\256\266\345\205\267\346\231\272\350\203\275\344\275\223-\345\211\215\347\253\257\345\257\271\346\216\245\346\226\207\346\241\243.md"
+ M "docs/02-\351\234\200\346\261\202/1088-\346\231\272\350\203\275\344\275\223\350\277\220\350\241\214\345\271\266\345\205\245\344\274\232\350\257\235\350\276\223\345\205\245/1088-\346\231\272\350\203\275\344\275\223\350\277\220\350\241\214\345\271\266\345\205\245\344\274\232\350\257\235\350\276\223\345\205\245-\345\211\215\347\253\257\345\257\271\346\216\245\346\226\207\346\241\243.md"
+ M "docs/02-\351\234\200\346\261\202/1089-\346\236\201\347\256\200\346\250\241\345\274\217\344\270\216\345\210\206\346\236\220\346\250\241\345\274\217/1089-\346\236\201\347\256\200\346\250\241\345\274\217\344\270\216\345\210\206\346\236\220\346\250\241\345\274\217-\345\211\215\347\253\257\345\257\271\346\216\245\346\226\207\346\241\243.md"
+ M "docs/02-\351\234\200\346\261\202/1089-\346\236\201\347\256\200\346\250\241\345\274\217\344\270\216\345\210\206\346\236\220\346\250\241\345\274\217/1089-\346\236\201\347\256\200\346\250\241\345\274\217\344\270\216\345\210\206\346\236\220\346\250\241\345\274\217-\345\256\236\346\226\275\346\226\271\346\241\210.md"
+ M "docs/02-\351\234\200\346\261\202/1089-\346\236\201\347\256\200\346\250\241\345\274\217\344\270\216\345\210\206\346\236\220\346\250\241\345\274\217/1089-\346\236\201\347\256\200\346\250\241\345\274\217\344\270\216\345\210\206\346\236\220\346\250\241\345\274\217-\346\226\271\346\241\210\350\257\204\344\274\260.md"
+ M "docs/02-\351\234\200\346\261\202/1089-\346\236\201\347\256\200\346\250\241\345\274\217\344\270\216\345\210\206\346\236\220\346\250\241\345\274\217/1089-\346\236\201\347\256\200\346\250\241\345\274\217\344\270\216\345\210\206\346\236\220\346\250\241\345\274\217-\346\226\271\346\241\210\351\252\214\346\224\266.md"
+ M "docs/02-\351\234\200\346\261\202/1089-\346\236\201\347\256\200\346\250\241\345\274\217\344\270\216\345\210\206\346\236\220\346\250\241\345\274\217/1089-\346\236\201\347\256\200\346\250\241\345\274\217\344\270\216\345\210\206\346\236\220\346\250\241\345\274\217-\351\234\200\346\261\202\346\270\205\345\215\225.md"
+ M "docs/02-\351\234\200\346\261\202/1090-\344\272\224\345\261\202\351\223\276\350\267\257\351\207\215\346\236\204\344\270\216\344\274\232\350\257\235\351\224\201\345\256\232/1090-\344\272\224\345\261\202\351\223\276\350\267\257\351\207\215\346\236\204\344\270\216\344\274\232\350\257\235\351\224\201\345\256\232-\345\211\215\347\253\257\345\257\271\346\216\245\346\226\207\346\241\243.md"
+ M "docs/02-\351\234\200\346\261\202/1090-\344\272\224\345\261\202\351\223\276\350\267\257\351\207\215\346\236\204\344\270\216\344\274\232\350\257\235\351\224\201\345\256\232/1090-\344\272\224\345\261\202\351\223\276\350\267\257\351\207\215\346\236\204\344\270\216\344\274\232\350\257\235\351\224\201\345\256\232-\345\256\236\346\226\275\346\226\271\346\241\210.md"
+ M "docs/02-\351\234\200\346\261\202/1090-\344\272\224\345\261\202\351\223\276\350\267\257\351\207\215\346\236\204\344\270\216\344\274\232\350\257\235\351\224\201\345\256\232/1090-\344\272\224\345\261\202\351\223\276\350\267\257\351\207\215\346\236\204\344\270\216\344\274\232\350\257\235\351\224\201\345\256\232-\351\234\200\346\261\202\346\270\205\345\215\225.md"
+ M "docs/02-\351\234\200\346\261\202/1091-\350\256\276\347\275\256\344\272\224\345\261\202\345\257\271\351\275\220\344\270\216\346\250\241\345\274\217\347\256\241\347\220\206/1091-\350\256\276\347\275\256\344\272\224\345\261\202\345\257\271\351\275\220\344\270\216\346\250\241\345\274\217\347\256\241\347\220\206-\345\211\215\347\253\257\345\257\271\346\216\245\346\226\207\346\241\243.md"
+ M "docs/02-\351\234\200\346\261\202/1091-\350\256\276\347\275\256\344\272\224\345\261\202\345\257\271\351\275\220\344\270\216\346\250\241\345\274\217\347\256\241\347\220\206/1091-\350\256\276\347\275\256\344\272\224\345\261\202\345\257\271\351\275\220\344\270\216\346\250\241\345\274\217\347\256\241\347\220\206-\345\256\236\346\226\275\346\226\271\346\241\210.md"
+ M "docs/02-\351\234\200\346\261\202/1091-\350\256\276\347\275\256\344\272\224\345\261\202\345\257\271\351\275\220\344\270\216\346\250\241\345\274\217\347\256\241\347\220\206/1091-\350\256\276\347\275\256\344\272\224\345\261\202\345\257\271\351\275\220\344\270\216\346\250\241\345\274\217\347\256\241\347\220\206-\346\226\271\346\241\210\350\257\204\344\274\260.md"
+ M "docs/02-\351\234\200\346\261\202/1091-\350\256\276\347\275\256\344\272\224\345\261\202\345\257\271\351\275\220\344\270\216\346\250\241\345\274\217\347\256\241\347\220\206/1091-\350\256\276\347\275\256\344\272\224\345\261\202\345\257\271\351\275\220\344\270\216\346\250\241\345\274\217\347\256\241\347\220\206-\346\226\271\346\241\210\351\252\214\346\224\266.md"
+ M "docs/02-\351\234\200\346\261\202/1091-\350\256\276\347\275\256\344\272\224\345\261\202\345\257\271\351\275\220\344\270\216\346\250\241\345\274\217\347\256\241\347\220\206/1091-\350\256\276\347\275\256\344\272\224\345\261\202\345\257\271\351\275\220\344\270\216\346\250\241\345\274\217\347\256\241\347\220\206-\351\234\200\346\261\202\346\270\205\345\215\225.md"
+ M docs/AI-CONSTRAINTS.md
+ M docs/ARCHITECTURE.md
+ M docs/CONTRACTS.md
+ M docs/DESIGN-AGENTS-SKILLS.md
+ M docs/README.md
+ M docs/REQUIREMENTS.md
+A  "docs/design-preview/1094-\344\274\232\350\257\235\350\276\223\345\205\245\345\214\272\344\272\244\344\272\222\351\207\215\346\236\204-\350\256\276\350\256\241\351\242\204\350\247\210.html"
+ M "docs/test-evidence/1091-\345\217\226\350\257\201\344\270\216\345\275\222\345\261\236\346\230\240\345\260\204.md"
+ M docs/test-report.md
+ M "docs/\345\217\230\346\233\264\350\257\264\346\230\216-2026-12-04-\346\236\201\347\256\200\346\250\241\345\274\217\344\270\216\345\210\206\346\236\220\346\250\241\345\274\217.md"
+ M host/smoke-main.cjs
+ M host/src/main/audit-store.ts
+ M host/src/main/bindings/confirm-native.ts
+ M host/src/main/bindings/ipc/agent-ipc.ts
+ M host/src/main/bindings/ipc/app-ipc.ts
+ M host/src/main/bindings/ipc/session-ipc.ts
+ M host/src/main/bindings/ipc/skill-ipc.ts
+ M host/src/main/bindings/ipc/transport.ts
+ M host/src/main/harness-agent-host.ts
+ M host/src/main/harness-bindings.ts
+ M host/src/main/harness-plugins.ts
+ M host/src/main/index.ts
+ M host/src/main/locale.ts
+ M host/src/main/model-connection-service.ts
+ M host/src/main/model-connection-store.ts
+ M host/src/main/notifications.ts
+ M host/src/main/workspace-db.ts
+ M host/src/main/workspace-snapshot.ts
+ M host/tests/main/audit-store.test.ts
+ M host/tests/main/harness-agent-commerce.test.ts
+ M host/tests/main/harness-agent-food.test.ts
+ M host/tests/main/harness-agent-furniture.test.ts
+ M host/tests/main/harness-agent-model-slot.test.ts
+ M host/tests/main/harness-agent-presets.test.ts
+ M host/tests/main/harness-agent-run-mode.test.ts
+ M host/tests/main/harness-agent-tool-binding.test.ts
+ M host/tests/main/harness-bindings.test.ts
+ M host/tests/main/harness-runtime.test.ts
+ M host/tests/main/harness-skill-contract.test.ts
+ M host/tests/main/workspace-db-session-lock.test.ts
+ M host/tests/main/workspace-db-sync.test.ts
+ M host/tests/notification-policy.test.ts
+ M package-lock.json
+ M package.json
+ M packages/harness-agent/agents/character/AGENT.md
+ M packages/harness-agent/agents/ecommerce/AGENT.md
+ M packages/harness-agent/agents/food/AGENT.md
+ M packages/harness-agent/agents/furniture/AGENT.md
+ M packages/harness-agent/agents/monster/AGENT.md
+ M packages/harness-agent/agents/scene/AGENT.md
+ M packages/harness-agent/agents/vehicle/AGENT.md
+ M packages/harness-agent/agents/weapon/AGENT.md
+ M packages/harness-agent/package.json
+ M packages/harness-agent/scripts/check.mjs
+ M packages/harness-agent/src/commerce-preset-kit.ts
+ M packages/harness-agent/src/executor-deps.ts
+ M packages/harness-agent/src/executor.ts
+ M packages/harness-agent/src/furniture-preset-kit.ts
+ M packages/harness-agent/src/index.ts
+ M packages/harness-agent/src/menu-preset-kit.ts
+ M packages/harness-agent/src/preset-kit.ts
+ M packages/harness-agent/src/preset.ts
+ M packages/harness-agent/src/presets/index.ts
+ M packages/harness-agent/test/executor.test.ts
+ D packages/harness-agent/test/run-tier.test.ts
+ M packages/harness-core/src/services.ts
+ M packages/harness-domain/package.json
+ M packages/harness-domain/src/index.ts
+ M packages/harness-domain/src/session-lock.ts
+ M packages/harness-domain/src/types/workspace.ts
+ M packages/harness-domain/src/workspace.ts
+ D packages/harness-mode/package.json
+ D packages/harness-mode/src/index.ts
+ D packages/harness-mode/src/product-mode.ts
+ D packages/harness-mode/tsconfig.json
+ M packages/harness-protocol/src/desktop-ipc.ts
+ M packages/harness-protocol/src/index.ts
+ M packages/harness-runtime/src/index.ts
+ M packages/harness-runtime/src/runtime.ts
+ M packages/harness-runtime/src/skills.ts
+ M packages/harness-skill/package.json
+ M packages/harness-skill/scripts/check.mjs
+ M packages/harness-skill/src/index.ts
+ M packages/harness-tool/src/index.ts
+ M packages/harness-tool/src/tools.ts
+ M packages/harness-workflow/src/generation.ts
+ M packages/harness-workflow/src/workflows.ts
+ M scripts/check-ai-constraints.mjs
+ M scripts/check-doc-refs.mjs
+ M scripts/check-package-boundaries.mjs
+ M scripts/lib/ai-doc-checks.mjs
+ M scripts/smoke-desktop.mjs
+?? apps/desktop/src/renderer/src/components/settings/SettingsAuthTierSection.tsx
+?? apps/desktop/src/renderer/src/components/settings/SkillPackagesSection.tsx
+?? apps/desktop/src/renderer/src/components/workspace/AgentLockModal.tsx
+?? apps/desktop/src/renderer/src/components/workspace/AuthTierChip.tsx
+?? apps/desktop/src/renderer/src/components/workspace/AuthTierMenu.tsx
+?? apps/desktop/src/renderer/src/components/workspace/PlanReviewModal.tsx
+?? apps/desktop/src/renderer/src/components/workspace/SessionPlanCard.tsx
+?? apps/desktop/src/renderer/src/components/workspace/SessionTodoCard.tsx
+?? apps/desktop/src/renderer/src/components/workspace/ToolApprovalDialog.tsx
+?? apps/desktop/src/renderer/src/services/auth-tier-prefs.ts
+?? apps/desktop/src/renderer/src/services/session-plan.ts
+?? apps/desktop/src/renderer/src/workspace/agentLock.ts
+?? apps/desktop/src/renderer/src/workspace/agentRouting.ts
+?? apps/desktop/src/renderer/src/workspace/authTier.ts
+?? apps/desktop/src/renderer/src/workspace/authTiers.ts
+?? apps/desktop/src/renderer/src/workspace/composerModes.ts
+?? apps/desktop/tests/domain/session-events-fold.test.ts
+?? apps/desktop/tests/domain/tier-axis-retired.test.ts
+?? apps/desktop/tests/renderer/agent-lock-dom.test.tsx
+?? apps/desktop/tests/renderer/agentRouting.test.ts
+?? apps/desktop/tests/renderer/agents-queue.test.ts
+?? apps/desktop/tests/renderer/auth-tier-composer-dom.test.tsx
+?? apps/desktop/tests/renderer/auth-tier-host-mirror-reset.test.ts
+?? apps/desktop/tests/renderer/auth-tier-registry.test.ts
+?? apps/desktop/tests/renderer/auth-tier-run-payload.test.ts
+?? apps/desktop/tests/renderer/composer-mode-inject-dom.test.tsx
+?? apps/desktop/tests/renderer/composer-mode-menu-dom.test.tsx
+?? apps/desktop/tests/renderer/composer-plan-toggle.test.tsx
+?? apps/desktop/tests/renderer/external-confirm-wait.test.ts
+?? apps/desktop/tests/renderer/locale-auth-tier-terms.test.ts
+?? apps/desktop/tests/renderer/plan-card-dom.test.tsx
+?? apps/desktop/tests/renderer/plan-locale-keys.test.ts
+?? apps/desktop/tests/renderer/plan-review-modal-dom.test.tsx
+?? apps/desktop/tests/renderer/protocol-auth-tier-terms.test.ts
+?? apps/desktop/tests/renderer/settings-default-mode-dom.test.tsx
+?? apps/desktop/tests/renderer/settings-modes-retired.test.tsx
+?? apps/desktop/tests/renderer/setup.ts
+?? apps/desktop/tests/renderer/skill-packages-dom.test.tsx
+?? apps/desktop/tests/renderer/tool-approval-dom.test.tsx
+?? apps/desktop/tests/renderer/workspace-agent-card-dom.test.tsx
+?? apps/desktop/tests/renderer/workspace-stage-header-plan.test.tsx
+?? apps/desktop/tests/renderer/workspace-view-hydrate-send-dom.test.tsx
+?? apps/desktop/tests/renderer/workspace-view-seat-dom.test.tsx
+?? apps/desktop/tests/runtime/
+?? "docs/02-\351\234\200\346\261\202/1093-DSH\346\236\266\346\236\204\345\205\250\351\207\217\345\257\271\351\275\220/"
+?? docs/ARCHITECTURE-REVIEW-2026-12-06.md
+?? "docs/design-preview/1097-\346\216\210\346\235\203\346\216\247\345\210\266\344\272\244\344\272\222-\350\256\276\350\256\241\351\242\204\350\247\210.html"
+?? docs/test-evidence/1091-i04-custom-clicked.png
+?? docs/test-evidence/1091-i04-detail-v1024.png
+?? docs/test-evidence/1091-i04-detail-v1320.png
+?? docs/test-evidence/1091-i04-lang-de-DE-modal-1024.png
+?? docs/test-evidence/1091-i04-lang-de-DE-modal-1320.png
+?? docs/test-evidence/1091-i04-lang-de-DE-page-1320.png
+?? docs/test-evidence/1091-i04-lang-en-US-modal-1024.png
+?? docs/test-evidence/1091-i04-lang-en-US-modal-1320.png
+?? docs/test-evidence/1091-i04-lang-en-US-page-1024.png
+?? docs/test-evidence/1091-i04-lang-en-US-page-1320.png
+?? docs/test-evidence/1091-i04-lang-ja-JP-modal-1024.png
+?? docs/test-evidence/1091-i04-lang-ja-JP-modal-1320.png
+?? docs/test-evidence/1091-i04-lang-ja-JP-page-1024.png
+?? docs/test-evidence/1091-i04-lang-ja-JP-page-1320.png
+?? docs/test-evidence/1091-i04-lang-ko-KR-modal-1024.png
+?? docs/test-evidence/1091-i04-lang-ko-KR-modal-1320.png
+?? docs/test-evidence/1091-i04-lang-ko-KR-page-1024.png
+?? docs/test-evidence/1091-i04-lang-ko-KR-page-1320.png
+?? docs/test-evidence/1091-i04-lang-zh-CN-modal-1024.png
+?? docs/test-evidence/1091-i04-lang-zh-CN-modal-1320.png
+?? docs/test-evidence/1091-i04-lang-zh-CN-page-1024.png
+?? docs/test-evidence/1091-i04-lang-zh-CN-page-1320.png
+?? docs/test-evidence/1091-i04-lang-zh-TW-modal-1024.png
+?? docs/test-evidence/1091-i04-lang-zh-TW-modal-1320.png
+?? docs/test-evidence/1091-i04-lang-zh-TW-page-1024.png
+?? docs/test-evidence/1091-i04-lang-zh-TW-page-1320.png
+?? docs/test-evidence/1091-i04-modal-1024-scrolled.png
+?? docs/test-evidence/1091-i04-modal-stress-1024x360-bottom.png
+?? docs/test-evidence/1091-i04-modal-stress-1024x360-scrolled.png
+?? docs/test-evidence/1091-i04-modal-stress-1024x360.png
+?? docs/test-evidence/1091-i04-modal-stress-1024x420-bottom.png
+?? docs/test-evidence/1091-i04-modal-stress-1024x420-scrolled.png
+?? docs/test-evidence/1091-i04-modal-stress-1024x420.png
+?? docs/test-evidence/1091-i04-theme-daylight-modal.png
+?? docs/test-evidence/1091-i04-theme-daylight-page.png
+?? docs/test-evidence/1091-i04-theme-ironcore-modal.png
+?? docs/test-evidence/1091-i04-theme-ironcore-page.png
+?? docs/test-evidence/1091-i04-theme-nexus-modal.png
+?? docs/test-evidence/1091-i04-theme-nexus-page.png
+?? docs/test-evidence/1091-i04-v1024-custom.png
+?? docs/test-evidence/1091-i04-v1024-howto.png
+?? docs/test-evidence/1091-i04-v1320-custom.png
+?? docs/test-evidence/1091-i04-v1320-howto.png
+?? docs/test-evidence/1091-i10-lang-de-DE-wf-1024.png
+?? docs/test-evidence/1091-i10-lang-de-DE-wf-1320.png
+?? docs/test-evidence/1091-i10-lang-en-US-wf-1024.png
+?? docs/test-evidence/1091-i10-lang-en-US-wf-1320.png
+?? docs/test-evidence/1091-i10-lang-ja-JP-wf-1024.png
+?? docs/test-evidence/1091-i10-lang-ja-JP-wf-1320.png
+?? docs/test-evidence/1091-i10-lang-ko-KR-wf-1024.png
+?? docs/test-evidence/1091-i10-lang-ko-KR-wf-1320.png
+?? docs/test-evidence/1091-i10-lang-zh-CN-wf-1024.png
+?? docs/test-evidence/1091-i10-lang-zh-CN-wf-1320.png
+?? docs/test-evidence/1091-i10-lang-zh-TW-wf-1024.png
+?? docs/test-evidence/1091-i10-lang-zh-TW-wf-1320.png
+?? docs/test-evidence/1091-i10-theme-daylight-workflows.png
+?? docs/test-evidence/1091-i10-theme-ironcore-workflows.png
+?? docs/test-evidence/1091-i10-theme-nexus-workflows.png
+?? docs/test-evidence/1091-i10-workflows-rowclicked-v1024.png
+?? docs/test-evidence/1091-lang-de-DE-modes.png
+?? docs/test-evidence/1091-lang-en-US-modes.png
+?? docs/test-evidence/1091-lang-ja-JP-modes.png
+?? docs/test-evidence/1091-lang-ko-KR-modes.png
+?? docs/test-evidence/1091-lang-zh-TW-modes.png
+?? docs/test-evidence/1091-redline-final.png
+?? docs/test-evidence/1091-v1024-panel-0.png
+?? docs/test-evidence/1091-v1024-panel-1.png
+?? docs/test-evidence/1091-v1024-panel-2.png
+?? docs/test-evidence/1091-v1024-panel-3.png
+?? docs/test-evidence/1091-v1024-panel-4.png
+?? docs/test-evidence/1091-v1320-99-restored.png
+?? docs/test-evidence/1091-v1320-panel-1.png
+?? docs/test-evidence/1091-v1320-panel-2.png
+?? docs/test-evidence/1093-fix03/
+?? docs/test-evidence/1095-a1-01-sweep-harness-artifact.png
+?? docs/test-evidence/1095-a1-02-placeholder-per-preset.png
+?? docs/test-evidence/1095-a1-03-seat-list-geometry.png
+?? docs/test-evidence/1095-a1-04-sweep-reload-per-preset.png
+?? docs/test-evidence/1095-b-01-login-entry.png
+?? docs/test-evidence/1095-b-02-signin-empty-form.png
+?? docs/test-evidence/1095-c14-01-wide-1320.png
+?? docs/test-evidence/1095-c14-02-narrow-1024.png
+?? docs/test-evidence/1095-c14-03-narrow-add-menu.png
+?? docs/test-evidence/1095-c14-04-narrow-longname.png
+?? docs/test-evidence/1095-c20-01-file-import-341.png
+?? docs/test-evidence/1095-c20-02-sticky-after-pick.png
+?? docs/test-evidence/1095-c20-03-chapter-off.png
+?? docs/test-evidence/1095-c20-04-create-to-analyze.png
+?? docs/test-evidence/1095-c20-05-undo-restore.png
+?? docs/test-evidence/1095-c20-06-repick-keeps-both.png
+?? docs/test-evidence/1095-c20-07-analyze-holds-material.png
+?? docs/test-evidence/1095-c20-08-analyze-to-create-no-clear.png
+?? docs/test-evidence/1095-c20-09-undo-back-analyze.png
+?? docs/test-evidence/1095-c20-10-chapter-off-claims-kept.png
+?? docs/test-evidence/1095-c20-11-undo-after-clear-empty.png
+?? docs/test-evidence/1095-d01-01-welcome-firstframe-seat.png
+?? docs/test-evidence/1095-d01-02-seat-dropdown-10opts.png
+?? docs/test-evidence/1095-d01-03-seat-manual-pick.png
+?? docs/test-evidence/1095-d02-01-undo-bar-direction.png
+?? docs/test-evidence/1095-d02-02-after-undo.png
+?? docs/test-evidence/1095-menu-03-imported-chapter.png
+?? docs/test-evidence/1095-menu-04-import-modal.png
+?? docs/test-evidence/1095-route-00-net-no-projection.png
+?? docs/test-evidence/1095-route-01-hit-tier1-4words.png
+?? docs/test-evidence/1095-route-02-hit-tier1-single.png
+?? docs/test-evidence/1095-route-03-weak-tier2.png
+?? docs/test-evidence/1095-route-04-ambiguous-candidates.png
+?? docs/test-evidence/1095-route-05-miss-direct.png
+?? docs/test-evidence/1096-r4/
+?? docs/test-evidence/1097-accept-r26/
+?? docs/test-evidence/1097-accept/
+?? docs/test-evidence/1097-r16/
+?? docs/test-evidence/1097-r6/
+?? docs/test-evidence/1097-r8/
+?? "docs/\345\217\230\346\233\264\350\257\264\346\230\216-2026-12-08-\344\274\232\350\257\235\346\200\201\345\217\257\346\211\251\345\261\225\350\275\256\347\272\240\345\201\217\344\270\216\345\275\242\346\200\201\347\231\275\345\220\215\345\215\225\345\244\215\344\275\215.md"
+?? host/src/main/bindings/ipc/tool-ipc.ts
+?? host/src/main/confirm-prefs.ts
+?? host/src/main/external-confirm-policy.ts
+?? host/src/main/session-plan.ts
+?? host/tests/helpers/archive-seed.cjs
+?? host/tests/main/agent-load-skill-tier.test.ts
+?? host/tests/main/agent-loop-session-events.test.ts
+?? host/tests/main/agent-plan-mode.test.ts
+?? host/tests/main/agent-run-reconciliation.test.ts
+?? host/tests/main/confirm-agent-approval.test.ts
+?? host/tests/main/confirm-external-wait.test.ts
+?? host/tests/main/external-policy-account-reset.test.ts
+?? host/tests/main/gateway-tool-handle-isolation.test.ts
+?? host/tests/main/harness-agent-credentials.test.ts
+?? host/tests/main/harness-agent-run-policy.test.ts
+?? host/tests/main/session-events-db.test.ts
+?? host/tests/main/session-events-retention.test.ts
+?? host/tests/main/session-plan-ipc.test.ts
+?? host/tests/main/skill-packages.test.ts
+?? host/tests/main/skill-symlink-escape.test.ts
+?? host/tests/main/startup-notice.test.ts
+?? host/tests/main/tool-approval-ipc.test.ts
+?? host/tests/main/workspace-db-rebuild.test.ts
+?? packages/harness-agent/src/loop.ts
+?? packages/harness-agent/src/run-modes.ts
+?? packages/harness-agent/src/tools/
+?? packages/harness-agent/test/loop.test.ts
+?? packages/harness-agent/test/plan-tools.test.ts
+?? packages/harness-agent/test/run-modes.test.ts
+?? packages/harness-domain/src/session-projection.ts
+?? packages/harness-runtime/src/tool-pipeline.ts
+?? packages/harness-runtime/tests/
+?? packages/harness-skill/src/skill-fs.ts
+?? packages/harness-skill/src/skill-provider.ts
+?? packages/harness-skill/src/skill-watch.ts
+?? packages/harness-tool/src/error-codes.ts
+?? packages/harness-tool/src/skills/
+?? packages/harness-tool/src/tool-policy.ts
+?? packages/harness-tool/src/tool-registry.ts
+?? scripts/check-agent-keywords.mjs

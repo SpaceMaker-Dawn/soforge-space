@@ -1,0 +1,8 @@
+BUILD_ARTIFACTS ["assets/index-9Q_wNWTn.js","assets/index-C4GhfXU3.css"]
+TARGET {"url":"app://spaceforge/index.html","title":"SoForge Harness"}
+PAGE_FINGERPRINT {"scripts":["./assets/index-9Q_wNWTn.js"],"css":["./assets/index-C4GhfXU3.css"]}
+FINGERPRINT_MATCH {"jsOk":true,"cssOk":true,"staleR8JsPresent":false}
+VIEWPORT {"w":1320,"h":860,"dpr":1.5}
+ROUTE_SELF_CHECK {"newSessionVisible":true,"inSettings":false,"hasComposer":true,"hasTextarea":true,"chip":false,"bodyLen":330,"bodyHead":"SOFORGE HARNESS 工作台 文生图 LOCAL ENGINE / 新会话 N 工作区 NO WORKSPACE 添加工作区 登录 登录后可同步会话并使用生成 WORKSPACE / NEW SESSION 文生图 SOFORGE HARNESS // COMFYUI WORKSPACE 把想象，铸成资产 面"}
+AUTH_SAFE {"ok":true,"err":null,"hasSession":false,"uidLen":0}
+DONE p601

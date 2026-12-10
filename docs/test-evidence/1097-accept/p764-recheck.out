@@ -1,0 +1,4 @@
+RECHECK {"bridgeKeys":["authLoad","authSave","authClear","notificationPrefs","setNotificationPrefs","notificationCapabilities","showSystemNotification","openNotificationSettings","agentsRunConfirm","skillConfirmTrust","confirmPrefs","setConfirmPrefs","setExternalConfirmPolicy"],"envelopeKeys":["ok","data"],"dataKeys":["session","persisted"],"sessionKeys":["token","refreshToken","expiresAt","user"],"userHash":"hea25e6d4","hasAccess":true,"persisted":true,"view":{"chip":false,"rows":28,"active":0,"signin":false}}
+OPEN_ROW0 {"ok":true,"chip":false,"tier":null,"chipText":null,"active":0}
+MCP_GATE {"initStatus":200,"listStatus":200,"notAuth":false}
+DONE p764

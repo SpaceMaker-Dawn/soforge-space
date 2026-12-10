@@ -1,0 +1,20 @@
+target {"url":"app://spaceforge/index.html","title":"SoForge Harness"}
+视口 {"innerWidth":1320,"innerHeight":860,"dpr":1.5,"realOuter":[1381,777]}
+路由 {"inSettings":false,"newSessionVisible":true,"hasComposer":true,"hasTextarea":true,"chip":false,"bodyTextLen":429}
+入口 {"scripts":["./assets/index-BjxuADRQ.js"],"css":["./assets/index-C4GhfXU3.css"],"href":"app://spaceforge/index.html"}
+CALL harnessSkills {"ok":true,"err":null,"data":"array:undefined"}
+CALL harnessInvoke {"ok":false,"err":"{\"code\":\"SKILL_NOT_FOUND\",\"message\":\"技能不存在: skill-text2img\"}","data":null}
+CALL agentsList {"ok":true,"err":null,"data":"{\"agents\":[{\"presetId\":\"agent-character\",\"name\":\"角色智能体\",\"version\":\"1.0.0\",\"capabilities\":[\"skills.invoke\",\"llm.complete\"],\"available\":true,\"description\":\"从小说章节提"}
+CALL agentsRun_bare {"ok":false,"err":"{\"code\":\"invalid_arguments\",\"message\":\"智能体不存在: agent-poster\"}","data":null}
+CALL agentsRun_session {"ok":false,"err":"{\"code\":\"desktop_error\",\"message\":\"会话不存在或不属于当前账号\"}","data":null}
+CALL workspaceList {"ok":false,"err":"{\"code\":\"desktop_error\",\"message\":\"缺少用户标识\"}","data":null}
+CALL workspaceEnsureDefault {"ok":false,"err":"{\"code\":\"desktop_error\",\"message\":\"缺少用户标识\"}","data":null}
+CALL sessionList {"ok":false,"err":"{\"code\":\"desktop_error\",\"message\":\"工作台数据不属于当前登录账号\"}","data":null}
+CALL sessionPut {"ok":false,"err":"{\"code\":\"desktop_error\",\"message\":\"缺少用户标识\"}","data":null}
+CALL notificationCapabilities {"ok":true,"err":null,"data":"{\"supported\":true,\"systemSettings\":true}"}
+CALL notificationPrefs {"ok":true,"err":null,"data":"{\"turnComplete\":\"unfocused\",\"permissionRequest\":true,\"waitingAnswer\":true}"}
+CALL engineStatus {"ok":true,"err":null,"data":"{\"mode\":\"attach\",\"phase\":\"online\",\"endpoint\":\"http://localhost:8188\",\"owner\":\"external\",\"port\":18188,\"pid\":null,\"startedAt\":null,\"latencyMs\":13,\"message\":\"\",\"lo"}
+CALL modelsList {"ok":true,"err":null,"data":"{\"connections\":[],\"activeId\":null,\"persisted\":true,\"effective\":{\"source\":\"config\",\"model\":\"deepseek-chat\",\"connectionId\":null,\"connectionName\":null}}"}
+TOASTS []
+DOM {"approval":0,"hero":true,"composer":true,"chip":false,"bodyLen":429}
+DONE p403

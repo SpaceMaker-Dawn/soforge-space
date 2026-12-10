@@ -1,0 +1,17 @@
+OBS {"installed":true}
+VIEW0 "workspace"
+OPEN_SESSION {"ok":true,"chip":"auto-approve"}
+RESET_TIER {"step":"pick","opened":{"ok":true,"menu":true,"rows":["每次询问 工具调用一律先询问（含自声明免","自动审批 仅在工具自身声明需确认时询问（","完全访问 不再询问工具调用授权；凭据、数"]},"picked":true,"confirmPresent":false,"okPresent":false,"okText":null,"chipAfter":{"present":true,"text":"自动审批","tier":"auto-approve"}}
+SHAPE0 {"view":"workspace","planToggle":{"present":true,"pressed":"false","disabled":false,"text":"进入规划"},"planCards":0,"phase":null,"cardBtns":[],"ta":{"present":true,"disabled":false,"len":0,"ph":"描述角色、服饰、材质与光影，生成概念图…"},"sendBtn":null,"modeBadge":"","dialogs":0,"toasts":[]}
+TOGGLE_ON {"ok":true,"before":"false","after":"false","disabled":false,"text":"进入规划"}
+SHAPE1 {"view":"workspace","planToggle":{"present":true,"pressed":"false","disabled":false,"text":"进入规划"},"planCards":0,"phase":null,"cardBtns":[],"ta":{"present":true,"disabled":false,"len":0,"ph":"描述角色、服饰、材质与光影，生成概念图…"},"sendBtn":null,"modeBadge":"","dialogs":0,"toasts":["当前没有可用的智能体"]}
+SUBMIT1 {"ok":true,"ziso":"2026-12-09T22:12:01.925Z","len":0,"toasts":["已有草稿被新请求替换，未确认的整理结果不再保留"],"at":"22:12:01.925"}
+AFTER_SUBMIT1 {"view":"workspace","planToggle":{"present":true,"pressed":"false","disabled":false,"text":"进入规划"},"planCards":0,"phase":null,"cardBtns":[],"ta":{"present":true,"disabled":false,"len":0,"ph":"描述角色、服饰、材质与光影，生成概念图…"},"sendBtn":null,"modeBadge":"","dialogs":0,"toasts":[]}
+SHAPE_BEFORE2 {"view":"workspace","planToggle":{"present":true,"pressed":"false","disabled":false,"text":"进入规划"},"planCards":0,"phase":null,"cardBtns":[],"ta":{"present":true,"disabled":false,"len":0,"ph":"描述角色、服饰、材质与光影，生成概念图…"},"sendBtn":null,"modeBadge":"","dialogs":0,"toasts":[]}
+SUBMIT2 {"ok":true,"ziso":"2026-12-09T22:16:05.320Z","len":0,"toasts":["已有草稿被新请求替换，未确认的整理结果不再保留"],"at":"22:16:05.320"}
+AFTER_SUBMIT2 {"view":"workspace","planToggle":{"present":true,"pressed":"false","disabled":false,"text":"进入规划"},"planCards":0,"phase":null,"cardBtns":[],"ta":{"present":true,"disabled":false,"len":0,"ph":"描述角色、服饰、材质与光影，生成概念图…"},"sendBtn":null,"modeBadge":"","dialogs":0,"toasts":[]}
+TOGGLE_OFF {"ok":true,"after":"false"}
+AP_END []
+DIALOGS_END 0
+SHAPE_END {"view":"workspace","planToggle":{"present":true,"pressed":"false","disabled":false,"text":"进入规划"},"planCards":0,"phase":null,"cardBtns":[],"ta":{"present":true,"disabled":false,"len":0,"ph":"描述角色、服饰、材质与光影，生成概念图…"},"sendBtn":null,"modeBadge":"","dialogs":0,"toasts":[]}
+DONE p657

@@ -1,0 +1,34 @@
+  [新会话（回到 hero）] @232,62
+路由 {"inSettings":false,"newSessionVisible":true,"hasComposer":true,"hasTextarea":true,"chip":false,"bodyTextLen":333}
+hero 按钮 [{"t":"新建会话","x":706,"y":351},{"t":"智能体创作","x":850,"y":351}]
+  [智能体创作] 「智能体创作」@916,367
+点后路由 {"inSettings":false,"newSessionVisible":true,"hasComposer":true,"hasTextarea":true,"chip":false,"bodyTextLen":502}
+弹层 {"dialogs":0,"menus":["ui-popover ui-select__menu"],"optN":10,"opts":["自动（按需求）\n按输入内容自动分派智能体","角色智能体\n手动指定该智能体","场景智能体\n手动指定该智能体","怪物智能体\n手动指定该智能体","武器智能体\n手动指定该智能体","载具智能体\n手动指定该智能体","电商智能体\n手动指定该智能体","食品智能体\n手动指定该智能体","家具智能体\n手动指定该智能体","直接生成（不归属智能体）\n只用基础出图工具，不走"]}
+读数 {
+ "chipText": null,
+ "chipAria": null,
+ "chipTitle": null,
+ "chipTier": null,
+ "chipTone": null,
+ "chipStale": null,
+ "chipExpanded": null,
+ "chipRect": null,
+ "chipColor": null,
+ "chipBg": null,
+ "chipActive": null,
+ "menuOpen": false,
+ "menuRows": [],
+ "menuCount": null,
+ "menuRect": null,
+ "confirm": 0,
+ "runHint": 0,
+ "staleHint": 0,
+ "unstored": null,
+ "announce": null,
+ "announceRole": null,
+ "modeBadge": "创作模式",
+ "seat": "自动（按需求）",
+ "planChip": null,
+ "modalCount": 0
+}
+DONE

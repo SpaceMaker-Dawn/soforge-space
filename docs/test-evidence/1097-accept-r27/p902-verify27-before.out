@@ -1,0 +1,12 @@
+R27_ELECTRON=12100,12580,31252,30460
+ELECTRON_TOTAL=4
+PORTS_LISTENING=9333
+UD_EXISTS=True
+REALPROFILE=auth.bin bytes=1399 mtime=2026-12-09 17:13:34 sha256=8c613f8ddc4f87ed73bd7dd9f98af96aecbbddaba756dfcbe7ebb781157f816d
+REALPROFILE=harness-audit.jsonl bytes=1881 mtime=2026-12-02 04:50:35 sha256=f4f1faf608c736edbb98ca31375f23240c6779aec027b49f0b1837ae9f318f3a
+TEMPDIR=sf-accept-1097-r16 userdata=False
+TEMPDIR=sf-accept-1097-r19 userdata=False
+TEMPDIR=sf-accept-1097-r26 userdata=False
+TEMPDIR=sf-accept-1097-r27 userdata=True
+TEMPDIR=sf-accept-1097-r6 userdata=False
+TEMPDIR=sf-accept-1097-r8 userdata=False

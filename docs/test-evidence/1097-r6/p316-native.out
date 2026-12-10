@@ -1,0 +1,12 @@
+== 智能体链审批载体取证（wins3.ps1 / EnumWindows，PID=electron 主进程 11732）==
+[T1 默认档 auto-approve 运行在途 b82f817a @11:18:14Z]
+hwnd=2622928 pid=11732 title=[外部 AI 技能调用] cls=[#32770] rect=576,334,1147,571 en=True
+hwnd=787910 pid=11732 title=[SoForge Harness] cls=[Chrome_WidgetWin_1] rect=163,79,1574,886 en=False
+=> 出现原生 Win32 模态对话框（class #32770），主窗口被置为 disabled；渲染层读数 dialogs=0 / tool-approval-dialog=0（见 p310-T02.out 轮0）
+[T2 我以 SendMessageW(WM_CLOSE) 关闭该对话框]
+visible-before=True / visible-after=False
+hwnd=787910 pid=11732 title=[SoForge Harness] cls=[Chrome_WidgetWin_1] en=True
+=> 关闭即按 cancelId=1（拒绝）收口；审计随即写入 skills.invoke confirmation="denied" + agents.run.settled status=failed（11:18:59.905Z）
+[T3 完全访问 full-access 运行 3b80d5f5 @11:19:39Z 起，每 3s 复扫]
+{"n":1,"dialog":0,"mainDisabled":0} 轮0…轮40 全程（无 #32770，主窗口始终 enabled）
+=> 同一智能体、同一技能面：默认档出原生询问框、完全访问零询问 ⇒ 档位改变真实审批行为

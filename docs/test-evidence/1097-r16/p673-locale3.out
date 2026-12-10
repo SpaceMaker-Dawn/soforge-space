@@ -1,0 +1,23 @@
+VIEWPORT {"innerWidth":1024,"innerHeight":700,"dpr":1.5,"realOuter":[1384,780]}
+ENTRY ["./assets/index-9Q_wNWTn.js"]
+CHIP0 {"tier":"auto-approve"}
+==== zh-CN 22:23:58.012 ====
+OPEN {"view":"settings","selects":9}
+PICK_LOCALE {"ok":true,"selIndex":5,"before":"zh-CN","after":"zh-CN","nativeHits":6}
+BACK {"view":"workspace","lang":"zh-CN"}
+BASE {"lang":"zh-CN","tier":"auto-approve","chipText":"","chipAria":"自动化任务授权档位 · 自动审批","chipTitle":"自动审批"}
+MENU {"ok":true,"rows":[{"tier":"ask-every-time","text":"每次询问 工具调用一律先询问（含自声明免确认的工具）；命令与落盘类操作尚未纳入档位治理","title":null,"label":{"sw":56,"cw":56,"clip":false,"ell":"clip","ws":"normal","oh":22,"lh":"22.4px"},"desc":{"sw":437,"cw":309,"clip":true,"ell":"ellipsis","ws":"nowrap","oh":18,"lh":"18.4px"},"rect":{"w":417,"h":36,"right":724,"bottom":488}},{"tier":"auto-approve","text":"自动审批 仅在工具自身声明需确认时询问（文生图、参考图编辑、自定义工作流）","title":null,"label":{"sw":56,"cw":56,"clip":false,"ell":"clip","ws":"normal","oh":22,"lh":"22.4px"},"desc":{"sw":368,"cw":286,"clip":true,"ell":"ellipsis","ws":"nowrap","oh":18,"lh":"18.4px"},"rect":{"w":417,"h":36,"right":724,"bottom":524}},{"tier":"full-access","text":"完全访问 不再询问工具调用授权；凭据、数据迁移与 commit/push、部署红线不受影响；命令类操作尚未纳入档位治理","title":null,"label":{"sw":56,"cw":56,"clip":false,"ell":"clip","ws":"normal","oh":22,"lh":"22.4px"},"desc":{"sw":555,"cw":309,"clip":true,"ell":"ellipsis","ws":"nowrap","oh":18,"lh":"18.4px"},"rect":{"w":417,"h":36,"right":724,"bottom":560}}],"menu":{"w":430,"h":189,"right":730,"bottom":601,"vw":1024,"vh":700,"offRight":false,"offBottom":false,"clipY":false,"scrollH":188,"clientH":188}}
+CLOSE_MENU {"wasOpen":true,"stillOpen":false}
+FA_PICK {"ok":true,"confirmPresent":true,"okText":"确认授予","tier":"auto-approve"}
+CONFIRM {"present":true,"text":"确认授予「完全访问」？ 取消 确认授予","title":null,"titleOver":null,"body":null,"bodyOver":null,"okText":"确认授予","okOver":{"sw":62,"cw":62,"clip":false,"ws":"normal","ell":"clip","oh":24,"lh":"17.6px"},"cancelText":"取消","rect":{"w":397,"h":37,"right":714,"bottom":554},"vw":1024,"vh":700,"offRight":false,"offBottom":false,"vis":"visible","op":"1"}
+CONF_OK {"clicked":true,"tier":"full-access"}
+ANNOUNCE {"present":true,"text":"已切到「完全访问」：工具调用授权不再询问；计划确认门与凭据、数据迁移、commit/push、部署红线不受影响；命令类操作尚未纳入档位治理","role":"status","live":null,"over":{"sw":665,"cw":665,"clip":false,"ell":"clip","ws":"normal","oh":51}}
+file:///<PROFILE>/cdp.mjs:60
+  if (out.exceptionDetails) throw new Error('JS: ' + JSON.stringify(out.exceptionDetails.exception?.description || out.exceptionDetails.text).slice(0, 800))
+                                  ^
+
+Error: JS: "SyntaxError: Unexpected token '...'"
+    at js (file:///<PROFILE>/cdp.mjs:60:35)
+    at async file:///<PROFILE>/p673-locale3.mjs:170:28
+
+Node.js v24.21.0

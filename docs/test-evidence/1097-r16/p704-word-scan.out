@@ -1,0 +1,39 @@
+P704 落库文案的源级禁词/残留扫描（六语 workspace.json 的 authTier 段，只读 grep）
+WORD[§8] hits=0
+WORD[L2-①] hits=0
+WORD[归档] hits=3
+WORD[网络] hits=2
+WORD[终端] hits=0
+WORD[terminal] hits=0
+
+对照：design-preview 表格行仍含 §8 L2-① 的行号（本轮不改文档，仅登记）
+104:     <b class="t">② 绘出 F-01…F-08</b>（亮/暗真出帧）；<b class="t">③ 
+142:    <tr><td>Q-09</td><td>命令执行（引擎起停 / <span class="mono">taskkill</sp
+178:    其中「Workspace 外写」已由<b class="t">原生另存/选目录对话框</b>
+184:    <b class="t">④⑤⑥ 有载体但不走判定核</b>（宿主侧 IPC / 原生对
+204:        <td><b class="warn">目标=不弹</b> · <b class="yes">Q-09 已签 12-09</b>�
+239:                                           // Q-09 已签后可追加 engine.start / e
+243:                                           //   engine.start / engine.stop（§8 L2-�
+313:    因此「文案能否照抄」当时等价于「Q-09/Q-10/Q-11 是否把这三面�
+317:    <tr><td><b class="t">每次询问</b> <span class="mono">ask-every-time</span></td
+319:    <tr><td><b class="t">完全访问</b> <span class="mono">full-access</span></td><t
+321:  <p class="wire">帧与文案的关系（防误读）：<b class="t">F-02/F-03/F-05/F
+323:  <p class="wire">抽取面：<span class="mono">apps/desktop/src/renderer/src/locales
+326:    <tr><td class="mono">zh-CN</td><td><b class="t">每次询问</b> · desc：工具�
+327:    <tr><td class="mono">zh-TW</td><td><b class="t">每次詢問</b> · desc：工具�
+328:    <tr><td class="mono">en-US</td><td><b class="t">Ask every time</b> · desc：Asks 
+329:    <tr><td class="mono">ja-JP</td><td><b class="t">毎回確認</b> · desc：ツー�
+330:    <tr><td class="mono">de-DE</td><td><b class="t">Immer fragen</b> · desc：Frage v
+331:    <tr><td class="mono">ko-KR</td><td><b class="t">매번 확인</b> · desc：도구
+333:  <p class="note">复算探针（只读，本批实测）：逐语种把 <span class="
+365:  <p class="cap">证明：参考图行结构<b class="t">字面对标</b>（图标 / �
+568:      <tr><td>④ 命令执行</td><td class="mono">host/src/main/engine-manager.ts:1/
+575:    <p class="warn" style="margin:6px 0 0"><b class="t">口径纪律（2026-12-09 按 
+577:  <p class="cap">证明：F-07 的 ③′ 旁路在此逐面接上 Q-09/Q-10/Q-11，�
+627:    <tr><td class="mono">F-16</td><td>三面有载体但不走判定核的诚实呈现
+649:        <td class="yes">已签 2026-12-09 · <b class="t">按本仓真实执行面改�
+671:            <b class="t">代价已明记</b>：需新建宿主侧授权入口、改 <s
+679:        <td class="yes">已签 2026-12-09 · <b class="t">采纳推荐：分两类，�
+702:    <tr><td>L1-8</td><td class="mono">apps/desktop/src/renderer/src/locales/{zh-CN,zh-
+718:    按用户口径<b class="t">落码前需另行授权</b>（<b class="yes">Q-09 已
+804:词条面复算（本批实测，只读）：node 逐语读 apps/desktop/src/renderer/

@@ -1,0 +1,11 @@
+视口 {"innerWidth":1320,"innerHeight":860,"dpr":1.5,"realOuter":[1381,777]}
+路由 {"inSettings":false,"newSessionVisible":true,"hasComposer":true,"hasTextarea":true,"chip":true,"bodyTextLen":595}
+入口 {"scripts":["./assets/index-BjxuADRQ.js"],"css":["./assets/index-C4GhfXU3.css"],"href":"app://spaceforge/index.html"}
+OBSERVE {"already":1,"seen":3,"outcomes":0}
+NEW_SESSION {"seat":1,"chip":0,"chipTier":null,"stop":false}
+SEAT_PICK {"picked":true,"locked":0}
+TIER_S0 {"chipText":null,"chipAria":null,"chipTitle":null,"chipTier":null,"chipTone":null,"chipStale":null,"chipExpanded":null,"chipRect":null,"chipColor":null,"chipBg":null,"chipActive":null,"menuOpen":false,"menuRows":[],"menuCount":null,"menuRect":null,"confirm":0,"runHint":0,"staleHint":0,"unstored":null,"announce":null,"announceRole":null,"modeBadge":null,"seat":"直接生成（不归属智能体）","planChip":null,"modalCount":0}
+S1 {"draft":{"ready":true,"label":"开始生成","clicked":true}}
+  wd 20 {"stop":true,"send":true,"forge":["msg msg-forge"],"imgs":1} req= []
+  wd 40 {"stop":true,"send":true,"forge":["msg msg-forge"],"imgs":1} req= []
+  wd 60 {"stop":true,"send":true,"forge":["msg msg-forge"],"imgs":1} req= []

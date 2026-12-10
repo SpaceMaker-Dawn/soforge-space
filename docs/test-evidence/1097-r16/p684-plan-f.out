@@ -1,0 +1,24 @@
+ENTRY ["./assets/index-9Q_wNWTn.js"]
+S0_SHAPE {"seat":"角色智能体","tier":"full-access","plan":{"pressed":"false","cls":"composer-plan-toggle chip-plan","text":"进入规划"},"composerLen":0,"cardEditorLen":null,"cards":1,"cardIds":["plan-‹ulid26›"],"phases":["已批准"],"cardBtns":[[]],"warn":["缺少标题：计划正文首行必须是「# 标题」"],"reviewBtns":[],"dialogs":0,"toasts":[]}
+S0_AUDITCOUNT 89
+PICK {"done":true,"idx":3,"scan":[{"i":0,"seat":"直接生成（不归属智能体）","direct":true,"cards":0,"composerLen":0},{"i":1,"seat":"角色智能体","direct":false,"cards":1,"composerLen":0},{"i":2,"seat":"角色智能体","direct":false,"cards":1,"composerLen":0},{"i":3,"seat":"角色智能体","direct":false,"cards":0,"composerLen":0}]}
+TIER_SET {"ok":true,"before":"auto-approve","confirmed":false,"now":"ask-every-time","announce":"已切到「每次询问」：工具调用一律先询问；命令与落盘类操作尚未纳入档位治理"}
+ARM {"ok":true,"cards":1}
+ARM_SHAPE {"seat":"角色智能体","tier":"ask-every-time","plan":{"pressed":"true","cls":"composer-plan-toggle chip-plan is-on","text":"退出规划"},"composerLen":0,"cardEditorLen":0,"cards":1,"cardIds":["plan-‹ulid26›"],"phases":["规划中"],"cardBtns":[[{"id":"plan-save","dis":true},{"id":"plan-submit","dis":true}]],"warn":["缺少标题：计划正文首行必须是「# 标题」"],"reviewBtns":[],"dialogs":0,"toasts":[]}
+SUB1_SENT {"ok":true,"before":26,"after":0,"cleared":true,"cards":1,"dialogs":0,"toasts":[],"at":"22:44:56.026","auditBase":89,"idsBefore":["plan-‹ulid26›"]}
+SUB1_SHAPE {"seat":"角色智能体","tier":"ask-every-time","plan":{"pressed":"true","cls":"composer-plan-toggle chip-plan is-on","text":"退出规划"},"composerLen":0,"cardEditorLen":null,"cards":1,"cardIds":["plan-‹ulid26›"],"phases":["待评审"],"cardBtns":[[{"id":"plan-open-review","dis":false}]],"warn":[""],"reviewBtns":[],"dialogs":0,"toasts":[]}
+SAW1 {"at":"22:44:58.532","dt":0,"newIds":[],"shape":{"seat":"角色智能体","tier":"ask-every-time","plan":{"pressed":"true","cls":"composer-plan-toggle chip-plan is-on","text":"退出规划"},"composerLen":0,"cardEditorLen":null,"cards":1,"cardIds":["plan-‹ulid26›"],"phases":["待评审"],"cardBtns":[[{"id":"plan-open-review","dis":false}]],"warn":[""],"reviewBtns":[],"dialogs":0,"toasts":[]},"audit":[{"t":"22:44:54.216","c":"desktop","tool":"agents.run","conf":null,"status":null,"err":null},{"t":"22:44:58.459","c":"desktop","tool":"agents.run.settled","conf":null,"status":"succeeded","err":null}]}
+FILL {"ok":false,"why":"no-card-editor","shape":null}
+SUBMIT_REVIEW {"at":"22:44:58.678","st":{"phase":"待评审","dis":null,"editorLen":null,"warn":""},"clicked":false}
+AFTER_REVIEW_SHAPE {"seat":"角色智能体","tier":"ask-every-time","plan":{"pressed":"true","cls":"composer-plan-toggle chip-plan is-on","text":"退出规划"},"composerLen":0,"cardEditorLen":null,"cards":1,"cardIds":["plan-‹ulid26›"],"phases":["待评审"],"cardBtns":[[{"id":"plan-open-review","dis":false}]],"warn":[""],"reviewBtns":[],"dialogs":0,"toasts":[]}
+OPEN_REVIEW {"clicked":true,"modal":true,"approve":{"dis":false,"text":"批准"},"keep":{"dis":false,"text":"继续规划"},"warn":"","editorLen":551}
+APPROVE {"clicked":true,"modal":false,"phase":"已批准","dialogs":0,"toasts":["本机版本已保留，对端改动另存为 1 个副本"]}
+APPROVE_AUDIT []
+SUB2_SENT {"ok":true,"before":22,"after":0,"cleared":true,"cards":1,"dialogs":0,"toasts":[],"at":"22:45:08.196","auditBase":91,"ids2":["plan-‹ulid26›"]}
+SAW2 {"at":"22:45:08.197","dt":0,"newIds":[],"shape":{"seat":"角色智能体","tier":"ask-every-time","plan":{"pressed":"false","cls":"composer-plan-toggle chip-plan","text":"进入规划"},"composerLen":0,"cardEditorLen":null,"cards":1,"cardIds":["plan-‹ulid26›"],"phases":["已批准"],"cardBtns":[[]],"warn":[""],"reviewBtns":[],"dialogs":0,"toasts":[]},"audit":[{"t":"22:45:06.389","c":"desktop","tool":"agents.run","conf":null,"status":null,"err":null}]}
+DIALOG_DETAIL {"n":0,"texts":[],"btns":[]}
+CLEANUP {"rejected":0,"planPressed":"false","dialogs":0}
+RESTORE_TIER {"ok":true,"tier":"auto-approve"}
+FINAL_SHAPE {"seat":"角色智能体","tier":"auto-approve","plan":{"pressed":"false","cls":"composer-plan-toggle chip-plan","text":"进入规划"},"composerLen":0,"cardEditorLen":null,"cards":1,"cardIds":["plan-‹ulid26›"],"phases":["已批准"],"cardBtns":[[]],"warn":[""],"reviewBtns":[],"dialogs":1,"toasts":[]}
+AUDIT_ALL [{"t":"22:44:54.216","c":"desktop","tool":"agents.run","conf":null,"status":null,"err":null},{"t":"22:44:58.459","c":"desktop","tool":"agents.run.settled","conf":null,"status":"succeeded","err":null},{"t":"22:45:06.389","c":"desktop","tool":"agents.run","conf":null,"status":null,"err":null}]
+DONE p684

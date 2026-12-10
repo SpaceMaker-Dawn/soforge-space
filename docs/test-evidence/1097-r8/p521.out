@@ -1,0 +1,22 @@
+视口 {"innerWidth":1320,"innerHeight":860,"dpr":1.5,"realOuter":[1384,780]}
+路由 {"inSettings":false,"newSessionVisible":true,"hasComposer":true,"hasTextarea":true,"chip":true,"bodyTextLen":1342}
+入口 {"scripts":["./assets/index-BjxuADRQ.js"],"css":["./assets/index-C4GhfXU3.css"],"href":"app://spaceforge/index.html"}
+TIER0 {"chipText":"自动审批","chipAria":"自动化任务授权档位 · 自动审批","chipTitle":"自动审批","chipTier":"auto-approve","chipTone":"neutral","chipStale":null,"chipExpanded":"false","chipRect":{"x":388,"y":782,"w":110,"h":26},"chipColor":"rgb(222, 217, 205)","chipBg":"color(srgb 0.870588 0.85098 0.803922 / 0.07)","chipActive":false,"menuOpen":false,"menuRows":[],"menuCount":null,"menuRect":null,"confirm":0,"runHint":0,"staleHint":0,"unstored":null,"announce":null,"announceRole":null,"modeBadge":null,"seat":null,"planChip":null,"modalCount":0}
+SET_ASK {"tier":"ask-every-time"}
+SUBMIT {"at":"15:18:22.382"}
+POLL0 {"dlg":false,"tool":null,"buttons":[],"modals":0,"enabled":true}
+POLL1 {"dlg":false,"tool":null,"buttons":[],"modals":0,"enabled":true}
+POLL2 {"dlg":false,"tool":null,"buttons":[],"modals":0,"enabled":true}
+POLL3 {"dlg":false,"tool":null,"buttons":[],"modals":0,"enabled":true}
+POLL4 {"dlg":false,"tool":null,"buttons":[],"modals":0,"enabled":true}
+POLL5 {"dlg":false,"tool":null,"buttons":[],"modals":0,"enabled":true}
+POLL6 {"dlg":false,"tool":null,"buttons":[],"modals":0,"enabled":true}
+POLL7 {"dlg":false,"tool":null,"buttons":[],"modals":0,"enabled":true}
+POLL8 {"dlg":false,"tool":null,"buttons":[],"modals":0,"enabled":true}
+POLL9 {"dlg":false,"tool":null,"buttons":[],"modals":0,"enabled":true}
+POLL10 {"dlg":false,"tool":null,"buttons":[],"modals":0,"enabled":true}
+POLL11 {"dlg":false,"tool":null,"buttons":[],"modals":0,"enabled":true}
+REJECT "none"
+RESTORE_AUTO {"tier":"auto-approve"}
+END {"dialogs":0,"covers":0,"chip":"自动审批"}
+DONE p521

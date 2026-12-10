@@ -1,0 +1,7 @@
+STATE {"notices":[],"btns":["新会话 N","1","工作区","‹prompt›","‹prompt›","‹session-title›","‹session-title›","‹session-title›","‹session-title›","‹session-title›","‹session-title›","‹session-title›","‹session-title›","‹session-title›","‹session-title›","画一张‹prompt›","‹prompt›","‹prompt›","dawn-forge","‹user›","进入规划","复制","重新检测","ComfyUI 设置"],"textarea":true,"chip":true,"settingsNav":0,"bodyHead":"SOFORGE HARNESS 工作台 R16 ‹prompt› LOCAL ENGINE / 新会话 N 工作区 1 工作区 ‹prompt› ‹prompt› ‹session-title›"}
+DIALOG {"dialogs":0,"present":false,"tool":null,"btns":[],"visible":null}
+REQ []
+REJECT {"clicked":false}
+CLOSE_NOTICES {"clicked":[],"textarea":true,"bodyHead":"SOFORGE HARNESS 工作台 R16 ‹prompt› LOCAL ENGINE / 新会话 N 工作区 1 工作区 ‹prompt› ‹prompt› 再来"}
+CHIP {"present":true,"text":"自动审批","tier":"auto-approve"}
+DONE p619

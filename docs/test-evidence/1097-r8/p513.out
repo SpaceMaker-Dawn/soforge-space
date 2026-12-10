@@ -1,0 +1,21 @@
+视口 {"innerWidth":1320,"innerHeight":860,"dpr":1.5,"realOuter":[1384,780]}
+路由 {"inSettings":false,"newSessionVisible":true,"hasComposer":true,"hasTextarea":true,"chip":true,"bodyTextLen":1342}
+入口 {"scripts":["./assets/index-BjxuADRQ.js"],"css":["./assets/index-C4GhfXU3.css"],"href":"app://spaceforge/index.html"}
+OPEN {"rail":true}
+PICK_ZH {"before":"zh-TW","after":"zh-CN","tries":1,"htmlLang":"zh-CN"}
+BACK {"settings":false,"lang":"zh-CN"}
+CHIP {"text":"自动审批","aria":"自动化任务授权档位 · 自动审批","title":"自动审批","tier":"auto-approve","htmlLang":"zh-CN"}
+MENU {"open":true,"aria":"授权档位","title":"自动化任务授权","rows":[{"tier":"ask-every-time","checked":"false","label":"每次询问","desc":"工具调用一律先询问（含自声明免确认的工具）；命令与落盘面待 §8 L2-①"},{"tier":"auto-approve","checked":"true","label":"自动审批","desc":"仅在工具自身声明需确认时询问（图像生成/编辑/归档、技能装载）"},{"tier":"full-access","checked":"false","label":"完全访问","desc":"不再询问工具调用授权；凭据、数据迁移与 commit/push、部署红线不受影响；命令面待 §8 L2-①"}],"hint":"本次选择只记在本机内存里，刷新即回默认（落库待授权）","confirm":""}
+COVER {"covers":24}
+REVEAL {"removed":24,"left":0}
+FA_CLICK {"clicked":true,"hadConfirm":true,"cfText":"确认放开全部询问？ 取消 确认放开"}
+FA_SAMPLE0 {"tier":"auto-approve","chipText":"自动审批","ann":null,"checked":"ask-every-time=false,auto-approve=true,full-access=false","menu":1}
+FA_SAMPLE1 {"tier":"auto-approve","chipText":"自动审批","ann":null,"checked":"ask-every-time=false,auto-approve=true,full-access=false","menu":1}
+FA_SAMPLE2 {"tier":"auto-approve","chipText":"自动审批","ann":null,"checked":"ask-every-time=false,auto-approve=true,full-access=false","menu":1}
+FA_SAMPLE3 {"tier":"auto-approve","chipText":"自动审批","ann":null,"checked":"ask-every-time=false,auto-approve=true,full-access=false","menu":1}
+FA_SAMPLE4 {"tier":"auto-approve","chipText":"自动审批","ann":null,"checked":"ask-every-time=false,auto-approve=true,full-access=false","menu":1}
+TIER_AFTER_FA {"chipText":"自动审批","chipAria":"自动化任务授权档位 · 自动审批","chipTitle":"自动审批","chipTier":"auto-approve","chipTone":"neutral","chipStale":null,"chipExpanded":"true","chipRect":{"x":388,"y":782,"w":110,"h":26},"chipColor":"rgb(222, 217, 205)","chipBg":"color(srgb 0.870588 0.85098 0.803922 / 0.07)","chipActive":false,"menuOpen":true,"menuRows":[{"tier":"ask-every-time","tone":"neutral","text":"每次询问 工具调用一律先询问（含自声明免确认的工具）；命令与落盘面待 §8 L2-①","checked":"false"},{"tier":"auto-approve","tone":"neutral","text":"自动审批 仅在工具自身声明需确认时询问（图像生成/编辑/归档、技能装载）","checked":"true"},{"tier":"full-access","tone":"danger","text":"完全访问 不再询问工具调用授权；凭据、数据迁移与 commit/push、部署红线不受影响；命令面待 §8 L2-①","checked":"false"}],"menuCount":"3","menuRect":{"x":351,"y":529,"w":430,"h":232},"confirm":1,"runHint":0,"staleHint":0,"unstored":"本次选择只记在本机内存里，刷新即回默认（落库待授权）","announce":null,"announceRole":null,"modeBadge":null,"seat":null,"planChip":null,"modalCount":0}
+RESTORE {"err":"no-row"}
+SCAN_ZH {"strings":12,"banned":[],"keyish":[],"internal":["工具调用一律先询问（含自声明免确认的工具）；命令与落盘面待 §8 L2-①","不再询问工具调用授权；凭据、数据迁移与 commit/push、部署红线不受影响；命令面待 §8 L2-①"]}
+FINAL_STATE {"lang":"zh-CN","chip":"自动审批","covers":0,"dialogs":0}
+DONE p513

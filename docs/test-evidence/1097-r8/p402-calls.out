@@ -1,0 +1,30 @@
+target {"url":"app://spaceforge/index.html","title":"SoForge Harness"}
+视口 {"innerWidth":1320,"innerHeight":860,"dpr":1.5,"realOuter":[1381,777]}
+路由 {"inSettings":false,"newSessionVisible":true,"hasComposer":true,"hasTextarea":true,"chip":false,"bodyTextLen":429}
+入口 {"scripts":["./assets/index-BjxuADRQ.js"],"css":["./assets/index-C4GhfXU3.css"],"href":"app://spaceforge/index.html"}
+BRIDGE_ALL ["info","windowMinimize","windowToggleMaximize","windowClose","windowState","onWindowState","onCommand","setUiScale","authLoad","authSave","authClear","workbenchLicenseRefresh","workbenchLicenseStatus","setLocale","appQuit","trayPrefs","setTrayPrefs","notificationPrefs","setNotificationPrefs","notificationCapabilities","showSystemNotification","openNotificationSettings","reportRunningTasks","quitReady","appStartupNotice","comfyConfigure","comfyProbe","harnessSkills","harnessInvoke","harnessRunGet","harnessRunCancel","llmTest","llmPromptOrganize","modelsList","modelsSave","modelsDelete","modelsActivate","modelsProbe","agentsList","agentsRun","agentsRunGet","agentsRunCancel","agentsRunConfirm","agentsRunResume","agentSettingsList","agentSettingsPut","agentRunsList","onAgentStepEvent","toolApprovalDecide","onToolApprovalEvent","engineGetConfig","engineSaveConfig","engineStatus","engineStart","engineStop","engineProbe","enginePickPath","onEngineEvent","filesPickImages","filesSaveImages","workspaceList","workspaceAdd","workspaceUpdate","workspaceArchive","workspaceRestore","workspaceEnsureDefault","workspaceEnv","workspaceOpenFolder","workspaceListDocs","workspacePutDoc","sessionList","sessionListAll","sessionPut","sessionRemove","sessionProjection","sessionPlanSet","workspaceSaveOutput","skillList","skillPut","skillListCustom","skillPutCustom","skillDeleteCustom","skillListPackages","skillRoots","skillSetRoot","skillPickRoot","skillSetPackageEnabled","skillConfirmTrust","skillRevokeTrust","onSkillChanged","skillPickWorkflow","pluginsList","pluginsOpenFolder","appRelaunch","assetPutThumbnail","dataExport","dataImport","dataTidy","clipboardWriteText","externalOpen"]
+CALLS {
+ "harnessSkills": {
+  "ok": true,
+  "shape": "ok|data"
+ },
+ "harnessInvoke": {
+  "ok": true,
+  "shape": "ok|error"
+ },
+ "agentsList": {
+  "ok": true,
+  "shape": "ok|data"
+ },
+ "agentsRunNoSession": {
+  "ok": true,
+  "shape": "ok|error"
+ },
+ "agentsRunWithSession": {
+  "ok": true,
+  "shape": "ok|error"
+ }
+}
+OVERLAY_HOST {"approvalDialogs":0,"workspaceShell":false,"settingsEntry":[],"bodyLen":429}
+SETTINGS_PROBE "no-settings-cta"
+DONE p402

@@ -1,0 +1,21 @@
+START {"at":"02:51:54.390","pid":34504}
+OPEN0 {"ok":true,"chip":"full-access","active":1}
+CHIP0 {"present":true,"text":"完全访问","tier":"full-access"}
+IDLE_ARM_C2 {"sec":11,"shape":{"dialogs":0,"stop":false,"chip":"full-access","rows":28}}
+ARM_C2_SET {"step":"pick","opened":{"ok":true,"menu":true,"rows":["每次询问 工具调用一律先询问（含自声明免","自动审批 仅在工具自身声明需确认时询问（","完全访问 不再询问工具调用授权；外部 A"]},"picked":true,"confirmPresent":true,"okPresent":true,"okText":"确认授予","clickedOk":true,"chipAfter":{"present":true,"text":"完全访问","tier":"full-access"}}
+ARM_C2_CHIP {"present":true,"text":"完全访问","tier":"full-access"}
+PROBE_ARM_C2_NATIVE {"at":"02:52:14.422","sec":3,"hwnd":1967974,"title":"�ⲿ AI ���ܵ���","rect":"663,343,1029,532","en":"en=True","mainEn":"en=False"}
+PROBE_ARM_C2_CLOSE CLOSED hwnd=1967974 posted=True 02:52:16.131
+PROBE_ARM_C2 {"verdict":"ASKED","at":"02:52:16.133","sec":4,"autoapprove":[],"delta":2,"tally":{"mcp:legacy-mcp-client/skills.invoke/conf=denied/st=null":1,"legacy-mcp-client/skills.invoke/conf=null/st=null":1},"settled":{"at":"02:52:16.133","sec":4,"status":200,"runId":null,"err":null,"payload":"{\"jsonrpc\":\"2.0\",\"id\":\"cf257087\",\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"error\\\":{\\\"code\\\":\\\"TOOL_APPROVAL_REJECTED\\\",\\\"message\\\":\\\"用户拒绝执行工具 文生图工作流\\\"}}\"}],\"isError"}}
+ARM_C2_RESULT {"verdict":"ASKED","autoapprove":0,"dialog":true,"settled":{"at":"02:52:16.133","sec":4,"status":200,"runId":null,"err":null,"payload":"{\"jsonrpc\":\"2.0\",\"id\":\"cf257087\",\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"error\\\":{\\\"code\\\":\\\"TOOL_APPROVAL_REJECTED\\\",\\\"message\\\":\\\"用户拒绝执行工具 文生图工作流\\\"}}\"}],\"isError"},"expect":"SILENT"}
+C2_PRE_STATE {"silent":false,"verdict":"ASKED","autoapprove":0}
+C2_SWITCH {"ok":true,"before":"hea25e6d4","otherHash":"hf37cab6","afterHash":"hea25e6d4","restored":true,"hasAccess":true}
+C2_CHIP_AFTER {"present":true,"text":"完全访问","tier":"full-access"}
+C2_SHOT_CHIP {"ok":true,"path":"D:/code/github/soforge-space/docs/test-evidence/1097-accept/shots/r19-c5c-chip-after-switch.png","box":{"x":379,"y":682,"width":130,"height":46}}
+PROBE_C2_RECLAIM_NATIVE {"at":"02:52:29.231","sec":3,"hwnd":395564,"title":"�ⲿ AI ���ܵ���","rect":"663,343,1029,532","en":"en=True","mainEn":"en=False"}
+PROBE_C2_RECLAIM_CLOSE CLOSED hwnd=395564 posted=True 02:52:30.943
+PROBE_C2_RECLAIM {"verdict":"ASKED","at":"02:52:30.944","sec":4,"autoapprove":[],"delta":2,"tally":{"mcp:legacy-mcp-client/skills.invoke/conf=denied/st=null":1,"legacy-mcp-client/skills.invoke/conf=null/st=null":1},"settled":{"at":"02:52:30.944","sec":4,"status":200,"runId":null,"err":null,"payload":"{\"jsonrpc\":\"2.0\",\"id\":\"8023d5da\",\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"error\\\":{\\\"code\\\":\\\"TOOL_APPROVAL_REJECTED\\\",\\\"message\\\":\\\"用户拒绝执行工具 文生图工作流\\\"}}\"}],\"isError"}}
+C2_VERDICT {"verdict":"ASKED","autoapprove":0,"dialog":true,"settled":{"at":"02:52:30.944","sec":4,"status":200,"runId":null,"err":null,"payload":"{\"jsonrpc\":\"2.0\",\"id\":\"8023d5da\",\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"error\\\":{\\\"code\\\":\\\"TOOL_APPROVAL_REJECTED\\\",\\\"message\\\":\\\"用户拒绝执行工具 文生图工作流\\\"}}\"}],\"isError"},"expect":"ASKED","reclaimed":true}
+AUTOAPPROVE_ALL ["02:30:19.738","02:31:25.589","02:31:47.290","02:48:02.460","02:48:22.005","02:49:47.712","02:50:41.609"]
+TAIL ["02:50:41 mcp:legacy-mcp-client/skills.autoapprove:allowed","02:50:41 mcp:legacy-mcp-client/skills.invoke:allowed","02:50:41 legacy-mcp-client/skills.invoke:queued","02:50:44 mcp:legacy-mcp-client/runs.cancel:cancelled","02:50:44 legacy-mcp-client/runs.cancel:cancelled","02:50:53 legacy-mcp-client/skills.invoke/access_denied","02:52:15 mcp:legacy-mcp-client/skills.invoke:denied","02:52:15 legacy-mcp-client/skills.invoke/TOOL_APPROVAL_REJECTED","02:52:30 mcp:legacy-mcp-client/skills.invoke:denied","02:52:30 legacy-mcp-client/skills.invoke/TOOL_APPROVAL_REJECTED"]
+DONE p782

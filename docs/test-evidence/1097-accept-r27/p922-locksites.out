@@ -1,0 +1,13 @@
+SITES_TOTAL 4 DECL 1 CALL 3
+SITE1 line=27251 kind=declaration at=1470581
+  NEAR []
+  WIN iers.delete(sessionId);\n  }\n  if (droppedMirror) pushExternalConfirmPolicy(resolveEffectiveTier(null).tier);\n}\nfunction resetAuthTierMemory() {\n  sessionTiers.clear();\n  runtimeDefaultTier = null;\n  pushExternalConfirmPolicy(resolveEffectiv
+SITE2 line=41564 kind=call at=2139157
+  NEAR ["handleLogout","logout","closeStore","resetMembershipNotice"]
+  WIN andleLogout() {\n    await logout();\n    applyLicense(EMPTY_LICENSE);\n    closeStore();\n    resetMembershipNotice();\n    resetAuthTierMemory();\n    setLoginNoticeOpen(false);\n    setWorkspaceLabel("");\n    setSessionCount(0);\n    setArchived
+SITE3 line=41578 kind=call at=2139607
+  NEAR ["resetMembershipNotice","setSessionCount","handleAuthExpired","closeStore","resetMembershipNotice"]
+  WIN \n    applyLicense({ ...EMPTY_LICENSE, reason: "notAuthenticated" });\n    closeStore();\n    resetMembershipNotice();\n    resetAuthTierMemory();\n    setWorkspaceLabel("");\n    setSessionCount(0);\n    setArchivedCount(0);\n    setView("workspac
+SITE4 line=41626 kind=call at=2141010
+  NEAR ["handleAuthExpired","handleAuthExpired","onAuthExpired","handleAuthExpired"]
+  WIN     runBoot\n  };\n  reactExports.useEffect(() => {\n    onAuthExpired(() => handlersRef.current.handleAuthExpired());\n    resetAuthTierMemory();\n    const offAppCommand = onAppCommand((command) => handlersRef.current.handleAppCommand(command)

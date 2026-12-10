@@ -1,0 +1,2 @@
+AT 06:09:03.678
+ENVELOPE {"ok":true,"dataKeys":["session","persisted"],"dataHasSession":true,"dataHasUser":false,"dataHasToken":false,"tokenLen":0,"persisted":true,"sessionKeys":["token","refreshToken","expiresAt","user"],"uidHash":"fnvb865f2db"}

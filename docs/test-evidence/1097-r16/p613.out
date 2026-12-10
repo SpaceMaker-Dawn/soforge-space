@@ -1,0 +1,25 @@
+OBS {"installed":true,"n":0}
+CHIP_BASE {"present":true,"text":"自动审批","tier":"auto-approve"}
+SET_ASK {"step":"pick","opened":{"ok":true,"menu":true,"rows":["每次询问 工具调用一律先询问（含自声明免","自动审批 仅在工具自身声明需确认时询问（","完全访问 不再询问工具调用授权；凭据、数"]},"picked":true,"confirmPresent":false,"okPresent":false,"okText":null,"chipAfter":{"present":true,"text":"每次询问","tier":"ask-every-time"}}
+NEW_SESSION {"ok":true,"ta":true,"chip":null}
+CHIP_AFTER_NEW {"present":false,"text":null,"tier":null}
+TYPE undefined
+SUBMIT1 {"started":true,"at":0}
+DIALOG1_AT 1 {"dialogs":1,"present":true,"tool":"工具：文生图工作流 该工具默认需要你的确认后才会执行。","btns":[],"visible":true}
+REQ1 [{"at":"21:00:56.819","toolId":"image.t2i","reason":"policy.ask","requestId":"‹uuid›","hasSession":false,"hasAgentRun":false}]
+--- 入队后改档：对话框仍在场时切 full-access ---
+SET_FA_WHILE_PENDING {"step":"pick","opened":{"ok":true,"menu":true,"rows":["每次询问 工具调用一律先询问（含自声明免","自动审批 仅在工具自身声明需确认时询问（","完全访问 不再询问工具调用授权；凭据、数"]},"picked":true,"confirmPresent":true,"okPresent":true,"okText":"确认授予","clickedOk":true,"chipAfter":{"present":true,"text":"完全访问","tier":"full-access"}}
+DIALOG_AFTER_TIERCHANGE {"dialogs":1,"present":true,"tool":"工具：文生图工作流 该工具默认需要你的确认后才会执行。","btns":[],"visible":true}
+REQ_AFTER_TIERCHANGE [{"at":"21:00:56.819","toolId":"image.t2i","reason":"policy.ask","requestId":"‹uuid›","hasSession":false,"hasAgentRun":false}]
+RUN_AFTER_TIERCHANGE {"stop":true,"cards":[""],"outcomes":[],"imgs":0,"toasts":[]}
+REJECT1 {"clicked":true,"dialogs":0}
+CHIP_BACK {"present":true,"text":"完全访问","tier":"full-access"}
+--- 同会话第二次提交（判每次都问） ---
+TYPE2 undefined
+SUBMIT2 {"started":true,"at":0}
+DIALOG2_AT 1 {"dialogs":1,"present":true,"tool":"工具：文生图工作流 该工具默认需要你的确认后才会执行。","btns":[],"visible":true}
+REQ_FINAL [{"at":"21:00:56.819","toolId":"image.t2i","reason":"policy.ask","requestId":"‹uuid›","hasSession":false,"hasAgentRun":false},{"at":"21:01:06.080","toolId":"image.t2i","reason":"policy.ask","requestId":"‹uuid›","hasSession":false,"hasAgentRun":false}]
+REJECT2 {"clicked":true,"dialogs":0}
+SET_AUTO_BACK {"step":"pick","opened":{"ok":true,"menu":true,"rows":["每次询问 工具调用一律先询问（含自声明免","自动审批 仅在工具自身声明需确认时询问（","完全访问 不再询问工具调用授权；凭据、数"]},"picked":true,"confirmPresent":false,"okPresent":false,"okText":null,"chipAfter":{"present":true,"text":"自动审批","tier":"auto-approve"}}
+END {"chip":{"present":true,"text":"自动审批","tier":"auto-approve"},"dialogs":0,"req":[{"at":"21:00:56.819","toolId":"image.t2i","reason":"policy.ask","requestId":"‹uuid›","hasSession":false,"hasAgentRun":false},{"at":"21:01:06.080","toolId":"image.t2i","reason":"policy.ask","requestId":"‹uuid›","hasSession":false,"hasAgentRun":false}]}
+DONE p613

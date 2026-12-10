@@ -1,0 +1,20 @@
+入口 {"scripts":["./assets/index-DIAVucp6.js"],"css":["./assets/index-C4GhfXU3.css"],"href":"app://spaceforge/index.html"}
+视口 {"innerWidth":1320,"innerHeight":860,"dpr":1.5,"realOuter":[1411,808]}
+路由 {"inSettings":false,"newSessionVisible":true,"hasComposer":true,"hasTextarea":true,"chip":true,"bodyTextLen":1114}
+入口 {"scripts":["./assets/index-DIAVucp6.js"],"css":["./assets/index-C4GhfXU3.css"],"href":"app://spaceforge/index.html"}
+  [先点击开菜单] @443,795
+点击开菜单 false
+ESC 后菜单 false 焦点 {"tag":"BUTTON","testid":"auth-tier-chip","tier":"ask-every-time","text":"每次询问"}
+SPACE 开菜单 true
+ENTER(带 char) 开菜单 false
+  [开菜单查 Tab 可达] @443,795
+菜单内 TAB 链 BUTTON/composer-plan-toggle -> BUTTON/- -> BUTTON/- -> BUTTON/auth-tier-row@ask-every-time -> BUTTON/auth-tier-row@auto-approve -> BUTTON/auth-tier-row@full-access
+file:///<TEMP>/sf-accept-1097-r6/cdp.mjs:60
+  if (out.exceptionDetails) throw new Error('JS: ' + JSON.stringify(out.exceptionDetails.exception?.description || out.exceptionDetails.text).slice(0, 800))
+                                  ^
+
+Error: JS: "SyntaxError: Unexpected token ')'"
+    at js (file:///<TEMP>/sf-accept-1097-r6/cdp.mjs:60:35)
+    at async file:///<TEMP>/sf-accept-1097-r6/p282-t04b.mjs:53:23
+
+Node.js v24.21.0

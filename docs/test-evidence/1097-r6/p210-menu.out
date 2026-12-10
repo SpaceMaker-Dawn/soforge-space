@@ -1,0 +1,97 @@
+  [打开档位菜单] @445,735
+打开态 {
+ "chipText": "自动审批",
+ "chipAria": "自动化任务授权档位 · 自动审批",
+ "chipTitle": "自动审批",
+ "chipTier": "auto-approve",
+ "chipTone": "neutral",
+ "chipStale": null,
+ "chipExpanded": "true",
+ "chipRect": {
+  "x": 390,
+  "y": 722,
+  "w": 110,
+  "h": 26
+ },
+ "chipColor": "rgb(222, 217, 205)",
+ "chipBg": "color(srgb 0.870588 0.85098 0.803922 / 0.07)",
+ "chipActive": true,
+ "menuOpen": true,
+ "menuRows": [
+  {
+   "tier": "ask-every-time",
+   "tone": "neutral",
+   "text": "每次询问 执行命令（引擎进程）、Workspace 外落盘与工具调用前，始终询问",
+   "checked": "false"
+  },
+  {
+   "tier": "auto-approve",
+   "tone": "neutral",
+   "text": "自动审批 仅在工具自身声明需确认时询问（图像生成/编辑/归档、技能装载）",
+   "checked": "true"
+  },
+  {
+   "tier": "full-access",
+   "tone": "danger",
+   "text": "完全访问 不再询问工具与命令授权；凭据、落盘确认与 commit/push、部署红线不受影响",
+   "checked": "false"
+  }
+ ],
+ "menuCount": "3",
+ "menuRect": {
+  "x": 353,
+  "y": 512,
+  "w": 430,
+  "h": 189
+ },
+ "confirm": 0,
+ "runHint": 0,
+ "staleHint": 0,
+ "unstored": "本次选择只记在本机内存里，刷新即回默认（落库待授权）",
+ "announce": null,
+ "announceRole": null,
+ "modeBadge": null,
+ "seat": null,
+ "planChip": null,
+ "modalCount": 0
+}
+行细节 [
+ {
+  "tier": "ask-every-time",
+  "tone": "neutral",
+  "role": "menuitemradio",
+  "checked": "false",
+  "label": "每次询问",
+  "desc": "执行命令（引擎进程）、Workspace 外落盘与工具调用前，始终询问",
+  "icon": "#i-shield",
+  "color": "rgb(222, 217, 205)",
+  "bg": "rgba(0, 0, 0, 0)"
+ },
+ {
+  "tier": "auto-approve",
+  "tone": "neutral",
+  "role": "menuitemradio",
+  "checked": "true",
+  "label": "自动审批",
+  "desc": "仅在工具自身声明需确认时询问（图像生成/编辑/归档、技能装载）",
+  "icon": "#i-play",
+  "color": "rgb(222, 217, 205)",
+  "bg": "rgba(240, 160, 48, 0.12)"
+ },
+ {
+  "tier": "full-access",
+  "tone": "danger",
+  "role": "menuitemradio",
+  "checked": "false",
+  "label": "完全访问",
+  "desc": "不再询问工具与命令授权；凭据、落盘确认与 commit/push、部署红线不受影响",
+  "icon": "#i-alert",
+  "color": "rgb(192, 57, 43)",
+  "bg": "rgba(0, 0, 0, 0)"
+ }
+]
+打开态外泄 {"visible":[],"title":[],"aria":[],"LS":[],"url":[]}
+属性级外泄 {"ask-every-time":1,"auto-approve":2,"full-access":1,"authTier":0,"policyOverride":0}
+桥可补丁性 {"hasBridge":true,"desc":["value","writable","enumerable","configurable"],"fn":"function","addOk":false,"setOk":true}
+Escape 后 {"menuOpen":false,"activeIsChip":true,"activeTag":"BUTTON","expanded":"false","modals":0}
+DONE

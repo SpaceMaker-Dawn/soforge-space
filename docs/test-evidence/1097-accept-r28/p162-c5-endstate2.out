@@ -1,0 +1,14 @@
+SHOT_BEFORE_OVERWRITE {"exists":true,"bytes":937,"note":"p161 污染图，下面用真区域覆写"}
+CHIP_PRE {"present":true,"text":"完全访问","tier":"full-access"}
+SETTINGS_EFF_AFTER_PUSH {"ok":true,"view":"settings","section":"默认授权档位 本次运行内设置（未落盘） 默认授权档位 本次运行内，未单独选档的会话采用的档位 自动审批 恢复内置默认 默认档生效 来源：本机内存（未配置时取内置默认，恢复键置灰） 自动审批 内置：自动审批（未配置时生效）","resetDisabled":true,"selected":"自动审批"}
+SHOT_SETTINGS {"ok":true,"path":"D:/code/github/soforge-space/docs/test-evidence/1097-accept-r28/shots/r28-c5-endstate.png","box":{"x":0,"y":101,"width":1328,"height":1057}}
+SHOT_SETTINGS_EXISTS {"exists":true,"bytes":215910}
+BACK {"view":"workspace","chip":"full-access"}
+RELOAD_AT 06:21:17.201
+READY_AFTER_RELOAD {"rs":"complete","rows":30,"chip":true}
+CHIP_AFTER_RECYCLE {"present":true,"text":"自动审批","tier":"auto-approve"}
+LOGIN_AFTER_RECYCLE {"ok":true,"tokenLen":519}
+ROWS_AFTER_RECYCLE {"rows":30,"active":1}
+AUDIT_LINES_END 23
+AUDIT_TALLY_END {"desktop/agents.run/conf=null/st=null":1,"agent/skills.load/conf=allowed/st=null":1,"agent/skills.invoke/conf=denied/st=null":1,"desktop/agents.run.settled/conf=null/st=failed":1,"mcp:legacy-mcp-client/skills.invoke/conf=denied/st=null":2,"legacy-mcp-client/skills.invoke/conf=null/st=null":2,"mcp:legacy-mcp-client/skills.autoapprove/conf=allowed/st=null":3,"mcp:legacy-mcp-client/skills.invoke/conf=allowed/st=null":3,"legacy-mcp-client/skills.invoke/conf=null/st=queued":3,"mcp:legacy-mcp-client/runs.cancel/conf=null/st=cancelled":3,"legacy-mcp-client/runs.cancel/conf=null/st=cancelled":3}
+DONE p162

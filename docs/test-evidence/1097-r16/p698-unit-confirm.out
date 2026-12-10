@@ -1,0 +1,12 @@
+
+ RUN  v3.2.7 <PATH>
+
+ ✓  node  ../../host/tests/main/confirm-agent-approval.test.ts (7 tests) 14ms
+ ✓  node  ../../host/tests/main/confirm-external-wait.test.ts (9 tests) 893ms
+   ✓ 1097 第 14 轮 externalConfirmWait 三档解析 > 三档各解出自己的预算：never ⇒ null（不挂计时器）、2m ⇒ 原生框常量、5m ⇒ 与审批表同值  366ms
+
+ Test Files  2 passed (2)
+      Tests  16 passed (16)
+   Start at  07:06:31
+   Duration  1.28s (transform 331ms, setup 0ms, collect 544ms, tests 906ms, environment 0ms, prepare 194ms)
+

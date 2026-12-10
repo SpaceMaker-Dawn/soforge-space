@@ -1,0 +1,20 @@
+bundle index-dNDO351x.js {"innerWidth":1320,"innerHeight":860,"dpr":1.5,"realOuter":[1387,784]}
+基线 prefs {"wsKeys":0,"sessionKeys":0,"nullKeys":[],"hasWsPrefix":false,"shape":"{}"}
+基线 视图 {"modeBadge":"创作模式","ph":"创作指令（如：赛博朋","textLen":0,"seat":"自动（按需求）","locked":0,"lockedText":null,"badge":"创作模式","routing":null,"undo":null,"msgUser":0,"cards":0,"cardStates":[],"combos":["自动（按需求）","DeepSeek-V4.1 "],"disabledCtl":0,"effective":null,"resetDisabled":null}
+基线 路径泄漏 {"titleHits":0,"textHits":0,"ariaHits":0,"titles":0}
+
+--- 设置 → 智能体 ---
+  [设置入口] @266,831
+  [导航·智能体] 「智能体管理」@124,153
+nav {"x":124,"y":153,"ok":true,"t":"智能体管理"}
+默认态区块生效行（改前） {"modeBadge":"创作模式","ph":"创作指令（如：赛博朋","textLen":0,"seat":"自动（按需求）","locked":0,"lockedText":null,"badge":"创作模式","routing":null,"undo":null,"msgUser":0,"cards":0,"cardStates":[],"combos":["自动（按需求）","DeepSeek-V4.1 ","仅在未聚焦时","最小化到托盘","小","中","简体中文","角色 / 身材","euler","simple","创作模式","默认外壳"],"disabledCtl":0,"effective":"当前生效值 来源：内置默认 创作模式 内置：创作模式","resetDisabled":true}
+默认态 select {"x":1054,"y":680,"t":"创作模式"}
+  [展开默认态下拉] 「创作模式」@1054,680
+options [{"t":"分析模式 粘贴资料，智能体分","y":728,"sel":"false"},{"t":"创作模式 写创作指令，智能体","y":771,"sel":"true"}]
+  [选分析模式] 「分析模式 粘贴资料，智能体分析后出图」@1056,728
+生效行 "当前生效值 来源：本工作区默认值 分析模式 内置：创作模式"
+撤销钮 disabled false
+prefs {"wsKeys":1,"sessionKeys":0,"nullKeys":[],"hasWsPrefix":true,"shape":"{\"ws.<WSID>\":{\"defaultMode\":\"analyze\"}}"}
+播报 []
+  [返回工作台] @124,62
+回工作台视图 {"modeBadge":"创作模式","ph":"创作指令（如：赛博朋","textLen":0,"seat":"自动（按需求）","locked":0,"lockedText":null,"badge":"创作模式","routing":null,"undo":null,"msgUser":0,"cards":0,"cardStates":[],"combos":["自动（按需求）","DeepSeek-V4.1 "],"disabledCtl":0,"effective":null,"resetDisabled":null}

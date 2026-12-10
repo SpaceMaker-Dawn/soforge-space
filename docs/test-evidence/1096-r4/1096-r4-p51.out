@@ -1,0 +1,22 @@
+基线 会话行 0 排队卡 0 {"wsKeys":1,"sessionKeys":0,"nullKeys":[],"hasWsPrefix":true,"shape":"{\"ws.<WSID>\":{\"defaultMode\":\"analyze\"}}"}
+键距 5ms 前 {"textLen":0,"msgUser":0} → 后 {"msgUser":1,"cards":1,"states":["is-queued"],"textLen":0,"locked":1,"seat":null,"lockedText":"直接生成（不归属智能体）","badge":"未分派","routing":null}
+  播报 []
+  [会话操作钮] 无元素
+  [菜单·删除会话] 未找到匹配元素
+  [确认删除] 未找到匹配元素
+键距 10ms 前 {"textLen":0,"msgUser":0} → 后 {"msgUser":1,"cards":1,"states":["is-queued"],"textLen":0,"locked":1,"seat":null,"lockedText":"直接生成（不归属智能体）","badge":"未分派","routing":null}
+  播报 []
+  [会话操作钮] 无元素
+  [菜单·删除会话] 未找到匹配元素
+  [确认删除] 未找到匹配元素
+键距 20ms 前 {"textLen":0,"msgUser":0} → 后 {"msgUser":1,"cards":1,"states":["is-queued"],"textLen":0,"locked":1,"seat":null,"lockedText":"直接生成（不归属智能体）","badge":"未分派","routing":null}
+  播报 []
+  [会话操作钮] 无元素
+  [菜单·删除会话] 未找到匹配元素
+  [确认删除] 未找到匹配元素
+键距 30ms 前 {"textLen":0,"msgUser":0} → 后 {"msgUser":1,"cards":1,"states":["is-queued"],"textLen":0,"locked":1,"seat":null,"lockedText":"直接生成（不归属智能体）","badge":"未分派","routing":null}
+  播报 []
+  [会话操作钮] 无元素
+  [菜单·删除会话] 未找到匹配元素
+  [确认删除] 未找到匹配元素
+收尾 剩余会话行 4 {"wsKeys":1,"sessionKeys":4,"nullKeys":[],"hasWsPrefix":true,"shape":"{\"ws.<WSID>\":{\"defaultMode\":\"analyze\"},\"session.<SID>\":{\"presetId\":\"agent-character\",\"mode\":\"create\",\"source\":\"auto\"},\"session.<SID>\":{\"presetId\":\"agent-character\",\"mode\":\"create\",\"source\":\"auto\"},\"session.<SID>\":{\"presetId\":\"agent-character\",\"mode\":\"create\",\"source\":\"auto\"},\"session.<SID>\":{\"preset"}

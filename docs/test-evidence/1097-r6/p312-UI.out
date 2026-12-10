@@ -1,0 +1,65 @@
+入口 {"scripts":["./assets/index-DIAVucp6.js"],"css":["./assets/index-C4GhfXU3.css"],"href":"app://spaceforge/index.html"}
+重载入口 {"scripts":["./assets/index-DIAVucp6.js"],"css":["./assets/index-C4GhfXU3.css"],"href":"app://spaceforge/index.html"}
+V4-03 重取 {"cands":[],"rail":["工作区","dawn-forge"],"uuidLike":[],"lens":[]}
+视口 {"innerWidth":1024,"innerHeight":700,"dpr":1.5,"realOuter":[1411,808]}
+路由 {"inSettings":false,"newSessionVisible":true,"hasComposer":true,"hasTextarea":true,"chip":true,"bodyTextLen":403}
+入口 {"scripts":["./assets/index-DIAVucp6.js"],"css":["./assets/index-C4GhfXU3.css"],"href":"app://spaceforge/index.html"}
+  [窄屏开菜单] @360,635
+窄屏几何 {
+ "vw": 1024,
+ "vh": 700,
+ "scrollW": 1024,
+ "scrollH": 700,
+ "menu": {
+  "x": 300,
+  "y": 412,
+  "w": 430,
+  "h": 189,
+  "bottom": 601,
+  "right": 730
+ },
+ "chip": {
+  "x": 337,
+  "y": 622,
+  "w": 45,
+  "h": 26,
+  "bottom": 648,
+  "right": 382
+ },
+ "send": {
+  "x": 943,
+  "y": 618,
+  "w": 33,
+  "h": 33,
+  "bottom": 651,
+  "right": 976
+ },
+ "overlapSend": false,
+ "menuInViewport": true
+}
+窄屏读数 {"chipText":"","chipAria":"自动化任务授权档位 · 自动审批","chipTitle":"自动审批","chipTier":"auto-approve","chipTone":"neutral","chipStale":null,"chipExpanded":"true","chipRect":{"x":337,"y":622,"w":45,"h":26},"chipColor":"rgb(222, 217, 205)","chipBg":"color(srgb 0.870588 0.85098 0.803922 / 0.07)","chipActive":true,"menuOpen":true,"menuRows":[{"tier":"ask-every-time","tone":"neutral","text":"每次询问 执行命令（引擎进程）、Worksp
+窄屏溢出普查 []
+  [进入设置] @241,831
+设置路由 {"inSettings":false,"newSessionVisible":false,"hasComposer":true,"hasTextarea":true,"chip":true,"bodyTextLen":669} 标题 "SpaceMaker"
+设置页档位面 {
+ "found": true,
+ "text": "默认授权档位本次运行内设置（未落盘）",
+ "selects": [],
+ "buttons": [],
+ "testids": []
+}
+设置页枚举外泄 {"visible":[],"title":[],"aria":[],"LS":[],"url":[]}
+设置页路径/凭据外泄 {"titleHits":0,"textHits":3,"ariaHits":0,"titles":0}
+prefs 键含 authTier []
+语言控件 [{"tag":"BUTTON","cls":"ui-control ui-select__trig","t":"简体中文","x":0,"y":0}]
+  [打开语言选择] 命中 y<44 标题栏区，放弃 {"x":0,"y":0,"ok":false}
+语言候选 []
+切英语后设置页标题 "账号"
+  [回工作台] 命中 y<44 标题栏区，放弃 {"x":0,"y":0,"ok":false}
+  [英语态开菜单] 命中 y<44 标题栏区，放弃 {"x":0,"y":0,"ok":false}
+英语读数 {"chipText":"自动审批","chipAria":"自动化任务授权档位 · 自动审批","rows":[],"announce":null,"unstored":null}
+英语枚举外泄 {"visible":[],"title":[],"aria":[],"LS":[],"url":[]}
+  [再进设置] 命中 y<44 标题栏区，放弃 {"x":0,"y":0,"ok":false}
+  [打开语言选择2] 命中 y<44 标题栏区，放弃 {"x":0,"y":0,"ok":false}
+切回中文后芯片 "自动审批"
+DONE

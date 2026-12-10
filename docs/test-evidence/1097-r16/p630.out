@@ -1,0 +1,36 @@
+---- TIER FA ---- 21:14:56.002
+PIN_FA {"ok":true,"seatPresent":true,"seatText":"角色智能体","lockedText":null,"chip":false,"pinned":true,"send":["发起运行"]}
+CHIP_BEFORE_FA {"present":false,"text":null,"tier":null}
+SET_FA {"step":"open","ok":false,"why":"no-chip"}
+CHIP_AFTER_FA {"present":false,"text":null,"tier":null}
+TYPE_FA {"ok":true,"len":23}
+ENTER_FA 21:15:00.323 {"drafts":[]}
+SAMPLE_FA ["0@21:15:00.730 ov=0 dg=0 req=0","1@21:15:01.541 ov=0 dg=0 req=0","2@21:15:02.357 ov=0 dg=0 req=0","3@21:15:03.160 ov=0 dg=0 req=0","4@21:15:03.974 ov=0 dg=0 req=0","5@21:15:04.790 ov=0 dg=0 req=0","6@21:15:05.608 ov=0 dg=0 req=0","7@21:15:06.422 ov=0 dg=0 req=0","8@21:15:07.240 ov=0 dg=0 req=0","9@21:15:08.044 ov=0 dg=0 req=0","10@21:15:08.858 ov=0 dg=0 req=0","11@21:15:09.663 ov=0 dg=0 req=0","12@21:15:10.474 ov=0 dg=0 req=0","13@21:15:11.279 ov=0 dg=0 req=0","14@21:15:12.090 ov=0 dg=0 req=0","15@21:15:12.899 ov=0 dg=0 req=0","16@21:15:13.708 ov=0 dg=0 req=0","17@21:15:14.511 ov=0 dg=0 req=0","18@21:15:15.325 ov=0 dg=0 req=0","19@21:15:16.143 ov=0 dg=0 req=0","20@21:15:16.947 ov=0 dg=0 req=0","21@21:15:17.763 ov=0 dg=0 req=0","22@21:15:18.565 ov=0 dg=0 req=0","23@21:15:19.376 ov=0 dg=0 req=0","24@21:15:20.191 ov=0 dg=0 req=0","25@21:15:21.001 ov=0 dg=0 req=0","26@21:15:21.808 ov=0 dg=0 req=0","27@21:15:22.614 ov=0 dg=0 req=0","28@21:15:23.424 ov=0 dg=0 req=0","29@21:15:24.240 ov=0 dg=0 req=0","30@21:15:25.058 ov=0 dg=0 req=0","31@21:15:25.860 ov=0 dg=0 req=0","32@21:15:26.674 ov=0 dg=0 req=0"]
+SHAPE_FA {"dialogs":0,"present":false,"tool":null,"btns":[],"visible":null}
+REQ_FA []
+TAIL_FA {"cards":[],"outcomes":[],"toasts":[],"stop":false}
+---- TIER ASK ---- 21:15:27.495
+PIN_ASK {"ok":true,"seatPresent":true,"seatText":"角色智能体","lockedText":null,"chip":false,"pinned":true,"send":["发起运行"]}
+CHIP_BEFORE_ASK {"present":false,"text":null,"tier":null}
+SET_ASK {"step":"open","ok":false,"why":"no-chip"}
+CHIP_AFTER_ASK {"present":false,"text":null,"tier":null}
+TYPE_ASK {"ok":true,"len":23}
+ENTER_ASK 21:15:31.813 {"drafts":[]}
+SAMPLE_ASK ["0@21:15:32.224 ov=0 dg=0 req=0","1@21:15:33.041 ov=0 dg=0 req=0","2@21:15:33.844 ov=0 dg=0 req=0","3@21:15:34.656 ov=0 dg=0 req=0","4@21:15:35.457 ov=0 dg=0 req=0","5@21:15:36.264 ov=0 dg=0 req=0","6@21:15:37.073 ov=0 dg=0 req=0","7@21:15:37.877 ov=0 dg=0 req=0","8@21:15:38.682 ov=0 dg=0 req=0","9@21:15:39.492 ov=0 dg=0 req=0","10@21:15:40.308 ov=0 dg=0 req=0","11@21:15:41.123 ov=0 dg=0 req=0","12@21:15:41.930 ov=0 dg=0 req=0","13@21:15:42.741 ov=0 dg=0 req=0","14@21:15:43.546 ov=0 dg=0 req=0","15@21:15:44.359 ov=0 dg=0 req=0","16@21:15:45.173 ov=0 dg=0 req=0","17@21:15:45.989 ov=0 dg=0 req=0","18@21:15:46.792 ov=0 dg=0 req=0","19@21:15:47.608 ov=0 dg=0 req=0","20@21:15:48.413 ov=0 dg=0 req=0","21@21:15:49.219 ov=0 dg=0 req=0","22@21:15:50.024 ov=0 dg=0 req=0","23@21:15:50.831 ov=0 dg=0 req=0","24@21:15:51.646 ov=0 dg=0 req=0","25@21:15:52.457 ov=0 dg=0 req=0","26@21:15:53.274 ov=0 dg=0 req=0","27@21:15:54.082 ov=0 dg=0 req=0","28@21:15:54.890 ov=0 dg=0 req=0","29@21:15:55.707 ov=0 dg=0 req=0","30@21:15:56.511 ov=0 dg=0 req=0","31@21:15:57.314 ov=0 dg=0 req=0","32@21:15:58.123 ov=0 dg=0 req=0"]
+SHAPE_ASK {"dialogs":0,"present":false,"tool":null,"btns":[],"visible":null}
+REQ_ASK []
+TAIL_ASK {"cards":[],"outcomes":[],"toasts":[],"stop":false}
+---- TIER AUTO ---- 21:15:58.942
+PIN_AUTO {"ok":true,"seatPresent":true,"seatText":"角色智能体","lockedText":null,"chip":false,"pinned":true,"send":["发起运行"]}
+CHIP_BEFORE_AUTO {"present":false,"text":null,"tier":null}
+SET_AUTO {"step":"open","ok":false,"why":"no-chip"}
+CHIP_AFTER_AUTO {"present":false,"text":null,"tier":null}
+TYPE_AUTO {"ok":true,"len":23}
+ENTER_AUTO 21:16:03.266 {"drafts":[]}
+SAMPLE_AUTO ["0@21:16:03.672 ov=1 dg=1 req=1"]
+SHAPE_AUTO {"dialogs":1,"present":true,"tool":"工具：文生图工作流 该工具默认需要你的确认后才会执行。","btns":[],"visible":true}
+REQ_AUTO [{"at":"21:15:59.341","toolId":"image.t2i","reason":"policy.ask","requestId":"‹uuid›","hasSession":true,"hasAgentRun":true}]
+REJECT_AUTO {"clicked":true,"dialogs":1,"outcome":[]}
+TAIL_AUTO {"cards":[],"outcomes":[],"toasts":["已加入队列（第 2 位）"],"stop":false}
+CHIP_END {"present":true,"text":"自动审批","tier":"auto-approve"}
+DONE p630

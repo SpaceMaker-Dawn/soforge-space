@@ -1,0 +1,24 @@
+PICK_AGENT {"ok":true,"seatText":"角色智能体","locked":null,"send":["发起运行"],"modeBadge":"创作模式","routing":"本框固定为 角色智能体 恢复自动分派"}
+SET_FA {"step":"open","ok":false,"why":"no-chip"}
+CHIP_NOW {"present":false,"text":null,"tier":null}
+TYPE {"ok":true,"len":25}
+ENTER {"drafts":[]}
+SEND {"clicked":false,"drafts":[],"toasts":[""]}
+MARK00 {"i":0,"dialogs":0,"present":false,"tool":null,"btns":[],"visible":null,"cards":[],"req":1}
+MARK01 {"i":1,"dialogs":0,"present":false,"tool":null,"btns":[],"visible":null,"cards":[],"req":1}
+MARK02 {"i":2,"dialogs":0,"present":false,"tool":null,"btns":[],"visible":null,"cards":[],"req":1}
+MARK03 {"i":3,"dialogs":0,"present":false,"tool":null,"btns":[],"visible":null,"cards":[],"req":1}
+MARK04 {"i":4,"dialogs":0,"present":false,"tool":null,"btns":[],"visible":null,"cards":[],"req":1}
+MARK05 {"i":5,"dialogs":0,"present":false,"tool":null,"btns":[],"visible":null,"cards":[],"req":1}
+MARK06 {"i":6,"dialogs":0,"present":false,"tool":null,"btns":[],"visible":null,"cards":[],"req":1}
+MARK07 {"i":7,"dialogs":0,"present":false,"tool":null,"btns":[],"visible":null,"cards":[],"req":1}
+MARK08 {"i":8,"dialogs":0,"present":false,"tool":null,"btns":[],"visible":null,"cards":[],"req":1}
+MARK09 {"i":9,"dialogs":0,"present":false,"tool":null,"btns":[],"visible":null,"cards":[],"req":1}
+MARK10 {"i":10,"dialogs":0,"present":false,"tool":null,"btns":[],"visible":null,"cards":[],"req":1}
+MARK11 {"i":11,"dialogs":0,"present":false,"tool":null,"btns":[],"visible":null,"cards":[],"req":1}
+MARK12 {"i":12,"dialogs":0,"present":false,"tool":null,"btns":[],"visible":null,"cards":[],"req":1}
+MARK13 {"i":13,"dialogs":0,"present":false,"tool":null,"btns":[],"visible":null,"cards":[],"req":1}
+REQ_FINAL [{"at":"21:12:46.098","toolId":"image.t2i","reason":"policy.ask","requestId":"‹uuid›","hasSession":true,"hasAgentRun":true}]
+RUN_FINAL {"stop":false,"cards":[],"outcomes":[],"imgs":0,"toasts":[]}
+CHIP_FINAL {"present":true,"text":"自动审批","tier":"auto-approve"}
+DONE p626

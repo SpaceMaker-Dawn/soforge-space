@@ -1,0 +1,34 @@
+{
+ "bodyThemeAttrs": {
+  "html": null,
+  "htmlCls": "",
+  "bodyCls": ""
+ },
+ "localStorageKeys": [
+  "locale",
+  "spaceforge.workspace.comfyEndpoint"
+ ],
+ "newSession": [
+  {
+   "t": "新会话\nN",
+   "id": null,
+   "cls": "new-session",
+   "dis": false
+  }
+ ],
+ "addWs": [
+  {
+   "t": "添加工作区",
+   "id": null,
+   "cls": "rail-empty-add",
+   "dis": false
+  }
+ ],
+ "send": [],
+ "settings": [],
+ "testids": [
+  "agent-seat",
+  "composer-mode-badge"
+ ],
+ "count": 8
+}

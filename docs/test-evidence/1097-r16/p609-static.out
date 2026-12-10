@@ -1,0 +1,112 @@
+REVISION 09b7f8ca19b7089b039c2b5167755964b3cac496
+BUNDLE <REPO>/apps/desktop/out/renderer/assets/index-9Q_wNWTn.js bytes=2272169
+
+--- 1) 运行 bundle 的文案实况（与 r8 真机读数的对照面） ---
+BUNDLE_HIT 确认授予                             = 2
+BUNDLE_HIT 确认放开                             = 0
+BUNDLE_HIT §8 L2-①                               = 0
+BUNDLE_HIT L2-①                                   = 0
+BUNDLE_HIT 命令与落盘类操作尚未纳入档位治理 = 2
+BUNDLE_HIT 命令类操作尚未纳入档位治理  = 2
+BUNDLE_HIT externalConfirmWait                      = 8
+BUNDLE_HIT never                                    = 44
+
+--- 2) 六语 authTier 文案：禁词 / 内部标记 / 确认族 / 长度 ---
+node:fs:483
+    return binding.readFileUtf8(path, stringToFlags(options.flag));
+                   ^
+
+Error: ENOENT: no such file or directory, open '<PATH>'
+    at Object.readFileSync (node:fs:483:20)
+    at [eval]:7:27
+    at runScriptInThisContext (node:internal/vm:219:10)
+    at node:internal/process/execution:451:12
+    at [eval]-wrapper:6:24
+    at runScriptInContext (node:internal/process/execution:449:60)
+    at evalFunction (node:internal/process/execution:283:30)
+    at evalTypeScript (node:internal/process/execution:295:3)
+    at node:internal/main/eval_string:71:3 {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: '<PATH>'
+}
+
+Node.js v24.21.0
+
+--- 3) 外部确认等待：档位表 / 默认档 / 键集 / 回落 ---
+750:export type ExternalConfirmWait = (typeof EXTERNAL_CONFIRM_WAITS)[number]
+753:export const DEFAULT_EXTERNAL_CONFIRM_WAIT: ExternalConfirmWait = '5m'
+756:  externalConfirmWait: ExternalConfirmWait
+759:export const DEFAULT_CONFIRM_PREFS: ConfirmPrefs = { externalConfirmWait: DEFAULT_EXTERNAL_CONFIRM_WAIT }
+761:export function isExternalConfirmWait(value: unknown): value is ExternalConfirmWait {
+PREFS_FILE 20:export const CONFIRM_PREFS_FILE = 'confirm-prefs.json'
+DEADLINE_TABLE
+export const EXTERNAL_CONFIRM_DEADLINE_MS = {
+  '5m': 5 * 60 * 1000,
+  '2m': 2 * 60 * 1000,
+} as const satisfies Record<Exclude<ExternalConfirmWait, 'never'>, number>
+FALLBACK
+/** 缺字段、旧文件与非法值一律回到默认档 `5m`（与 `normalizeNotificationPrefs` 同一口径）。 */
+export function normalizeConfirmPrefs(value: unknown): ConfirmPrefs {
+  const raw =
+    value && typeof value === 'object' && !Array.isArray(value)
+      ? (value as Partial<Record<keyof ConfirmPrefs, unknown>>)
+      : null
+  const wait = raw?.externalConfirmWait
+  return {
+    externalConfirmWait: isExternalConfirmWait(wait) ? wait : DEFAULT_EXTERNAL_CONFIRM_WAIT,
+  }
+IMMEDIATE(弹框那一刻取值)
+/** 缺省读当前档位：弹框那一刻才取值，改档不必重启、也不必重新装配确认绑定 */
+export function externalConfirmDeadlineMs(
+  wait: ExternalConfirmWait = confirmPrefsSnapshot().externalConfirmWait,
+): number | null {
+  return wait === 'never' ? null : EXTERNAL_CONFIRM_DEADLINE_MS[wait]
+CONSUMER confirm-native
+4:import { EXTERNAL_CONFIRM_DEADLINE_MS, externalConfirmDeadlineMs } from '../confirm-prefs'
+10: * - 其余来源（MCP 等）：逐次原生确认，允许 = `allowed-once`，拒绝 = `rejected`，等待预算由 `externalConfirmWait` 偏好决定（1097 第 14 轮；`never` = 永等即 HEAD 旧行为），到点按闭集内的 `cancelled` 结算，主窗不被 OS 模态长期堵死。
+69: * 到点即按闭集内的 `cancelled` 结算（不新增决策值、也不静默放行），运行侧因此可结算；
+73:export const NATIVE_CONFIRM_DEADLINE_MS = EXTERNAL_CONFIRM_DEADLINE_MS['2m']
+82:  deadlineMs: number | null = externalConfirmDeadlineMs(),
+85:    const timer = deadlineMs === null ? null : setTimeout(() => resolve('cancelled'), deadlineMs)
+90:    ask.then(settle, () => settle('cancelled'))
+
+--- 4) 设置页「外部确认」section 渲染源 ---
+48:  return value === 'always' || value === 'unfocused' || value === 'never'
+66:  const [externalConfirm, setExternalConfirm] = useState<ConfirmPrefs>({ ...DEFAULT_CONFIRM_PREFS })
+75:    { label: t('settings.general.deliveryNever'), value: 'never' },
+83:    { label: t('externalConfirm.wait2m'), value: '2m' },
+84:    { label: t('externalConfirm.wait5m'), value: '5m' },
+85:    { label: t('externalConfirm.waitNever'), value: 'never' },
+202:    if (!isExternalWait(value) || value === externalConfirm.externalConfirmWait || confirmSaving) return
+203:    const previous = externalConfirm
+204:    setExternalConfirm({ externalConfirmWait: value })
+207:      const saved = await setConfirmPrefs({ externalConfirmWait: value })
+342:          <h2>{t('externalConfirm.title')}</h2>
+343:          <span>{t('externalConfirm.mono')}</span>
+348:              <b>{t('externalConfirm.waitTitle')}</b>
+349:              <small>{t('externalConfirm.waitDesc')}</small>
+354:              value={externalConfirm.externalConfirmWait}
+463:function isExternalWait(value: UiSelectValue): value is ConfirmPrefs['externalConfirmWait'] {
+464:  return value === 'never' || value === '5m' || value === '2m'
+
+--- 5) legD 机制锚（新构建里档位如何进直连/智能体链） ---
+12:import { authTierRunPolicy } from '@/services/auth-tier-prefs'
+144:      ...authTierRunPolicy(typeof input.sessionId === 'string' ? input.sessionId : null),
+687:        snapshot = await startAgentRun(descriptor.presetId, {
+      // 1097 L2-②：只送「已解析出的策略」，档位名不出渲染层；无覆盖的档产物是空对象 ⇒ 载荷零字段
+      ...authTierRunPolicy(typeof input.sessionId === 'string' ? input.sessionId : null),
+    }),
+95:        reason: 'policy.ask',
+67:    const policy = run.policyOverride ?? resolveToolPolicy(run.tool.policy, run.tool.id, policyScope)
+P1A_MASK_ANCHOR
+      {/* 1097 第 11 轮 P1-A：审批遮罩挂在 App 顶层，与 `SettingsScreen` 同级。原先它嵌在工作台子树里：
+          `view === 'signin' / 'boot'` 时 `WorkspaceView` 整棵不挂载 ⇒ 审批面不存在；切到设置页时
+          `<main>` 被 `visible === false` 打上 `display: none`，portal 到 body 的对话框躲得过，但「已拒绝」
+          那条不 portal 的终态提示跟着被隐藏。挂这里后 `view` 取任意值都可见可交互（宿主侧唤回判据本批不动）。 */}
+      <ToolApprovalOverlay />
+
+      <MembershipNoticeModal
+APPROVAL_OVERLAY_MOUNT
+661:      <ToolApprovalOverlay />

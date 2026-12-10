@@ -1,0 +1,6 @@
+AUDIT_LINES 2
+AUDIT_KEYS ["client","confirmation","skillId","time","tool"]
+TALLY {"desktop/skills.invoke":2}
+RECENT_LAST_8 [{"at":"21:01:00.839","client":"desktop","tool":"skills.invoke","confirmation":"denied","hasRunId":false,"errorCode":null},{"at":"21:01:08.088","client":"desktop","tool":"skills.invoke","confirmation":"denied","hasRunId":false,"errorCode":null}]
+CONFIRM_PREFS_ABSENT ENOENT
+PROFILE_TOP ["auth.bin","harness-audit.jsonl","harness.json","WebStorage","window-state.json","workbench-device.bin","workbench-license-key.bin","workbench-license.bin","workspace.key.bin"]

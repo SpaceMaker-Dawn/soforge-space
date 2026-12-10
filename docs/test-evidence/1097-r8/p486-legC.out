@@ -1,0 +1,55 @@
+RESTORE_BASE AFTER hwnd=5375730 pid=15344 title=[SoForge Harness] vis=True en=True rect=163,79,1546,858
+MAIN_PID 15344
+视口 {"innerWidth":1320,"innerHeight":860,"dpr":1.5,"realOuter":[1384,780]}
+路由 {"inSettings":false,"newSessionVisible":true,"hasComposer":true,"hasTextarea":true,"chip":true,"bodyTextLen":720}
+入口 {"scripts":["./assets/index-BjxuADRQ.js"],"css":["./assets/index-C4GhfXU3.css"],"href":"app://spaceforge/index.html"}
+ENTRY {"scripts":["./assets/index-BjxuADRQ.js"],"css":["./assets/index-C4GhfXU3.css"],"href":"app://spaceforge/index.html"}
+ROUTE {"newSession":true,"composer":true,"chip":1,"settings":false,"dialogs":0,"stop":false}
+TIER {"chipText":"每次询问","chipTier":"ask-every-time"}
+OBSERVE {"already":1,"seen":1,"outcomes":1}
+[insp] target {"title":"--user-data-dir=<PROFILE>/userdata","type":"node"}
+[insp] Debugger.enable ok
+[insp] BP notify-waiting-answer @13017 -> {"id":"2:13016:0:out[/\\\\]main[/\\\\]index\\.js","lines":[13017]}
+NEW_SESSION {"seat":1,"stop":false,"dialogs":0}
+SEAT {"ok":true}
+TOASTWATCH_STARTED 14:35:04.877
+SENT {"drafted":false}
+DRAFT {"clicked":true,"at":0}
+MINIMIZE {"label":"最小化"}
+WIN32[after-minimize] hwnd=5375730 pid=15344 title=[SoForge Harness] cls=[Chrome_WidgetWin_1] rect=-21333,-21333,-21175,-21307 en=True
+FOREGROUND[after-minimize] hwnd=hwnd=329066 pid=14436 title=[Qoder] vis=True en=True rect=-1714,-58,7,991
+BP_NOTIFY_FAIL no breakpoint hit in 240000ms
+TOASTWATCH_OUT screen={X=0,Y=0,Width=1707,Height=960}
+[base] visibleWindows=17
+before foreground: hwnd=5375730|pid=15344|electron|Chrome_WidgetWin_1|SoForge Harness|163,79,1546,858
+[base-sf] 5375730|15344|electron|Chrome_WidgetWin_1|SoForge Harness|163,79,1546,858|en=True
+[base-sf] 525914|10272|Code|Chrome_WidgetWin_1|soforge-space - Visual Studio Code|-21333,-21333,-21175,-21307|en=True
+[base-sf] 21169844|10272|Code|Chrome_WidgetWin_1|soforge-qingguo - Visual Studio Code|-21333,-21333,-21175,-21307|en=True
+NEW at +0s count=1
+  5375730|15344|electron|Chrome_WidgetWin_1|SoForge Harness|-21333,-21333,-21175,-21307|en=True
+no-clickable-candidate at +0s shapes=0
+NO_NEW_WINDOW_WITHIN=150s
+after foreground: hwnd=329066|pid=14436|Qoder|Chrome_WidgetWin_1|Qoder|-1714,-58,7,991
+[after-sf] 525914|10272|Code|Chrome_WidgetWin_1|soforge-space - Visual Studio Code|-21333,-21333,-21175,-21307|en=True
+[after-sf] 21169844|10272|Code|Chrome_WidgetWin_1|soforge-qingguo - Visual Studio Code|-21333,-21333,-21175,-21307|en=True
+[after-sf] 5375730|15344|electron|Chrome_WidgetWin_1|SoForge Harness|-21333,-21333,-21175,-21307|en=True
+WIN32[after-toast-click] hwnd=5375730 pid=15344 title=[SoForge Harness] cls=[Chrome_WidgetWin_1] rect=-21333,-21333,-21175,-21307 en=True
+FOREGROUND[after-toast-click] hwnd=hwnd=329066 pid=14436 title=[Qoder] vis=True en=True rect=-1714,-58,7,991
+WIN32[probe-before-synthetic] hwnd=5375730 pid=15344 title=[SoForge Harness] cls=[Chrome_WidgetWin_1] rect=-21333,-21333,-21175,-21307 en=True
+FOREGROUND[probe-before-synthetic] hwnd=hwnd=329066 pid=14436 title=[Qoder] vis=True en=True rect=-1714,-58,7,991
+SYNTH_CLICK "no-notif"
+WIN32[after-synthetic-click] hwnd=5375730 pid=15344 title=[SoForge Harness] cls=[Chrome_WidgetWin_1] rect=-21333,-21333,-21175,-21307 en=True
+FOREGROUND[after-synthetic-click] hwnd=hwnd=329066 pid=14436 title=[Qoder] vis=True en=True rect=-1714,-58,7,991
+DIALOG_AFTER {"present":true,"vis":"visible","tool":"工具：文生图工作流","buttons":[{"id":"tool-approval-allow-once","disabled":false,"grant":null},{"id":"tool-approval-allow-session","disabled":true,"grant":"unread"},{"id":"tool-approval-reject","disabled":false,"grant":null}]}
+SHOT <PROFILE>/shots/r8-16-after-recall.png
+[insp] BP decide-entry @16464 -> {"id":"2:16463:0:out[/\\\\]main[/\\\\]index\\.js","lines":[16464]}
+CLICK_REJECT {"text":"拒绝"}
+BP_DECIDE {"fn":"(anon):16464","all":{"requestId":"‹uuid›","decision":"reject","pendingSize":1,"hasEntry":true,"pendingKeys":1,"announcedKeys":[]}}
+POLL0 {"dialogs":0,"outcome":["已拒绝本次工具调用；该工具未执行，可在需要时重新发起。"],"cards":["msg msg-forge is-failed"],"stop":false}
+POLL1 {"dialogs":0,"outcome":["已拒绝本次工具调用；该工具未执行，可在需要时重新发起。"],"cards":["msg msg-forge is-failed"],"stop":false}
+POLL2 {"dialogs":0,"outcome":["已拒绝本次工具调用；该工具未执行，可在需要时重新发起。"],"cards":["msg msg-forge is-failed"],"stop":false}
+POLL3 {"dialogs":0,"outcome":["已拒绝本次工具调用；该工具未执行，可在需要时重新发起。"],"cards":["msg msg-forge is-failed"],"stop":false}
+POLL4 {"dialogs":0,"outcome":["已拒绝本次工具调用；该工具未执行，可在需要时重新发起。"],"cards":["msg msg-forge is-failed"],"stop":false}
+APREQ [{"at":"14:35:05.409","toolId":"image.t2i","reason":"policy.ask","requestId":"8178765d","hasSession":false,"hasAgentRun":false}]
+WIN32[final] hwnd=5375730 pid=15344 title=[SoForge Harness] cls=[Chrome_WidgetWin_1] rect=-21333,-21333,-21175,-21307 en=True
+FOREGROUND[final] hwnd=hwnd=329066 pid=14436 title=[Qoder] vis=True en=True rect=-1714,-58,7,991

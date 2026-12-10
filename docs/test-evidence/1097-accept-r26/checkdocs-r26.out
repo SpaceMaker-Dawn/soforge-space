@@ -1,0 +1,162 @@
+
+> soforge-harness@0.1.0 check:docs
+> node scripts/check-five-piece.mjs && node scripts/check-doc-refs.mjs && node scripts/check-package-boundaries.mjs && node scripts/check-agent-keywords.mjs
+
+五件套检查通过：25 个需求目录 × 5 份文档——命名、H1、文档头、章节序、五路互链、编号闭环、相对链接与历史规划引用溯源均无问题。
+文档引用检查通过：14 份文档（1089 + 1091 五件套、1091 取证台账、日期 ≥ 2026-12-04 的变更说明、docs/test-report.md），共 2100 条 路径:行 / 符号:行 引用——强断言判「区间内可执行文本确现符号名」，另校「书写路径在本仓确实存在」与「路径不得只写 basename」（死路径 65 条、简写锚 0 条，未逐条点名豁免即非 0 退出）
+  统计：强断言 969 条 / 弱断言 720 条（占已判定引用 42.6%，上限 45%；含豁免口径 (弱+豁免) 1066/2035 = 52.4%）——降级明细：符号只在注释里 8 条、尾缀写法或同名歧义 3 条、符号不在候选文件内 124 条 / 豁免 346 条 / 同名路径歧义 3 条；死路径 65 条（其中逐条点名豁免 65 条、判失败 0 条）；简写锚 0 条（其中逐条点名豁免 0 条、判失败 0 条）；判定集外 basename 写法 3 处（判定集外行锚 30 条，FILE_REF 不认非 ASCII 名与 html 等扩展名，不计入上面任何一类）
+弱断言分布：docs/02-需求/1089-极简模式与分析模式/1089-极简模式与分析模式-前端对接文档.md 37，docs/02-需求/1089-极简模式与分析模式/1089-极简模式与分析模式-实施方案.md 29，docs/02-需求/1089-极简模式与分析模式/1089-极简模式与分析模式-方案评估.md 37，docs/02-需求/1089-极简模式与分析模式/1089-极简模式与分析模式-方案验收.md 110，docs/02-需求/1089-极简模式与分析模式/1089-极简模式与分析模式-需求清单.md 10，docs/02-需求/1091-设置五层对齐与模式管理/1091-设置五层对齐与模式管理-前端对接文档.md 47，docs/02-需求/1091-设置五层对齐与模式管理/1091-设置五层对齐与模式管理-实施方案.md 14，docs/02-需求/1091-设置五层对齐与模式管理/1091-设置五层对齐与模式管理-方案评估.md 25，docs/02-需求/1091-设置五层对齐与模式管理/1091-设置五层对齐与模式管理-方案验收.md 16，docs/02-需求/1091-设置五层对齐与模式管理/1091-设置五层对齐与模式管理-需求清单.md 43，docs/test-evidence/1091-取证与归属映射.md 173，docs/变更说明-2026-12-04-极简模式与分析模式.md 62，docs/变更说明-2026-12-08-会话态可扩展轮纠偏与形态白名单复位.md 69，docs/test-report.md 48
+豁免 79 行（共 346 条引用；单行最多盖 18 条，超过 20 条的有 0 行）：
+      docs/02-需求/1089-极简模式与分析模式/1089-极简模式与分析模式-实施方案.md:78（盖住 10 条）
+      docs/02-需求/1089-极简模式与分析模式/1089-极简模式与分析模式-实施方案.md:110（盖住 10 条）
+      docs/02-需求/1089-极简模式与分析模式/1089-极简模式与分析模式-实施方案.md:111（盖住 2 条）
+      docs/02-需求/1089-极简模式与分析模式/1089-极简模式与分析模式-方案评估.md:94（盖住 3 条）
+      docs/02-需求/1089-极简模式与分析模式/1089-极简模式与分析模式-方案评估.md:180（盖住 6 条）
+      docs/02-需求/1089-极简模式与分析模式/1089-极简模式与分析模式-方案评估.md:181（盖住 2 条）
+      docs/02-需求/1089-极简模式与分析模式/1089-极简模式与分析模式-方案评估.md:182（盖住 4 条）
+      docs/02-需求/1089-极简模式与分析模式/1089-极简模式与分析模式-方案评估.md:183（盖住 7 条）
+      docs/02-需求/1089-极简模式与分析模式/1089-极简模式与分析模式-方案评估.md:184（盖住 16 条）
+      docs/02-需求/1089-极简模式与分析模式/1089-极简模式与分析模式-方案评估.md:185（盖住 2 条）
+      docs/02-需求/1089-极简模式与分析模式/1089-极简模式与分析模式-方案评估.md:186（盖住 1 条）
+      docs/02-需求/1089-极简模式与分析模式/1089-极简模式与分析模式-方案评估.md:187（盖住 1 条）
+      docs/02-需求/1089-极简模式与分析模式/1089-极简模式与分析模式-方案评估.md:188（盖住 12 条）
+      docs/02-需求/1089-极简模式与分析模式/1089-极简模式与分析模式-方案评估.md:189（盖住 1 条）
+      docs/02-需求/1089-极简模式与分析模式/1089-极简模式与分析模式-方案评估.md:190（盖住 3 条）
+      docs/02-需求/1089-极简模式与分析模式/1089-极简模式与分析模式-方案评估.md:192（盖住 12 条）
+      docs/02-需求/1089-极简模式与分析模式/1089-极简模式与分析模式-方案评估.md:193（盖住 11 条）
+      docs/02-需求/1089-极简模式与分析模式/1089-极简模式与分析模式-方案评估.md:222（盖住 12 条）
+      docs/02-需求/1089-极简模式与分析模式/1089-极简模式与分析模式-方案评估.md:223（盖住 2 条）
+      docs/02-需求/1089-极简模式与分析模式/1089-极简模式与分析模式-方案评估.md:224（盖住 2 条）
+      docs/02-需求/1089-极简模式与分析模式/1089-极简模式与分析模式-方案验收.md:70（盖住 14 条）
+      docs/02-需求/1089-极简模式与分析模式/1089-极简模式与分析模式-方案验收.md:238（盖住 5 条）
+      docs/02-需求/1089-极简模式与分析模式/1089-极简模式与分析模式-方案验收.md:239（盖住 5 条）
+      docs/02-需求/1089-极简模式与分析模式/1089-极简模式与分析模式-方案验收.md:240（盖住 7 条）
+      docs/02-需求/1089-极简模式与分析模式/1089-极简模式与分析模式-方案验收.md:241（盖住 9 条）
+      docs/02-需求/1089-极简模式与分析模式/1089-极简模式与分析模式-方案验收.md:242（盖住 5 条）
+      docs/02-需求/1089-极简模式与分析模式/1089-极简模式与分析模式-方案验收.md:243（盖住 5 条）
+      docs/02-需求/1089-极简模式与分析模式/1089-极简模式与分析模式-方案验收.md:245（盖住 7 条）
+      docs/02-需求/1089-极简模式与分析模式/1089-极简模式与分析模式-需求清单.md:55（盖住 7 条）
+      docs/02-需求/1089-极简模式与分析模式/1089-极简模式与分析模式-需求清单.md:165（盖住 13 条）
+      docs/02-需求/1089-极简模式与分析模式/1089-极简模式与分析模式-需求清单.md:167（盖住 18 条）
+      docs/02-需求/1089-极简模式与分析模式/1089-极简模式与分析模式-需求清单.md:168（盖住 3 条）
+      docs/02-需求/1091-设置五层对齐与模式管理/1091-设置五层对齐与模式管理-前端对接文档.md:93（盖住 1 条）
+      docs/02-需求/1091-设置五层对齐与模式管理/1091-设置五层对齐与模式管理-前端对接文档.md:277（盖住 4 条）
+      docs/02-需求/1091-设置五层对齐与模式管理/1091-设置五层对齐与模式管理-前端对接文档.md:402（盖住 4 条）
+      docs/02-需求/1091-设置五层对齐与模式管理/1091-设置五层对齐与模式管理-方案评估.md:86（盖住 1 条）
+      docs/02-需求/1091-设置五层对齐与模式管理/1091-设置五层对齐与模式管理-方案评估.md:228（盖住 4 条）
+      docs/02-需求/1091-设置五层对齐与模式管理/1091-设置五层对齐与模式管理-方案验收.md:218（盖住 9 条）
+      docs/02-需求/1091-设置五层对齐与模式管理/1091-设置五层对齐与模式管理-方案验收.md:275（盖住 5 条）
+      docs/02-需求/1091-设置五层对齐与模式管理/1091-设置五层对齐与模式管理-需求清单.md:68（盖住 2 条）
+      docs/02-需求/1091-设置五层对齐与模式管理/1091-设置五层对齐与模式管理-需求清单.md:70（盖住 1 条）
+      docs/02-需求/1091-设置五层对齐与模式管理/1091-设置五层对齐与模式管理-需求清单.md:168（盖住 1 条）
+      docs/02-需求/1091-设置五层对齐与模式管理/1091-设置五层对齐与模式管理-需求清单.md:205（盖住 3 条）
+      docs/02-需求/1091-设置五层对齐与模式管理/1091-设置五层对齐与模式管理-需求清单.md:311（盖住 4 条）
+      docs/02-需求/1091-设置五层对齐与模式管理/1091-设置五层对齐与模式管理-需求清单.md:353（盖住 5 条）
+      docs/test-evidence/1091-取证与归属映射.md:259（盖住 3 条）
+      docs/test-evidence/1091-取证与归属映射.md:260（盖住 9 条）
+      docs/test-evidence/1091-取证与归属映射.md:262（盖住 1 条）
+      docs/test-evidence/1091-取证与归属映射.md:264（盖住 1 条）
+      docs/test-evidence/1091-取证与归属映射.md:270（盖住 1 条）
+      docs/test-evidence/1091-取证与归属映射.md:283（盖住 1 条）
+      docs/test-evidence/1091-取证与归属映射.md:298（盖住 2 条）
+      docs/test-evidence/1091-取证与归属映射.md:299（盖住 1 条）
+      docs/test-evidence/1091-取证与归属映射.md:309（盖住 3 条）
+      docs/test-evidence/1091-取证与归属映射.md:526（盖住 1 条）
+      docs/test-evidence/1091-取证与归属映射.md:527（盖住 2 条）
+      docs/test-evidence/1091-取证与归属映射.md:830（盖住 5 条）
+      docs/test-evidence/1091-取证与归属映射.md:864（盖住 1 条）
+      docs/test-evidence/1091-取证与归属映射.md:867（盖住 2 条）
+      docs/test-evidence/1091-取证与归属映射.md:873（盖住 1 条）
+      docs/test-evidence/1091-取证与归属映射.md:922（盖住 2 条）
+      docs/test-evidence/1091-取证与归属映射.md:923（盖住 3 条）
+      docs/test-evidence/1091-取证与归属映射.md:924（盖住 2 条）
+      docs/test-evidence/1091-取证与归属映射.md:925（盖住 2 条）
+      docs/test-evidence/1091-取证与归属映射.md:926（盖住 2 条）
+      docs/test-evidence/1091-取证与归属映射.md:927（盖住 2 条）
+      docs/test-evidence/1091-取证与归属映射.md:929（盖住 4 条）
+      docs/test-evidence/1091-取证与归属映射.md:951（盖住 1 条）
+      docs/test-evidence/1091-取证与归属映射.md:979（盖住 1 条）
+      docs/变更说明-2026-12-04-极简模式与分析模式.md:238（盖住 4 条）
+      docs/变更说明-2026-12-04-极简模式与分析模式.md:239（盖住 3 条）
+      docs/变更说明-2026-12-04-极简模式与分析模式.md:240（盖住 3 条）
+      docs/变更说明-2026-12-04-极简模式与分析模式.md:241（盖住 4 条）
+      docs/变更说明-2026-12-04-极简模式与分析模式.md:242（盖住 2 条）
+      docs/test-report.md:1081（盖住 3 条）
+      docs/test-report.md:1168（盖住 5 条）
+      docs/test-report.md:1173（盖住 3 条）
+      docs/test-report.md:1251（盖住 2 条）
+      docs/test-report.md:1253（盖住 3 条）
+死路径点名豁免 65 条：
+      docs/02-需求/1089-极简模式与分析模式/1089-极简模式与分析模式-方案验收.md:70 `harness-agent-furniture/src/index.ts:82`（点名豁免：1078 规划的独立智能体包从未落地，家具预设文案现由 packages/harness-agent/src/furniture-preset-kit.ts 承载，本行是登记期锚）
+      docs/02-需求/1091-设置五层对齐与模式管理/1091-设置五层对齐与模式管理-前端对接文档.md:15 `packages/harness-mode/src/product-mode.ts:8`（点名豁免：档位轴已随 1093 I-06 退场、packages/harness-mode 整包删除（HEAD 有 4 文件、现树 0），本行是退场前的取证快照；后继事实源是 harness-agent 的 run-modes 声明表）
+      docs/02-需求/1091-设置五层对齐与模式管理/1091-设置五层对齐与模式管理-前端对接文档.md:25 `packages/harness-mode/src/product-mode.ts:112`（点名豁免：档位轴已随 1093 I-06 退场、packages/harness-mode 整包删除（HEAD 有 4 文件、现树 0），本行是退场前的取证快照；后继事实源是 harness-agent 的 run-modes 声明表）
+      docs/02-需求/1091-设置五层对齐与模式管理/1091-设置五层对齐与模式管理-前端对接文档.md:240 `packages/harness-mode/src/product-mode.ts:194`（点名豁免：档位轴已随 1093 I-06 退场、packages/harness-mode 整包删除（HEAD 有 4 文件、现树 0），本行是退场前的取证快照；后继事实源是 harness-agent 的 run-modes 声明表）
+      docs/02-需求/1091-设置五层对齐与模式管理/1091-设置五层对齐与模式管理-前端对接文档.md:341 `SettingsModesPanel.tsx:86`（点名豁免：模式管理面板已随 1093 I-06 与 1091 收口删除，现树无该组件，本行是退场前的取证快照）
+      docs/02-需求/1091-设置五层对齐与模式管理/1091-设置五层对齐与模式管理-前端对接文档.md:402 `packages/harness-mode/src/product-mode.ts:61`（点名豁免：档位轴已随 1093 I-06 退场、packages/harness-mode 整包删除（HEAD 有 4 文件、现树 0），本行是退场前的取证快照；后继事实源是 harness-agent 的 run-modes 声明表）
+      docs/02-需求/1091-设置五层对齐与模式管理/1091-设置五层对齐与模式管理-实施方案.md:62 `packages/harness-mode/src/product-mode.ts:112`（点名豁免：档位轴已随 1093 I-06 退场、packages/harness-mode 整包删除（HEAD 有 4 文件、现树 0），本行是退场前的取证快照；后继事实源是 harness-agent 的 run-modes 声明表）
+      docs/02-需求/1091-设置五层对齐与模式管理/1091-设置五层对齐与模式管理-实施方案.md:204 `packages/harness-mode/src/product-mode.ts:8`（点名豁免：档位轴已随 1093 I-06 退场、packages/harness-mode 整包删除（HEAD 有 4 文件、现树 0），本行是退场前的取证快照；后继事实源是 harness-agent 的 run-modes 声明表）
+      docs/02-需求/1091-设置五层对齐与模式管理/1091-设置五层对齐与模式管理-实施方案.md:216 `packages/harness-mode/src/product-mode.ts:112`（点名豁免：档位轴已随 1093 I-06 退场、packages/harness-mode 整包删除（HEAD 有 4 文件、现树 0），本行是退场前的取证快照；后继事实源是 harness-agent 的 run-modes 声明表）
+      docs/02-需求/1091-设置五层对齐与模式管理/1091-设置五层对齐与模式管理-方案评估.md:26 `packages/harness-mode/src/product-mode.ts:8`（点名豁免：档位轴已随 1093 I-06 退场、packages/harness-mode 整包删除（HEAD 有 4 文件、现树 0），本行是退场前的取证快照；后继事实源是 harness-agent 的 run-modes 声明表）
+      docs/02-需求/1091-设置五层对齐与模式管理/1091-设置五层对齐与模式管理-方案评估.md:228 `packages/harness-mode/src/product-mode.ts:60`（点名豁免：档位轴已随 1093 I-06 退场、packages/harness-mode 整包删除（HEAD 有 4 文件、现树 0），本行是退场前的取证快照；后继事实源是 harness-agent 的 run-modes 声明表）
+      docs/02-需求/1091-设置五层对齐与模式管理/1091-设置五层对齐与模式管理-方案评估.md:280 `packages/harness-mode/src/product-mode.ts:194-199`（点名豁免：档位轴已随 1093 I-06 退场、packages/harness-mode 整包删除（HEAD 有 4 文件、现树 0），本行是退场前的取证快照；后继事实源是 harness-agent 的 run-modes 声明表）
+      docs/02-需求/1091-设置五层对齐与模式管理/1091-设置五层对齐与模式管理-方案评估.md:296 `SettingsModesPanel.tsx:86`（点名豁免：模式管理面板已随 1093 I-06 与 1091 收口删除，现树无该组件，本行是退场前的取证快照）
+      docs/02-需求/1091-设置五层对齐与模式管理/1091-设置五层对齐与模式管理-方案验收.md:211 `apps/desktop/tests/domain/product-mode.test.ts:196`（点名豁免：用例已随 1093 I-06 退场删除，后继守卫是 apps/desktop/tests/domain/tier-axis-retired.test.ts，本行是退场前的取证快照）
+      docs/02-需求/1091-设置五层对齐与模式管理/1091-设置五层对齐与模式管理-方案验收.md:218 `packages/harness-mode/src/product-mode.ts:60`（点名豁免：档位轴已随 1093 I-06 退场、packages/harness-mode 整包删除（HEAD 有 4 文件、现树 0），本行是退场前的取证快照；后继事实源是 harness-agent 的 run-modes 声明表）
+      docs/02-需求/1091-设置五层对齐与模式管理/1091-设置五层对齐与模式管理-方案验收.md:237 `packages/harness-mode/src/product-mode.ts:194-199`（点名豁免：档位轴已随 1093 I-06 退场、packages/harness-mode 整包删除（HEAD 有 4 文件、现树 0），本行是退场前的取证快照；后继事实源是 harness-agent 的 run-modes 声明表）
+      docs/02-需求/1091-设置五层对齐与模式管理/1091-设置五层对齐与模式管理-需求清单.md:67 `packages/harness-mode/src/product-mode.ts:54-69`（点名豁免：档位轴已随 1093 I-06 退场、packages/harness-mode 整包删除（HEAD 有 4 文件、现树 0），本行是退场前的取证快照；后继事实源是 harness-agent 的 run-modes 声明表）
+      docs/02-需求/1091-设置五层对齐与模式管理/1091-设置五层对齐与模式管理-需求清单.md:67 `packages/harness-mode/src/product-mode.ts:61`（点名豁免：档位轴已随 1093 I-06 退场、packages/harness-mode 整包删除（HEAD 有 4 文件、现树 0），本行是退场前的取证快照；后继事实源是 harness-agent 的 run-modes 声明表）
+      docs/02-需求/1091-设置五层对齐与模式管理/1091-设置五层对齐与模式管理-需求清单.md:67 `packages/harness-mode/src/product-mode.ts:112-137`（点名豁免：档位轴已随 1093 I-06 退场、packages/harness-mode 整包删除（HEAD 有 4 文件、现树 0），本行是退场前的取证快照；后继事实源是 harness-agent 的 run-modes 声明表）
+      docs/02-需求/1091-设置五层对齐与模式管理/1091-设置五层对齐与模式管理-需求清单.md:70 `packages/harness-mode/src/product-mode.ts:175`（点名豁免：档位轴已随 1093 I-06 退场、packages/harness-mode 整包删除（HEAD 有 4 文件、现树 0），本行是退场前的取证快照；后继事实源是 harness-agent 的 run-modes 声明表）
+      docs/02-需求/1091-设置五层对齐与模式管理/1091-设置五层对齐与模式管理-需求清单.md:86 `packages/harness-mode/src/product-mode.ts:154`（点名豁免：档位轴已随 1093 I-06 退场、packages/harness-mode 整包删除（HEAD 有 4 文件、现树 0），本行是退场前的取证快照；后继事实源是 harness-agent 的 run-modes 声明表）
+      docs/02-需求/1091-设置五层对齐与模式管理/1091-设置五层对齐与模式管理-需求清单.md:205 `packages/harness-mode/src/product-mode.ts:112`（点名豁免：档位轴已随 1093 I-06 退场、packages/harness-mode 整包删除（HEAD 有 4 文件、现树 0），本行是退场前的取证快照；后继事实源是 harness-agent 的 run-modes 声明表）
+      docs/02-需求/1091-设置五层对齐与模式管理/1091-设置五层对齐与模式管理-需求清单.md:347 `SettingsModesPanel.tsx:86`（点名豁免：模式管理面板已随 1093 I-06 与 1091 收口删除，现树无该组件，本行是退场前的取证快照）
+      docs/02-需求/1091-设置五层对齐与模式管理/1091-设置五层对齐与模式管理-需求清单.md:486 `apps/desktop/src/renderer/src/components/settings/SettingsModesPanel.tsx:95-147`（点名豁免：模式管理面板已随 1093 I-06 与 1091 收口删除，现树无该组件，本行是退场前的取证快照）
+      docs/test-evidence/1091-取证与归属映射.md:259 `packages/harness-mode/src/product-mode.ts:112-137`（点名豁免：档位轴已随 1093 I-06 退场、packages/harness-mode 整包删除（HEAD 有 4 文件、现树 0），本行是退场前的取证快照；后继事实源是 harness-agent 的 run-modes 声明表）
+      docs/test-evidence/1091-取证与归属映射.md:261 `packages/harness-mode/src/product-mode.ts:112`（点名豁免：档位轴已随 1093 I-06 退场、packages/harness-mode 整包删除（HEAD 有 4 文件、现树 0），本行是退场前的取证快照；后继事实源是 harness-agent 的 run-modes 声明表）
+      docs/test-evidence/1091-取证与归属映射.md:262 `packages/harness-mode/src/product-mode.ts:100-104`（点名豁免：档位轴已随 1093 I-06 退场、packages/harness-mode 整包删除（HEAD 有 4 文件、现树 0），本行是退场前的取证快照；后继事实源是 harness-agent 的 run-modes 声明表）
+      docs/test-evidence/1091-取证与归属映射.md:263 `packages/harness-mode/src/product-mode.ts:119`（点名豁免：档位轴已随 1093 I-06 退场、packages/harness-mode 整包删除（HEAD 有 4 文件、现树 0），本行是退场前的取证快照；后继事实源是 harness-agent 的 run-modes 声明表）
+      docs/test-evidence/1091-取证与归属映射.md:263 `packages/harness-mode/src/product-mode.ts:154-161`（点名豁免：档位轴已随 1093 I-06 退场、packages/harness-mode 整包删除（HEAD 有 4 文件、现树 0），本行是退场前的取证快照；后继事实源是 harness-agent 的 run-modes 声明表）
+      docs/test-evidence/1091-取证与归属映射.md:264 `packages/harness-mode/src/product-mode.ts:112-137`（点名豁免：档位轴已随 1093 I-06 退场、packages/harness-mode 整包删除（HEAD 有 4 文件、现树 0），本行是退场前的取证快照；后继事实源是 harness-agent 的 run-modes 声明表）
+      docs/test-evidence/1091-取证与归属映射.md:270 `packages/harness-mode/src/product-mode.ts:112`（点名豁免：档位轴已随 1093 I-06 退场、packages/harness-mode 整包删除（HEAD 有 4 文件、现树 0），本行是退场前的取证快照；后继事实源是 harness-agent 的 run-modes 声明表）
+      docs/test-evidence/1091-取证与归属映射.md:279 `packages/harness-mode/src/product-mode.ts:54-69`（点名豁免：档位轴已随 1093 I-06 退场、packages/harness-mode 整包删除（HEAD 有 4 文件、现树 0），本行是退场前的取证快照；后继事实源是 harness-agent 的 run-modes 声明表）
+      docs/test-evidence/1091-取证与归属映射.md:280 `packages/harness-mode/src/product-mode.ts:202-204`（点名豁免：档位轴已随 1093 I-06 退场、packages/harness-mode 整包删除（HEAD 有 4 文件、现树 0），本行是退场前的取证快照；后继事实源是 harness-agent 的 run-modes 声明表）
+      docs/test-evidence/1091-取证与归属映射.md:282 `packages/harness-mode/src/product-mode.ts:100-104`（点名豁免：档位轴已随 1093 I-06 退场、packages/harness-mode 整包删除（HEAD 有 4 文件、现树 0），本行是退场前的取证快照；后继事实源是 harness-agent 的 run-modes 声明表）
+      docs/test-evidence/1091-取证与归属映射.md:283 `packages/harness-mode/src/product-mode.ts:154-161`（点名豁免：档位轴已随 1093 I-06 退场、packages/harness-mode 整包删除（HEAD 有 4 文件、现树 0），本行是退场前的取证快照；后继事实源是 harness-agent 的 run-modes 声明表）
+      docs/test-evidence/1091-取证与归属映射.md:299 `packages/harness-mode/src/product-mode.ts:194-199`（点名豁免：档位轴已随 1093 I-06 退场、packages/harness-mode 整包删除（HEAD 有 4 文件、现树 0），本行是退场前的取证快照；后继事实源是 harness-agent 的 run-modes 声明表）
+      docs/test-evidence/1091-取证与归属映射.md:354 `packages/harness-mode/src/product-mode.ts:77-86`（点名豁免：档位轴已随 1093 I-06 退场、packages/harness-mode 整包删除（HEAD 有 4 文件、现树 0），本行是退场前的取证快照；后继事实源是 harness-agent 的 run-modes 声明表）
+      docs/test-evidence/1091-取证与归属映射.md:379 `packages/harness-mode/src/product-mode.ts:112`（点名豁免：档位轴已随 1093 I-06 退场、packages/harness-mode 整包删除（HEAD 有 4 文件、现树 0），本行是退场前的取证快照；后继事实源是 harness-agent 的 run-modes 声明表）
+      docs/test-evidence/1091-取证与归属映射.md:415 `packages/harness-mode/src/product-mode.ts:48-52`（点名豁免：档位轴已随 1093 I-06 退场、packages/harness-mode 整包删除（HEAD 有 4 文件、现树 0），本行是退场前的取证快照；后继事实源是 harness-agent 的 run-modes 声明表）
+      docs/test-evidence/1091-取证与归属映射.md:416 `packages/harness-mode/src/product-mode.ts:5`（点名豁免：档位轴已随 1093 I-06 退场、packages/harness-mode 整包删除（HEAD 有 4 文件、现树 0），本行是退场前的取证快照；后继事实源是 harness-agent 的 run-modes 声明表）
+      docs/test-evidence/1091-取证与归属映射.md:417 `packages/harness-mode/src/product-mode.ts:8`（点名豁免：档位轴已随 1093 I-06 退场、packages/harness-mode 整包删除（HEAD 有 4 文件、现树 0），本行是退场前的取证快照；后继事实源是 harness-agent 的 run-modes 声明表）
+      docs/test-evidence/1091-取证与归属映射.md:431 `packages/harness-mode/src/product-mode.ts:12`（点名豁免：档位轴已随 1093 I-06 退场、packages/harness-mode 整包删除（HEAD 有 4 文件、现树 0），本行是退场前的取证快照；后继事实源是 harness-agent 的 run-modes 声明表）
+      docs/test-evidence/1091-取证与归属映射.md:446 `packages/harness-mode/src/product-mode.ts:54-69`（点名豁免：档位轴已随 1093 I-06 退场、packages/harness-mode 整包删除（HEAD 有 4 文件、现树 0），本行是退场前的取证快照；后继事实源是 harness-agent 的 run-modes 声明表）
+      docs/test-evidence/1091-取证与归属映射.md:449 `packages/harness-mode/src/product-mode.ts:8`（点名豁免：档位轴已随 1093 I-06 退场、packages/harness-mode 整包删除（HEAD 有 4 文件、现树 0），本行是退场前的取证快照；后继事实源是 harness-agent 的 run-modes 声明表）
+      docs/test-evidence/1091-取证与归属映射.md:521 `packages/harness-mode/src/product-mode.ts:112-137`（点名豁免：档位轴已随 1093 I-06 退场、packages/harness-mode 整包删除（HEAD 有 4 文件、现树 0），本行是退场前的取证快照；后继事实源是 harness-agent 的 run-modes 声明表）
+      docs/test-evidence/1091-取证与归属映射.md:525 `packages/harness-mode/src/product-mode.ts:100-104`（点名豁免：档位轴已随 1093 I-06 退场、packages/harness-mode 整包删除（HEAD 有 4 文件、现树 0），本行是退场前的取证快照；后继事实源是 harness-agent 的 run-modes 声明表）
+      docs/test-evidence/1091-取证与归属映射.md:526 `packages/harness-mode/src/product-mode.ts:154-161`（点名豁免：档位轴已随 1093 I-06 退场、packages/harness-mode 整包删除（HEAD 有 4 文件、现树 0），本行是退场前的取证快照；后继事实源是 harness-agent 的 run-modes 声明表）
+      docs/test-evidence/1091-取证与归属映射.md:608 `packages/harness-mode/src/product-mode.ts:8`（点名豁免：档位轴已随 1093 I-06 退场、packages/harness-mode 整包删除（HEAD 有 4 文件、现树 0），本行是退场前的取证快照；后继事实源是 harness-agent 的 run-modes 声明表）
+      docs/test-evidence/1091-取证与归属映射.md:622 `packages/harness-mode/src/product-mode.ts:112`（点名豁免：档位轴已随 1093 I-06 退场、packages/harness-mode 整包删除（HEAD 有 4 文件、现树 0），本行是退场前的取证快照；后继事实源是 harness-agent 的 run-modes 声明表）
+      docs/test-evidence/1091-取证与归属映射.md:788 `packages/harness-mode/src/product-mode.ts:117`（点名豁免：档位轴已随 1093 I-06 退场、packages/harness-mode 整包删除（HEAD 有 4 文件、现树 0），本行是退场前的取证快照；后继事实源是 harness-agent 的 run-modes 声明表）
+      docs/test-evidence/1091-取证与归属映射.md:830 `packages/harness-mode/src/product-mode.ts:60`（点名豁免：档位轴已随 1093 I-06 退场、packages/harness-mode 整包删除（HEAD 有 4 文件、现树 0），本行是退场前的取证快照；后继事实源是 harness-agent 的 run-modes 声明表）
+      docs/test-evidence/1091-取证与归属映射.md:865 `packages/harness-mode/src/product-mode.ts:61`（点名豁免：档位轴已随 1093 I-06 退场、packages/harness-mode 整包删除（HEAD 有 4 文件、现树 0），本行是退场前的取证快照；后继事实源是 harness-agent 的 run-modes 声明表）
+      docs/test-evidence/1091-取证与归属映射.md:866 `packages/harness-mode/src/product-mode.ts:112`（点名豁免：档位轴已随 1093 I-06 退场、packages/harness-mode 整包删除（HEAD 有 4 文件、现树 0），本行是退场前的取证快照；后继事实源是 harness-agent 的 run-modes 声明表）
+      docs/test-evidence/1091-取证与归属映射.md:867 `packages/harness-mode/src/product-mode.ts:117`（点名豁免：档位轴已随 1093 I-06 退场、packages/harness-mode 整包删除（HEAD 有 4 文件、现树 0），本行是退场前的取证快照；后继事实源是 harness-agent 的 run-modes 声明表）
+      docs/test-evidence/1091-取证与归属映射.md:873 `apps/desktop/tests/domain/product-mode.test.ts:193`（点名豁免：用例已随 1093 I-06 退场删除，后继守卫是 apps/desktop/tests/domain/tier-axis-retired.test.ts，本行是退场前的取证快照）
+      docs/test-evidence/1091-取证与归属映射.md:896 `SettingsModesPanel.tsx:86`（点名豁免：模式管理面板已随 1093 I-06 与 1091 收口删除，现树无该组件，本行是退场前的取证快照）
+      docs/test-evidence/1091-取证与归属映射.md:902 `SettingsModesPanel.tsx:28`（点名豁免：模式管理面板已随 1093 I-06 与 1091 收口删除，现树无该组件，本行是退场前的取证快照）
+      docs/test-evidence/1091-取证与归属映射.md:929 `product-mode.test.ts:182`（点名豁免：同 apps/desktop/tests/domain/product-mode.test.ts：已随 1093 I-06 退场删除，本行是当时台账读数）
+      docs/test-evidence/1091-取证与归属映射.md:951 `packages/harness-mode/src/product-mode.ts:194-199`（点名豁免：档位轴已随 1093 I-06 退场、packages/harness-mode 整包删除（HEAD 有 4 文件、现树 0），本行是退场前的取证快照；后继事实源是 harness-agent 的 run-modes 声明表）
+      docs/test-evidence/1091-取证与归属映射.md:979 `apps/desktop/tests/domain/product-mode.test.ts:180`（点名豁免：用例已随 1093 I-06 退场删除，后继守卫是 apps/desktop/tests/domain/tier-axis-retired.test.ts，本行是退场前的取证快照）
+      docs/test-evidence/1091-取证与归属映射.md:1170 `apps/desktop/src/renderer/src/components/settings/SettingsModesPanel.tsx:104`（点名豁免：模式管理面板已随 1093 I-06 与 1091 收口删除，现树无该组件，本行是退场前的取证快照）
+      docs/test-evidence/1091-取证与归属映射.md:1171 `apps/desktop/src/renderer/src/components/settings/SettingsModesPanel.tsx:140`（点名豁免：模式管理面板已随 1093 I-06 与 1091 收口删除，现树无该组件，本行是退场前的取证快照）
+      docs/变更说明-2026-12-04-极简模式与分析模式.md:167 `harness-agent-ecommerce/src/index.ts:58`（点名豁免：1078 规划的独立智能体包从未落地，电商预设文案现由 packages/harness-agent/src/commerce-preset-kit.ts 承载，本行是登记期锚）
+      docs/test-report.md:1153 `product-mode.ts:196`（点名豁免：裸 basename 写法，实指 packages/harness-mode/src/product-mode.ts；该包已随 1093 I-06 整包删除，本行是当时台账读数）
+      docs/test-report.md:1167 `product-mode.ts:196`（点名豁免：裸 basename 写法，实指 packages/harness-mode/src/product-mode.ts；该包已随 1093 I-06 整包删除，本行是当时台账读数）
+简写锚点名豁免 0 条
+  判定集外 30 条，其中 basename 写法逐条点名：
+      docs/02-需求/1091-设置五层对齐与模式管理/1091-设置五层对齐与模式管理-需求清单.md:347 `1089-…-方案验收.md:502`
+      docs/test-evidence/1091-取证与归属映射.md:896 `1089-…-方案验收.md:502`
+      docs/test-report.md:1085 `1091-…-设计预览.html:107-116`
+包边界检查通过：packages/* 与 ui/* 无 electron 引用、无未公开深路径引用（例外=包自己在 exports 声明的子路径）；core 自包含；host 不引用客户端层；协议对 domain 零值导入；六层依赖矩阵、秩与全图环检测通过；渲染层与 core 无 qwen-image-2.1 模板直连。
+智能体词表门禁通过：C-09a 键集 8 == manifest 8；C-09b 词条槽 158（一级 144 + 二级 14，弱词登记 14 条），黑名单 7 条未回表；C-09c 签字补齐 60/60 条逐条可溯源独占；一级词条槽 144（下限 144）；严格可溯源独占 93 条 / 自家语料命中 93 条（character 9 / scene 4 / monster 7 / weapon 7 / vehicle 9 / ecommerce 12 / food 21 / furniture 24）；C-09d 18 句夹具正确命中 12（一级 10 / 二级 2）、误派 0、误回落 0。
+  待观察（不计违规）：1 条词只命中别家语料 1 份 —— 「刀」挂在 agent-weapon，语料只在 agent-food

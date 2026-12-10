@@ -1,0 +1,13 @@
+  [新会话] @232,62
+按前分派 "已分派给 角色智能体 命中词 立绘 改选 按纯生成" {"t":60682,"locked":0,"lockedText":null,"lockTitle":null,"badge":"自动分派","seatCtl":1,"combos":["角色智能体","DeepSeek-V4."],"msgUser":0,"cards":0,"states":[],"cardHead":null}
+{"t":60761,"locked":1,"lockedText":"直接生成（不归属智能体）","lockTitle":"直接生成（不归属智能体） · 未分派","badge":"未分派","seatCtl":0,"combos":["文生图","DeepSeek-V4."],"msgUser":1,"cards":1,"states":["is-queued"],"cardHead":"角色智能体 创作模式 排队中 01:55 取消运行"}
+{"t":60893,"locked":1,"lockedText":"直接生成（不归属智能体）","lockTitle":"直接生成（不归属智能体） · 未分派","badge":"未分派","seatCtl":0,"combos":["文生图","DeepSeek-V4."],"msgUser":1,"cards":1,"states":["is-queued"],"cardHead":"角色智能体 创作模式 排队中 01:55 取消运行"}
+{"t":61021,"locked":1,"lockedText":"直接生成（不归属智能体）","lockTitle":"直接生成（不归属智能体） · 未分派","badge":"未分派","seatCtl":0,"combos":["文生图","DeepSeek-V4."],"msgUser":1,"cards":1,"states":["is-queued"],"cardHead":"角色智能体 创作模式 排队中 01:55 取消运行"}
+{"t":61153,"locked":1,"lockedText":"直接生成（不归属智能体）","lockTitle":"直接生成（不归属智能体） · 未分派","badge":"未分派","seatCtl":0,"combos":["文生图","DeepSeek-V4."],"msgUser":1,"cards":1,"states":["is-queued"],"cardHead":"角色智能体 创作模式 排队中 01:55 取消运行"}
+{"t":61275,"locked":1,"lockedText":"直接生成（不归属智能体）","lockTitle":"直接生成（不归属智能体） · 未分派","badge":"未分派","seatCtl":0,"combos":["文生图","DeepSeek-V4."],"msgUser":1,"cards":1,"states":["is-queued"],"cardHead":"角色智能体 创作模式 排队中 01:55 取消运行"}
+{"t":61401,"locked":1,"lockedText":"直接生成（不归属智能体）","lockTitle":"直接生成（不归属智能体） · 未分派","badge":"未分派","seatCtl":0,"combos":["文生图","DeepSeek-V4."],"msgUser":1,"cards":1,"states":["is-queued"],"cardHead":"角色智能体 创作模式 排队中 01:55 取消运行"}
+{"t":61527,"locked":1,"lockedText":"直接生成（不归属智能体）","lockTitle":"直接生成（不归属智能体） · 未分派","badge":"未分派","seatCtl":0,"combos":["文生图","DeepSeek-V4."],"msgUser":1,"cards":1,"states":["is-queued"],"cardHead":"角色智能体 创作模式 排队中 01:55 取消运行"}
+{"t":61654,"locked":1,"lockedText":"直接生成（不归属智能体）","lockTitle":"直接生成（不归属智能体） · 未分派","badge":"未分派","seatCtl":0,"combos":["文生图","DeepSeek-V4."],"msgUser":1,"cards":1,"states":["is-queued"],"cardHead":"角色智能体 创作模式 排队中 01:55 取消运行"}
+{"t":61784,"locked":1,"lockedText":"直接生成（不归属智能体）","lockTitle":"直接生成（不归属智能体） · 未分派","badge":"未分派","seatCtl":0,"combos":["文生图","DeepSeek-V4."],"msgUser":1,"cards":1,"states":["is-queued"],"cardHead":"角色智能体 创作模式 排队中 01:55 取消运行"}
+播报 ["已加入队列（第 2 位）"]
+prefs {"wsKeys":1,"sessionKeys":4,"nullKeys":[],"hasWsPrefix":true,"shape":"{\"ws.<WSID>\":{\"defaultMode\":\"analyze\"},\"session.<SID>\":{\"presetId\":\"agent-character\",\"mode\":\"create\",\"source\":\"auto\"},\"session.<SID>\":{\"presetId\":\"agent-character\",\"mode\":\"create\",\"source\":\"auto\"},\"session.<SID>\":{\"presetId\":\"agent-character\",\"mode\":\"create\",\"source\":\"auto\"},\"session.<SID>\":{\"preset"}

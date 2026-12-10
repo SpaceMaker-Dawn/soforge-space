@@ -1,0 +1,21 @@
+开工 工作区枚数 1 会话行数 0
+开工 prefs {"wsKeys":1,"sessionKeys":0,"nullKeys":[],"hasWsPrefix":true,"shape":"{\"ws.<WSID>\":{\"defaultMode\":\"analyze\"}}"}
+
+--- 1 设置 → 智能体 → 恢复内置 ---
+  生效行 "当前生效值 来源：本工作区默认值 分析模式 内置：创作模式"
+  撤销钮禁用 false
+  撤销钮禁用（恢复后应 true） true
+  生效行（恢复后） "当前生效值 来源：内置默认 创作模式 内置：创作模式"
+  prefs {"wsKeys":0,"sessionKeys":0,"nullKeys":[],"hasWsPrefix":false,"shape":"{}"}
+  原文片段 {"hasWsLiteral":false,"hasNullLiteral":false,"slice":"forge.agentRunContext\":{}}}}"}
+  回工作台视图（应回落内置创作模式） {"modeBadge":"分析模式","ph":"粘贴或上传小说章节文","textLen":0,"seat":"自动（按需求）","locked":0,"lockedText":null,"badge":"分析模式","routing":null,"undo":null,"msgUser":0,"cards":0,"cardStates":[],"combos":["自动（按需求）","DeepSeek-V4.1 "],"disabledCtl":0,"effective":null,"resetDisabled":null}
+  播报 []
+  路径泄漏反查 {"titleHits":0,"textHits":0,"ariaHits":0,"titles":0}
+
+--- 2 冷重载确认回落 ---
+  重载后视图 {"modeBadge":"创作模式","ph":"创作指令（如：赛博朋","textLen":0,"seat":"自动（按需求）","locked":0,"lockedText":null,"badge":"创作模式","routing":null,"undo":null,"msgUser":0,"cards":0,"cardStates":[],"combos":["自动（按需求）","DeepSeek-V4.1 "],"disabledCtl":0,"effective":null,"resetDisabled":null} {"wsKeys":0,"sessionKeys":0,"nullKeys":[],"hasWsPrefix":false,"shape":"{}"}
+
+--- 3 删除全部测试会话 ---
+  删除次数 0 剩余会话行 0
+  终态 prefs {"wsKeys":0,"sessionKeys":0,"nullKeys":[],"hasWsPrefix":false,"shape":"{}"}
+  终态 工作区枚数 1 登录态 {"railUser":true,"emailHits":0,"phoneHits":0}
