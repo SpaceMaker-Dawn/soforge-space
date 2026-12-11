@@ -1,0 +1,7 @@
+# e36-08 复跑口径：DOC_REFS_DEBUG=1 node scripts/check-doc-refs.mjs（本件只留本批新节 1626–1723 的 WEAK 行与总计，全量 761 条不入库）
+# 复跑命令：DOC_REFS_DEBUG=1 node scripts/check-doc-refs.mjs | grep -a 'WEAK | docs/test-report.md:16[2-9][0-9] \|WEAK | docs/test-report.md:17[0-2][0-9] '
+WEAK | docs/test-report.md:1672 `:2573` ← apps/desktop/src/renderer/src/components/WorkspaceView.tsx:2573-2573（无符号名）
+WEAK | docs/test-report.md:1719 `:139` ← docs/README.md:139-139（无符号名）
+WEAK | docs/test-report.md:1719 `:139` ← docs/README.md:139-139（无符号名）
+WEAK | docs/test-report.md:1719 `:156` ← docs/README.md:156-156（无符号名）
+WEAK 总计（全仓，与闸门口径 761 条同值）：761

@@ -1,0 +1,14 @@
+扫描文档 169 份 ⇒ 命中这四个文件的行锚 375 枚（去重前），与受改动行相交 1 枚
+
+  ★相交  docs/02-需求/1089-极简模式与分析模式/1089-极简模式与分析模式-需求清单.md:67 → WorkspaceView.tsx:2621-2665  受改动 2639  该行 内容已变
+        锚旁原句: | B-20 | 整理失败/无模型时只把草稿置为失败态并提供「重试 / 直接生成」，不会自动降级出图；`organizePrompt` 无模型时由 `llm.complete` 抛错 | WorkspaceView.tsx:2621-2665、[host/src/main/prompt-organi
+        现值:  if (!workspace || savingWorkspaceRef.current) return⏎ if (isWorkspaceRunning(workspace)) {⏎ showToast(t('workspace.toasts.archiveRunningBlocked'))⏎ r
+        HEAD:  if (!workspace || savingWorkspaceRef.current) return⏎ if (isWorkspaceRunning(workspace)) {⏎ showToast(t('workspace.toasts.archiveRunningBlocked'))⏎ r
+
+== 未相交但落在我改过的五行之外的锚：逐文件汇总（行号未漂，无须逐枚列）==
+  WorkspaceView.tsx                  锚 252 枚 / 与受改动行相交 1 枚 / 文档 49 份
+  auth-tier-storage.test.ts          锚 6 枚 / 与受改动行相交 0 枚 / 文档 4 份
+  auth-tier-prefs.ts                 锚 92 枚 / 与受改动行相交 0 枚 / 文档 15 份
+  auth-tier-host-mirror-reset.test.ts 锚 25 枚 / 与受改动行相交 0 枚 / 文档 8 份
+
+注：本批是五行等行改写 ⇒ 所有既有行锚的行号仍指同一行；只有「★相交」那几枚要看内容变了之后句子是否失真。

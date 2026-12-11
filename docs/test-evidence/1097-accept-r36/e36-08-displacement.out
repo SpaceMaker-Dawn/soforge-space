@@ -1,0 +1,119 @@
+== ① 基线与改动面（HEAD ffbad31，期望 ffbad31）==
+  HEAD 同值 ✓
+  M "docs/02-\351\234\200\346\261\202/1097-\346\216\210\346\235\203\346\216\247\345\210\266\344\272\244\344\272\222/1097-\346\216\210\346\235\203\346\216\247\345\210\266\344\272\244\344\272\222-\345\211\215\347\253\257\345\257\271\346\216\245\346\226\207\346\241\243.md"
+   M "docs/02-\351\234\200\346\261\202/1097-\346\216\210\346\235\203\346\216\247\345\210\266\344\272\244\344\272\222/1097-\346\216\210\346\235\203\346\216\247\345\210\266\344\272\244\344\272\222-\345\256\236\346\226\275\346\226\271\346\241\210.md"
+   M "docs/02-\351\234\200\346\261\202/1097-\346\216\210\346\235\203\346\216\247\345\210\266\344\272\244\344\272\222/1097-\346\216\210\346\235\203\346\216\247\345\210\266\344\272\244\344\272\222-\346\226\271\346\241\210\351\252\214\346\224\266.md"
+   M "docs/02-\351\234\200\346\261\202/1097-\346\216\210\346\235\203\346\216\247\345\210\266\344\272\244\344\272\222/1097-\346\216\210\346\235\203\346\216\247\345\210\266\344\272\244\344\272\222-\351\234\200\346\261\202\346\270\205\345\215\225.md"
+   M docs/CONTRACTS.md
+   M docs/README.md
+   M docs/REQUIREMENTS.md
+   M docs/test-report.md
+  ?? docs/test-evidence/1097-accept-r36/
+  领先数（git status -sb 首行）：## main...origin/main [ahead 10]
+
+== ② numstat + -U0 hunk 分类（只允许「同位等行」与「文末追加」）==
+  docs/test-report.md                          numstat `102/4`  盘上 1723 / HEAD 1625 ⇒ 净增 98 ✓｜hunk 5 枚 = 同位等行 4 + 文末追加 1 ✓
+    EQUAL -1436,1 -> +1436,1   EQUAL -1456,1 -> +1456,1   EQUAL -1599,1 -> +1599,1   EQUAL -1621,1 -> +1621,1   APPEND -1625,0 -> +1626,98
+  docs/CONTRACTS.md                            numstat `1/1`  盘上 337 / HEAD 337 ⇒ 净增 0 ✓｜hunk 1 枚 = 同位等行 1 + 文末追加 0 ✓
+    EQUAL -330,1 -> +330,1
+  docs/README.md                               numstat `1/1`  盘上 162 / HEAD 162 ⇒ 净增 0 ✓｜hunk 1 枚 = 同位等行 1 + 文末追加 0 ✓
+    EQUAL -156,1 -> +156,1
+  docs/REQUIREMENTS.md                         numstat `2/2`  盘上 144 / HEAD 144 ⇒ 净增 0 ✓｜hunk 2 枚 = 同位等行 2 + 文末追加 0 ✓
+    EQUAL -127,1 -> +127,1   EQUAL -139,1 -> +139,1
+  1097 五件套/1097-授权控制交互-需求清单.md                 numstat `2/1`  盘上 202 / HEAD 201 ⇒ 净增 1 ✓｜hunk 2 枚 = 同位等行 1 + 文末追加 1 ✓
+    EQUAL -71,1 -> +71,1   APPEND -201,0 -> +202,1
+  1097 五件套/1097-授权控制交互-实施方案.md                 numstat `3/2`  盘上 95 / HEAD 94 ⇒ 净增 1 ✓｜hunk 3 枚 = 同位等行 2 + 文末追加 1 ✓
+    EQUAL -6,1 -> +6,1   EQUAL -51,1 -> +51,1   APPEND -94,0 -> +95,1
+  1097 五件套/1097-授权控制交互-前端对接文档.md               numstat `2/1`  盘上 92 / HEAD 91 ⇒ 净增 1 ✓｜hunk 2 枚 = 同位等行 1 + 文末追加 1 ✓
+    EQUAL -44,1 -> +44,1   APPEND -91,0 -> +92,1
+  1097 五件套/1097-授权控制交互-方案验收.md                 numstat `2/1`  盘上 119 / HEAD 118 ⇒ 净增 1 ✓｜hunk 2 枚 = 同位等行 1 + 文末追加 1 ✓
+    EQUAL -105,1 -> +105,1   APPEND -118,0 -> +119,1
+  1097 五件套/1097-授权控制交互-方案评估.md                 numstat `无改动`  盘上 95 / HEAD 95 ⇒ 净增 0 ✓｜hunk 0 枚 = 同位等行 0 + 文末追加 0 ✓
+    （本文件无改动）
+
+== ③ 分段前缀 md5（按受改行切段，与 HEAD 同区间比对；两侧去 CR；文末追加段单列）==
+  test-report.md                            1–1435 1435 行 盘上=d154fcc227922f5e HEAD=d154fcc227922f5e ⇒ 同字节 ✓
+  test-report.md                         1437–1455 19 行 盘上=b5c1dcc4cb7bf734 HEAD=b5c1dcc4cb7bf734 ⇒ 同字节 ✓
+  test-report.md                         1457–1598 142 行 盘上=60b7859eaabbb251 HEAD=60b7859eaabbb251 ⇒ 同字节 ✓
+  test-report.md                         1600–1620 21 行 盘上=b2eb4695d41fc3d1 HEAD=b2eb4695d41fc3d1 ⇒ 同字节 ✓
+  test-report.md                         1622–1625 4 行 盘上=e32c6ee9b6286e5e HEAD=e32c6ee9b6286e5e ⇒ 同字节 ✓
+  test-report.md                         追加段 1626–1723 共 98 行（HEAD 无对应，段前 md5=93a4b9d3014ea8ea）⇒ 确为文末追加 ✓
+  CONTRACTS.md                              1–329  329 行 盘上=f14766c69e5b9093 HEAD=f14766c69e5b9093 ⇒ 同字节 ✓
+  CONTRACTS.md                            331–337  7 行 盘上=d5590d67497d09ce HEAD=d5590d67497d09ce ⇒ 同字节 ✓
+  README.md                                 1–155  155 行 盘上=b4152e301b196d67 HEAD=b4152e301b196d67 ⇒ 同字节 ✓
+  README.md                               157–162  6 行 盘上=966ab849cc186bcd HEAD=966ab849cc186bcd ⇒ 同字节 ✓
+  REQUIREMENTS.md                           1–126  126 行 盘上=d96d34115e849e0e HEAD=d96d34115e849e0e ⇒ 同字节 ✓
+  REQUIREMENTS.md                         128–138  11 行 盘上=ef19b5293a6a8f32 HEAD=ef19b5293a6a8f32 ⇒ 同字节 ✓
+  REQUIREMENTS.md                         140–144  5 行 盘上=68ccae21183f1033 HEAD=68ccae21183f1033 ⇒ 同字节 ✓
+  1097-授权控制交互-需求清单.md                       1–70   70 行 盘上=00bdc82beee9b7b2 HEAD=00bdc82beee9b7b2 ⇒ 同字节 ✓
+  1097-授权控制交互-需求清单.md                      72–201  130 行 盘上=e2d136648a0c37ea HEAD=e2d136648a0c37ea ⇒ 同字节 ✓
+  1097-授权控制交互-需求清单.md                    追加段 202–202 共 1 行（HEAD 无对应，段前 md5=4b7c491b7eded3ee）⇒ 确为文末追加 ✓
+  1097-授权控制交互-实施方案.md                       1–5    5 行 盘上=5002837e001166c2 HEAD=5002837e001166c2 ⇒ 同字节 ✓
+  1097-授权控制交互-实施方案.md                       7–50   44 行 盘上=1aa9bb551d1ef0e5 HEAD=1aa9bb551d1ef0e5 ⇒ 同字节 ✓
+  1097-授权控制交互-实施方案.md                      52–94   43 行 盘上=c5595c4ac3c6bed2 HEAD=c5595c4ac3c6bed2 ⇒ 同字节 ✓
+  1097-授权控制交互-实施方案.md                    追加段 95–95 共 1 行（HEAD 无对应，段前 md5=994f9a8de87793c2）⇒ 确为文末追加 ✓
+  1097-授权控制交互-前端对接文档.md                     1–43   43 行 盘上=9300d4d755d43630 HEAD=9300d4d755d43630 ⇒ 同字节 ✓
+  1097-授权控制交互-前端对接文档.md                    45–91   47 行 盘上=e101ae03a009de36 HEAD=e101ae03a009de36 ⇒ 同字节 ✓
+  1097-授权控制交互-前端对接文档.md                  追加段 92–92 共 1 行（HEAD 无对应，段前 md5=dbd84bbb83361dc9）⇒ 确为文末追加 ✓
+  1097-授权控制交互-方案验收.md                       1–104  104 行 盘上=14a380129d099fdf HEAD=14a380129d099fdf ⇒ 同字节 ✓
+  1097-授权控制交互-方案验收.md                     106–118  13 行 盘上=33033718b94cdbae HEAD=33033718b94cdbae ⇒ 同字节 ✓
+  1097-授权控制交互-方案验收.md                    追加段 119–119 共 1 行（HEAD 无对应，段前 md5=8ff32d6b0b92423a）⇒ 确为文末追加 ✓
+  1097-授权控制交互-方案评估.md                     （本文件无改动，跳过）
+
+== ④ 行尾普查（node 字节级；本批不得引入混合行尾，也不得把 CRLF 文件改成 LF）==
+  docs/test-report.md                          盘上 换行 1723 / CRLF 0 / 裸 LF 1723｜HEAD blob CRLF 0 / 裸 LF 1625 ⇒ 制式同侧 ✓
+  docs/CONTRACTS.md                            盘上 换行 337 / CRLF 0 / 裸 LF 337｜HEAD blob CRLF 0 / 裸 LF 337 ⇒ 制式同侧 ✓
+  docs/README.md                               盘上 换行 162 / CRLF 0 / 裸 LF 162｜HEAD blob CRLF 0 / 裸 LF 162 ⇒ 制式同侧 ✓
+  docs/REQUIREMENTS.md                         盘上 换行 144 / CRLF 0 / 裸 LF 144｜HEAD blob CRLF 0 / 裸 LF 144 ⇒ 制式同侧 ✓
+  1097 五件套/1097-授权控制交互-需求清单.md                 盘上 换行 202 / CRLF 0 / 裸 LF 202｜HEAD blob CRLF 0 / 裸 LF 201 ⇒ 制式同侧 ✓
+  1097 五件套/1097-授权控制交互-实施方案.md                 盘上 换行 95 / CRLF 0 / 裸 LF 95｜HEAD blob CRLF 0 / 裸 LF 94 ⇒ 制式同侧 ✓
+  1097 五件套/1097-授权控制交互-前端对接文档.md               盘上 换行 92 / CRLF 0 / 裸 LF 92｜HEAD blob CRLF 0 / 裸 LF 91 ⇒ 制式同侧 ✓
+  1097 五件套/1097-授权控制交互-方案验收.md                 盘上 换行 119 / CRLF 0 / 裸 LF 119｜HEAD blob CRLF 0 / 裸 LF 118 ⇒ 制式同侧 ✓
+  1097 五件套/1097-授权控制交互-方案评估.md                 盘上 换行 95 / CRLF 0 / 裸 LF 95｜HEAD blob CRLF 0 / 裸 LF 95 ⇒ 制式同侧 ✓
+
+== ⑤ 六枚代码件指纹（本批只改文档 ⇒ 必须与台账新值逐枚同值）==
+  auth-tier-prefs.ts                       md5=7f337355e1ca5abb55796cc9afc061e9 wc=369 ⇒ 与台账同值 ✓
+  WorkspaceView.tsx                        md5=124485688dea9fcbd7d7b93602b22990 wc=3991 ⇒ 与台账同值 ✓
+  auth-tier-storage.test.ts                md5=7924ad5a355f717917b0a21230152fd8 wc=494 ⇒ 与台账同值 ✓
+  auth-tier-host-mirror-reset.test.ts      md5=141efa420204ac8da37f438c607b4f14 wc=228 ⇒ 与台账同值 ✓
+  auth-tier-composer-dom.test.tsx          md5=a5021bbb49e2be71432eaf323c050596 wc=707 ⇒ 与台账同值 ✓
+  auth-tier-scope-mirror-r36.test.ts       md5=1fe3efc247f7dc63d4ade0515d1e7df5 wc=167 ⇒ 与台账同值 ✓
+  生产源与测试件在 `git status --porcelain` 中的条目数（期望 0）：0
+
+== ⑥ 受改文档的行锚直读复算（本批新写的锚，逐枚验「符号确在行内」）==
+  WorkspaceView.tsx             : 824 含 `syncAuthTierMirror` ⇒ ✓
+  WorkspaceView.tsx             :1452 含 `syncAuthTierMirror` ⇒ ✓
+  WorkspaceView.tsx             :1565 含 `syncAuthTierMirror` ⇒ ✓
+  WorkspaceView.tsx             :2443 含 `syncAuthTierMirror` ⇒ ✓
+  WorkspaceView.tsx             :2475 含 `syncAuthTierMirror` ⇒ ✓
+  WorkspaceView.tsx             :2573 含 `syncAuthTierMirror` ⇒ ✓
+  WorkspaceView.tsx             :2639 含 `syncAuthTierMirror` ⇒ ✓
+  WorkspaceView.tsx             :1373 含 `resetWorkspaceState` ⇒ ✓
+  WorkspaceView.tsx             : 280 含 `useLive` ⇒ ✓
+  auth-tier-prefs.ts            : 104 含 `pushExternalConfirmPolicy` ⇒ ✓
+  auth-tier-prefs.ts            : 137 含 `pushExternalConfirmPolicy` ⇒ ✓
+  auth-tier-prefs.ts            : 145 含 `pushExternalConfirmPolicy` ⇒ ✓
+  auth-tier-prefs.ts            : 152 含 `pushExternalConfirmPolicy` ⇒ ✓
+  auth-tier-prefs.ts            : 341 含 `pushExternalConfirmPolicy` ⇒ ✓
+  auth-tier-prefs.ts            : 366 含 `syncAuthTierMirror` ⇒ ✓
+  auth-tier-prefs.ts            : 367 含 `pushExternalConfirmPolicy` ⇒ ✓
+  workspace-service.ts          :  90 含 `this.persist` ⇒ ✓
+  account.ts                    : 104 含 `WorkspaceService` ⇒ ✓
+  auth-tier-storage.test.ts     : 379 含 `WRITES` ⇒ ✓
+  auth-tier-storage.test.ts     : 381 含 `writeLastWorkspace` ⇒ ✓
+
+== ⑦ 「领先 10 未推」的逐枚祖先判定（`git merge-base --is-ancestor <c> origin/main`）==
+  640c9b4 ⇒ 已在 origin/main（本批文档原写「均未 push」，此枚需更正）
+  5529523 ⇒ 未推 ✓
+  1813f47 ⇒ 未推 ✓
+  39fdc9a ⇒ 未推 ✓
+  47f488c ⇒ 未推 ✓
+  12018f4 ⇒ 未推 ✓
+  f1e4103 ⇒ 未推 ✓
+  d3605a4 ⇒ 未推 ✓
+  4692bf0 ⇒ 未推 ✓
+  45cfd4e ⇒ 未推 ✓
+  ffbad31 ⇒ 未推 ✓
+  清单 11 枚中已在 origin 1 枚、未推 10 枚；`git rev-list --count origin/main..main` = 10
+
+DRIFT=0

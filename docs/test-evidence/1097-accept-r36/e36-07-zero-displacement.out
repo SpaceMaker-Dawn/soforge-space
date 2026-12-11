@@ -1,0 +1,64 @@
+== ① `wc -l` 行数：盘上 vs HEAD ==
+  auth-tier-storage.test.ts                    盘上 494 / HEAD 494 ⇒ 同值 ✓
+  auth-tier-host-mirror-reset.test.ts          盘上 228 / HEAD 228 ⇒ 同值 ✓
+  auth-tier-scope-mirror-r36.test.ts           盘上 167 / HEAD 167 ⇒ 同值 ✓
+  auth-tier-composer-dom.test.tsx              盘上 707 / HEAD 707 ⇒ 同值 ✓
+
+== ② numstat（删=插）与 -U0 hunk 头 ==
+  4	4	apps/desktop/tests/renderer/auth-tier-composer-dom.test.tsx
+  1	1	apps/desktop/tests/renderer/auth-tier-host-mirror-reset.test.ts
+  1	1	apps/desktop/tests/renderer/auth-tier-scope-mirror-r36.test.ts
+  1	1	apps/desktop/tests/renderer/auth-tier-storage.test.ts
+  auth-tier-storage.test.ts                    hunk 1 枚 [-84,1 -> +84,1] ⇒ 同位等行 hunk 1 枚 ✓〔相邻多枚改动会被 git 并成一枚 `,3` 块：起行相同且删=插 ⇒ 仍是零位移〕
+  auth-tier-host-mirror-reset.test.ts          hunk 1 枚 [-43,1 -> +43,1] ⇒ 同位等行 hunk 1 枚 ✓〔相邻多枚改动会被 git 并成一枚 `,3` 块：起行相同且删=插 ⇒ 仍是零位移〕
+  auth-tier-scope-mirror-r36.test.ts           hunk 1 枚 [-62,1 -> +62,1] ⇒ 同位等行 hunk 1 枚 ✓〔相邻多枚改动会被 git 并成一枚 `,3` 块：起行相同且删=插 ⇒ 仍是零位移〕
+  auth-tier-composer-dom.test.tsx              hunk 2 枚 [-507,3 -> +507,3  -699,1 -> +699,1] ⇒ 同位等行 hunk 2 枚 ✓〔相邻多枚改动会被 git 并成一枚 `,3` 块：起行相同且删=插 ⇒ 仍是零位移〕
+
+== ③ 分段前缀 md5（按受改动行切段，与 HEAD 同区间比对；两侧去 CR）==
+  auth-tier-storage.test.ts                     1–83   83 行  盘上=bfafccab81dca658 HEAD=bfafccab81dca658 ⇒ 同字节 ✓
+  auth-tier-storage.test.ts                    85–494  410 行  盘上=23ce2a62c4f59316 HEAD=23ce2a62c4f59316 ⇒ 同字节 ✓
+  auth-tier-host-mirror-reset.test.ts           1–42   42 行  盘上=430fb30d63e594cb HEAD=430fb30d63e594cb ⇒ 同字节 ✓
+  auth-tier-host-mirror-reset.test.ts          44–228  185 行  盘上=b780e579d638afc7 HEAD=b780e579d638afc7 ⇒ 同字节 ✓
+  auth-tier-scope-mirror-r36.test.ts            1–61   61 行  盘上=df451438c66cb5d0 HEAD=df451438c66cb5d0 ⇒ 同字节 ✓
+  auth-tier-scope-mirror-r36.test.ts           63–167  105 行  盘上=f5b3553f0cbf2666 HEAD=f5b3553f0cbf2666 ⇒ 同字节 ✓
+  auth-tier-composer-dom.test.tsx               1–506  506 行  盘上=c5e2171e10bd45b4 HEAD=c5e2171e10bd45b4 ⇒ 同字节 ✓
+  auth-tier-composer-dom.test.tsx             510–698  189 行  盘上=3c8943d3e017c4bd HEAD=3c8943d3e017c4bd ⇒ 同字节 ✓
+  auth-tier-composer-dom.test.tsx             700–707  8 行  盘上=ec8f1f0298419e14 HEAD=ec8f1f0298419e14 ⇒ 同字节 ✓
+
+== ④ 行尾普查（node 字节级）==
+  auth-tier-storage.test.ts                    换行 494 / CRLF 0 / 裸 LF 494
+  auth-tier-host-mirror-reset.test.ts          换行 228 / CRLF 0 / 裸 LF 228
+  auth-tier-scope-mirror-r36.test.ts           换行 167 / CRLF 0 / 裸 LF 167
+  auth-tier-composer-dom.test.tsx              换行 707 / CRLF 0 / 裸 LF 707
+
+== ⑤ 生产源与 HEAD 内容同值（去 CR 比对 + git 判未改；本批只应动测试件）==
+  WorkspaceView.tsx                  盘上 md5(32)=124485688dea9fcbd7d7b93602b22990 去CR md5(16)=2c197bf81f21f049 wc=3991 去 CR 后与 HEAD 同内容=✓ git 判未改=✓（盘上 CRLF，与 blob LF 的字节差属 autocrlf）
+  App.tsx                            盘上 md5(32)=2d037efdf501b97715d76909be3552f9 去CR md5(16)=2d037efdf501b977 wc=700 去 CR 后与 HEAD 同内容=✓ git 判未改=✓
+  auth-tier-prefs.ts                 盘上 md5(32)=7f337355e1ca5abb55796cc9afc061e9 去CR md5(16)=7f337355e1ca5abb wc=369 去 CR 后与 HEAD 同内容=✓ git 判未改=✓
+  AuthTierChip.tsx                   盘上 md5(32)=b1f813934794c4655d697c5e267c4765 去CR md5(16)=b1f813934794c465 wc=153 去 CR 后与 HEAD 同内容=✓ git 判未改=✓
+  AuthTierMenu.tsx                   盘上 md5(32)=197ea888e0c5099c4dc59432adf6bbf7 去CR md5(16)=197ea888e0c5099c wc=171 去 CR 后与 HEAD 同内容=✓ git 判未改=✓
+  SettingsAuthTierSection.tsx        盘上 md5(32)=a55b5e14b427f14c6f3ed5bc68018a4d 去CR md5(16)=a55b5e14b427f14c wc=97 去 CR 后与 HEAD 同内容=✓ git 判未改=✓
+  WorkspaceComposer.tsx              盘上 md5(32)=db32aee73672e6cf9e6fe63b56b2f49e 去CR md5(16)=db32aee73672e6cf wc=1533 去 CR 后与 HEAD 同内容=✓ git 判未改=✓
+  agents.ts                          盘上 md5(32)=67535c66c40997c1a4fddbe4c7925a26 去CR md5(16)=67535c66c40997c1 wc=299 去 CR 后与 HEAD 同内容=✓ git 判未改=✓
+  authTiers.ts                       盘上 md5(32)=c1c6f8ca03c680fa29dd22d6bf237f39 去CR md5(16)=c1c6f8ca03c680fa wc=264 去 CR 后与 HEAD 同内容=✓ git 判未改=✓
+  authTier.ts                        盘上 md5(32)=9c2bde25813b096988947b014250ba34 去CR md5(16)=9c2bde25813b0969 wc=86 去 CR 后与 HEAD 同内容=✓ git 判未改=✓
+  index.html                         盘上 md5(32)=aaf020ed9bc15c47dd4a36bc169bb048 去CR md5(16)=aaf020ed9bc15c47 wc=78 去 CR 后与 HEAD 同内容=✓ git 判未改=✓
+
+== ⑥ 本批四枚读侧行的实际改法（盘上现值逐字）==
+  auth-tier-storage.test.ts:84 ⇒ const read = (rel: string) => readFileSync(join(ROOT, rel), 'utf8').split(/\r?\n/).filter((line) => !line.trimStart(). …〔长 349 字符〕
+  auth-tier-host-mirror-reset.test.ts:43 ⇒ const read = (rel: string) => readFileSync(join(ROOT, rel), 'utf8').split(/\r?\n/).filter((line) => !line.trimStart(). …〔长 363 字符〕
+  auth-tier-scope-mirror-r36.test.ts:62 ⇒ const read = (rel: string) => readFileSync(join(ROOT, rel), 'utf8').split(/\r?\n/).filter((line) => !line.trimStart(). …〔长 324 字符〕
+  auth-tier-composer-dom.test.tsx:507 ⇒ const workspaceView = readFileSync(join(RENDERER, 'components/WorkspaceView.tsx'), 'utf8').split(/\r?\n/).filter((line …〔长 334 字符〕
+  auth-tier-composer-dom.test.tsx:508 ⇒ const composer = readFileSync(join(RENDERER, 'components/WorkspaceComposer.tsx'), 'utf8').split(/\r?\n/).filter((line) …〔长 216 字符〕
+  auth-tier-composer-dom.test.tsx:509 ⇒ const agentsService = readFileSync(join(RENDERER, 'services/agents.ts'), 'utf8').split(/\r?\n/).filter((line) => !line …〔长 174 字符〕
+  auth-tier-composer-dom.test.tsx:699 ⇒ const source = readFileSync(join(RENDERER, 'components/settings/SettingsAuthTierSection.tsx'), 'utf8').split(/\r?\n/). …〔长 267 字符〕
+
+== ⑦ 全仓改动面（本批只应见四枚 ` M` 测试件 + 未跟踪取证目录）==
+   M apps/desktop/tests/renderer/auth-tier-composer-dom.test.tsx
+   M apps/desktop/tests/renderer/auth-tier-host-mirror-reset.test.ts
+   M apps/desktop/tests/renderer/auth-tier-scope-mirror-r36.test.ts
+   M apps/desktop/tests/renderer/auth-tier-storage.test.ts
+  ?? docs/test-evidence/1097-accept-r36/
+  〔另注：本批对既有注释行零改动——`auth-tier-storage.test.ts:377/:380/:381`、`:86-112`/`:93-99` 等自陈锚号未漂；`⑤ 段`的盘上 md5 与 `e36-07-comment-blind.out` 的 FINAL 读数同为交叉证〕
+
+DISPLACEMENT_DRIFT=0

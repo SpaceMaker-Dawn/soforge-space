@@ -1,0 +1,73 @@
+1097 第 36 轮 · 六道闸门原样读数（e36-00）
+取数纪律：先重定向到文件再读 $?（不用 tail/grep 的状态冒充）；ANSI 先 sed 's/\x1b\[[0-9;]*m//g' 再 grep
+开工基线（用户亲手复算，2026-12-10）：node 102 文件/950 例 EXIT 0；dom 15/123 EXIT 0；typecheck 0；契约零漂移；check:docs 2215 条/强 1047/弱 757=42.0%/判定集外 31/26×5/C-09b 158；仓根 npm test 126 文件/1146 例
+本批盘面：HEAD=f1e4103；被改文件 2 枚 M + 1 枚新增测试件 + 1 枚新增取证目录
+
+== vitest --project node（apps/desktop）==
+EXIT=0
+ Test Files  103 passed (103)
+      Tests  955 passed (955)
+
+== vitest --project dom（apps/desktop）==
+EXIT=0
+ Test Files  15 passed (15)
+      Tests  123 passed (123)
+
+== 仓根 npm run typecheck ==
+EXIT=0
+> @soforge/harness-skill@0.0.0 typecheck
+> tsc --noEmit
+> @soforge/harness-tool@0.0.0 typecheck
+> tsc --noEmit
+> @soforge/harness-workflow@0.0.0 typecheck
+> tsc --noEmit
+> @soforge/react-ui@0.1.0 typecheck
+> tsc --noEmit
+
+== node scripts/contract-snapshot.mjs --check ==
+EXIT=0
+MCP 契约快照一致（4 个工具，tools sha256 4bff648958c6…；skills.list 字段 11 个，sha256 5e6eb34f8caa…）。
+
+== 仓根 npm run check:docs（四段串联）==
+EXIT=0
+五件套检查通过：26 个需求目录 × 5 份文档——命名、H1、文档头、章节序、五路互链、编号闭环、相对链接与历史规划引用溯源均无问题。
+文档引用检查通过：14 份文档（1089 + 1091 五件套、1091 取证台账、日期 ≥ 2026-12-04 的变更说明、docs/test-report.md），共 2215 条 路径:行 / 符号:行 引用——强断言判「区间内可执行文本确现符号名」，另校「书写路径在本仓确实存在」与「路径不得只写 basename」（死路径 65 条、简写锚 0 条，未逐条点名豁免即非 0 退出）
+  统计：强断言 1047 条 / 弱断言 757 条（占已判定引用 42.0%，上限 45%；含豁免口径 (弱+豁免) 1103/2150 = 51.3%）——降级明细：符号只在注释里 8 条、尾缀写法或同名歧义 3 条、符号不在候选文件内 128 条 / 豁免 346 条 / 同名路径歧义 3 条；死路径 65 条（其中逐条点名豁免 65 条、判失败 0 条）；简写锚 0 条（其中逐条点名豁免 0 条、判失败 0 条）；判定集外 basename 写法 3 处（判定集外行锚 31 条，FILE_REF 不认非 ASCII 名与 html 等扩展名，不计入上面任何一类）
+包边界检查通过：packages/* 与 ui/* 无 electron 引用、无未公开深路径引用（例外=包自己在 exports 声明的子路径）；core 自包含；host 不引用客户端层；协议对 domain 零值导入；六层依赖矩阵、秩与全图环检测通过；渲染层与 core 无 qwen-image-2.1 模板直连。
+智能体词表门禁通过：C-09a 键集 8 == manifest 8；C-09b 词条槽 158（一级 144 + 二级 14，弱词登记 14 条），黑名单 7 条未回表；C-09c 签字补齐 60/60 条逐条可溯源独占；一级词条槽 144（下限 144）；严格可溯源独占 93 条 / 自家语料命中 93 条（character 9 / scene 4 / monster 7 / weapon 7 / vehicle 9 / ecommerce 12 / food 21 / furniture 24）；C-09d 18 句夹具正确命中 12（一级 10 / 二级 2）、误派 0、误回落 0。
+
+== 仓根 npm test（全 workspace，本批 21:40 左右那轮，原始输出 /tmp/roottest.out）==
+ROOT_TEST_EXIT=0
+> @soforge/desktop@0.1.0 test
+ Test Files  118 passed (118)
+      Tests  1078 passed (1078)
+> @soforge/harness-agent@0.0.0 test
+> @soforge/harness-core@0.0.0 test
+> @soforge/harness-llm@0.0.0 test
+> @soforge/react-ui@0.1.0 test
+ Test Files  9 passed (9)
+      Tests  73 passed (73)
+
+例数增减点名：新增文件 apps/desktop/tests/renderer/auth-tier-scope-mirror-r36.test.ts（167 行，1 个文件 / 5 例，全在 node 工程）；改写文件 auth-tier-storage.test.ts 例数不变（25 例，只改 :377–:381 那一条装配锁）⇒ node 950→955、dom 123 不变、仓根 npm test 126→127 文件 / 1146→1151 例
+
+== 收尾复核（取证件写入后重跑，确认新增取证件不影响闸门与计数）==
+CHECK_DOCS_EXIT=0
+五件套检查通过：26 个需求目录 × 5 份文档——命名、H1、文档头、章节序、五路互链、编号闭环、相对链接与历史规划引用溯源均无问题。
+文档引用检查通过：14 份文档（1089 + 1091 五件套、1091 取证台账、日期 ≥ 2026-12-04 的变更说明、docs/test-report.md），共 2215 条 路径:行 / 符号:行 �
+  统计：强断言 1047 条 / 弱断言 757 条（占已判定引用 42.0%，上限 45%；含豁免口径 (弱+豁免) 1103/2150 = 51.3%）——降级明细：符号只在注释里 8 条�
+包边界检查通过：packages/* 与 ui/* 无 electron 引用、无未公开深路径引用（例外=包自己在 exports 声明的子路径）；core 自包含；host 不引用客户端�
+智能体词表门禁通过：C-09a 键集 8 == manifest 8；C-09b 词条槽 158（一级 144 + 二级 14，弱词登记 14 条），黑名单 7 条未回表；C-09c 签字补齐 60/60 条�
+PROBE_RESIDUAL=apps/desktop/tests/renderer/auth-tier-composer-dom.test.tsx docs/test-evidence/1097-accept-r36/scripts/e36-03-manifest.mjs 
+PROBE_RESIDUAL_IN_SOURCE=apps/desktop/src/renderer/src/components/WorkspaceView.tsx:0 apps/desktop/src/renderer/src/services/auth-tier-prefs.ts:0 apps/desktop/tests/renderer/auth-tier-storage.test.ts:0 apps/desktop/tests/renderer/auth-tier-scope-mirror-r36.test.ts:0 
+NODE_EXIT=0
+ Test Files  103 passed (103)
+      Tests  955 passed (955)
+DOM_EXIT=0
+ Test Files  15 passed (15)
+      Tests  123 passed (123)
+收尾复核终态（三处源码/测试文件与新建件均与首轮同值）：
+FINAL apps/desktop/src/renderer/src/components/WorkspaceView.tsx wc=3991 md5=124485688dea9fcbd7d7b93602b22990
+FINAL apps/desktop/tests/renderer/auth-tier-storage.test.ts wc=494 md5=aa1baa5c31c0919ec51574e6453164dc
+FINAL apps/desktop/src/renderer/src/services/auth-tier-prefs.ts wc=369 md5=9fd65e03f00e9568b42b5e004db40abd（本批未改）
+FINAL apps/desktop/tests/renderer/auth-tier-scope-mirror-r36.test.ts wc=167 md5=1864389fafe5a843f98cea0431d117c0
+probe: 残留普查：源码/测试四枚文件 grep -cF 全 0；全仓另有两处同名命中——auth-tier-composer-dom.test.tsx:237 是变量声明 `const probe: AuthTierDescriptor`（属 d3605a4 已提交代码，非注入串），以及本目录 scripts/e36-03-manifest.mjs 与 e36-00-probes.mjs 自身的说明文字。

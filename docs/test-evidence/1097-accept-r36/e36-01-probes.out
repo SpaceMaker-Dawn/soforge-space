@@ -1,0 +1,101 @@
+== 探针基线（复跑集合：全部 9 条） ==
+  行数口径：wc -l 等价（换行符计数）
+  apps/desktop/src/renderer/src/components/WorkspaceView.tsx  md5=12448568  wc=3991
+  apps/desktop/src/renderer/src/services/auth-tier-prefs.ts  md5=9fd65e03  wc=369
+
+## P-R36a `:1452` 换账号重载后重设指针不重镜像  [node]  期望：⑤逐枚装配锁（该 needle）+ 计数锁 7 红
+  注入前 exit=0 ⇒ GREEN ✓
+  Test Files  2 passed (2) | Tests  30 passed (30)
+  注入后 exit=1 ⇒ RED ✓
+  Test Files  1 failed | 1 passed (2) | Tests  1 failed | 29 passed (30)
+    - × 1097 第 34 轮 · 落盘 ⑤：装配线源码锁（写侧、回收侧与指针腿真的挂在调用点上） > M-2/R-36 装配线锁：七处工作区指针写点各自真的重镜像（第 34 轮只挂两枚，第 36 轮补到七枚） 11ms
+    - FAIL |node| tests/renderer/auth-tier-storage.test.ts > 1097 第 34 轮 · 落盘 ⑤：装配线源码锁（写侧、回收侧与指针腿真的挂在调用点上） > M-2/R-36 装配线锁：七处工作区指针写点各自真的重镜像（第 34 轮只挂两枚，第 36 轮补到七枚）
+  回退：md5=同值 ✓  行数 3991→3991（零位移 ✓）  回退后重跑 exit=0（GREEN ✓）
+
+## P-R36b `:1565` 可见集重排回落不重镜像  [node]  期望：⑤逐枚装配锁（该 needle）+ 计数锁 7 红
+  注入前 exit=0 ⇒ GREEN ✓
+  Test Files  2 passed (2) | Tests  30 passed (30)
+  注入后 exit=1 ⇒ RED ✓
+  Test Files  1 failed | 1 passed (2) | Tests  1 failed | 29 passed (30)
+    - × 1097 第 34 轮 · 落盘 ⑤：装配线源码锁（写侧、回收侧与指针腿真的挂在调用点上） > M-2/R-36 装配线锁：七处工作区指针写点各自真的重镜像（第 34 轮只挂两枚，第 36 轮补到七枚） 11ms
+    - FAIL |node| tests/renderer/auth-tier-storage.test.ts > 1097 第 34 轮 · 落盘 ⑤：装配线源码锁（写侧、回收侧与指针腿真的挂在调用点上） > M-2/R-36 装配线锁：七处工作区指针写点各自真的重镜像（第 34 轮只挂两枚，第 36 轮补到七枚）
+  回退：md5=同值 ✓  行数 3991→3991（零位移 ✓）  回退后重跑 exit=0（GREEN ✓）
+
+## P-R36c `:2475` 新建并切入工作区不重镜像  [node]  期望：⑤逐枚装配锁（该 needle）+ 计数锁 7 红
+  注入前 exit=0 ⇒ GREEN ✓
+  Test Files  2 passed (2) | Tests  30 passed (30)
+  注入后 exit=1 ⇒ RED ✓
+  Test Files  1 failed | 1 passed (2) | Tests  1 failed | 29 passed (30)
+    - × 1097 第 34 轮 · 落盘 ⑤：装配线源码锁（写侧、回收侧与指针腿真的挂在调用点上） > M-2/R-36 装配线锁：七处工作区指针写点各自真的重镜像（第 34 轮只挂两枚，第 36 轮补到七枚） 11ms
+    - FAIL |node| tests/renderer/auth-tier-storage.test.ts > 1097 第 34 轮 · 落盘 ⑤：装配线源码锁（写侧、回收侧与指针腿真的挂在调用点上） > M-2/R-36 装配线锁：七处工作区指针写点各自真的重镜像（第 34 轮只挂两枚，第 36 轮补到七枚）
+  回退：md5=同值 ✓  行数 3991→3991（零位移 ✓）  回退后重跑 exit=0（GREEN ✓）
+
+## P-R36d `:2573` 名单重载回落不重镜像  [node]  期望：⑤逐枚装配锁（该 needle）+ 计数锁 7 红
+  注入前 exit=0 ⇒ GREEN ✓
+  Test Files  2 passed (2) | Tests  30 passed (30)
+  注入后 exit=1 ⇒ RED ✓
+  Test Files  1 failed | 1 passed (2) | Tests  1 failed | 29 passed (30)
+    - × 1097 第 34 轮 · 落盘 ⑤：装配线源码锁（写侧、回收侧与指针腿真的挂在调用点上） > M-2/R-36 装配线锁：七处工作区指针写点各自真的重镜像（第 34 轮只挂两枚，第 36 轮补到七枚） 10ms
+    - FAIL |node| tests/renderer/auth-tier-storage.test.ts > 1097 第 34 轮 · 落盘 ⑤：装配线源码锁（写侧、回收侧与指针腿真的挂在调用点上） > M-2/R-36 装配线锁：七处工作区指针写点各自真的重镜像（第 34 轮只挂两枚，第 36 轮补到七枚）
+  回退：md5=同值 ✓  行数 3991→3991（零位移 ✓）  回退后重跑 exit=0（GREEN ✓）
+
+## P-R36e `:2639` selectSession 跨区不重镜像（用户最常走的那枚）  [node]  期望：⑤逐枚装配锁（该 needle）+ 计数锁 7 红
+  注入前 exit=0 ⇒ GREEN ✓
+  Test Files  2 passed (2) | Tests  30 passed (30)
+  注入后 exit=1 ⇒ RED ✓
+  Test Files  1 failed | 1 passed (2) | Tests  1 failed | 29 passed (30)
+    - × 1097 第 34 轮 · 落盘 ⑤：装配线源码锁（写侧、回收侧与指针腿真的挂在调用点上） > M-2/R-36 装配线锁：七处工作区指针写点各自真的重镜像（第 34 轮只挂两枚，第 36 轮补到七枚） 11ms
+    - FAIL |node| tests/renderer/auth-tier-storage.test.ts > 1097 第 34 轮 · 落盘 ⑤：装配线源码锁（写侧、回收侧与指针腿真的挂在调用点上） > M-2/R-36 装配线锁：七处工作区指针写点各自真的重镜像（第 34 轮只挂两枚，第 36 轮补到七枚）
+  回退：md5=同值 ✓  行数 3991→3991（零位移 ✓）  回退后重跑 exit=0（GREEN ✓）
+
+## P-R36g 五枚新腿一次全摘（写了函数、调用点没挂上）  [node]  期望：计数锁 `toHaveLength(7)` 与五枚 needle 齐红——这条专门证「装配锁不是只读一个函数名就过关」
+  注入前 exit=0 ⇒ GREEN ✓
+  Test Files  2 passed (2) | Tests  30 passed (30)
+  注入后 exit=1 ⇒ RED ✓
+  Test Files  1 failed | 1 passed (2) | Tests  1 failed | 29 passed (30)
+    - × 1097 第 34 轮 · 落盘 ⑤：装配线源码锁（写侧、回收侧与指针腿真的挂在调用点上） > M-2/R-36 装配线锁：七处工作区指针写点各自真的重镜像（第 34 轮只挂两枚，第 36 轮补到七枚） 12ms
+    - FAIL |node| tests/renderer/auth-tier-storage.test.ts > 1097 第 34 轮 · 落盘 ⑤：装配线源码锁（写侧、回收侧与指针腿真的挂在调用点上） > M-2/R-36 装配线锁：七处工作区指针写点各自真的重镜像（第 34 轮只挂两枚，第 36 轮补到七枚）
+  回退：md5=同值 ✓  行数 3991→3991（零位移 ✓）  回退后重跑 exit=0（GREEN ✓）
+
+## P-R36h `:2639` 顺序反钉（先推镜像、再挪指针）  [node]  期望：⑤顺序反证锁 `not.toContain("syncAuthTierMirror(); writeLastWorkspace(")` 与该枚 needle 齐红（反着挂等于没挂：推的是旧作用域的档）
+  注入前 exit=0 ⇒ GREEN ✓
+  Test Files  2 passed (2) | Tests  30 passed (30)
+  注入后 exit=1 ⇒ RED ✓
+  Test Files  1 failed | 1 passed (2) | Tests  1 failed | 29 passed (30)
+    - × 1097 第 34 轮 · 落盘 ⑤：装配线源码锁（写侧、回收侧与指针腿真的挂在调用点上） > M-2/R-36 装配线锁：七处工作区指针写点各自真的重镜像（第 34 轮只挂两枚，第 36 轮补到七枚） 11ms
+    - FAIL |node| tests/renderer/auth-tier-storage.test.ts > 1097 第 34 轮 · 落盘 ⑤：装配线源码锁（写侧、回收侧与指针腿真的挂在调用点上） > M-2/R-36 装配线锁：七处工作区指针写点各自真的重镜像（第 34 轮只挂两枚，第 36 轮补到七枚）
+  回退：md5=同值 ✓  行数 3991→3991（零位移 ✓）  回退后重跑 exit=0（GREEN ✓）
+
+## P-R36f `syncAuthTierMirror()` 掏空成空函数（调用点全在、什么都不推）  [node]  期望：源码串锁**不会**红（串还在）；r36 效力层五枚腿断言 + storage ⑥「M-2 效力层」必须红 ⇒ 效力锁托住了装配锁的盲区
+  注入前 exit=0 ⇒ GREEN ✓
+  Test Files  2 passed (2) | Tests  30 passed (30)
+  注入后 exit=1 ⇒ RED ✓
+  Test Files  2 failed (2) | Tests  5 failed | 25 passed (30)
+    - × 1097 第 36 轮 · R-1 效力层：五枚新增指针写点各自「写指针 ⇒ 推镜像」 > 五枚腿逐枚过一遍：指针挪完那一刻生效链已变但宿主位不动，`syncAuthTierMirror()` 才跟上——漏挂即停在 `allow` 42ms
+    - × 1097 第 36 轮 · R-1 效力层：五枚新增指针写点各自「写指针 ⇒ 推镜像」 > 收严：两枚都配了同一档的区之间挪指针，`syncAuthTierMirror()` 照推一次（不把「值没变」当成「不用推」） 24ms
+    - × 1097 第 36 轮 · R-1 语义判定：`:1452`/`:1565` 排在载盘之前还是之后 > 默认层镜像与会话载盘无关：盘上有区行而内存未载 ⇒ `syncAuthTierMirror()` 推的就是盘上那档 18ms
+    - × 1097 第 36 轮 · R-1 语义判定：`:1452`/`:1565` 排在载盘之前还是之后 > 换账号后同一枚 sync 只收不抬：盘上行 `owner` 不命中当下 uid ⇒ 落回内置层并推 ask 31ms
+    - × 1097 第 34 轮 · 落盘 ⑥：M-2 作用域触发面、S-2 护栏、S-1 界面前置判据 > M-2 效力层：只动指针不重镜像就是 fail-open；`syncAuthTierMirror()` 之后宿主位跟着落回逐次确认 47ms
+    - FAIL |node| tests/renderer/auth-tier-scope-mirror-r36.test.ts > 1097 第 36 轮 · R-1 效力层：五枚新增指针写点各自「写指针 ⇒ 推镜像」 > 五枚腿逐枚过一遍：指针挪完那一刻生效链已变但宿主位不动，`syncAuthTierMirror()` 才跟上——漏挂即停在 `allow`
+    - FAIL |node| tests/renderer/auth-tier-scope-mirror-r36.test.ts > 1097 第 36 轮 · R-1 效力层：五枚新增指针写点各自「写指针 ⇒ 推镜像」 > 收严：两枚都配了同一档的区之间挪指针，`syncAuthTierMirror()` 照推一次（不把「值没变」当成「不用推」）
+    - FAIL |node| tests/renderer/auth-tier-scope-mirror-r36.test.ts > 1097 第 36 轮 · R-1 语义判定：`:1452`/`:1565` 排在载盘之前还是之后 > 默认层镜像与会话载盘无关：盘上有区行而内存未载 ⇒ `syncAuthTierMirror()` 推的就是盘上那档
+    - FAIL |node| tests/renderer/auth-tier-scope-mirror-r36.test.ts > 1097 第 36 轮 · R-1 语义判定：`:1452`/`:1565` 排在载盘之前还是之后 > 换账号后同一枚 sync 只收不抬：盘上行 `owner` 不命中当下 uid ⇒ 落回内置层并推 ask
+    - FAIL |node| tests/renderer/auth-tier-storage.test.ts > 1097 第 34 轮 · 落盘 ⑥：M-2 作用域触发面、S-2 护栏、S-1 界面前置判据 > M-2 效力层：只动指针不重镜像就是 fail-open；`syncAuthTierMirror()` 之后宿主位跟着落回逐次确认
+  回退：md5=同值 ✓  行数 369→369（零位移 ✓）  回退后重跑 exit=0（GREEN ✓）
+
+## P-R36i 回归对照：摘掉 prune 收尾那枚重镜像（第 34 轮 M-2 的收盘腿）  [node]  期望：storage ⑥「盘上坏值被 prune 收掉当下作用域那枚时也要重镜像」红 ⇒ 本批没把上一批的腿改坏，新锁也没掩盖它
+  注入前 exit=0 ⇒ GREEN ✓
+  Test Files  2 passed (2) | Tests  30 passed (30)
+  注入后 exit=1 ⇒ RED ✓
+  Test Files  1 failed | 1 passed (2) | Tests  1 failed | 29 passed (30)
+    - × 1097 第 34 轮 · 落盘 ⑥：M-2 作用域触发面、S-2 护栏、S-1 界面前置判据 > M-2 效力层：盘上坏值被 prune 收掉当下作用域那枚时也要重镜像（内置层接手，不留旧值） 36ms
+    - FAIL |node| tests/renderer/auth-tier-storage.test.ts > 1097 第 34 轮 · 落盘 ⑥：M-2 作用域触发面、S-2 护栏、S-1 界面前置判据 > M-2 效力层：盘上坏值被 prune 收掉当下作用域那枚时也要重镜像（内置层接手，不留旧值）
+  回退：md5=同值 ✓  行数 369→369（零位移 ✓）  回退后重跑 exit=0（GREEN ✓）
+
+== 基线复核（全部探针回退后）==
+  OK   apps/desktop/src/renderer/src/components/WorkspaceView.tsx  md5=12448568  wc=3991（基线 md5=12448568 wc=3991）
+  OK   apps/desktop/src/renderer/src/services/auth-tier-prefs.ts  md5=9fd65e03  wc=369（基线 md5=9fd65e03 wc=369）
+
+PROBES_EXIT=0
+(node:26660) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)

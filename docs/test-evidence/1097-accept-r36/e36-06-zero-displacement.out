@@ -1,0 +1,52 @@
+1097 第 36 轮 · N-1/N-4 加固批零行位位移举证（e36-06）
+脚本：scripts/e36-06-displacement.mjs（node 直跑）
+受改动行：prefs:364（组号 ⑥→⑤）· auth-tier-storage.test.ts:378（装配锁改「代码面」）· auth-tier-scope-mirror-r36.test.ts:13（N-5 头注改复数并列枚数）；WorkspaceView.tsx 本批未动（作为对照段一并复算）。
+口径：行数一律 wc -l（按换行 split 出来的数组会比 wc 大 1）；git diff -U0 的 hunk 头在「删 1 行插 1 行」时省写逗号 1，脚本按缺省 1 处理；分段末段以去掉尾部空元素后的行数收口。
+分段前缀 md5 两侧都先去掉 CR 再算（core.autocrlf=true：盘上 CRLF、git show 给 LF blob，不归一会假报漂移）；行尾普查用 node 字节级（Git Bash 下 awk 判 CR 结尾对纯 CRLF 文件会报 0）。
+
+== ① `wc -l` 行数：盘上 vs HEAD ==
+  auth-tier-prefs.ts                     盘上 369 / HEAD 369 ⇒ 同值 ✓
+  auth-tier-storage.test.ts              盘上 494 / HEAD 494 ⇒ 同值 ✓
+  auth-tier-scope-mirror-r36.test.ts     盘上 167 / HEAD 167 ⇒ 同值 ✓
+  WorkspaceView.tsx                      盘上 3991 / HEAD 3991 ⇒ 同值 ✓
+
+== ② numstat（删=插）与 -U0 hunk 头 ==
+  1	1	apps/desktop/src/renderer/src/services/auth-tier-prefs.ts
+  1	1	apps/desktop/tests/renderer/auth-tier-scope-mirror-r36.test.ts
+  1	1	apps/desktop/tests/renderer/auth-tier-storage.test.ts
+  auth-tier-prefs.ts                     hunk 1 枚 [-364,1 -> +364,1] ⇒ 单行↔同位单行 1 枚 ✓
+  auth-tier-storage.test.ts              hunk 1 枚 [-378,1 -> +378,1] ⇒ 单行↔同位单行 1 枚 ✓
+  auth-tier-scope-mirror-r36.test.ts     hunk 1 枚 [-13,1 -> +13,1] ⇒ 单行↔同位单行 1 枚 ✓
+  WorkspaceView.tsx                      hunk 0 枚 [无改动] ⇒ 单行↔同位单行 0 枚 ✓
+
+== ③ 分段前缀 md5（受改动行为界切段，与 HEAD 同区间比对；两侧去 CR）==
+  auth-tier-prefs.ts                      1–363  363 行  盘上=1b5999ded71c38fb HEAD=1b5999ded71c38fb ⇒ 同字节 ✓
+  auth-tier-prefs.ts                    365–369  5 行  盘上=0acc8caad0fc1013 HEAD=0acc8caad0fc1013 ⇒ 同字节 ✓
+  auth-tier-storage.test.ts               1–377  377 行  盘上=5e28cb9bc56d3458 HEAD=5e28cb9bc56d3458 ⇒ 同字节 ✓
+  auth-tier-storage.test.ts             379–494  116 行  盘上=d5f22b364ebc2b47 HEAD=d5f22b364ebc2b47 ⇒ 同字节 ✓
+  auth-tier-scope-mirror-r36.test.ts      1–12   12 行  盘上=10d2478908304791 HEAD=10d2478908304791 ⇒ 同字节 ✓
+  auth-tier-scope-mirror-r36.test.ts     14–167  154 行  盘上=a1f7e096348bbd79 HEAD=a1f7e096348bbd79 ⇒ 同字节 ✓
+  WorkspaceView.tsx                       1–3991 3991 行  盘上=2c197bf81f21f049 HEAD=2c197bf81f21f049 ⇒ 同字节 ✓
+
+== ④ 行尾普查（node 字节级）==
+  auth-tier-prefs.ts                     换行 369 / CRLF 0 / 裸 LF 369
+  auth-tier-storage.test.ts              换行 494 / CRLF 0 / 裸 LF 494
+  auth-tier-scope-mirror-r36.test.ts     换行 167 / CRLF 0 / 裸 LF 167
+  WorkspaceView.tsx                      换行 3991 / CRLF 3991 / 裸 LF 0
+
+== ⑤ 全仓改动面（本批只应见三枚 M + 未跟踪取证目录）==
+   M apps/desktop/src/renderer/src/services/auth-tier-prefs.ts
+   M apps/desktop/tests/renderer/auth-tier-scope-mirror-r36.test.ts
+   M apps/desktop/tests/renderer/auth-tier-storage.test.ts
+  ?? docs/test-evidence/1097-accept-r36/
+
+DISPLACEMENT_DRIFT=0
+
+== ⑥ 本批动过的行 ∩ docs 行锚（文件系统递归 167 份 md，含非 ASCII 名；不用 git ls-files——core.quotePath 会漏）==
+  auth-tier-prefs.ts:364 ⇒ 相交 3 枚
+    ★ docs\test-evidence\1097-accept-r36\e36-06-register-only.md:3 → auth-tier-prefs.ts:364｜用户拍板：本批只做 N-1（装配锁对注释盲）+ N-4（同族计数口径）与 `auth-tier-prefs.ts:364` 组号，T-1/T-2/T-3 与 N-2 只登记、不动码。落码实况见 `e36-05-comment-blind.out`、`e36-06-zero-displacement.out`、`e36-06-gates-a
+    ★ docs\test-evidence\1097-accept-r36\e36-06-register-only.md:31 → auth-tier-prefs.ts:364｜4. `auth-tier-prefs.ts:364` 的组号已由 ⑥ 改 ⑤ ⇒ r36-review.md 第 3 节末行的「该处指向偏松」可结。
+    ★ docs\test-evidence\1097-accept-r36\r36-review.md:156 → auth-tier-prefs.ts:364｜| 装配锁组号 | r36 头注写「storage ⑤ 组」 | `storage:328` describe 即「落盘 ⑤」，七枚锁在 `:377` 组内 | 成立（另注：`auth-tier-prefs.ts:364` 的注释写「⑥ 组」，⑥ 组实为效力例 ⇒ 该处指向偏松，属上一批留下的文案漂移，本批未动该文件，登记在文档面即可） 
+  auth-tier-storage.test.ts:378 ⇒ 相交 0 枚
+  auth-tier-scope-mirror-r36.test.ts:13 ⇒ 相交 0 枚
+  说明：prefs:364 的唯一相交锚来自本目录 r36-review.md（评审记录，不在 check:docs 的 14 份扫描面内）；其句子描述的是加固前实况，属台账历史，⑨ 批按 e36-06-register-only.md 第 3 节结掉。

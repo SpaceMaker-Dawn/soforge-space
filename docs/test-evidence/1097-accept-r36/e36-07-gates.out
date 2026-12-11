@@ -1,0 +1,64 @@
+1097 第 36 轮 · N-4 同族锁全量补齐的六道闸（e36-07-gates）
+HEAD 45cfd4e（上批加固批）。本批只改四枚测试件的「读侧」，不新增例、不新增行为面、不动生产源与 docs/**。
+取数纪律（沿 e36-06）：命令输出先重定向到文件再读 $?（不用 tail/grep 的状态冒充退出码）；vitest/npm 的 ANSI 先 `sed -e 's/\x1b\[[0-9;]*m//g'` 去色再取汇总行（否则 ¹ 吞汇总）。
+基线（第 36 轮 R-1 收口值，见 e36-00-gates.out / e36-06-gates-artifacts.out）：node 103/955 · dom 15/123 · 仓根 npm test 127/1151 · typecheck 0 · 契约两串 sha256 · check:docs 2215 条/强 1047/弱 757=42.0%/判定集外 31/26×5/C-09b 158。
+⇒ 六项读数与基线一字不动（逐条见下）。
+
+== ① apps/desktop：npx vitest run --project node ==
+  NODE_EXIT=0   Test Files  103 passed (103)   Tests  955 passed (955)
+  与基线同值：文件数与例数都没涨 ⇒ 补齐的是「齿」，不是「例」。
+
+== ② apps/desktop：npx vitest run --project dom ==
+  DOM_EXIT=0    Test Files  15 passed (15)     Tests  123 passed (123)
+  本批 composer-dom 四枚读侧等行改写后仍 15/123，未掉例、未 skip。
+
+== ③ 仓根：npm test（全 workspace）==
+  ROOT_TEST_EXIT=0
+  > @soforge/desktop@0.1.0 test   Test Files  118 passed (118)   Tests  1078 passed (1078)
+  > @soforge/react-ui@0.1.0 test  Test Files  9 passed (9)       Tests  73 passed (73)
+  ⇒ 118+9=127 文件 / 1078+73=1151 例，与基线同值；harness-* 各包走 node --test 无汇总行，以 ROOT_TEST_EXIT=0 为准。
+
+== ④ 仓根：npm run typecheck -w @soforge/desktop ==
+  DESKTOP_TYPECHECK_EXIT=0（= `tsc -p tsconfig.web.json --noEmit && tsc -p tsconfig.node.json --noEmit`，两段均无诊断输出）
+  ⇒ 覆盖本批四枚测试件：新增的 `.split(/\r?\n/).filter((line) => !line.trimStart().startsWith('//')).join('\n')` 表达式类型可推，无需断言标注。
+  注：vitest 不做类型检查，只看①②绿不能证 tsc 通过，故这枚闸必须单独跑。
+
+== ⑤ 仓根：node scripts/contract-snapshot.mjs --check ==
+  CONTRACT_EXIT=0  MCP 契约快照一致（4 个工具，tools sha256 4bff648958c6…；skills.list 字段 11 个，sha256 5e6eb34f8caa…）⇒ 零漂移。
+  两串 sha256 前缀与工单给的基线逐字同值。
+
+== ⑥ 仓根：npm run check:docs（四段串联）==
+  CHECKDOCS_EXIT=0
+  五件套：26 个需求目录 × 5 份文档通过（命名、H1、文档头、章节序、五路互链、编号闭环、相对链接与历史规划引用溯源）。
+  文档引用：14 份文档（1089 + 1091 五件套、1091 取证台账、日期 ≥ 2026-12-04 的变更说明、docs/test-report.md），共 2215 条 路径:行 / 符号:行 引用；
+    强断言 1047 条 / 弱断言 757 条 = 42.0%（上限 45%）；含豁免口径 (弱+豁免) 1103/2150 = 51.3%；
+    降级明细：符号只在注释里 8 条、尾缀写法或同名歧义 3 条、符号不在候选文件内 128 条 / 豁免 346 条 / 同名路径歧义 3 条；
+    死路径 65 条（逐条点名豁免 65、判失败 0）；简写锚 0 条（豁免 0、判失败 0）；判定集外 basename 写法 3 处（判定集外行锚 31 条）。
+  包边界：通过（packages/* 与 ui/* 无 electron 引用、无未公开深路径引用；core 自包含；host 不引用客户端层；协议对 domain 零值导入；六层依赖矩阵与环检测通过）。
+  智能体词表：通过（C-09a 8==8；C-09b 词条槽 158 = 一级 144 + 二级 14，弱词登记 14；黑名单 7 未回表；C-09c 60/60；C-09d 命中 12/18、误派 0、误回落 0）；待观察 1 条（「刀」挂 agent-weapon、语料只在 agent-food，不计违规）。
+  ⇒ 全部读数与基线逐字符同值。本批未改 docs/**，且 `check-doc-refs` 的取证扫描面是 `docs/test-evidence/^1091-.+\.md$`（源码 :55），
+    本批新建的 `docs/test-evidence/1097-accept-r36/*` 不在扫描集内 ⇒ 新增取证件不会漂 `check:docs` 计数（这一点是本枚读盘证明的，不是推定）。
+
+== ⑥′ 新增取证后的复跑（坐实「取证不入扫描面」）==
+  写完 `e36-07-lock-inventory.md` 等五件取证后再跑一次 `npm run check:docs` ⇒ CHECKDOCS_EXIT=0，
+  读数仍为 14 份文档 / 2215 条 / 强 1047 / 弱 757 = 42.0% / (弱+豁免) 1103/2150 = 51.3% / 死路径 65 / 简写锚 0 / 判定集外行锚 31 / 26×5 / C-09b 158
+  ⇒ 与①–⑥一字不动；「本批不得改 docs/** ⇒ check:docs 必须一字不动」这条是复跑实测，不是推定。
+
+== ⑦ 未跑项与原因 ==
+  `npm run build` 未跑：工单明确「本批不应改生产代码 ⇒ 不要跑 build」。`e36-07-zero-displacement.out` ⑤ 段已双证十一枚生产源
+  与 HEAD 内容同值（去 CR 比对 + `git diff --name-only HEAD -- <生产源>` 为空），产物面必然逐字节同值，无需重跑构建。
+
+== ⑧ 本批指纹（改后，供 ⑨ 文档批同步）==
+  apps/desktop/tests/renderer/auth-tier-storage.test.ts            wc=494  md5=7924ad5a355f717917b0a21230152fd8（改前 b4841e43e5388e71a2c1c1330aeb2014）
+  apps/desktop/tests/renderer/auth-tier-host-mirror-reset.test.ts  wc=228  md5=141efa420204ac8da37f438c607b4f14（改前 6eddfd006957cc026270a559bcafe91c ← 文档现记值）
+  apps/desktop/tests/renderer/auth-tier-scope-mirror-r36.test.ts   wc=167  md5=1fe3efc247f7dc63d4ade0515d1e7df5（改前 a0b362347171620305f6efc80b839fa6）
+  apps/desktop/tests/renderer/auth-tier-composer-dom.test.tsx      wc=707  md5=a5021bbb49e2be71432eaf323c050596（改前 047ae319b9a5b049c964018066c9b8e6）
+  apps/desktop/tests/renderer/auth-tier-registry.test.ts           wc=198  md5=afb9362d670c02aef800afdfaf4aef6d（本批判定族外、未改）
+  apps/desktop/tests/renderer/auth-tier-run-payload.test.ts        wc=127  md5=4671d6c97fa788fef3a646283e2a9e3a（无读源锁、未改）
+  零行位位移与生产源未动的举证：`e36-07-zero-displacement.out`（DISPLACEMENT_DRIFT=0）；反向探针：`e36-07-comment-blind.out`（E3607_EXIT=0，42 legs 符合）。
+  全仓改动面（`git status --porcelain` 实况，未 add / 未 commit / 未 push）：
+     M apps/desktop/tests/renderer/auth-tier-composer-dom.test.tsx
+     M apps/desktop/tests/renderer/auth-tier-host-mirror-reset.test.ts
+     M apps/desktop/tests/renderer/auth-tier-scope-mirror-r36.test.ts
+     M apps/desktop/tests/renderer/auth-tier-storage.test.ts
+    ?? docs/test-evidence/1097-accept-r36/

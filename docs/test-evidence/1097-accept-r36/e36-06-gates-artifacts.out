@@ -1,0 +1,53 @@
+1097 第 36 轮 · N-1/N-4 加固批的六道闸与产物对照（e36-06）
+取数纪律：先重定向到文件再读 $?（不用 tail/grep 的状态冒充）；vitest 的 ANSI 先用 sed 去色再 grep 汇总行。
+基线（第 36 轮 R-1 收口值，见 e36-00-gates.out）：node 103/955 · dom 15/123 · 仓根 npm test 127/1151 · typecheck 0 · 契约零漂移 · check:docs 2215 条/强 1047/弱 757=42.0%/判定集外 31/26×5/C-09b 158。
+本批是「加固批」：不新增例、不新增行为面 ⇒ 预期六项读数与基线一字不动；确实一字未动（逐条见下）。
+
+== ① apps/desktop：npx vitest run --project node ==
+  NODE_EXIT=0   Test Files  103 passed (103)   Tests  955 passed (955)
+  与基线同值（103 文件未增、955 例未增）⇒ 装配锁改「代码面」没有改变例数，只改变了齿。
+
+== ② apps/desktop：npx vitest run --project dom ==
+  DOM_EXIT=0    Test Files  15 passed (15)     Tests  123 passed (123)
+
+== ③ 仓根：npm test（全 workspace）==
+  ROOT_TEST_EXIT=0
+  > @soforge/desktop@0.1.0 test   Test Files  118 passed (118)   Tests  1078 passed (1078)
+  > @soforge/react-ui@0.1.0 test  Test Files  9 passed (9)       Tests  73 passed (73)
+  ⇒ 127 文件 / 1151 例，与基线同值；harness-* 各包无汇总行（node --test 静默通过），以 ROOT_TEST_EXIT=0 为准。
+
+== ④ 仓根：npm run typecheck ==
+  TYPECHECK_EXIT=0（harness-skill / harness-tool / harness-workflow / react-ui 四段 tsc --noEmit 均无输出）
+  ⇒ 新写的行级过滤表达式（split/filter/join）类型可推，无需断言标注。
+
+== ⑤ 仓根：node scripts/contract-snapshot.mjs --check ==
+  CONTRACT_EXIT=0  MCP 契约快照一致（4 个工具，tools sha256 4bff648958c6…；skills.list 字段 11 个，sha256 5e6eb34f8caa…）⇒ 零漂移
+
+== ⑥ 仓根：npm run check:docs（四段串联）==
+  CHECKDOCS_EXIT=0
+  五件套：26 个需求目录 × 5 份文档通过；包边界、智能体词表（C-09b 词条槽 158）通过。
+  文档引用：14 份文档、共 2215 条 路径:行 / 符号:行 引用；强断言 1047 条 / 弱断言 757 条 = 42.0%（上限 45%）；含豁免口径 (弱+豁免) 1103/2150 = 51.3%；
+    降级明细：符号只在注释里 8 条、尾缀写法或同名歧义 3 条、符号不在候选文件内 128 条 / 豁免 346 条 / 同名路径歧义 3 条；死路径 65 条（逐条点名豁免 65、判失败 0）；
+    简写锚 0 条（豁免 0、判失败 0）；判定集外 basename 写法 3 处（判定集外行锚 31 条）。
+  ⇒ 全部读数与基线逐字符同值 ⇒ 本批三处等行改写没有漂任何入闸锚（分段举证见 e36-06-zero-displacement.out）。
+
+== ⑦ 产物面（授权项：跑一次 npm run build，实测而不是推定）==
+  BUILD_EXIT=0（仓根，含 electron-vite 桌面三段 + react-ui dist）
+  改动前后逐字节比对（同一条 node 读盘脚本，md5/sha256 给全串）：
+    apps/desktop/out/renderer/assets/index-qBWAqXtQ.js  2,279,386 B  md5=34a4cc4bf0075220e1590fc72b1afdf2  sha256=e735541622e7871019c6e978cc1337a3de8a7a9bd6e9a307104b761108018ab7
+      构建前 mtime=2026-12-10T13:38:46.144Z → 构建后 14:41:33.886Z；字节数、md5、sha256、入口件名全部未变 ⇒ 产物逐字节同值（换代为 0）
+      命名空间计数同样未变：spaceforge.authRunTier=1 / spaceforge.agentRunContext=1 / auth.tier.full-access=1
+    apps/desktop/out/main/index.js      1,051,339 B  md5=6c12775a40ed634f8cc6f185628e8ed7  sha256=6d28e356940a03498ad65cfe63ec619870adccdd3d27efc6b5f1665cbe3ff401  ⇒ 与工单给的基线 6c12775a… 同值，未变
+    apps/desktop/out/preload/index.js      19,275 B  md5=2b0cd02eaf12b8f2e3953baa252e42ec  sha256=951b4bdcf05302e110f9042aefb904f633451c7c5d9d4ddc8b373532069bba88  ⇒ 未变
+    out/renderer/assets 文件数 7（未变）；index.html 入口引用仍是 assets/index-qBWAqXtQ.js（未变）
+  实测结论：本批三处改动里，prefs:364 是 JSDoc 注释位（压缩器剥注释）、两枚测试件不进包 ⇒ 渲染层产物零变化，与「只改注释与测试」的口径一致；
+    这不是推定——入口件名由内容 hash 决定，若真进了代码，件名与字节都会变（第 36 轮 R-1 落码时就是 qBWAqXtQ ← JSVcLXeO、+172 B）。
+
+== ⑧ 本批指纹（改后，供 ⑨ 文档批同步）==
+  apps/desktop/src/renderer/src/services/auth-tier-prefs.ts        wc=369  md5=7f337355e1ca5abb55796cc9afc061e9（改前 9fd65e03f00e9568b42b5e004db40abd）
+  apps/desktop/tests/renderer/auth-tier-storage.test.ts            wc=494  md5=b4841e43e5388e71a2c1c1330aeb2014（改前 aa1baa5c31c0919ec51574e6453164dc）
+  apps/desktop/tests/renderer/auth-tier-scope-mirror-r36.test.ts   wc=167  md5=a0b362347171620305f6efc80b839fa6（改前 1864389fafe5a843f98cea0431d117c0）
+  apps/desktop/src/renderer/src/components/WorkspaceView.tsx       wc=3991 md5=124485688dea9fcbd7d7b93602b22990（本批未动，与 HEAD 4692bf0 同值）
+  〔④ 的更正〕上一条把 typecheck 写成「四段」是我用 tail -8 截了输出所致：仓根 `npm run typecheck --workspaces --if-present` 实际跑五个工作区（含 @soforge/desktop）。
+  已单独复跑 `npm run typecheck -w @soforge/desktop`（= `tsc -p tsconfig.web.json --noEmit && tsc -p tsconfig.node.json --noEmit`）⇒ DESKTOP_TYPECHECK_EXIT=0，
+  这条才是覆盖本批测试件（`storage:378` 的行级过滤表达式）的那道类型闸——vitest 不做类型检查，只看它绿不能证 tsc 通过。

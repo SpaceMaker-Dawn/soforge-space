@@ -1,0 +1,37 @@
+== ① 行数（wc -l）与基线 ==
+  WorkspaceView.tsx                  盘上 wc=3991（基线 3991 ⇒ 一字未动 ✓）  HEAD wc=3991
+  auth-tier-storage.test.ts          盘上 wc=494（基线 494 ⇒ 一字未动 ✓）  HEAD wc=494
+
+== ② numstat 与 -U0 hunk 头 ==
+warning: in the working copy of 'apps/desktop/tests/renderer/auth-tier-storage.test.ts', LF will be replaced by CRLF the next time Git touches it
+  5	5	apps/desktop/src/renderer/src/components/WorkspaceView.tsx
+  4	4	apps/desktop/tests/renderer/auth-tier-storage.test.ts
+  WorkspaceView.tsx：hunk 5 枚，全部「单行 ↔ 单行」（起点行号 a===c 的枚数 5）⇒ 非等行/位移 hunk 0 枚
+      @@ -1452,1 +1452,1 @@
+      @@ -1565,1 +1565,1 @@
+      @@ -2475,1 +2475,1 @@
+      @@ -2573,1 +2573,1 @@
+      @@ -2639,1 +2639,1 @@
+warning: in the working copy of 'apps/desktop/tests/renderer/auth-tier-storage.test.ts', LF will be replaced by CRLF the next time Git touches it
+  auth-tier-storage.test.ts：hunk 2 枚，全部「单行 ↔ 单行」（起点行号 a===c 的枚数 2）⇒ 非等行/位移 hunk 0 枚
+      @@ -377,1 +377,1 @@
+      @@ -379,3 +379,3 @@
+
+== ③ 分段前缀 md5（受改动行为界，切段后与 HEAD 同区间比对；两侧都 tr -d CR）==
+  WorkspaceView.tsx                 1–1451  1451 行  md5 盘上=abb1aa8eadb3a604 HEAD=abb1aa8eadb3a604 ⇒ 同字节 ✓
+  WorkspaceView.tsx              1453–1564  112 行  md5 盘上=3268456eea81c6ed HEAD=3268456eea81c6ed ⇒ 同字节 ✓
+  WorkspaceView.tsx              1566–2474  909 行  md5 盘上=4daabd11b6533634 HEAD=4daabd11b6533634 ⇒ 同字节 ✓
+  WorkspaceView.tsx              2476–2572  97 行  md5 盘上=20f4a165aa6bfc39 HEAD=20f4a165aa6bfc39 ⇒ 同字节 ✓
+  WorkspaceView.tsx              2574–2638  65 行  md5 盘上=137c9b2dc9ed72e5 HEAD=137c9b2dc9ed72e5 ⇒ 同字节 ✓
+  WorkspaceView.tsx              2640–3991  1352 行  md5 盘上=aa0da467da41e033 HEAD=aa0da467da41e033 ⇒ 同字节 ✓
+  auth-tier-storage.test.ts         1–376   376 行  md5 盘上=68ad1c0d916f7836 HEAD=68ad1c0d916f7836 ⇒ 同字节 ✓
+  auth-tier-storage.test.ts       378–378   1 行  md5 盘上=4c1bf041cca6b556 HEAD=4c1bf041cca6b556 ⇒ 同字节 ✓
+  auth-tier-storage.test.ts       382–494   113 行  md5 盘上=4bc7d0f68af87dec HEAD=4bc7d0f68af87dec ⇒ 同字节 ✓
+
+== ④ 行尾普查（awk 在 Git Bash 下不可靠，一律 node 字节级）==
+  WorkspaceView.tsx                  换行 3991 枚 / CRLF 3991 枚 / 裸 LF 0 枚
+  auth-tier-storage.test.ts          换行 494 枚 / CRLF 0 枚 / 裸 LF 494 枚
+  auth-tier-prefs.ts                 换行 369 枚 / CRLF 0 枚 / 裸 LF 369 枚
+  auth-tier-scope-mirror-r36.test.ts 换行 167 枚 / CRLF 0 枚 / 裸 LF 167 枚
+
+DISPLACEMENT_DRIFT=0
