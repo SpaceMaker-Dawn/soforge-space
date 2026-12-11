@@ -9,8 +9,8 @@ import { afterAll, afterEach, beforeAll, describe, expect, test, vi } from 'vite
  * 1095 集群三 · 把 1094 批 C-17 的**人证换成可重跑夹具**。
  *
  * 1094 当时的交付口径是「注入一枚假形态，界面自动多一项」，证据却是一段人工注入记录，
- * 且它引用的载体（`docs/02-需求/1094-*`、`tests/renderer/composer-mode-table.test.ts`）都不存在
- * ——复算不了也重跑不了。本文件把它变成闸：**只写「加一个会话态」该写的两处**
+ * 且它当时引用的两个载体都复算不了：1094 五件套目录已随历史文档清理出仓（`git log --oneline -- docs/02-需求/`
+ * 回溯），`tests/renderer/composer-mode-table.test.ts` 从未落盘——既复算不了也重跑不了。本文件把它变成闸：**只写「加一个会话态」该写的两处**
  * （协议元组 + 渲染层注册表行），其余面必须自己长出来。
  *
  * 为什么第 1 写点走 `vi.mock`、第 4 写点走运行时 `push`：注册表的值域校验读 `PROTOCOL_MODE_IDS`

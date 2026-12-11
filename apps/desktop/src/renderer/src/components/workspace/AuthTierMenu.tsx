@@ -161,7 +161,8 @@ export function AuthTierMenu({ state, running }: AuthTierMenuProps) {
 /**
  * 第 7 轮 F4（V5-01）：菜单内的键盘链——键集与 `ui/react-ui` 的 `UiDropdown`（`MENU_KEYS`）取同一口径，
  * 焦点用「真焦点」而非 `aria-activedescendant`（行本来就是 `<button>`，Tab 可达、Enter/Space 原生触发点击）。
- * 定义在组件之后：本文件上方 29-36 行是 `docs/test-report.md` V5-03 钉住的区间锚，别在上面插行。
+ * 定义在组件之后：本文件上方 29-36 行曾被已清理的 `docs/test-report.md` V5-03 钉成区间锚（原文按
+ * `git log --oneline -- docs/test-report.md` 回溯），该锚不再存在，但保持「不往常量上方插行」的形制。
  */
 const MENU_KEYS = ['ArrowDown', 'ArrowUp', 'Home', 'End']
 

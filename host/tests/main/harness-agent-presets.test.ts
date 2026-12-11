@@ -23,7 +23,7 @@ import {
  * 1078 定式（2026-12-02 起五个智能体一致）：统一五步、统一 { info, mainPrompt, detailPrompt, negativePrompt } 输出约定；
  * 1092 I-06 起预设不再是独立包：8 份 preset 在 `packages/harness-agent/src/presets/<id>.ts`，
  * 本测试从公开子路径 `@soforge/harness-agent/presets` 取预设校验。
- * 断言口径对齐 docs/02-需求/1078 实施方案 §4.4 与 D-08/D-09。
+ * 断言口径对齐 1078 实施方案 §4.4 与 D-08/D-09（该五件套已清理出仓，`git log --oneline -- 'docs/02-需求/1078-*'` 回溯）。
  */
 
 const PRESETS: readonly AgentPreset[] = [

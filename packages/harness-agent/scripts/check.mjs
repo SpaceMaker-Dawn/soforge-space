@@ -176,7 +176,8 @@ for (const { pluginId, preset } of AGENT_PRESET_MANIFEST) {
    * frontmatter 侧的同一断言在 `scripts/lib/ai-doc-checks.mjs:238`（出现即按未知键失败）；表外形态
    * （含随 1093 I-06 退役的 `minimal`）由 `host/src/main/bindings/ipc/agent-ipc.ts` 的 `VALID_MODES`
    * 在 IPC 边界拒，声明表与协议元组的同集性由 `test/run-modes.test.ts` 复算。
-   * 代价（「某个智能体只吃创作指令」自此无处表达）登记在 `docs/变更说明-2026-12-08-*.md`。
+   * 代价（「某个智能体只吃创作指令」自此无处表达）原登记在 `docs/变更说明-2026-12-08-*.md`，
+   * 该批文档 2026-12-11 清理出仓，需要原文按提交回溯：`git log --oneline --stat -- docs/`。
    */
   if ('inputModes' in descriptor) fail(pluginId, 'descriptor 不得携带 inputModes（1095 A1 方案 ②：按预设的形态白名单已退场）')
 }

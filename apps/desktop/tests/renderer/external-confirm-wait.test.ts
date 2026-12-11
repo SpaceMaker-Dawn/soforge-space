@@ -21,8 +21,8 @@ import {
  * platform → services/desktop → SettingsGeneralPanel → 六语 desktop.json），
  * 少接一环的表现是「设置项改了但弹框预算不变」，肉眼看不出来，故逐枚上源码锁。
  *
- * 断言一律写「全路径 + 符号名 + 原文串」，不钉行号：本轮的写入面刻意做了行中性设计
- * （`SettingsGeneralPanel.tsx:55`、`desktop-ipc.ts:483-485`、`services/desktop.ts:258` 一带有闸的文档行锚）。
+ * 断言一律写「全路径 + 符号名 + 原文串」，不钉行号：写入面当时做过行中性设计
+ * （`SettingsGeneralPanel.tsx` 的确认偏好区、`desktop-ipc.ts` 的字面量末尾、`services/desktop.ts` 一带曾被文档行锚钉住）。
  */
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..')
 const LOCALES = ['zh-CN', 'zh-TW', 'en-US', 'ja-JP', 'ko-KR', 'de-DE'] as const
@@ -192,7 +192,7 @@ describe('1097 第 14 轮 · 红线未被触碰', () => {
     expect(NATIVE).toContain(
       "const timer = deadlineMs === null ? null : setTimeout(() => resolve('cancelled'), deadlineMs)",
     )
-    // V5-04 的路由字面量与闸的文档行锚同源：集合化会把 `confirm-native.ts:23` 搬红
+    // V5-04 的路由字面量走原文串锁：集合化会把 `confirm-native.ts` 的本行搬红
     expect(NATIVE).toContain("if (request.client === 'desktop' || request.client === 'agent') {")
   })
 
@@ -273,8 +273,8 @@ describe('1097 第 18d 轮 · P2-6 挂载复读不得盖掉乐观写', () => {
  * P2-3 要修的是**方向**：第 14 轮加了 `never` 档之后，V5-04 那段仍写「等待有上限」，读起来像
  * 「永等不存在」——那正是本批要交给用户的选项。P2-4 要钉的是 `NATIVE_CONFIRM_DEADLINE_MS` 的身份：
  * 它在产品侧已无消费点（预算走 `externalConfirmDeadlineMs()`），删掉它只红两枚宿主用例，
- * 所以留一句话说明「为何不可删」，免得下一批当死码清掉。两处都在闸的锚点行（`:23`、`:62-63`）之后，
- * 行中性另由 `docs/test-report.md` 的原文串锁与本轮 `git diff --numstat` 取证。
+ * 所以留一句话说明「为何不可删」，免得下一批当死码清掉。两处都只在注释里改、刻意不做行位位移，
+ * 行中性由本文件的原文串锁取证（同轮行锚账在已清理的 `docs/test-report.md`，`git log -- docs/test-report.md` 回溯）。
  */
 describe('1097 第 18d 轮 · P2-3/P2-4 注释口径', () => {
   test('兜底说明不再宣称「等待有上限」，且错字已改（永等档在注释里是明写的选项）', () => {

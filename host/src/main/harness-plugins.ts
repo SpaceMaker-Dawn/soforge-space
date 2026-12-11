@@ -311,7 +311,7 @@ export function createHarnessPlugins(deps: HarnessPluginDeps): HarnessPluginTabl
  * 落点为什么在这里：`tool-pipeline.ts:67` 是 `run.policyOverride ?? resolveToolPolicy(...)`，
  * 而 `:90` 只在解析结果为 `ask` 时才调 `consent` ⇒ 在管道之前把 `policyOverride` 定成 `allow`，
  * OS 原生框根本不进（不是「弹了再假应答」）。两条反向改法都刻意堵死：`confirm-native.ts` 不动
- * （它的两枚 client 字面量被 `docs/test-report.md` 钉了行锚，且假应答会造出撒谎的审批事件），
+ * （它的两枚 client 字面量被 `external-confirm-wait.test.ts` 钉了原文串锁，且假应答会造出撒谎的审批事件），
  * `tool-pipeline.ts` 冻结不动（判定核只有一条路）。
  *
  * 四条形状约束：

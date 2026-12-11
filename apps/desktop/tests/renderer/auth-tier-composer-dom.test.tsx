@@ -581,8 +581,8 @@ describe('1097 第 18c 轮 D-16-01 弹层说明行两行折行与 title 兜底',
  * 前三例走的是**真入口**：渲染 `WorkspaceComposer` / `SettingsAgentsPanel`，用 `userEvent` 点芯片行与
  * 设置页下拉，然后直接读 prefs 假件里 `spaceforge.authRunTier` 命名空间的键——不是先调
  * `writeSessionTier()` 再夸口「它会落盘」。反向注入：把 `storeSessionTier` / `storeWorkspaceTier` 的调用
- * 从 `writeSessionTier` / `writeWorkspaceDefaultTier` 里删掉，本组第一、二例当场红（结果见
- * `docs/test-evidence/1097-accept-r33/e33-probes-storage.out` 的 P2 / P4 两条）。
+ * 从 `writeSessionTier` / `writeWorkspaceDefaultTier` 里删掉，本组第一、二例当场红（P2 / P4 两条读数原记在
+ * `docs/test-evidence/1097-accept-r33/e33-probes-storage.out`，该取证面 2026-12-11 清理出仓，`git log --oneline --stat -- docs/test-evidence/` 可回溯）。
  *
  * 本文件的 uid 是空串（没挂 `@/services/auth` 的替身），所以行里的 `owner` 记空串、`hydrateAuthTierMemory()`
  * 不载盘——会话层的「重启读回」那一条由 `tests/renderer/auth-tier-storage.test.ts` 用可控 uid 钉住。
@@ -660,7 +660,7 @@ function clearAuthTierRows(): void {
  * 两句承诺条件渲染**（而不是分叉文案）：六语 `authTier.*` 各 25 枚键一枚未增删，闸门 C-09b 的 158 词条槽不受影响。
  * 作用域由 `:27` 的 `readLastWorkspace` 假件翻动，所以本组自带指针复位（写侧那两条腿都不动盘上指针，无副作用）。
  *
- * 反向注入（探针脚本见 `docs/test-evidence/1097-accept-r34/`）：`disabled={!scoped}` 摘成 `disabled={false}`
+ * 反向注入（探针脚本原存 `docs/test-evidence/1097-accept-r34/`，已清理出仓，`git log --oneline --stat -- docs/test-evidence/` 回溯）：`disabled={!scoped}` 摘成 `disabled={false}`
  * ⇒ 第二例红；两句条件渲染还原成无条件 ⇒ 第二例红；`hasTierScope()` 恒 true ⇒ 第二例红。
  */
 const DOM_SCOPE = 'ws-auth-tier'

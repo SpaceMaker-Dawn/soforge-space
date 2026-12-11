@@ -729,12 +729,12 @@ export const IPC = {
   clipboardWriteText: 'clipboard:write-text',
   externalOpen: 'external:open',
   // 1097 第 14 轮：外部确认（MCP 等非应用内来源）的等待形态偏好。写在字面量末尾而不上移到
-  // `notification*` 那一族旁边，是因为 `docs/test-report.md` 在本文件 :483-485 等处钉了行锚，
-  // 中间插行会把那些锚搬红（`npm run check:docs` 判失败）。
+  // `notification*` 那一族旁边：原理由是 `docs/test-report.md` 在本文件若干处钉了行锚（该台账
+  // 2026-12-11 已清理出仓，`git log --oneline -- docs/test-report.md` 可回溯），现保持形制不插行。
   confirmPrefs: 'confirm:prefs',
   confirmSetPrefs: 'confirm:set-prefs',
   // 1097 第 18a 轮：外部技能链的确认形态镜像位（宿主进程内位，写侧单通道）。
-  // 同样写在字面量末尾：上方 `:677-678` 与 `:714/:718/:719` 有文档行锚，中间插行会把它们搬红。
+  // 同样写在字面量末尾：上方几枚通道键曾被文档行锚钉住（台账已清理出仓），保持形制不插行。
   externalConfirmPolicySet: 'confirm:set-external-policy',
 } as const
 

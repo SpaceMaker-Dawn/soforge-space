@@ -19,7 +19,7 @@ export function createNativeConfirmBinding(
   options: NativeConfirmOptions = {},
 ): (request: ConfirmationRequest) => Promise<ConfirmOutcome> {
   return (request) => {
-    // V5-04：写成两条字面量而不是集合是刻意的——`docs/test-report.md` 的判据锚钉在本行 `request.client === 'desktop'` 的原文上，集合化会把它搬红
+    // V5-04：写成两条字面量而不是集合是刻意的——`external-confirm-wait.test.ts` 对本行有原文串锁，集合化即红
     if (request.client === 'desktop' || request.client === 'agent') {
       return options.requestDesktopApproval
         ? options.requestDesktopApproval(request)

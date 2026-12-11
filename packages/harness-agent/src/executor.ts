@@ -355,8 +355,8 @@ function snapshotOf(record: AgentRunRecord): AgentRunSnapshot {
  * 1094 路线 (b)：形态校验读 `run-modes.ts` 的全局声明表（由 `AGENT_RUN_MODES` 元组派生），本函数不再有逐形态
  * if 链（原第三处字面量副本随本批退场）；历史别名 `extract` 与 `analyze` 同载荷、同约束，由表里两行分别声明。
  * 1095 A1（方案 ②，用户 2026-12-08 授权）：**按预设的形态白名单 `descriptor.inputModes` 一并退场**，这张表成为
- * 唯一事实源，任何已注册预设都接受表内形态；代价（「某个智能体只吃创作指令」自此无处表达）与行为变更登记在
- * `docs/变更说明-2026-12-08-会话态可扩展轮纠偏与形态白名单复位.md`。不经 IPC 白名单的包 API 直调仍在此 fail closed。
+ * 唯一事实源，任何已注册预设都接受表内形态；代价（「某个智能体只吃创作指令」自此无处表达）与行为变更原登记在
+ * 2026-12-08 的会话态纠偏变更说明，该批文档已清理出仓（`git log --oneline --stat -- docs/` 回溯）。不经 IPC 白名单的包 API 直调仍在此 fail closed。
  */
 function validateInput(input: AgentRunInput): void {
   const spec = agentRunModeSpecOf(input.mode)
