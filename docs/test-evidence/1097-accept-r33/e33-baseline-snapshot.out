@@ -1,4 +1,0 @@
-=== snapshot :: node scripts/contract-snapshot.mjs --check (cwd=D:\code\github\soforge-space) ===
-START 2026-12-10T09:31:12.039Z
-EXIT 0
-MCP 契约快照一致（4 个工具，tools sha256 4bff648958c6…；skills.list 字段 11 个，sha256 5e6eb34f8caa…）。

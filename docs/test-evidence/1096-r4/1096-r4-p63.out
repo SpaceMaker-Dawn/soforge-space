@@ -1,4 +1,0 @@
-会话行数 1 会话标题长度集 [6]
-菜单项 [{"t":"同步会话","y":205,"w":159},{"t":"删除会话","y":237,"w":159}]
-弹窗 {"cls":"ui-modal-overlay","text":"删除会话 确定删除会话「<FIXTURE-SESSION-TITLE>」？删除后该会话不再","btns":[{"t":"","y":363,"dis":false},{"t":"取消","y":496,"dis":false},{"t":"删除","y":496,"dis":false}]}
-点确认结果 {"x":873,"y":496,"ok":true} 剩余会话行 1 prefs {"wsKeys":0,"sessionKeys":1,"nullKeys":[],"hasWsPrefix":false,"shape":"{\"session.<SID>\":{\"presetId\":\"agent-character\",\"mode\":\"create\",\"source\":\"auto\"}}"}

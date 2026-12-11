@@ -1,9 +1,0 @@
-file:///<PROFILE>/cdp.mjs:60
-  if (out.exceptionDetails) throw new Error('JS: ' + JSON.stringify(out.exceptionDetails.exception?.description || out.exceptionDetails.text).slice(0, 800))
-                                  ^
-
-Error: JS: "TypeError: Cannot read properties of undefined (reading 'slice')\n    at <anonymous>:1:70\n    at Array.map (<anonymous>)\n    at <anonymous>:1:43\n    at <anonymous>:1:207"
-    at js (file:///<PROFILE>/cdp.mjs:60:35)
-    at async file:///<PROFILE>/p654-matrix5.mjs:215:28
-
-Node.js v24.21.0

@@ -1,144 +1,320 @@
-# 需求台账
+# SoForge Harness 项目需求
 
-> 历史需求五件套（需求清单/方案评估/实施方案/方案验收/前端对接）已从工作区清理，
-> 按各需求交付提交在 git 历史中可回溯（`git log --oneline -- docs/`）。
-> 新需求仍按 `.agents/skills/new-requirement-five-piece` 工作流在 `docs/02-需求/{需求号}/` 交付。
+| 项 | 值 |
+| --- | --- |
+| 文档版本 | v2（2026-12-11 全量重写，取代原「需求台账」形制） |
+| 事实源 | 当前 checkout 的源码 + 可复算门禁脚本；不取自历史轮次台账 |
+| 引用写法 | 一律「路径 + 符号名」，**不钉行号**——本文入闸，由 `scripts/check-doc-refs.mjs` 的 `LIVE_ROOT_DOCS` 复算 |
+| 历史过程文档 | 1069–1097 五件套、逐轮 `变更说明-*`、`ARCHITECTURE-REVIEW-*` 评审、`docs/test-evidence/` 取证件与 `docs/test-report.md` 已于 2026-12-11 清理出仓，按提交回溯：`git log --oneline --stat -- docs/` |
+| 同批文档面 | [README.md](README.md)（索引）/ [ARCHITECTURE.md](ARCHITECTURE.md)（架构现状）/ [CONTRACTS.md](CONTRACTS.md)（契约事实源）/ [DESIGN.md](DESIGN.md)（UI 规范）/ [AI-CONSTRAINTS.md](AI-CONSTRAINTS.md)（约束文档规范）/ [DESIGN-AGENTS-SKILLS.md](DESIGN-AGENTS-SKILLS.md)（智能体与技能职责） |
 
-> 2026-12-03 **1087 DSH 分层对齐纠偏**（已实施，部分验收）：用户选定 **A 对齐纠偏**
-> （排除 B 拓扑重排与 C 全量重建），以机械判据归位第二轮评审 A-01–A-08。
-> I-01–I-10 代码批次已按依赖顺序落地（I-11 汇总全量门禁、I-12 有限回退演练）：工具正名为能力标签/权限与观测单元并加单一分派键断言、
-> skill→tool 映射单源、`skills.list` 返回体 11 字段冻结并纳入契约快照、声明字段与运行时对齐、
-> 门禁下沉为包内 `scripts/check.mjs` + 根脚本聚合/覆盖、`IMAGE_TOOL_IDS`/`BUILTIN_SKILL_SPECS`
-> 迁入 `harness-domain`（协议对 domain 零值导入）、`RESOLUTION.md` 标记 `experimental`、
-> 约束文档登记为镜像。Node v24.21.0 下 typecheck/build/test 与边界/`check:ai`/契约快照 EXIT 0，
-> 另做 1 例门禁负向实测；真实 LLM+ComfyUI 与两视口人工实点未执行，桌面冒烟 `smoke:desktop` EXIT 0（`active:25`）。
-> 实施记录见 `docs/变更说明-2026-12-03-分层对齐纠偏.md`；五件套位于
-> `docs/02-需求/1087-DSH分层对齐纠偏/`。上一轮误按 C 全量重建产出的 1087 初稿未评审未入库，
-> 已由本 A 版替换。
->
-> 2026-12-03 **包作用域更名**（无需求号，内部重构）：`packages/*`、`apps/desktop` 及全部
-> 消费点的 npm 作用域由 `@spaceforge/*` 改为 `@soforge/*`，同步依赖、import、构建配置、
-> 门禁脚本、锁文件与现行文档；历史记录（两轮评审、2026-12-02 变更说明、1069–1086 五件套）
-> 保留旧作用域不改写。`npm install --ignore-scripts` 重建 workspace 链接后，
-> typecheck/build/test/边界/`check:ai`/契约快照/桌面冒烟全部 EXIT 0；详见
-> `docs/变更说明-2026-12-03-包作用域更名.md`。
->
-> 2026-12-03 架构合理性审查·第二轮（无需求号，评审产出，**未改生产代码**）：复核能力工具化 /
-> AI 约束文档化 / 分辨率词表 / 全量约束覆盖四批增量，产出
-> `docs/ARCHITECTURE-REVIEW-2026-12-03.md`（A-01–A-08，3 个 P1）。主要修正：「技能→工具
-> 绑定已单源」不成立（实际 3 份映射）、`skills.list` 返回体泄漏 `maxCount`/`agentCallable`
-> 且契约快照不覆盖返回体、工具层并未持有能力知识。处置建议按「不改协议 / 需立项 / 架构级」分三批。
->
-> 2026-12-02 智能体与技能的 AI 约束文档化（无需求号，内部重构）：8 个 `AGENT.md` + 3 个 `SKILL.md`
-> 承载角色/职责/边界/计划/系统提示词，`scripts/check-ai-constraints.mjs` 与代码逐项比对并冻结
-> 系统提示词；`BUILTIN_SKILL_SPECS` 上移到协议包作为技能契约单源。规范见 `docs/AI-CONSTRAINTS.md`。
->
-> 2026-12-02 能力工具化与三件套职责接线（无需求号，内部重构）：新增能力工具目录
-> `image.t2i`/`image.edit`/`image.archive`/`image.custom`，技能经 `toolId` 绑定工具，智能体步骤声明
-> `responsibility` 并由描述符汇总 `skillBindings`；`toolWhitelist` 由空数组改为实际工具并在执行器强制。
-> 协议只增可选字段，MCP 四工具不变；详见 `docs/变更说明-2026-12-02-能力工具化与职责接线.md`。
->
-> 2026-12-02 包结构与命名归一（无需求号，内部重构）：五个内置智能体改为一个智能体一个包
-> （`packages/harness-agent-character`/`-scene`/`-monster`/`-weapon`/`-vehicle`），插件 id 统一为
-> `agent-character`/`agent-scene`/`agent-monster`/`agent-weapon`/`agent-vehicle`；原 `harness-agent-visual`
-> 删除，五步骨架上提到 `@soforge/harness-agent` 的 `createVisualPreset`；角色智能体同批把原独立计划
-> （角色立绘/武器设定图）收敛为共用五步，输出改为 `info`/`mainPrompt`/`detailPrompt`/`negativePrompt`。
-> 本表各行的历史包名/旧 id
-> （`harness-agent-visual`、`harness-agent-ip-character`、`agent-ip-character`）保留为当时交付记录。
+状态词表（本文与后续需求文档共用，不得另造）：
 
-| 需求 | 主题 | 交付物现状 |
+| 状态 | 含义 |
+| --- | --- |
+| 已实现 | 代码在场且有门禁/测试固定 |
+| 部分实现 | 主干在场，某个分支面（写侧、读回、真机、UI）缺失 |
+| 未接线 | 定义在场但生产链路不消费它（自称 experimental 的面属此类） |
+| 未实现 | 只有编号与意图，无代码 |
+| 待拍板 | 存在互斥选择，需用户裁决后才能进入实现 |
+
+---
+
+## 1. 终极需求
+
+**把 ComfyUI 交给智能体驾驭，并把这套驾驭能力做成一套执行体、多形态接入的 Harness 工程。**
+
+一切需求、批次与红线都服务于这条。它拆成四段可验链路，缺任一段即未达成：
+
+| 段 | 要求 | 当前落点 | 状态 |
+| --- | --- | --- | --- |
+| N1 | 用户意图进入智能体的**运行期自主循环**，计划是会话内一等数据而非代码常量 | `packages/harness-agent/src/loop.ts` 自主循环；`packages/harness-domain/src/session-projection.ts` 的 `foldSessionEvents` 投影 | 已实现 |
+| N2 | 智能体的每一次工具调用都必须过 `policy → approval → guard → exec`，在**调用边界**而非步骤边界收口 | `packages/harness-runtime/src/tool-pipeline.ts` 的 `ToolExecutionPipeline`；策略解析在 `packages/harness-tool/src/tool-policy.ts` | 已实现 |
+| N3 | 工具绑定 ComfyUI 工作流模板，经宿主通道驱动本机引擎出图 | `packages/harness-workflow/src/workflows.ts` 的 `TOOL_WORKFLOW_TEMPLATES` 与 `prepareWorkflow`；`comfy.*` 五枚原语在 `host/src/main/harness-plugins.ts` 注册 | 已实现 |
+| N4 | 产出与会话过程可回看、可续跑、可审计，且不泄漏凭据 | `host/src/main/workspace-db.ts` 的 `session_events` 表；`persistRun` / `persistStep` 写侧；`audit-jsonl` 插件 | 已实现（出图参数阶梯未接线，见 GAP-02） |
+
+终极需求的四条评审问句：
+
+1. 这一步是让智能体**更能自主驾驭** ComfyUI，还是只是多了一个界面按钮？
+2. 能力是否落在正确的 seam（内核 / 能力包 / 宿主绑定 / 客户端），而不是塞进渲染层？
+3. 约束是否由**判据**保证（脚本退出码 / 断言），而不是靠调用方自觉与按钮禁用？
+4. 卸掉桌面形态后，这套执行体是否仍然成立？
+
+## 2. 产品形态与边界
+
+| 面 | 要求 |
+| --- | --- |
+| 形态 | 一套核心执行体 + 即插即用瘦客户端。已落地：桌面（Electron 45.4.1 + React 19）；待落地：Web / CLI / 移动 |
+| 分层职责 | UI 交互层不影响工程执行判据——由 `scripts/check-package-boundaries.mjs` 复算（core 自包含、host 不引用客户端层、`packages/*` 与 `ui/*` 零 electron 引用） |
+| 本机能力 | `127.0.0.1` 的 Ollama / llama.cpp / ComfyUI 只在宿主可用；宿主显式声明能力，客户端据此降级，不提供「点了才失败」的入口 |
+| 空目录 | `backend/` 与 `apps/mobile/` 当前为空占位，不代表任何已交付能力 |
+| 发布面 | `ui/react-ui` 是本仓唯一待发布 npm 包 |
+
+## 3. 分层与归属（能力 seam）
+
+| 层 | 归属 | 权威常量 / 入口 | 一句话职责 |
+| --- | --- | --- | --- |
+| 内核 | `packages/harness-core` | `HARNESS_PLUGIN_IDS`（30 枚）、`HARNESS_PROFILES`（3 个）、`PROFILE_BUNDLES`、`resolveAssembly` | 服务容器、生命周期、依赖与装配；不含产品能力 |
+| 宿主装配 | `host/src/main/harness-bundles.ts` | `HARNESS_BUNDLES`（8 个 bundle） | 编译期插件成员表；启动时不再另传插件 id |
+| 宿主绑定 | `host/src/main/bindings/ipc/` | 各 `*-ipc.ts` 的 `handle(IPC.*, …)` | 系统能力实现与协议投影（Electron IPC / MCP） |
+| 形态无关核心 | `core/` | `domain/*`、`ports/*`、`application/*`、`workspace/data/*` | 领域、端口、应用服务与同步；未来客户端直接复用 |
+| 协议 | `packages/harness-protocol` | `IPC`、`AGENT_RUN_MODES`、`EXTERNAL_CONFIRM_POLICIES`、`DEFAULT_EXTERNAL_CONFIRM_POLICY` | 客户端与宿主之间唯一事实源 |
+| 能力包 | `packages/harness-agent` / `-skill` / `-tool` / `-workflow` / `-llm` / `-runtime` / `-domain` | 见 §4 与 §5 | 智能体、技能、工具、工作流、模型、执行管道、领域投影 |
+| 桌面装配 | `apps/desktop` | `electron-vite` 主进程入口指向 `../../host/src/main/index.ts` | 只是桌面装配包：electron 构建 + renderer / preload / shared |
+| 组件库 | `ui/react-ui` | 展示组件与语义令牌 | 不含工程判据 |
+
+## 4. 五层调用链真值
+
+**模式 → 智能体 → 技能 → 工具 → ComfyUI 工作流** 是本仓唯一的调用链。任一层不得跳过相邻层被界面直接驱动。
+
+| 层 | owner 包 | 权威真值 | 当前读数 |
+| --- | --- | --- | --- |
+| 模式 | `packages/harness-protocol` → `packages/harness-agent` → 渲染层 | `AGENT_RUN_MODES` / `AGENT_RUN_MODE_SPECS` / `COMPOSER_MODES` | 线上三值 `analyze` `create` `extract`；渲染层另有内部值 `minimal`（不进契约）；缺省档 `BUILTIN_DEFAULT_MODE = 'create'` |
+| 智能体 | `packages/harness-agent` | `AGENT_PRESET_MANIFEST` | 8 条预设；`AgentPreset` 形如 `{ descriptor, steps, suggestedCalls? }` |
+| 技能 | `packages/harness-skill` | `BUILTIN_SKILL_SPECS` + `SKILL_ROOT_NAMES` | 内置 3 条（`t2i` / `edit` / `archive`，`archive` 的 `agentCallable` 为假）；目录包三根 `project` / `custom` / `user` |
+| 工具 | `packages/harness-tool` | `IMAGE_TOOL_IDS` + `SKILL_LOAD_TOOL_ID` + `PLAN_TOOL_IDS` | `image.t2i` `image.edit` `image.archive` `image.custom`（缺省策略 `archive` 为 `allow`，其余 `ask`）、`skill_load`、`enter_plan` `exit_plan_mode` |
+| 工作流 | `packages/harness-workflow` | `TOOL_WORKFLOW_TEMPLATES` / `WorkflowTemplateId` / `prepareWorkflow` | 静态模板三枚 `t2i` `edit` `archive`；`image.custom` 显式映射为 `null`（无静态模板） |
+
+引擎侧另有 5 枚 `comfy.*` 原语（`comfy.probe` / `comfy.upload` / `comfy.queue` / `comfy.history` / `comfy.stop`），由宿主插件 `tool-comfy-image` 注册进 Cordis `ctx.tools`；`image.*` 目录**不进**该注册表，两者通道不同（引擎生命周期与 endpoint 只经宿主通道）。
+
+**档位轴已退役**：`PRODUCT_MODES`、`stepsByMode`、`AgentStepsByMode`、`MODE_AGENT_IDS`、`resolveRunTier` 只存在于退役断言清单里（`apps/desktop/tests/domain/tier-axis-retired.test.ts`），不得复活。档位差异表现为**可用能力面与入参不同**，不是步骤数不同。
+
+## 5. 需求清单
+
+### 5.1 装配与生命周期（REQ-A）
+
+| 编号 | 需求 | 状态 | 落地位置 | 复算 |
+| --- | --- | --- | --- | --- |
+| REQ-A-01 | 宿主插件表是编译期常量，不做文件系统扫描，不加载第三方可执行代码 | 已实现 | `packages/harness-core/src/assembly.ts` 的 `HARNESS_PLUGIN_IDS` | 枚数 30；`node scripts/smoke-desktop.mjs` |
+| REQ-A-02 | Profile 决定装哪些 bundle，Bundle 是代码内常量，Patch 只按插件 id 覆盖已知插件配置 | 已实现 | 同文件 `PROFILE_BUNDLES` | desktop 24 / dev 25（含 `dev-hmr`）/ mcp-only 13 |
+| REQ-A-03 | 装配是纯函数：bundle 缺失记 `unknown_bundle`，重复记 `duplicate_plugin`，patch 指向未装配记 `unknown_patch_target` | 已实现 | `resolveAssembly` | `host/tests` 装配用例 |
+| REQ-A-04 | 运行期按打包态选 profile：打包取 `desktop`，开发取 `dev` | 已实现 | `host/src/main/index.ts` 的 `app.isPackaged ? 'desktop' : 'dev'` | 冒烟读数 |
+| REQ-A-05 | 能力以插件形式挂载，注册是副作用，走 `ctx.effect` / `ctx.on` 并在卸载时撤销 | 已实现 | `host/src/main/harness-plugins.ts` | 卸载后注册数回基线 |
+| REQ-A-06 | 按插件重载与销毁（`reloadPlugin` / `disposePlugin`） | 已实现 | `packages/harness-core/src/kernel.ts` | 内核用例 |
+| REQ-A-07 | 依赖未就绪保持 `PENDING`，提供方消失则依赖方自动卸载、恢复后重载 | 已实现 | 内核依赖图 | `core` / `host` 用例 |
+| REQ-A-08 | 声明但未装配的策略类插件位（`policy-approval` / `policy-quota` / `policy-egress`）与 `tool-llm-text` / `skill-provider-extension` | 未实现 | 仅存在于 `HARNESS_PLUGIN_IDS`，不在任何 bundle | 见 GAP-01 |
+
+### 5.2 智能体（REQ-G）
+
+| 编号 | 需求 | 状态 | 落地位置 | 复算 |
+| --- | --- | --- | --- | --- |
+| REQ-G-01 | 智能体 = 运行期自主循环 + 可选人格/配置，差异表现为可用能力面与参数 | 已实现 | `packages/harness-agent/src/loop.ts` | `apps/desktop/tests/domain/agent-preset-manifest.test.ts` |
+| REQ-G-02 | 8 个内置预设：角色 / 场景 / 怪物 / 武器 / 载具 / 电商 / 食品 / 家具 | 已实现 | `packages/harness-agent/src/presets/index.ts` 的 `AGENT_PRESET_MANIFEST` | `node scripts/check-ai-constraints.mjs` |
+| REQ-G-03 | 每份计划恰含 1 个确认门（`kind: 'gate'`），步骤为 `llm` / `skill` / `gate` / `persist` 四类 | 已实现 | `packages/harness-agent/src/preset.ts` 的 `AgentPlanStep` | `check-ai-constraints` 汇总行 |
+| REQ-G-04 | `toolWhitelist`、`skillBindings`、`suggestedCalls` 全部由计划派生，不得手写第二份 | 已实现 | `toolWhitelistOf` / `suggestedCallsFromSteps` / `skillBindingsOf` | 同一批断言 |
+| REQ-G-05 | 一轮无调用即判完成；步骤顺序与数量不由计划固定 | 已实现 | `packages/harness-agent/src/loop.ts` | 循环用例 |
+| REQ-G-06 | 预设的 `toolWhitelist` 是**暴露面与审计**，不构成授权；授权一律来自运行期管道 | 已实现 | `capabilitySurfaceOf` + `packages/harness-runtime/src/tool-pipeline.ts` | 见 §6 红线表 |
+| REQ-G-07 | 智能体分派词表与预设清单同源，每个 preset ≥3 条可溯源独占词，一级槽 ≥144 | 已实现 | `scripts/check-agent-keywords.mjs` | 该脚本 EXIT 0（现读 8 键 / 158 槽 / 一级 144） |
+| REQ-G-08 | 8 份 `AGENT.md` 承载角色/职责/边界/计划/系统提示词并与代码逐项比对 | 已实现 | `packages/harness-agent/agents/*/AGENT.md` | `npm run check:ai` |
+| REQ-G-09 | 预设目录化（磁盘上的 preset 包） | 未实现 | — | 仍是编译期清单 |
+
+### 5.3 技能（REQ-S）
+
+| 编号 | 需求 | 状态 | 落地位置 | 复算 |
+| --- | --- | --- | --- | --- |
+| REQ-S-01 | 技能是磁盘上的能力包（`SKILL.md` + frontmatter + 可选资源），模型可在任务中途自行加载 | 已实现 | `packages/harness-skill/src/skill-fs.ts` 的 `SKILL_ROOT_NAMES` / `scanSkillRoot` | 装载用例 |
+| REQ-S-02 | 三类根：`project` 默认启用、`custom` / `user` 默认关闭 | 已实现 | `packages/harness-skill/src/skill-provider.ts` | `host/tests` |
+| REQ-S-03 | 含可执行内容的技能包首次启用须一次显式信任确认并记审计；哈希变化即失效 | 已实现 | `SkillPackageProvider.confirmTrust` / `revokeTrust`，错误码 `SKILL_TRUST_REQUIRED` | IPC `skill:trust-confirm` / `skill:trust-revoke` |
+| REQ-S-04 | frontmatter 为闭集（9 键）、正文上限 128 KiB | 已实现 | `SKILL_FRONTMATTER_KEYS` / `SKILL_BODY_MAX_BYTES` | `skill-fs` 用例 |
+| REQ-S-05 | 内置技能声明留在编译期词表，`skill_settings` 只承载启停与默认参数，`custom_skills` 只服务 legacy 编辑器，不与目录包双写 | 已实现 | `packages/harness-skill/src/skill-specs.ts` | `node scripts/check-ai-constraints.mjs` |
+| REQ-S-06 | `skill_load` 作为工具让模型自行加载技能包 | 已实现 | `packages/harness-tool/src/skills/skill-load.ts` 的 `SKILL_LOAD_TOOL_ID` | 装配用例 |
+
+### 5.4 工具与执行管道（REQ-T）
+
+| 编号 | 需求 | 状态 | 落地位置 | 复算 |
+| --- | --- | --- | --- | --- |
+| REQ-T-01 | 工具是可被模型直接调用的能力，带入参形状、策略与错误码 | 已实现 | `packages/harness-tool/src/tools.ts` 的 `IMAGE_TOOLS` / `manifestOf` | 契约快照 |
+| REQ-T-02 | 策略闭集 `allow` / `ask` / `deny`，判定发生在**调用边界** | 已实现 | `packages/harness-tool/src/tool-policy.ts` 的 `resolveToolPolicy` | 管道用例 |
+| REQ-T-03 | 封闭 `AgentGateway` 执行面：可直接持有工具句柄，但每次调用必须先过管道 | 已实现 | `packages/harness-runtime/src/tool-pipeline.ts` | 负探针：绕过管道即判红 |
+| REQ-T-04 | 审批结果闭集 `allowed-once` / `allowed-session` / `rejected` / `cancelled` / `unavailable` | 已实现 | `ToolApprovalOutcome` | `host/tests/main/confirm-agent-approval.test.ts` |
+| REQ-T-05 | `allowed-session` 只授予当前管道会话内存，账号切换即清空 | 已实现 | `ToolSessionGrants`，作用域键 `run.sessionId` 回退 `client:<id>` | 同上 |
+| REQ-T-06 | 执行面不得持有 `secrets`；`llm` 不开放句柄（只经 `completeText`）；`comfy` 不开放句柄 | 已实现 | `ctx.isolate('llm')` / `ctx.isolate('comfy')` 的等价落地 | 隔离断言 |
+
+### 5.5 授权与确认（REQ-P）
+
+| 编号 | 需求 | 状态 | 落地位置 | 复算 |
+| --- | --- | --- | --- | --- |
+| REQ-P-01 | 三档授权：`ask-every-time` / `auto-approve` / `full-access`，渲染层为档位事实源 | 已实现 | `apps/desktop/src/renderer/src/workspace/authTiers.ts` 的 `AUTH_TIER_IDS` | `auth-tier-registry` 用例 |
+| REQ-P-02 | 缺省档取 `auto-approve` 且 `policy: null`（不注入覆盖，与既上线行为逐字相同） | 已实现 | `BUILTIN_DEFAULT_TIER` | `auth-tier-run-payload` |
+| REQ-P-03 | 只有 `ask-every-time`→`ask` 与 `full-access`→`allow` 产生 `policyOverride` | 已实现 | `authTierPolicyOverride` | 同上 |
+| REQ-P-04 | 受管面闭集 `tool.approval` / `plan.gate` / `skill.trust`；`engine.start` / `engine.stop` / `net.agent` 明确**不受管**、任何档位都不得静默 | 已实现 | `AUTH_SURFACES` / `UNGOVERNED_SURFACES` | 注册表断言 |
+| REQ-P-05 | 每档必须声明红线键（`AUTH_RED_LINE_KEYS` 的 R-01…R-07），空集视为假话 | 已实现 | `redLineKeys` 校验分支 | `auth-tier-registry` |
+| REQ-P-06 | 档位按会话与工作区作用域记忆，并可落盘（命名空间 `spaceforge.authRunTier`，零迁移零新表零新通道） | 已实现 | `apps/desktop/src/renderer/src/services/auth-tier-prefs.ts` | `auth-tier-storage` / `auth-tier-host-mirror-reset` |
+| REQ-P-07 | 回收腿齐备：挂载同步、登出、令牌过期、同机换账号，外加会话收敛裁剪 | 已实现 | `resetAuthTierMemory` / `pruneSessionTiers` / `pruneWorkspaceTierDefaults` | `auth-tier-scope-mirror-r36` |
+| REQ-P-08 | 外部（MCP）链的免应答位是宿主**进程级单值**，缺省 `ask`，切账号打回缺省 | 已实现 | `host/src/main/external-confirm-policy.ts`；`host/src/main/harness-plugins.ts` 的 `withExternalConfirmPolicy` | `external-policy-account-reset.test.ts` |
+| REQ-P-09 | 外部链进入判定核的 `client` 加 `mcp:` 前缀 | 已实现 | `EXTERNAL_CLIENT_PREFIX` / `withExternalClientTag` | `host/tests/main/harness-runtime.test.ts` |
+| REQ-P-10 | 推送通道只有写侧、无重试无读回 → 回收落空是 fail-open，只能靠下一次成功推送纠正 | 部分实现 | `IPC.externalConfirmPolicySet` 为 `handle`，无对应 invoke 读回 | 见 GAP-04 |
+| REQ-P-11 | 抬档需一次行内确认（`confirmOnSelect`，载体是行内展开而非第二层模态） | 已实现 | `apps/desktop/src/renderer/src/components/SettingsAgentsPanel.tsx` 的 `SettingsAuthTierSection` | DOM 用例 `auth-tier-composer-dom.test.tsx` |
+
+### 5.6 引擎与工作流（REQ-W）
+
+| 编号 | 需求 | 状态 | 落地位置 | 复算 |
+| --- | --- | --- | --- | --- |
+| REQ-W-01 | ComfyUI 引擎生命周期与 endpoint 只经宿主通道，不进协议消息、不进日志 | 已实现 | `comfy-gateway` / `engine-comfyui` 插件与 `comfy:*`、`engine:*` 通道组 | `node scripts/contract-snapshot.mjs --check` |
+| REQ-W-02 | 第五环取键由绑定表驱动，不做第二份 `if` 链 | 已实现 | `resolveWorkflowTemplate`（`packages/harness-workflow/src/workflows.ts`） | `packages/harness-workflow` 用例 |
+| REQ-W-03 | `variantKey` 是技能身份，当前**不参与选表**；按变体分叉属后续入参化 | 部分实现 | `TOOL_WORKFLOW_TEMPLATES` 注释与 `prepareWorkflow` 入参 | 勿在 UI 宣称「按变体取模板」 |
+| REQ-W-04 | 分辨率阶梯（1K/2K/4K/8K 按短边定级） | 未接线 | `packages/harness-workflow/src/resolution.ts` 的 `RESOLUTION_TIERS` / `resolutionFor`（自标 experimental）；生产 sizing 仍走 1 MP 基准 | `packages/harness-domain/RESOLUTION.md` 须持续写明未接线 |
+| REQ-W-05 | 出图产出落进会话（一条终态消息 + 产物只读端口） | 已实现 | `persistRun` / `persistStep`；只读白名单端口如 `readArtifact` | 会话用例 |
+
+### 5.7 模型网关（REQ-L）
+
+| 编号 | 需求 | 状态 | 落地位置 | 复算 |
+| --- | --- | --- | --- | --- |
+| REQ-L-01 | 凭据只进模型网关的隔离子上下文，不进执行面/协议/日志/审计/快照 | 已实现 | `llm-gateway` 插件与 `secrets` 端口 | 隔离断言 + 人工评审 |
+| REQ-L-02 | 模型目录、手动添加与持久化；品牌图标与友好名称 | 已实现 | `models:*` 通道组与 `packages/harness-llm` | 设置页模型面板 |
+| REQ-L-03 | `llm-text` 默认不对 MCP 暴露；`agents.*` 默认不注册到 MCP | 已实现 | `packages/harness-runtime/src/mcp.ts` | `node tools/…` 不适用；以契约快照 4 工具为准 |
+| REQ-L-04 | 运行时配置收口 `config/`：内置默认 → `config.yaml` → `config.local.yaml` → 环境变量 | 已实现 | `apps/desktop/src/shared/config.ts` 的 schema | 字段只增不改 |
+
+### 5.8 会话、计划与事件（REQ-H）
+
+| 编号 | 需求 | 状态 | 落地位置 | 复算 |
+| --- | --- | --- | --- | --- |
+| REQ-H-01 | 计划、目标相位与任务清单是会话内一等数据（事件载体），可重放可续跑 | 已实现 | `host/src/main/workspace-db.ts` 的 `session_events` + `SESSION_EVENT_KINDS`（10 种） | `host/tests/main/agent-loop-session-events.test.ts` |
+| REQ-H-02 | 投影只折叠不落盘 | 已实现 | `foldSessionEvents`（`packages/harness-domain/src/session-projection.ts`） | domain 用例 |
+| REQ-H-03 | 事件上界：单会话 2000 条、单载荷 64 KiB、单批 200 条 / 1 MiB，超限裁剪 `tool/call` `tool/result` 并记 `system/trim` | 已实现 | `SESSION_EVENT_BATCH_MAX` / `SESSION_EVENT_MAX_PER_SESSION` | `session-events-db.test.ts` |
+| REQ-H-04 | 三条只读通道 `session:events` / `session:plan` / `session:todo` + 写侧 `session:plan-set` | 已实现 | `packages/harness-protocol/src/desktop-ipc.ts` 的 `IPC` | 同上 |
+| REQ-H-05 | 会话锁定：模式与智能体在首条消息处定档，锁定后界面不再提供可写回控件 | 已实现 | `apps/desktop/src/renderer/src/components/WorkspaceView.tsx` | DOM 判据 |
+| REQ-H-06 | 极简态也必须先确认草稿再出图 | 已实现 | 唯一决策链（模式 → 智能体 → 技能 → 工具） | `apps/desktop/tests/renderer/minimal-mode-gate.test.ts` |
+
+### 5.9 存储、加密与重建（REQ-D）
+
+| 编号 | 需求 | 状态 | 落地位置 | 复算 |
+| --- | --- | --- | --- | --- |
+| REQ-D-01 | 工作台结构版本单向只增，当前 6；旧库不逐级迁移，命中即隔离重建 | 已实现 | `host/src/main/workspace-db.ts` 的 `SCHEMA_VERSION` | `node scripts/check-doc-refs.mjs`（本文不钉行号） |
+| REQ-D-02 | 10 张表：`workspaces` `sessions` `sync_state` `skill_settings` `custom_skills` `assets` `agent_settings` `agent_runs` `agent_steps` `session_events` | 已实现 | 同文件的建表段与 `LIVE_TABLES` 形状检查 | 存储用例 |
+| REQ-D-03 | 存档整体加密，密钥由 `WorkspaceKeyProtector` 封护并覆盖 `-wal` / `-shm` sidecar | 已实现 | `isSealedBlob` / `sealedByteLength` / `WorkspaceUnsealableError` | 吸回/降级读用例 |
+| REQ-D-04 | 版本不符 / 损坏 / 不可解 → 告知后隔离重建，隔离件名事前定名且可被同一把未轮换 key 解回 | 已实现 | `rebuildArchive` / `quarantineStore` / `quarantineBase` | `workspace-db` 用例 |
+| REQ-D-05 | 不可解分支不得静默移件；`unsealable` 是第四种结局 | 已实现 | `WorkspaceUnsealableError` 的 `header` / `auth` 分类 | 探针用例 |
+| REQ-D-06 | 只读探针在临时副本上做，不回写存档 | 已实现 | `inspectArchiveCopy` | WAL 相关用例 |
+| REQ-D-07 | 删除、改名、改义类变更须先备份并取得当次授权；迁移脚本不入库 | 已实现（纪律） | `AGENTS.md` §3 红线 | 人工 + 评审 |
+
+### 5.10 同步（REQ-Y）
+
+| 编号 | 需求 | 状态 | 落地位置 | 复算 |
+| --- | --- | --- | --- | --- |
+| REQ-Y-01 | 整篇采纳语义（同步一次覆盖一篇），冲突本地优先 | 已实现 | `core/workspace/data/workspaceSync.ts` 的 `createWorkspaceSync` / `WorkspaceSyncCursor` | `core/tests` |
+| REQ-Y-02 | 生成中跳过（`WorkspaceSyncSkipReason = 'generating'`） | 已实现 | 同文件 | 同上 |
+| REQ-Y-03 | 游标列 `sync_state` / `last_synced_at` / `sync_remote_revision` | 已实现 | `host/src/main/workspace-db.ts` | 存储用例 |
+
+### 5.11 协议与传输（REQ-K）
+
+| 编号 | 需求 | 状态 | 落地位置 | 复算 |
+| --- | --- | --- | --- | --- |
+| REQ-K-01 | 单一协议：`harness-protocol` 是事实源，Electron IPC 与 MCP 都只是投影 | 已实现 | `packages/harness-protocol/src/index.ts` 与 `desktop-ipc.ts` | 契约快照 |
+| REQ-K-02 | MCP 恰好四工具：`skills.list` / `skills.invoke` / `runs.get` / `runs.cancel`，形状不变；`skills.list` 返回体 11 字段冻结 | 已实现 | `packages/harness-runtime/src/mcp.ts` | `node scripts/contract-snapshot.mjs --check` |
+| REQ-K-03 | 新能力只走桌面 IPC，不留兼容投影、不做过渡期双读 | 已实现（纪律） | `AGENTS.md` §「单一协议」；`docs/CONTRACTS.md` | 快照零 diff |
+| REQ-K-04 | 桌面 IPC 通道按域分组（`app:` `window:` `auth:` `comfy:` `engine:` `harness:` `llm:` `models:` `agents:` `tool:` `workspace:` `session:` `asset:` `data:` `skill:` `plugins:` `confirm:` 等） | 已实现 | `packages/harness-protocol/src/desktop-ipc.ts` 的 `IPC` | 复算：`grep -oE "'[a-z][a-zA-Z]*(:[a-zA-Z0-9-]+)+'" packages/harness-protocol/src/desktop-ipc.ts \| sort -u \| wc -l`（现读 100 枚通道字面量；宿主侧 `handle`/`on` 注册点 80 处） |
+| REQ-K-05 | 字段只增不删、枚举只增不改义；改契约同批更新协议、桌面类型与 `docs/CONTRACTS.md` | 已实现（纪律） | `docs/CONTRACTS.md` | 快照 + 评审 |
+| REQ-K-06 | `harness:*` 通道是 MCP 四工具的镜像投影，不引入第五种语义 | 已实现 | `desktop-ipc.ts` 与 `host/src/main/bindings/ipc/` | 快照 |
+
+### 5.12 客户端界面（REQ-U）
+
+| 编号 | 需求 | 状态 | 落地位置 | 复算 |
+| --- | --- | --- | --- | --- |
+| REQ-U-01 | 设置左侧导航按五层链路补条目：智能体 / 技能 / 工具 / 工作流模板四条在场 | 部分实现 | `apps/desktop/src/renderer/src/components/SettingsScreen.tsx` 的导航分组 | **模式层无独立设置页**（见 GAP-03） |
+| REQ-U-02 | 授权档位以设置内区块形态存在，无作用域时禁用 | 已实现 | `SettingsAuthTierSection`（挂在智能体面板内） | DOM 用例 |
+| REQ-U-03 | 工具页默认参数只读回显；`image.archive` / `image.custom` 标注不在单段取键域 | 部分实现 | `SettingsToolsPanel.tsx`（路由骨架 + 来源徽标） | 真机复点未做 |
+| REQ-U-04 | `comfy.*` 原语不在渲染层枚举（按「显式未接入」渲染） | 已实现（有意为之） | `docs/CONTRACTS.md` 与设置页取数面 | 原语计数断言 |
+| REQ-U-05 | 会话输入区：band 化两枚下拉（会话前）+ 会话区顶部只读徽标（会话后），输入框内不留芯片 | 已实现 | `apps/desktop/src/renderer/src/components/WorkspaceView.tsx` | DOM 判据 |
+| REQ-U-06 | 界面零硬编码色值，只取语义令牌；三主题与设计稿逐面对齐 | 已实现（纪律） | `ui/react-ui` 令牌与 `docs/DESIGN.md` | 人工实点 + `design-preview` |
+| REQ-U-07 | 六语词条（含档位与模式族）与 UI 同批改 | 已实现 | `apps/desktop/src/renderer/src/locales/` | 词条断言用例 |
+| REQ-U-08 | UI 改动必须真机两视口（1320×860 与 1024×700）走一遍 | 未落判据（纪律） | `AGENTS.md` §4 补充口径 | 见 §9 未执行面 |
+
+### 5.13 可观测与审计（REQ-O）
+
+| 编号 | 需求 | 状态 | 落地位置 | 复算 |
+| --- | --- | --- | --- | --- |
+| REQ-O-01 | 审计以 JSONL 落盘，插件形态可卸载 | 已实现 | `audit-jsonl` 插件 | 冒烟退出残留检查 |
+| REQ-O-02 | 工具调用留痕含档位、判定与原因码（`policyReason`） | 已实现 | `ToolCallRecord` / `ToolPipelineEvent` | 管道用例 |
+| REQ-O-03 | 外部技能的免应答与回收都留痕（含自报 `client`） | 已实现 | `withExternalClientTag(withExternalConfirmPolicy(…))` 组合点 | `harness-runtime.test.ts` |
+| REQ-O-04 | 调用链/拓扑看板与 OTel 埋点 | 未实现 | — | 属新需求，需先出 `docs/02-需求/` 五件套 |
+
+## 6. 红线与不变量 → 判据映射
+
+| 红线 | 由谁保证 | 复算命令 |
 | --- | --- | --- |
-| 1063 | React 通用 UI 框架与 npm 发布 | `ui/react-ui`（46 组件 + 主题/overlay，含 playground） |
-| 1064 | React 通用 UI 组件扩展 | react-ui 组件扩展（同上包） |
-| 1065 | 移动端主要界面改版 | `design/mobile` 静态设计稿；`apps/mobile` 待立项 |
-| 1066 | 桌面技能 MCP 调用 | MCP 四工具（`transport-mcp`）+ 契约快照基线 `gates/`；契约见 [CONTRACTS.md](CONTRACTS.md) |
-| 1067 | AI 模型管理与 IP 角色创作 | 模型管理：`harness-llm` + `llm-gateway` 插件 + 设置页连接测试（DeepSeek 实点）；IP 角色创作：智能体批次待立项（`agent-*` 插件 id 已预留） |
-| 1068 | Harness 插件化重构 | ✅ B0–B13 全量交付：16 插件 Cordis 装配、host/ 与 core/ 提级、重载 API、契约单源、分层门禁；逐批证据见 git 历史该验收文档 §6–§10 |
-| 1069 | 登录后置与窗口初始尺寸 | ✅ 已交付：窗口初始 1366×768、启动直入工作台、左下登录入口、发起生成未登录提醒；桌面实测+门禁见 `docs/02-需求/1069-登录后置与窗口初始尺寸/`（登出/过期补验待后端环境） |
-| 1071 | 技能斜杠调用与芯片 | ✅ 已交付：输入区 `/` 唤起技能面板（筛选/键盘选定/空态）、选中技能芯片（点击重开、× 恢复默认）、移除旧模式下拉；CDP 实点 AC-01–AC-07/AC-09/AC-10 通过，AC-08 真实中文 IME 待人工；五件套见 `docs/02-需求/1071-技能斜杠调用与芯片/` |
-| 1070 | 智能体管理与 IP 角色创作 | ✅ 已交付（部分验收）：设置智能体管理分区（插件装载、查看/启停、不自建）+ 最小运行时（agents.* 落地、计划驱动、隔离上下文）+ 内置 IP 角色创作智能体 + 工作台运行弹窗；承接 1067 后半切片，端到端补验待登录态与引擎；五件套见 `docs/02-需求/1070-智能体管理与IP角色创作/` |
-| 1072 | 架构加固与生命周期正确性 | ✅ 已实现（部分验收）：生命周期串行化与动态健康、取消终态、智能体策略/参考图契约、账号隔离、host 独立化、真实 bundle 装配与门禁；全量工程门禁和桌面冒烟通过，两视口客户端实点未执行；五件套见 `docs/02-需求/1072-架构加固与生命周期正确性/` |
-| 1073 | 会话偏好持久化与生产认证 | ✅ 已实现（部分验收）：复用加密登录态/SQLite 会话库/既有偏好键，凭证原子写入、实际 persisted 与切号竞态守卫；身份登录/profile 固定生产 API。AC-01–AC-10 通过，生产账号联调与两视口实点未执行；五件套见 `docs/02-需求/1073-会话偏好持久化与生产认证/` |
-| 1074 | 输入框环境标识与模型选择 | ✅ 已实现（部分验收）：输入区下方「本地/工作区目录/git 分支」标识（打开目录/刷新分支）、只读模型选择控件（未配置可跳设置-连接）、方形圆角图标发送按钮；宿主解析路径与分支、投影只增 `llm.model`。门禁全通过，web 降级与两视口实点完成；真实登录态项目/分支点击与运行态停止按钮待补验；五件套见 `docs/02-需求/1074-输入框环境标识与模型选择/` |
-| 1075 | 设置拆分 ComfyUI 与模型设置 | ✅ 已实现（通过验收）：「连接设置」更名「ComfyUI 设置」并只保留引擎配置；模型连接独立为「模型设置」页与独立导航项，输入区「模型设置…」改向该页；六语言词条完整、门禁与两视口实点通过；五件套见 `docs/02-需求/1075-设置拆分ComfyUI与模型设置/` |
-| 1076 | 模型连接手动添加与持久化 | ✅ 已实现（通过验收）：模型设置页手动添加/编辑/删除/测试/激活 OpenAI 兼容连接（9 厂商预设 + 自定义），密钥经 safeStorage 加密持久化 `userData/models.bin`（只写不读，界面仅 `hasKey`）；激活即作用于运行/探测/输入区，未激活回落统一配置。门禁全通过、六语言 72 键一致、两视口与空态/表单实点完成；真实桌面 IPC 保存/激活/重启恢复与 safeStorage 密文字节断言通过（真实 401 探测 `unauthorized`）；带有效密钥的成功探测与桌面窗口表单键入未执行；五件套见 `docs/02-需求/1076-模型连接手动添加与持久化/` |
-| 1077 | 界面字体大小 | ✅ 已实现（通过验收）：「主题外观-字体大小」新增「界面字体大小」三档（小/中/大 = 90%/100%/110%，默认中=现状），经沙箱 preload `setUiScale`（`webFrame.setZoomFactor`）整体等比缩放除会话文字外的全部界面；会话正文与输入框保持「会话文字大小」像素（`--ui-zoom` 反向补偿）。门禁全通过、六语言 744 键一致；真实桌面 dpr 1.5→1.65/innerWidth 1366→1242、补偿 11.818/13.636px、重启恢复、两视口 1320×860 与 1024×700、web 无桥降级均通过；五件套见 `docs/02-需求/1077-界面字体大小/` |
-| 1078 | 场景/怪物/武器/载具智能体 | ✅ 已实现（部分验收）：在 1070 智能体域上新增场景/怪物/武器/载具 4 个内置智能体（`agent-scene`/`agent-monster`/`agent-weapon`/`agent-vehicle`，预设集中在新能力包 `packages/harness-agent-visual`）；支持章节提取/从零创作双输入、技能由计划固定为 t2i/edit、受 `skillScope` 约束，LLM 产出优化提示词（与并发 1079 预设提示词注入协同）、五步生成工作流与结构化信息展示、运行弹窗多智能体选择器与欢迎页入口「智能体创作」；宿主网关按技能类型归一参数，插件 id 23→27、实现 18→22。门禁/单测/冒烟通过（typecheck/build/test EXIT 0、边界通过、MCP 快照无 diff、冒烟 22 插件 ACTIVE）；客户端两视口实点与真实 LLM+ComfyUI 端到端未执行。五件套见 `docs/02-需求/1078-场景怪物武器载具智能体/` |
-| 1079 | 预设提示词管理与角色档案技能移除 | ✅ 已实现（自动化与未登录页实点通过，登录态编辑链路待补）：角色档案技能从用户技能目录/智能体作用域移除，保留旧数据兼容；角色档案预设拆为成年女性/国漫身材、古风汉服、青霞仙子服饰、3D CG 风格；新增账号隔离设置页与触发词自动填充；智能体执行器原样追加正负预设片段并记录 presetIds。五件套见 `docs/02-需求/1079-预设提示词管理与角色档案技能移除/` |
-| 1080 | 会话内提示词整理与确认后生成 | ✅ 已实现（部分验收）：工作台提交改为「AI 整理 → 会话内确认 → 才调用 ComfyUI」，经受控 IPC `llm:prompt-organize` 执行（渲染层不持密钥、不进 MCP、不改 MCP 面）；就绪后按钮或文字指令（确认/继续/开始执行/取消，含繁体）确认或丢弃，失败降级为需点击「直接生成」，草稿仅内存、不改会话结构 v5；修复「重新生成」把展示值「自动」当 seed 回传的校验错误。门禁全通过（typecheck/build/test 300 例/边界/契约快照/冒烟 22 插件），真实 DeepSeek 整理与文字/按钮确认、取消、整理中取消、失败卡重试实点通过；失败降级界面与 1320×860、1024×700 两视口受环境限制未达成（缺口见方案验收 §5）。五件套见 `docs/02-需求/1080-会话内提示词整理与确认后生成/`。2026-12-02 强化：整理改为先做意图分析、再产出正向/反向双提示词，会话内卡片展示意图与双提示词；确认后正/反向分别写入工作流对应输入（含文生图/参考图编辑/角色档案与自定义技能），契约只增 `PromptOrganizeInput.negative?`、`PromptOrganizeResult.negative?/intent?`；见 `docs/变更说明-2026-12-02-生图提示词工作流强化.md` |
-| 1081 | AI 上下文电量指示 | ✅ 已实现（部分验收）：输入区环境标识行右侧手机电量样式指示器 + 百分比，口径为会话累计 AI 整理用量 ÷ 模型上下文窗口（内置映射+默认 64K），`PromptOrganizeResult` 只增可选 `usage`；用量仅内存、按会话隔离。门禁全通过（typecheck/build/test 314 例/边界/契约快照/冒烟 22 插件），宿主在线调用实测 usage 回传（179+29），web 无桥三视口实点通过；登录态 UI 端到端未执行（需真实账号登录）。五件套见 `docs/02-需求/1081-AI上下文电量指示/` |
-| 1082 | 斜杠指令改为智能体调用 | ✅ 已实现（部分验收）：「/」面板与技能芯片改为智能体入口，只列账号启用中的智能体（名称+描述），选中打开既有运行弹窗并预选；基础技能不再作为可调用指令（编辑/档案/自定义入口缺失为已确认取舍）；普通发送保持 1080 整理确认链路。新增共享纯函数 `enabledAgentEntries`/`pickInitialAgentId` 与 6 例单测，六语词条一致无 `skillChip` 残留。门禁全通过（typecheck/320 例测试/边界/契约快照/build/冒烟 22 插件）；登录态实点芯片与 `/` 面板、`/场景` 筛选、Enter 预选、停用过滤、普通发送回归通过；1320×860/1024×700 两视口、无桥/未登录空态与真实 IME 实点受环境限制未覆盖（见方案验收 §5）。五件套见 `docs/02-需求/1082-斜杠指令改为智能体调用/` |
-| 1083 | 模型品牌图标与友好名称 | ✅ 已实现（部分验收）：输入区模型控件/下拉、电量悬停、整理草稿卡片与设置-模型设置的生效卡/连接行/厂商预设统一显示品牌图标 + 友好名称（`deepseek-chat`→`DeepSeek-V4.1 Flash`、`deepseek-reasoner`→`DeepSeek-V4 Pro`）；仅显示层映射，请求 ID/协议/存储不变，未知模型回退通用图标与原 ID；图标为内置单色 SVG，无新依赖。门禁全通过（新增 7 例，全仓 394 例；冒烟 22 插件），Electron 宿主 1320×860/1024×700 与深色主题实点通过，连接行原 ID 保留；探测成功路径（本机密钥 401）与整理草稿卡真实数据未执行。五件套见 `docs/02-需求/1083-模型品牌图标与友好名称/` |
-| 1084 | 电商智能体 | ✅ 已实现（部分验收）：新增内置智能体 `agent-ecommerce`（新包 `packages/harness-agent-ecommerce`）做商品详情页配图，骨架 `createCommercePreset`（商品识别→方案确认→主图 t2i→场景图 t2i→卖点图 edit→归档），插件 22→23、编译期 id 27→28。按三层解耦设计——12 个一级类目绑 12 种视觉范式（类目层）、10 个平台档案决定比例/基调/硬约束/文案位（平台层）、一次运行出主图 + 场景图 + 卖点图（交付层，后两者可降级）；组合由识别步骤运行时产生，不按类目或平台拆包。主图/场景图比例经 `ratioFrom` 在白名单内运行期解析（越界回退静态比例），确认门文案取识别摘要，输入位文案由描述符 `inputHints` 提供（协议只增）。三张图定位为「无字底图」。门禁全通过（typecheck/build/363 例测试/边界/MCP 快照无 diff/冒烟 23 插件）；真实 LLM+ComfyUI 端到端、两视口实点与白底像素级校验未执行。五件套见 `docs/02-需求/1084-电商智能体/` |
-| 1085 | 食品智能体（点餐系统配图） | ✅ 已实现（部分验收）：新增内置智能体 `agent-food`（`packages/harness-agent-food`）与骨架 `createMenuPreset`；分类用**正交矩阵**而非单树——形态 14（器皿/视角/质感事件/禁忌）× 风味 11（只注入点缀）× 点餐渠道 5（三图比例/底色/构图/文案位），外挂器皿/食材/烹饪/口味/上桌温度/份型六个属性轴；六步（菜品识别→方案确认→主图 `t2i`→质感特写 `edit`→套餐场景 `t2i`→归档），后两者可降级；食材白名单进硬约束（未声明配料不画）；插件 23→24、编译期 id 28→29、目录 7 个描述符。门禁/单测（desktop 50 文件 371 例）/边界/契约快照/冒烟 `active:24` 全通过；真实 LLM+ComfyUI 端到端出图与分类命中率未执行。五件套见 `docs/02-需求/1085-食品智能体/` |
-| 1086 | 家具智能体（家具系统配图） | ✅ 已实现（部分验收）：新增内置智能体 `agent-furniture`（`packages/harness-agent-furniture`）与骨架 `createFurniturePreset`；分类同样用**正交矩阵**——形态 14（结构聚类：拍法 + 结构核对项）× 空间 11（硬装/光位/尺度参照）× 风格 12（造型语言）× 材质 14（质感事件）× 发布渠道 6（四图比例与合规），外挂尺寸/组合度/安装形态/人群/色系/五金六个属性轴；七步（家具识别→方案确认→白底主图 `t2i`→空间场景 `t2i`→材质细节 `edit`→成套系列 `t2i`→归档），场景失败即失败、细节与成套可降级；结构清单白名单（腿数/门数/抽屉数/格数/扶手/五金不得增删）与尺度锚进硬约束；插件 24→25、编译期 id 29→30、目录 8 个描述符。门禁/单测/边界/契约快照/冒烟 `active:25` 见方案验收；真实 LLM+ComfyUI 端到端出图未执行。五件套（设计三份 + 验收）见 `docs/02-需求/1086-家具智能体/` |
-| 1087 | DSH 分层对齐纠偏 | ✅ 已实施（部分验收）：A 对齐纠偏归位第二轮评审 A-01–A-08；I-01–I-10 落地——工具正名为能力标签/权限与观测单元（去 `prepare`、单一分派键断言）、skill→tool 映射单源（domain `skillToolId`）、`skills.list` 返回体 11 字段冻结并纳入契约快照、声明字段与运行时对齐（`maxCount` 派生 / `acceptsReference` 取 spec / `agentCallable` 步骤边界强制）、门禁下沉为 10 个包内 check + 根脚本聚合、`IMAGE_TOOL_IDS`/`BUILTIN_SKILL_SPECS` 迁入 `harness-domain`（协议对 domain 零值导入）、`RESOLUTION.md` 标记 `experimental`、约束文档登记为镜像。Node v24.21.0 下 typecheck/build/test 与边界/`check:ai`/契约快照 EXIT 0（四工具 sha `4bff648958c6…` 未变、`skills.list` 11 字段 sha `5e6eb34f8caa…`），门禁负向实测 1 例；真实 LLM+ComfyUI 与两视口人工实点未执行，桌面冒烟 `smoke:desktop` EXIT 0（`active:25`）。五件套见 `docs/02-需求/1087-DSH分层对齐纠偏/`，实施记录见 `docs/变更说明-2026-12-03-分层对齐纠偏.md` |
-| 1088 | 智能体运行并入会话输入 | ✅ 已实现（2026-12-04，部分验收）：删除「智能体运行」弹窗（`AgentRunModal`），智能体选择、双形态（从章节提取/从零创作）切换、文本输入与发起全部收进工作台底部输入框；运行过程、产物图、结构化信息与确认门/取消/续跑改由会话流新增 `kind: 'agent'` 卡片承载，历史呈现即卡片；步骤事件绑定、轮询兜底、队列推进与等待确认通知从弹窗 effect 迁到常驻生命周期桥 `services/agent-run-bridge.ts`。零契约改动（`AgentRunInput`/`AgentRunSnapshot`/`HARNESS_METHODS`/MCP 四工具不变，快照 sha `4bff648958c6…` 无 diff）、`SCHEMA_VERSION` 保持 5、会话 `schemaVersion` 保持 1、不给 `agent_runs` 加会话列。七项口径已全部确认（含产物图只存引用、按会话记忆所选智能体与形态、运行中允许并行提交普通生成）。Node v24.21.0 下 typecheck/build/test（419+72 例）与边界/`check:ai`/契约快照/`check:docs`/冒烟（`active:25`）均 EXIT 0；新增 `agent-card`（6）/`agent-run-bridge`（5）/`agent-context-prefs`（5）单测。真实 LLM+ComfyUI 端到端（AC-03/04/05/06/07/08/09/12）与 `1320×860`/`1024×700` 两视口实点未执行，`composer-agent-submit.test.ts` 因 vitest 无 DOM 环境未落地。五件套见 `docs/02-需求/1088-智能体运行并入会话输入/` |
-| 1089 | 极简模式与分析模式 | ✅ 已实现（2026-12-04，部分验收）：输入框模式选择器由「双形态胶囊」改为一枚常驻模式芯片 + 三行下拉（分析 / 创作 / 极简，图标 + 名称 + 一行说明，复用 `UiSelect` 的键盘与 ARIA 契约（第四批已把 `aria-label` 透传补进该契约），不再手写弹层）；「工作模式」全量改名「分析模式」，六语 `agents.mode.*`/`agents.modeHint.*`/`agents.minimal.*` 齐备（`desktop.json` 847 键 × 6 语一致，`agents.mode.extract` 退出界面）。八项口径按第二轮拍板落地：Q-01 `AgentRunInputMode` 只增 `'analyze'`、`'extract'` 降为只读历史别名，归一化收口在宿主 `agents:run` 入口与渲染层 `hydrateMessages` 两处，不迁移数据、不改写已存快照、`SCHEMA_VERSION` 保持 5、会话 `schemaVersion` 保持 1、MCP 四工具面零改动（快照 sha `4bff648958c6…`/`5e6eb34f8caa…` 无 diff）；Q-02 未选智能体默认极简；Q-04 选分析/创作而未选智能体时先唤起既有 `/` 面板、选定后生效；Q-05 极简态只暴露 `t2i`/`edit`（无归档与自定义技能，越界技能复原时回 `t2i`）；**Q-06（C-05 推翻原「极简 = 提交即出图」）极简态无论是否开启 LLM 都必须先确认草稿**，未确认不触达生成调用——LLM 关闭时由 `seedDraftFromSource` 复用 `PromptDraftStore.succeed(…, {model: ''})` 以「用户原文 + 1079 命中的现成预设」直接成型，沿用 1080 同一张草稿卡不新建视觉；Q-07 整理开关是全局本机偏好（`spaceforge.agentRunContext` 的 `promptOrganize` 键，默认关），与按会话记忆的模式分属两套；Q-08 登记本台账与变更说明。`minimal` 只存在于渲染层运行上下文（协议/领域/宿主/核心/UI 非测试 TS 源 grep 零命中，并有单测断言）。同日**第二批纠偏**（O-C / O-A / O-B）另落地：三个 vertical 包的 `analyzeEmptyError` 值去掉退役的「提取」字样（旧别名值按「只增」原样保留）；草稿卡标题由硬编码英文 `PROMPT ORGANIZER` 改为六语词条 `workspace.draft.title`（六语 `workspace.json` 由 324/324/325×4 增至 326/326/327×4，**第五批按 O-E/O-F/O-I/O-M 收口后为 330×6、六语键集合一致**，DOM/样式/图标未动）；并把 **「模式 → 智能体 → 技能 → 工具」固定为唯一决策链**——提交时 `resolveComposerDispatch(…, confirmed: false)` 必然给出 `mayInvoke: false`，`harness:invoke` 的唯一放行依据是 `confirmComposerDispatch(draft.chain).mayInvoke`（链断时只提示 `workspace.draft.chainBlocked`，卡片保留、零运行），链快照随草稿走、只存内存。新增 `composer-mode`（10）/`minimal-mode-gate`（15）/`locale-mode-terms`（3）/`composer-dispatch`（17 例 / 96 组穷举）/`harness-agent-run-mode`（4）单测，`agent-context-prefs` 5→9 例、执行器 30→31 例。Node v24.21.0 下两批各自末次实测：typecheck/build/`npm test --workspaces --if-present`（第二批全仓 **607 例**，desktop 62 文件 476 例 + react-ui 72 例）与边界/`check:ai`/契约快照（零漂移）/`check:docs`/冒烟（`plugins:25, active:25, issues:[]`）均 EXIT 0。**未执行（不计为已验）**：浏览器 `1320×860`/`1024×700` 两视口实点、真实 LLM+ComfyUI 出图、IPC 层 `harness:invoke` 的真实调用计数（`apps/desktop` 测试是 `environment: 'node'`，无 DOM）——AC-17 只到「代码级已证」。登记项处置：DEF-01 别名清理**维持不清理**（与 Q-01「只增不删」冲突，判据见方案验收 §4）、DEF-02 已由第二批执行、其余 DEF-03～DEF-08 见方案验收 §4 与 §6.4/§8.4；新的待拍板项曾集中在**方案验收 §10**（第五批按已拍板口径闭合 O-E/O-F/O-G/O-H/O-I/O-M/O-O 后**现存 4 项：O-J/O-K/O-L/O-N**），最终状态口径的唯一读取点是**方案验收 §9**。同日**第三批（评审阻断项修正 A1 / A2 + B1–B6）**再落地：重放面（卡片「重新生成」）改由同一条链的 `resolveReplayDispatch` 放行（一次点击的行为不变、历史 `archive`/`custom-*` 仍可用），技能位收口为单一写入者 `applySkillSlot`/`clampSkillSlot`（自查补上 `resetWorkspaceState`/`clearThreadState` 两处入口），草稿的 `chain` 改必填并加运行期 `assertDraftChain`，`/` 面板取消时清 `pendingAgentMode`，zh-TW 说明改繁体「未經」，坏 `mode` 记忆只降级形态保留 `presetId`；并把「`startGeneration(` 调用点集合固定」做成可执行守卫（变异验证有效）。第三批末次八条命令仍全 EXIT 0、契约零漂移、全仓 **622 例**（desktop 491 + react-ui 72 + `node --test` 59），用例数 17→24 / 15→20 / 3→9 / 9→10。B3（`UiSelect` 不透传 `aria-label`）按任务书**只登记不修** → 拍板项 O-Q。**三批改动均未提交**：`HEAD` 仍是 `7b7e4f6`，且同一工作树混有 **1088 的未提交改动**（`git status --short` 75 项），1089 的成果只按可归因符号计。五件套见 `docs/02-需求/1089-极简模式与分析模式/`，实施记录见 `docs/变更说明-2026-12-04-极简模式与分析模式.md` |
-| 1091 | 设置五层对齐与模式管理 | **方案阶段（2026-12-05 起研；2026-12-06 按 `ca8f146` 复算刷新，界面批在途未提交）**：设置入口与页面归属对齐五层链路（模式 → 智能体 → 技能 → 工具 → 工作流模板）——导航五层各一条平铺一级（既有 11 条保留），新增「模式管理」（三档内置卡 + 可写形状、落库面归后续需求）与「工具管理」「工作流模板」一级入口，技能页瘦身为「身份 + 所属工具」且参数可写入口留技能侧（不改判 1087），工具默认参数只读回显；零契约 / 零 schema 变更；界面批 I-01（六语 +44 键，展平 850→894）与 I-02（导航 14 条 / 6 分组）已落盘未提交，I-03 只有三个面板骨架；渲染层取数通道已于 2026-12-06 拍板为 **D-13**（K-10 撤销、DEF-08 闭合：经 app 侧既有 `@desktop/shared` 门面直读五层包的编译期常量，零新 IPC / 零新依赖），I-04 / I-06 / I-07 / I-10 前置解除，但因取的是编译期常量，三页仍不得声明「已回显真实宿主运行数据」；`comfy.*` 原语组无包内词表，登记为新未决 **Q-06**。**〔2026-12-06 第三轮：两个跨需求不变式冲突已处置〕****D-15** = 1090 档位守卫 `product-mode.test.ts` 的消费方白名单 `KNOWN_CONSUMERS` 登记模式页为已登记消费方（9 → 10 项，其中渲染层 1 项；`NAMES`/`KNOWN_CONSUMERS`/`RUNTIME` 三条断言本身未放宽，运行期零取档仍成立；代价 = 白名单命中即跳过 `NAMES` 检查，模式页成为档位符号守卫盲点）；**D-14** = 六语 44 键封闭集不破，界面用四种替代表达（`labelKey` 动态取键、复用既有真实键 `settings.skills.builtin`、等宽常量名标记、控件形状替代文案）。随之：DEF-04 闭合、DEF-10 维持登记、新增 DEF-13（`productModes.*.desc` 已被界面消费但无守卫）与 **Q-07**（1090 键族 4 键未落，推荐由 1090 开 +4 键独立批）；I-04 模式页只读回显形状已落盘未提交（不贴行锁，`SettingsModesPanel.tsx` 与 `product-mode.test.ts` 待本批落盘后复算）。未决 Q-01–Q-07；取证见 `docs/test-evidence/1091-取证与归属映射.md` §H（H-8/H-9）与 §M。五件套见 [1091 需求清单](02-需求/1091-设置五层对齐与模式管理/1091-设置五层对齐与模式管理-需求清单.md)。**〔2026-12-06 第四轮〕** D-14 依据升级（六语 18 组 `productModes.<id>.title` 与 `agents.form.<id>` 逐字节全等、`.desc` 18 组全不等，故「零新增键」是按包契约取数而非将就）；G-01（≡ D-15）的诚实面登记为 **K-13**（取证漏查测试级白名单断言：闸门 456 行无档位消费面条文），**K-14** = 1090 AC-31 与守卫极性相反（1090 侧 DEF-13）；44 键读者读数刷新为 **30 / 14**，新增 **DEF-14**（`settings.workflows.colSource` / `keyError` 仅存注释）。1090 五件套同步加带日期现状注。**〔2026-12-06 第五轮〕** 三处「实现已定、文档仍旧」按落库实况改准：模板表两列（收窄源于边界脚本规则 8 与 `TOOL_WORKFLOW_TEMPLATES` 值域，非漏接，DEF-14 成因同步改准）、卡片图标沿用既有 sprite（`i-eye` 2 处 / `i-sparkles` 1 / `i-ws-minus` 1，零新增）、形态轴四值回显含 `extract`（与 1089 词条面口径的接缝说明见 1091 方案验收 §11.1）；1091 DEF-13 改号 **DEF-15**（消与 1090 DEF-13 同号不同义，双向留痕）；拆除钉在未跟踪文件上的跨需求行锚 **8 枚**（防护命令点名 6 → 0）；`check:docs` 由 1471 / 强 749 变 **1470 / 强 748**（弱 487、占比 39.4% 不变），两闸 EXIT 0；见 1091 前端对接 §17、需求清单 §13、方案评估 §12、方案验收 §11 与台账 §O。**〔2026-12-06 第七轮〕**基线 `a76d0f6`：地基批 I-01 / I-02 / I-03 与 **I-04 模式页、I-10 模板页已随 `832f948` 入库**（原记「在途未提交」为第四至六轮快照），I-04 / I-10 已通过真实 Electron 双视口验收（`docs/test-report.md` §8.6 第 1 / 2 条）；I-05、I-06 / I-07、I-08、I-09、I-11、I-12 未开工。判据措辞对齐一处：AC-16 由「三行 + 解释行」改准为「表体 4 行（3 条绑定 + `image.custom` 显式 null）+ 表下 1 段解释」。新登记三项遗留：**DEF-16** = 库侧 `UiModal` 关闭按钮 `aria-label` 硬编码中文（六语 AX name 恒为「关闭弹窗」，非本批引入，**本批不修**，归新需求候选 **1093**）；**Q-08** = 小字对比度是否按 AA 收紧（用户口径「先收口本轮再决定」）；**Q-09** = `website.css` 站点级重置压掉 13 条强调色 / 小字号是否单开排修批。待拍收敛为 Q-01 / Q-02 / Q-03 / Q-07（Q-04 已按 A 落盘；Q-05 / Q-06 只是「推荐 A、实现按 A 的形态写着」，需一次显式拍板才算闭上；旧句「未决 Q-01–Q-07」是第三轮宽口径）。取证脚本载体自纠一条口径已进 `AGENTS.md` 第 78 行：Electron 实点须显式 `--user-data-dir=<临时目录>`。五件套各加补记七（前端对接 §19、需求清单 §15、方案评估 §14、方案验收 §13、实施方案 §17），台账加 §Q；两闸 EXIT 0。**〔2026-12-06 第八轮〕**基线 `53b757a`，四项拍板落纸、工程面零改动：**S-10 / DEF-16 → 1093 单开**（编号已占用、归属已定、五件套待交付，本轮不建目录）；**Q-09 → 1091 后续样式排修批**（批次不占编号，13 枚逐枚定位与两级修后判据入台账 §R.2 / §R.4，`website.css` 两份逐字节相同副本须同改）；**Q-08 → 不收紧、维持现状并关闭**（浮层小字对比度不作验收依据）；**Q-06 = A**（工具页 `comfy.*` 分组只列词表名、不发明 id），其「未接入」标记升为 **I-06 显式判据项**，Q-06 关闭不等于工具页完成；**Q-05 维持待决**，推到 I-08 开工前。状态面：已交付并验收 I-01 / I-02 / I-03 / I-04 / I-10，未开工 I-05 / I-06 / I-07 / I-08 / I-09 / I-11 / I-12，**待拍 Q-01 / Q-02 / Q-03 / Q-05 / Q-07**。数字口径纠正两处：`AGENTS.md` 以 `wc -l` 计为 **115** 行、`website.css` 两份各 **9801** 行（第七轮写的 116 / 9802 是 `split(/\r?\n/).length` 口径，差在文件末尾换行，两处均加日期注保留）。五件套各加补记八（需求清单 §16、方案评估 §15、实施方案 §18、前端对接 §20、方案验收 §14），台账加 §R；本轮未碰 `apps/`、`packages/`、`ui/`、`scripts/`、`package.json`、`AGENTS.md`，未 stage、未 commit，末次读数见方案验收 §14.7 |
-| 1092 | 五层架构与包结构显式命名 | ✅ 已实现（2026-12-06，部分验收；已落库 `ca8f146`）：把五层链路每层绑定一个 owner 包（`harness-mode` / `harness-agent` / `harness-skill` / `harness-tool` / `harness-workflow`，`@soforge/` scope），`packages/*` 目录 14 → 10（新增 4 包、合并 8 个 `agent-*` 垂直包）；交付五层→五包终态表 + 逐符号搬迁映射、包内目录树与命名规则、模式语义表 S-01–S-13、依赖秩与规则 7/8 + 负向 selftest、冻结面与复算命令、批次 `I-01`–`I-08` 及其 1090 `I-09`–`I-12` 执行归属；零协议 / 零词汇 / 零 DOM / 零 IPC / 零 schema 变更（前端对接文档判「不适用」），插件 id 与冒烟计数 `"active":25` 冻结。与 1090 的三处偏差已登记（`1090 I-10` 的插件收缩不执行、`1090 I-12` 规则 8 收窄、`IMAGE_TOOLS` 只搬一半），Q-01=B（`SKILL.md` 迁入 `harness-skill`）、Q-02=A（`TOOL_WORKFLOW_TEMPLATES` 留 `workflow`）已拍板，Q-03 未拍板（插件 id 与计数按冻结口径不变）。实施批已全量落库（`ca8f146`，145 文件 +1909/−983）；typecheck / 739 例测试 / build / 冒烟（`"active":25`、`issues:[]`）/ 边界 / `check:ai` / 契约快照 / `check:docs` 均 EXIT 0；未做真实 LLM+ComfyUI 出图与两视口实点。五件套见 `docs/02-需求/1092-五层架构与包结构显式命名/` |
-| 1093 | DSH 架构全量对齐 | **实施阶段（`I-01`…`I-06` **已落码并通过阶段复核**，`I-07` 契约/门禁/文档同源化进行中，`I-08` 未排期；2026-12-07 授权-11 解禁实施；起研 2026-12-06，五件套已齐备：需求清单 / 方案评估 / 实施方案 / 方案验收 / 前端对接文档。上游两份经七轮就地修订（第二轮回锅项修订、第三轮五项必修、第四轮只收口三项尾巴且零行位位移、第五轮按用户三项新授权改判基线并新增 §12 修订记录、**第六轮只做跨文档路径前缀补全且两份行数不变 497 / 331（当时未留修订记录）**、**第七轮补登记授权-8/9/10、新增 §7.3 作为 IX 的需求面登记位、把指向下游三份的行锚全改「节名 + 编号」并新增 §13/§14 修订记录**），第三、五、七轮各按用户指令就地刷新本行与 `docs/README.md:24`（第七轮硬约束：台账两行只改行内、零行位位移，`wc -l` 仍 **135 / 117**）；未改任何 `apps/`、`packages/`、`ui/`、`core/`、`host/`、`scripts/`、`AGENTS.md` 文件，未 stage、未 commit；第五轮同样只改 `docs/`，本目录另三份文档（实施方案 / 方案验收 / 前端对接文档）的连带影响只登记不代改）**：用户口径「将本项目中的架构参考图中的对应的内容，全部变更为与 dsh 架构相同的方式重构项目」，参考图 = `docs/ARCHITECTURE-REVIEW-2026-12-06.md` §4.0 的**五行对照表**（智能体模式（档位）/ 智能体 / 技能 / 工具 / 规划），目标是把这五环**逐行改成 DSH 侧形状**：规划 → 会话日志事件 + 投影（可重放、可续跑、跨进程）、智能体 → 运行期自主循环（模型选工具、无 tool-call 即完成）、技能 → 文件系统能力包（三类根扫描 + frontmatter + 模型可自行加载）、工具 → 可调用能力 + `policy → approval → guard → exec` 管道（含 `APPROVAL_*` 错误分类，两种注册表形态）、档位 → 取消，改为会话态规划模式。**十二条已得授权**（第九轮增授权-11 实施解禁 / 授权-12 四维度代拍）（原四条 + 第五轮新增三条 + 第六轮新增三条）：先立方案不动代码 / **冻结项全面解除**（逐字原文止于「但每个批次必须附迁移方案与回退方案」；「回退是否须保用户数据」第一至四轮并非授权原文、系需求自设并已登记为 `D-16` 交回用户，**第五轮由授权-6 正面答死**）/ **隔离红线放宽**（执行面可按管道持有工具句柄）/ 开工排在 1090 `I-xx`、1091 界面批、1092 Q-03 之后 / **授权-5 逐字原文**：「所有需要的我确认的改动和数据兼容问题，全部遵循架构合理性优化和执行效率，并且不需要兼容老版本的数据结构和远程数据同步问题。所有改动全部遵循客户端为最高优先级，不用管兼容问题。」（**第五轮定性：它只覆盖「老版本的数据结构和远程数据同步」，不覆盖 `AGENTS.md:48`/`:49` 的密钥与隔离红线、也不覆盖 `:51` 与 `D-09` 的 MCP 对外契约面**）/ **授权-6 选项原文**：「允许整库重建，旧内容直接丢弃」（用户在「结构一次到位但内容尽量保留」「只读封存」与此三项中选的此项 ⇒ 不写降级读、不写旧 id 映射、不做旧形状兼容层）/ **授权-7**：先改判方案（即第五轮），实施待用户再点头，故授权-1（不动盘）与授权-4（排在途批次之后）**继续有效** / **授权-8（第六轮逐字原文）**：「重构项目的目，全都是以项目架构的合理性、执行效率和操作交互便利性为最高优先级。完全不考虑兼容问题。必要时你可以完全推翻全部老的设计。」——它把「可完全推翻全部老设计」由推定升为明示授权 / **授权-9（第六轮选项回答）**：改为**运行期管道控安全、凭据面不放开**——取消「静态白名单 + 编译期常量类」旧设计，改 `policy → approval → guard`（可叠 sandbox）；执行面可持工具句柄、技能可扫目录，但含可执行内容的技能包**须**一次显式信任确认并记审计；API Key/凭据仍只进模型网关子上下文，不进执行面、协议消息、日志、审计与任务快照 / **授权-10（第六轮选项回答）**：**每批附交互判据、前端对接升为同级验收面**（交互口径沿用既有要求：紧凑密排、表头滚动常驻、单选筛选用紧凑下拉、复用现有视觉体系与语义令牌）；IX-01…IX-09（含 IX-02b，10 条）的权威定义处在实施方案 §3.0、验收侧映射在方案验收 §2.12。本轮推翻的是 1087 当年 A 口径的**适用范围**（不改写 1087 文档，只加现状注），**第五轮另在 §1.3 登记「推翻上一轮『保数据回退』取向」**；作废面 **Z-01…Z-29** 逐项交代「现在由谁保证 → 改后由谁保证 → 旧判据是否失效」（`Z-23` 词条族齐全性与取数等价、`Z-24` 会话消息 kind 封闭三值为二/三轮新增；**第五轮新增五条**：`Z-25` 结构版本「只增 + 逐级迁移链」纪律、`Z-26` 迁移前强制备份且备份失败即中止、`Z-27` 超前版本拒绝（**结论是保留而非作废**——授权-6 取消的是「让旧代码读得懂新库」，不是「允许旧代码按旧形状写新库」）、`Z-28` 云端同步冲突解算与整篇采纳语义、`Z-29` 旧会话文档形状、历史卡片与产物引用），含 `MODE_AGENT_IDS`/`INPUT_FORM_TIERS` 档位轴、`sessionLockCarrier`/`assertSessionLock` 锁定载体（三处生产消费）、`AGENT_PRESET_MANIFEST` 与 `check.mjs:116-161` 的 8×3 档位形状断言、`BUILTIN_SKILL_SPECS` 单源与单一分派键（实锚 `packages/harness-runtime/src/skills.ts:111` `const expectedToolId = skillToolId(args.skillId)`）、`IMAGE_TOOLS` 的 1087 I-05「工具不持编译器」定案、`AGENTS.md:36/37/39/51/52` 五条红线、`docs/ARCHITECTURE.md:102` 编译期常量与判据 7/8、MCP 四工具冻结与 `agents.*` 不注册、`SCHEMA_VERSION = 5`（`host/src/main/workspace-db.ts:100`）只增、`workspaceSync.ts` 整篇采纳语义（**后两项第五轮由「待重定」升为「已作废」，见 `Z-25`/`Z-28`**）。需求清单 §7 的工作流与产品判据由 `R-01`…`R-15` / `P-01`…`P-12` 扩为 **`R-01`…`R-18` / `P-01`…`P-14`**（第五轮新增 `R-16` 升级后首次启动即空态、`R-17` 重建前的一次性告知、`R-18` 禁止旧形状兼容层，与 `P-13`/`P-14`），并就地改判 `R-10`/`R-11`/`R-12`/`P-12`。方案评估：三候选取 **A 事件层先行**（规划事件层 → 工具管道 → 技能文件包 → agent loop → 取消档位，B 从 loop 开干与 C 五环并行不推荐；**第五轮注：A 的「每批自带不回数据的回退」这条依据已随授权-6 降级，A 成立只剩 DSH 分层次序与「档位轴最后做」两条**），批次预列 **I-01…I-09**（含 `I-02b`，实施方案 §2.1 批次表实测 10 行；`I-09` 为第五轮新增 = 整库重建路径 + 用户告知 + 六语词条）并逐批给机械判据落点、迁移**或重建**与回退、阻塞矩阵，§3.1 登记第五轮的合并与重排理由（允许 `I-01`+`I-09` 合批、有条件允许 `I-05`+`I-06`，拒绝 `I-02`+`I-02b` 合批与把 `I-06` 提前）；`I-04` 的 `interrupted` 系**已声明缺运行态快照层写点**（作用域 `packages apps host`，消息层写点在 `core/domain/session.ts:68`，属 1088 读档改判）。**决策项 `D-01`…`D-17`（17 条：第五轮后已定或关闭 5 条 = `D-05`/`D-08`/`D-10`/`D-13`/`D-16`，待拍 12 条；**第九轮 2026-12-07 定案后：已定 17 条 / 待拍 0 条**（`D-01` 的三项句柄与 `D-17` 的隔离前缀转实施前置 **P-β / P-α**，不占待拍位）；推荐不等于拍板；**第六轮授权-9 只给 `D-01`/`D-03`/`D-15` 的默认取向，未改计数**）**，其中 **D-01 = `secrets` 是否仍不得进执行面（推荐：仍只留在模型网关的隔离子上下文，放宽工具持有面不等于开放密钥面）**、D-02 子代理/团队是否入产品面、D-03 `SKILL.md` 装载是否突破「不加载第三方代码」、**D-04 旧 8 智能体保留为内置 preset 还是转迁移数据（第五轮：B「转迁移数据」出局**——它正是授权-6 明令不做的旧 id 映射与旧形状兼容层；候选只剩 A/C，二者之差在用户工作流承诺而非兼容面，故仍**待拍**，新推荐仍 A）、**D-05 云端同步是否另开配套需求（第五轮转已定 = A：客户端先行、本需求只交「同步面影响清单」且清单升格为客户端侧可直接删改；来源 = 授权-5 + 授权-6。范围收窄：`:530` 注释所载冲突规则是 1090 的用户已拍板口径 N-02（定义处 `1090 需求清单:304`），须由 1090 负责人回收账面，本需求不代废）**、**D-06 = 编号冲突**（1091 第八轮已把 1093 单开给库侧 `UiModal` 的 `aria-label` 遗留，见本文件 1091 行与本行下方注；推荐本需求改号、遗留项保留 1093，改判前未动 1091 三处账面；**第五轮实证：1093 需求清单 §1.4/§6 原先引用的台账占用行号有误，已改为准 `docs/REQUIREMENTS.md:111`/`:112`/`:117`；本项与数据兼容无关，不受授权-5/6 覆盖**）、D-07 事件载体落点（**第五轮按原则重定：仍待拍，推荐仍 A（SQLite 新表）——授权-6 使 B 的「与云端同步模型冲突」成本部分减弱，但授权-5 新给的「执行效率」轴更强地支持同库同事务**）、**D-08 三档用户语义承接（第五轮转已定 = A；来源不是授权-5/6 本身，而是第一轮用户口径已把形状定型（需求清单 §2.1「取消档位轴，改为会话态的『规划模式』」与 `R-01`），授权-5 只排除了 B/C 的「保留旧档位标签」取向，C 案更与第一轮指令直接冲突；1090 的 band 化用户口径与本取值方向相反，需 1090 侧回收账面，与 `D-12` 同批处理）**、D-09 MCP 过渡策略（**第五轮定性：MCP 是对外契约面，不在授权-5/6 措辞范围内，故「过渡期保留旧四工具作为兼容投影」既未被撤销也未被确认，仍待拍**）、**D-10 结构版本链（第五轮转已定，但取的是第三案 C「不做保数据迁移」，既非原 A 也非 B）：不走 `5 → 6 → 7` 逐级链，新表随 baseline 一次建齐、旧库不读回**；**必须改机制而非改参数**——只抬 `host/src/main/workspace-db.ts:100` 的常量而不把 `:596`–`:597` 的 `version < SCHEMA_VERSION` 分支改道到「隔离 + 建新 baseline」（复用 `:593`–`:595` 的 baseline 分支与 `:580`/`:743`/`:745` 的 `quarantineCorrupt`），旧库会撞 `:638` 的「迁移链缺少 … 之后的一级」**抛错**——是报错，不是重建；`1093 实施方案` 的 `:10` 差异登记、`:36`/`:57` 两级结论、`:265`–`:268` §4.1 总表、`:401` P-01 因此需回锅，本轮只登记不代改、不碰该文件；D-11 首批切片（**第五轮：仍待拍，推荐仍 A；授权-6 使组合可简化——`I-09`（重建路径）与 `I-01` 同属「先立载体」，若用户允许合并可写成「`I-01`+`I-09` 一批落 baseline」，见方案评估 §3.1**）、D-12 1090 档位批次去留（**第五轮：与数据兼容无关，不受授权-5/6 覆盖，仍待拍；依据仍是授权-4，且授权-7 重申实施须用户再点头**）、~~D-13 是否接受两份文档阶段 `check:docs` 判红~~（已随方案验收落盘自动兑现，`check-five-piece.mjs:225`/`:226` 的份数判据现已满足；**第五轮定性：本项不是选 A，而是问题已无对象，故计作关闭**）、**D-14 plan/todo 在会话里的承载方式**（新增消息 kind vs 复用 `kind: 'agent'` vs 独立查询面；**第五轮：仍待拍，代价面变小——旧数据不读回 ⇒ 三案都不涉旧文档兼容，只剩守卫与词条面**）、**D-15 目录装载的显式信任边界**（根白名单 vs 内容 fail-closed vs 双层；**第五轮：不受授权-5/6 覆盖，盘上推荐仍 C**；**第六轮授权-9 注：内容半边已给取向（含可执行内容须一次显式信任确认并记审计）、静态根白名单被明令取消，默认朝哪边仍待拍**）、**D-16 回退是否要求降级读**（口径闭合「允许本机降版/只删本批新增表」vs 在超前拒绝处加「超前但只增」白名单；**第五轮转已定 = 两案都不取：授权-6 选「允许整库重建，旧内容直接丢弃」⇒ B（降级读）被直接排除，A 里的「本机降版 `DROP TABLE session_events; PRAGMA user_version = 5`」随迁移链作废而失去对象，现行回退口径改为「revert 代码 + 重建，旧库不读回」；需求清单 §1.2 授权-2 行与 `R-12` 第一轮自设的「回退须保用户数据」取向同时被推翻并就地更正**）、**D-17 重建时旧库文件是改名隔离还是直接删除（第五轮新增）**：授权-6 只答了「旧内容可以不保」，没答「旧文件是否留在盘上」，二者对用户可观察；本方推荐 **A 改名隔离**（复用既有 `host/src/main/workspace-db.ts:580` `quarantineCorrupt()`、实现 `:743`、命名 `:745` `workspace.db.corrupt-${stamp}`），授权-6 的下限是 B 直接删除，**故本项不阻塞实施**。**不受授权-5/6/8/9 覆盖、仍待拍的 12 条 = `D-01`/`D-02`/`D-03`/`D-04`/`D-06`/`D-07`/`D-09`/`D-11`/`D-12`/`D-14`/`D-15`/`D-17`**（其中 `D-17` 不阻塞批次开工）。**新增第五轮一节**：方案评估 §9「整库重建的不可逆面与用户侧代价」——四类一次性失去（旧会话与历史卡片、`sf-media://workspace/view` 产物引用断链、缩略图含**文件本体**被后续 `tidy()` 按引用数 0 连带删除（`workspace-db.ts:1636`–`:1640`）、审计与重放能力）、三条连带代价（云端补不回：桌面同步显式 `syncMedia: false`（`WorkspaceView.tsx:1350`）⇒ 媒体本就不上传；卸载重装不等于备份：`workspace.key.bin` 由 `safeStorage` 绑机；既有 `notice.backupFailedBody` 文案在重建语义下与实况相反）、**唯一救数据路径 = 重建前手工成对复制 `workspace.db.enc` 与 `workspace.key.bin`**，并论证它不算兼容层（程序不识别、不读取、不迁移、不映射该副本）；明确不提供的三件事（旧会话只读视图、旧产物重新挂载、一键回退到重建前）。**门禁实况**：本目录五件齐备后 `node scripts/check-five-piece.mjs`、`node scripts/check-doc-refs.mjs`、`node scripts/check-package-boundaries.mjs`、`node scripts/contract-snapshot.mjs --check`、`node scripts/check-ai-constraints.mjs` **末次均 EXIT 0**，全程未改脚本扫描集、未加豁免。未取证：`npm test`/`typecheck`/`build`/`smoke:desktop`/`contract-snapshot --write` 按方案阶段口径禁跑，真实 LLM+ComfyUI 端到端、两视口浏览器实点、迁移演练均未执行（**第五轮改为「重建演练」，仍未执行；`check-doc-refs.mjs` 的扫描集不含本目录，故本目录每条 `路径:行` 均由文档负责人实跑 grep/sed 复算，见 DEF-06**；**第七轮两条补充：① 并行写入期本目录两份上游文档指向下游三份的行锚一律改「节名 + 编号」（见需求清单 §14.3 与方案评估 §12.3）；② 交互判据 IX 目前无可执行载体（DEF-11，A 案补 jsdom/RTL 用例 vs B 案 Electron 实点，文档负责人不替用户选），故 IX 在验收开工前不得记「已验收」**）。五件套见 [1093 需求清单](02-需求/1093-DSH架构全量对齐/1093-DSH架构全量对齐-需求清单.md)。**第七至八轮（第八轮 2026-12-07 就地追加）**：第七轮＝授权-8/9/10 补登记 + IX 需求面登记位 §7.3 + §13/§14 修订记录；**第八轮＝修失真读数 + 散锚转写**：三份并行文档行数取第八轮复算时点 **实施方案 557 / 方案验收 420 / 前端对接文档 288**（第七轮收尾 556 / 418 / 286 作废），两份上游文档正文指向该三份的**现行行锚 19 处**全改「节名 + 编号」并归口到**下游行锚集中表**（需求清单 §14.2 十一行 + 方案评估 §12.2 九行，每条带取证时点 + 行首原文 + 可复算 grep 式），改后正文现行散锚 **0**，历史取证读数保留不追改；行数轨迹（本目录六份，第八轮时点）：需求清单 497 → 612 → **616**、方案评估 331 → 395 → **399**、实施方案 416 → 421 → 556 → **557**、方案验收 283 → 326 → 340 → 344 → 412 → 418 → **420**、前端对接文档 273 → 274 → 286 → **288**、本台账两行 **135 / 117 零增删**。**DEF 三条**：DEF-11 **待用户拍**（IX 无可执行载体，第八轮实测三条证据：作用域 `packages apps core host` 的 `data-testid` 0 命中、`apps/desktop/vitest.config.ts` 的 `environment` 为 `node`、`jsdom` 与 `@testing-library/*` 未声明于 `apps/desktop/package.json`；对照面 `ui/react-ui` 已声明并配 `environment: jsdom` ⇒ A 案有现成形制可抄，但 A/B 仍由用户拍）；DEF-12 **已消解**（实施方案 §3.0 改判 IX-01 删恒等断言、IX-02 改三枚/三值，前端对接 FE-10/FE-12 同批统一并自纠 X-09）；DEF-13 / DEF-14 属**实施期必堵**。**第九轮（2026-12-07 · 授权-11/12 回填批）**：新登记 **授权-11 实施解禁**（用户原话逐字含「交互**便便捷**性」打字重复，照录并标注）与 **授权-12 四维度代拍**（架构拓展性 / 执行效率 / 交互便捷性 / 执行性能），授权-1 与授权-7 的「禁实现批次 / 实施待点头」被其替代、授权-4 的时间面按实测（`porcelain` 77 项全在 `docs/`，1090/1091/1092 无未提交代码改动）判为**仅适用于未实施部分**；`D-01`…`D-17` 逐行回填取值与四维度理由，**DEF-11 由待拍改已定 = A**（补 `jsdom` + `@testing-library` + `data-testid`，批末保留一次 Electron 两视口实点终检）；新增 **1093 需求清单 §15 跨需求回收清单**（1090 的 `N-02` 冲突规则与档位批次、1091 的 `D-14` 同号与 `aria-label` 指代、`AGENTS.md` §3「存储」条与 `docs/ARCHITECTURE.md`「存储」段），**只登记不代改**；**取证时点注**：实施方案在 编码实现 写入后仍会变行，本阶段**不再逐行追锚**，跨文档引用一律走**节名 + 编号**，行号只在 1093 需求清单 §14.2 集中表登记。本批同样只动文档：未改代码/配置/测试/`scripts/**`/`AGENTS.md`、未改闸门扫描集与豁免表、未 stage、未 commit。 **第十轮（2026-12-07 · 首批配套账面批）**：首批 `I-01`+`I-09` 已落码——`SCHEMA_VERSION` 抬到 **6**、新表 `session_events`、隔离前缀 `workspace.db.quarantine-`（P-α 已落，回收正则在 `host/src/main/workspace-db.ts:450` 排除隔离件）、吸回**前**先判 `user_version`（DEF-14 ① 已堵）、逐级链与 `MIGRATIONS`/`upgrade()` 已删、三条只读 IPC 通道 `session:events`/`session:plan`/`session:todo`；**写面未开**（`plan/set`、`todo/write` 随 `I-02`/`I-06`）、**契约未变**（未跑 `--write`）、**P-β 未清**（改挂 `I-02`/`I-02b`）、**W-05/W-17 未与 `I-09` 同批**（`AGENTS.md`/`docs/ARCHITECTURE.md` 盘上零改动）。`npm test` 由实施者重跑 EXIT 0；**`check-doc-refs` 与 `npm run check:docs` 当前 EXIT 1**（本批内复跑不符项 **57 → 6**，属瞬时值；红仅来自 `check-doc-refs` 这一段，归属全在 1089/1091/根级变更说明，本目录 0 项，编码实现 在修）——台账不得写成全绿。同批执行 §15 属 1090 的行（三行让位注 + 两行适用边界注，band 化六条用户口径未划销未改写），并新增 `1093 需求清单` **§16 首批实施实况与偏差登记**（四条自报偏差照录不改判）与 §15「第十轮执行进度」末列；本批禁碰 1091/1089/两份仓内文档与 `scripts/**`，未 stage、未 commit。 **第十一轮（2026-12-07 · 首批配套续批，本行同批刷新）**：`1093 需求清单` §1.2 增 **授权-13**——Leader 按授权-12 的四维度**撑销**同日早前（第九轮）自己代拍的「告知 = 单按钮、同步、不可取消」，新形状为「先定 `quarantineBase()` 件名 → 任何写盘（`snapshot.save/saveTo/removeLegacyDatabaseFiles()`、`writeVersion()`）之前弹同步框 → 取消即抛专用错误并 `app.quit()`」；§16 对应行只加**已改判**注、旧记保留不删。**代 1091 落定 6 项残锚**（`1091 需求清单` 4 行 + `1091 方案评估` 1 行，全为行内加日期注，两件仍 524 / 438 行）；**1089 侧只加日期注**：实测规模大于任务书「四份」——五件共 **17** 处提及 `SCHEMA_VERSION`，其中 **6** 处「现值 = 5」断言行已加注（前端对接 :14 / 实施方案 :65 / 方案评估 :210 / 方案验收 :121 与 :293 / 需求清单 :98），余 **11** 处与改判同推下轮；盘上现值为 **6**（`host/src/main/workspace-db.ts` 的 `export const SCHEMA_VERSION`；该文件同日 05:08 仍在改，行号不复述）。**本批收尾实测**：`git status --porcelain` **103** 条（`docs/` **89** + 非 docs **14**，与第十轮同一组代码文件、本批未新增代码改动），staged 0；**双时点实测**：05:06 四道 `check-five-piece` / `check-doc-refs` / `check-package-boundaries` / `npm run check:docs` **全 EXIT 0**（`check-doc-refs` 的 6 项残锚随 1091 / 1089 清零 ⇒ 台账一度转全绿）；05:08 代码面被并发编辑，1089 / 1091 钉死的代码行号整体位移 ⇒ 收尾时点 `check-doc-refs` 复红 **58** 项、`npm run check:docs` 回 **EXIT 1**（**49** 项在 `docs/test-evidence/1091-取证与归属映射.md`、9 项在 1089 / 1091 的他人取证行，本批写过的行 0 条命中；本批所写锚已全部转符号锚）。⇒ 台账**不转全绿**；「57 → 6 → 0 → 58」皆瞬时值，绿仅在代码面静止窗口内可复现。**未自证项**：首批 `npm test` / `npm run typecheck` 的 EXIT 0、「四项评审必修」中前三条已开修、以及 `DEF-11 = A` 的落地状态，均取自 **Leader 通报**——本批属文档侧、禁跑测试与构建类门禁，故只登记不背书；`DEF-11 = A`（授权-10 的可验收性缺口）按通报**尚未落地**。**首批未收口项**：`AGENTS.md:52`（**W-05**）与 `docs/ARCHITECTURE.md:144`（**W-17**）盘上零改动，未与 `I-09` 同批（实施方案 `I-07` 行写明不得拆批）——本批列为未收口、**不代判责任归属**；另 `DEF-15`（是否把 1093 扩进 `GATED_REQ_DIRS`）Leader 定**暂不扩**、挂 `I-07` 验收项，触发条件见 `1093 需求清单` §16.1。仓根空目录的 `git status` 显示项按 Leader 指令**保留 `-p` 口径不动**。本批仍禁碰代码、`scripts/**`、实施方案 / 方案验收 / 前端对接与两份仓内文档；未 stage、未 commit。 **第十二轮（2026-12-07 · 首批收口批 / `DEF-18` 治根，本行同批刷新）**：**本批唯一硬件已达成**：末次实测 `node scripts/check-doc-refs.mjs` 与 `npm run check:docs` 双双 **EXIT 0**（另 `check-five-piece` / `check-package-boundaries` / `check-ai-constraints` 亦 **EXIT 0**）。做法是把 **12** 份入闸文档里指向 1093 活动源码集的钉死行号**全量转成符号锚**——**191 行、596 处引用**，`check-doc-refs` 由开工实测 **58 项不符 / EXIT 1** 归零，且此后代码再挪行也不再红。**`DEF-18` 根因判词（已进 `1093 需求清单` §15 与 §16.2）**：红的 **52 / 58** 项靶文件同为 `host/src/main/workspace-db.ts`（差值 +40 / +149 / +174＝首批建表区与方法区插行），其余在 `desktop-ipc.ts` / `preload/index.ts` / `types/workspace.ts`；⇒ 失效的是「**入闸文档 + 钉死行号 + 并行改码**」这个组合，**不是某一方的文档债**；同族纪律已以**行位中性**方式并入 `AGENTS.md` §4 既有条目（该文件仍 **115 行**、未插行），并挂为 **`I-07` 验收项**（四条：残留行锚数 0、两道闸门 EXIT 0、AGENTS.md 已含纪律、覆盖率账已记）。**代价与账（Leader 须认）**：闸门引用数 **2913 → 2317**、强断言 **1795 → 1417**、弱占比 **31.5% → 31.9%**（上限 45% 未触）；38 行已带 `doc-ref:ignore` 的豁免行本轮**未动**（再转会触发「空转豁免」判红）。**残余敞口须一并交 `I-07`**：12 件内仍带行号的引用实测 **2317** 条（`路径:行` 1194 / `符号:行` 399 / 裸 `:行` 724），其靶文件当前不在 1093 改动集内故仍判绿，挪了就会红。**首批修复八件**（取消路径 / 定名先于动盘 / 静默分支 / 上界 / 节流 / 验真 / 单通道 / CONTRACTS）按 **Leader 通报**记账，本批属文档侧、禁跑 `npm test` / `typecheck` / `build` / `smoke:desktop` 故**未自证**；本轮只补静态可见的旁证：`host/src/main/workspace-db.ts` 已出现 `quarantineBase` **3** 处、专用错误类 `WorkspaceQuarantineUnverifiedError`、上界常量 `WORKSPACE_ID_MAX_CHARS` / `WORKSPACE_DOC_MAX_BYTES` / `SESSION_EVENT_BATCH_MAX` / `SESSION_EVENT_MAX_PER_SESSION`，与「定名先于动盘 / 取消路径 / 上界」三条同向。**实测差异登记**：`git status --porcelain` 本批收尾实测 **106** 条（`docs/` **91** + 非 docs **15**、staged 0，05:41 取值；转写后代码面又动一次），非任务书所称 104（docs 90）——同期他方仍在改码改文档，两数皆瞬时值。**第十二批账面收口（2026-12-07）**：**首批已收** = 入闸文档锚面转符号锚全绿（596 处 / 191 行 / 零行位，`check-doc-refs` 与 `check:docs` 均 EXIT 0），残敞 2317 条行号引用挂 `I-07` 继续账。**W-05 / W-17 已清账**：`AGENTS.md:52` 与 `docs/ARCHITECTURE.md:144` 的「当前 v5」均改为「当前 **v6**，见 `host/src/main/workspace-db.ts` 的 `SCHEMA_VERSION`」+ 日期注（两处纯行内改，`AGENTS.md` 仍 **115** 行、`docs/ARCHITECTURE.md` 仍 **164** 行），改后 `check-ai-constraints` 与 `check:docs` 复跑仍 **EXIT 0**（合实施方案 `I-07` 行「W-05 与 W-17 不得拆批」）。**`DEF-22` 已改判**：`R-17` / `P-14` 的备份对象旧口径行内划销（作废不删），新可验式 =「告知文案必须报**事前定名的实际隔离件名** `workspace.db.quarantine-<stamp>[-N].enc`，且该件能被**同一把未轮换 key** 解回」，重建后再备 `workspace.db.enc` 拷到的是新空库；`AC-61` 的正式判据行在方案验收，由该负责人按本口径复验。**新立 `R-19` + `P-17`**：密钥不合面不得静默移件（`openConnection()` 的 catch 无 `isCorruption()` 闸门、`open()` 的损坏分支绕过 `confirmRebuild()` 两条取证已入账），`unsealable` 列为**第四种结局**，载体批 = `I-09` 第二批。**批次归属与代拍**：`P-14`→`I-09b`（`bak-*` 保留最近 **3** 份＝Leader 四维度代拍；`quarantine-*` **恒不自动回收**，只在告知面报件数与总占用）、`P-15`→`I-06`（`session_events` 无归属列 + 软删 ⇒ 事件永久孤儿，与 2000 行整批拒写同批）、`P-16`→`I-05`（`isPersistedMessageDoc` 静默丢渲染）；`P-β`（`D-01` 余项）四项记「Leader 按四维度代拍，来源＝授权-11/12」，非用户亲定。**第十三批评审改判（2026-12-07 追加）**：评审 第三批的**必修#1 按盘驳回**——「`removeLegacyDatabaseFiles()` 无调用方、`catch {}` 吞失败」经盘上复算不成立（1 声明 + **3 处调用**；`removeSidecarFiles()` 回传**未清件名**并置 `notice = { kind: 'rebuilt', …, residue }`；六语 `notice.residueTitle`/`residueBody` 实测 **12 行**，任务书所称 42 行未复现），所附建议#1「未删件计入残留告知」亦已成立、无需新做；同批驳掉三处飘移读数（上限校验实为 :1914/:1917/:1925，`:1985`-`:1991` 是 `projectSession()`；`session-events-db.test.ts` 的「15 MB」grep 不中按未取证；`persist()` 实测 :673-676）。**归属入账**：应修#2 吸回同字节跳过 → 第二批补用例（载体 `workspace-db-sync.test.ts`，风险「无旁路成立、有旁路静默丢盘」）；应修#3 只报首条 → 首批收尾小修；**应修#4 → `I-02` 前置由 2 项变 3 项**（③ 整批字节上限：64 KiB × 200 ⇒ 单批最坏 ≈ 12.8 MB）；应修#5 钮序 → **不翻转**（安全项恒在钮 0，次要化归前端批 `FE-10`/`FE-16`/`IX-09`）；建议#7 单文件 2247 行 → 挂 `I-07` 后续。**新立取证纪律**：「无调用方」类否定断言须附 `grep -rn` 原文读数方可入必修。**同源修一处真失真**：`docs/ARCHITECTURE.md` 的「每次变异即落盘」已改文为两条路径（`persist()` 同步 / `markDirty()` 微任务合并 + `close()` 兜底），行内改、该文件仍 **164 行**。`porcelain` 瞬时 **111** 条（`docs/` 92、staged 0）。**第十四批（2026-12-07 · 第四批开工前）**：第十三批复验后账面刷新为 **`AC` 通过 14 / 不通过 0 / 待复验 1（`AC-61`）/ 未执行 47**——`AC-50` 已**改回通过**；`IX` **通过 0 / 待复验 1（`IX-09`）/ 未执行 8 / 不适用 1（`IX-08`）**（列序按 方案验收 §2.12 口径，若其账面另列以该文为准）。`DEF-19` / `DEF-20` 可关（上批 12 条 FAIL 已收 5、`S7` 新包复跑 9/9 断言为真），**`DEF-21` 不可关闭**（真孤儿 WAL 现场 `-shm` 在只读探针期被回写 ⇒ 「不动存档」例外 1 枚 → **2** 枚），新登 **`DEF-23`**（WAL 头明文旧库恒判 `corrupt`：留底从密文 `.enc` 退化为明文 `.legacy`）与 **`DEF-24`**（0 字节容器 fail-closed 错文「原存档未改动」而原件已搬走）。**裁定**：`DEF-21`/`DEF-23` 取统一修法「只读探针改在临时副本上做」（四维度，来源＝授权-11/12，非用户亲定；不采 `wal_checkpoint(TRUNCATE)` 主修、不采 WAL 头归 `corrupt`）；`DEF-24` 文案按实况三分支；**`AC-62` 判据口径改定**——词面 `legacy`/`fallback` 计数降为旁证，改判符号面两条计数（实测 `legacy` 现测 36 / HEAD 15 / 净 +21，其中 10 行属三枚新符号名 ⇒ 净增降级读 0；任务书所称「净 9（HEAD 4）」未复现）；`app:startup-notice` 渲染层 0 消费方已入 §15 回收清单（载体批 `I-03`/`I-05`）；`workspace-db.ts` 2247 行的模块拆分挂 `I-07`。**上轮两处任务书读数错已销账**（`notice.residue` = 12 行、落盘句在 :143 与 `persist()` 在 :673-676）。改动面：1093 需求清单 703 → **724**、方案评估 431 → **443**（均含净插 + 行内，台账两行为行内改）。本批末 `porcelain` 瞬时 **112** 条（`docs/` 92、staged 0，时点 2026-12-07 07:36；上一句的 **111** 是第十三批末读数，按时点保留不覆写）。**第十五批（2026-12-07 · 真实存档事件 + 裁定撑销 + 限定授权）**：**真实事件照实入账（非测试环境）**——今日两枚**用户真实存档**被整库重建：%APPDATA%/SoForge Harness 的 `workspace.db.enc` → **09:10:42 / 118817 b**（原件留存 `workspace.db.quarantine-20261207-091027.enc`，188449 b、原 mtime 12-06 22:04 保留，key 仍 11-27）；%APPDATA%/Electron 的 → **09:58:34 / 118817 b**（留底 `…quarantine-20261207-095830.enc`，110625 b、原 mtime 12-06 16:33，key 仍 11-24）；第三份 %APPDATA%/SpaceForge Forge 未动。**两枚均可成对回滚，是否回滚待用户拍**。触发源未定，已排除 `npm run smoke:desktop`（该脚本把 `APPDATA`/`LOCALAPPDATA` 重定向到 `mkdtemp`；全仓唯此一处），最可疑面 = **`DEF-28`**（重建告知 `defaultId=0` 恰是「继续重建」，误按 Enter 即放行）。**第十四批末态**：`AC` **通过 14 / 不通过 0 / 待复验 1 / 未执行 47**、`IX` **通过 0 / 待复验 1 / 未执行 8 / 不适用 1**；`DEF-19`…`DEF-23` **可关**（副本探针已落码 `inspectArchiveCopy()`，`-shm` 从例外清单划销、例外回到 1 枚）、**`DEF-24` 不关**、新登 **`DEF-25`…`DEF-28`**（`DEF-25` 已升必修派第五批）；`npm run build` EXIT **0**、`smoke:desktop` **1 → 0**（靠 `--quit-ms 20000`，不算修法成立）、真机新增 **67** 判定行 = **PASS 65 / FAIL 2**。**两项裁定**：① **撑销**上一轮「钮序不翻转」（Leader 自纠：前提「安全项恒在钮 0」未实测，盘上 `proceedAt: 0`），改判 A 案——所有重建/不可解告知 `defaultId = cancelId = 0` 且 0 号必为安全项、「继续重建」移钮 1、放行判定改回 1（来源＝授权-11/12 · Leader 改判）；② 授 编码实现 **smoke quit 时机限定授权**（只改等待条件为「等 bridge 就绪」，不得加大固定超时、不得弱化删断言；`scripts/check-*.mjs`、`contract-snapshot.mjs --write`、闸门扫描集与豁免表一律仍禁）。**`AC-62` 旁证按盘刷新**：`legacy` 现测 **39** / HEAD 15 / 净 **+24**（评审自认「净 9（HEAD 4）」不可复现），真降级读度量 `Columns.has(` 20=20、`0 AS ` 4=4、`migrateVersion` 0=0、`version < SCHEMA_VERSION` 4 处全为拒绝/重建 ⇒ **净增 0**；`AC-62 (I)` 式已改符号枚举式 **(I′)** 4/4 PASS。改动面：需求清单 **724 → 753**、方案评估 **443 → 454**、台账两行为行内改（**135 / 117** 不变）。本批末 `porcelain` 瞬时 **112** 条（`docs/` 92、staged 0，时点 2026-12-07 10:29；编码实现 在改码，该值仍会漂）；未 stage、未 commit、未碰真实存档。**首批状态照实写：首批验收不通过**——第十二批真机演练已完成（`AC-35` 升绿、`AC-50` 改判不通过、`AC-61` 待复验，新登 `DEF-19`…`DEF-22`），第二批修复进行中。本批禁碰代码、`scripts/**`、1093 实施方案 / 前端对接 / 方案验收；未 stage、未 commit。 |
+| `packages/*` 与 `ui/*` 零 electron 引用、无未公开深路径 import | `scripts/check-package-boundaries.mjs` | `node scripts/check-package-boundaries.mjs` |
+| 执行面不得绕过管道直调工具；不得持有 `secrets` | 装配 + 隔离断言 | `npm test`（`host/tests` 隔离用例） |
+| 凭据面不放开：密钥不进执行面/协议/日志/审计/快照 | `secrets` 仅在模型网关隔离子上下文 | 人工评审 + 隔离断言 |
+| MCP 四工具语义与 `skills.list` 字段集不变 | 契约快照 | `node scripts/contract-snapshot.mjs --check`（`--write` 需单独授权） |
+| 智能体/技能约束文档与代码一致 | `scripts/check-ai-constraints.mjs` | `npm run check:ai` |
+| 分派词表键集 == 预设清单、独占归属、18 句夹具零误派 | `scripts/check-agent-keywords.mjs` | `node scripts/check-agent-keywords.mjs` |
+| 文档引用与代码对齐、路径不写 basename、弱断言占比 ≤45% | `scripts/check-doc-refs.mjs` | `node scripts/check-doc-refs.mjs` |
+| 新需求五件套形式（恰好 5 份、章节序、五路互链、编号闭环） | `scripts/check-five-piece.mjs` | `node scripts/check-five-piece.mjs` |
+| 文档不引用本 checkout 不存在的规范/规划编号 | 同上（STD/ARC/ADR 溯源规则） | `npm run check:docs` |
 
-## 当前进行中
-- 1091：方案阶段（文档已随 1092 落库复算；界面批在途未提交）——导航重排与六语词条已落盘（I-01/I-02），三个新面板已挂载（I-03 骨架 + I-04 模式页形状批已落盘、未提交），模式页可写控件与 `custom-*` 板块仍受阻（I-05 缺存储载体、I-09 依赖 1091 Q-02）；渲染层取数通道已拍板 D-13、不再阻塞只读回显批，
-  取数内容仍是**编译期常量**（非宿主运行时值），`comfy.*` 原语组无包内词表登记为 Q-06；K-10 撤销、DEF-08 闭合。**〔2026-12-06 第三轮〕**两个跨需求不变式冲突已处置：**D-15** = 1090 档位守卫的消费方白名单登记模式页（运行期零取档断言未放宽）、**D-14** = 界面不加新键（`labelKey` 动态取键 + 复用既有键 + 等宽常量名 + 形状替代文案）；DEF-04 随之闭合、DEF-10 维持登记、新增 DEF-13（`productModes.*.desc` 无守卫）与 Q-07（1090 键族 4 键缺口）。未决：Q-01–Q-07。**〔2026-12-06 第四轮〕** D-14 依据升级 + G-01 的诚实面登记为 K-13，另登记 K-14（1090 AC-31 与本需求守卫极性相反，阻塞 band 批不阻塞本批）；零读者读数由 20/24 重算为 **30/14**（旧命令漏动态取键、把注释当读者），1090 现状面按「当时口径 / 现况」逐处加注，1089 O-R 与白名单断言复算命令写进台账 §N。**〔2026-12-06 第五轮〕** 三处实况按落库改准（模板表两列 / 卡片沿用 sprite / 形态轴四值含 `extract`），1091 DEF-13 改号 DEF-15，拆除跨需求行锚 8 枚（命令点名 6 → 0），新增「文档不得钉未跟踪文件行号」的只读自证；两闸 EXIT 0，`check:docs` 新读数 1470 / 强 748 / 弱 487 = 39.4%。**〔2026-12-06 第七轮〕**只写文档：地基批与 I-04 / I-10 的入库状态按 `832f948` 刷新，AC-16 判据措辞与实现对齐（4 行 + 1 段解释），新登记 DEF-16（库侧 `aria-label`，归 1093 候选）、Q-08（小字对比度）、Q-09（`website.css` 级联压制排修批）三条，并把 Electron 用户数据目录隔离写进 `AGENTS.md` 第 78 行；五件套各加补记七、台账加 §Q，闸门基线由 2794 / 强 1736 / 弱 823 = 32.2% 推到本轮末次读数（见 1091 方案验收 §13.5）。
-- 1092：✅ 已实现（2026-12-06 已落库 `ca8f146`，部分验收）——五层架构各绑定一个 owner 包（`harness-mode`/`harness-agent`/`harness-skill`/`harness-tool`/`harness-workflow`），
-  交付终态表、包内目录树与命名规则、模式语义表、依赖秩与规则 7/8、冻结面、批次 `I-01`–`I-08`（执行归属仍归 1090 `I-09`–`I-12`）。
-  Q-01=B（`SKILL.md` 迁入 `harness-skill`）、Q-02=A（`TOOL_WORKFLOW_TEMPLATES` 留 `workflow`）已拍板，Q-03 未拍板；typecheck / 739 例测试 / build / 冒烟（`active:25`、`issues:[]`）/ 边界 / `check:ai` / 契约快照 / `check:docs` 均 EXIT 0。
-- 1089：✅ 已实现（2026-12-04 五批，部分验收）——模式芯片 + 三行下拉（分析/创作/极简）、「工作模式」改名「分析模式」、
-  极简态必过草稿确认门、同日第二批把确认门升级为**唯一决策链门禁**（`resolveComposerDispatch` → `draft.chain` → `confirmComposerDispatch`），
-  八项口径全部按第二轮拍板落地，五批末次门禁与冒烟均 EXIT 0（第五批末次全仓 **646 例**、契约快照零漂移）。
-  待补：`1320×860`/`1024×700` 两视口实点、真实 LLM+ComfyUI 出图（极简直调与整理成稿各一次）、IPC 层 `harness:invoke` 真实计数（AC-17 仅代码级已证）。
-  登记项：DEF-01 别名清理维持不清理（判据可复算，见方案验收 §4）、DEF-02 已由第二批执行（键名落 `draft.title`，措辞转 §10 O-E）、
-  DEF-07（卡片失败块硬编码 `ORGANIZER FAILED`）与 DEF-08（`needChapter` 回落词条含「提取」）**已由第五批改写为词条**（`draft.titleFailed` / 六语 `needChapter`）；
-  **现存待拍板集中在方案验收 §10（**4 项：O-J/O-K/O-L/O-N**；第五批按已拍板口径闭合 O-E/O-F/O-G/O-H/O-I/O-M/O-O，第四批按用户拍板闭合 O-P「重生成也落一次确认卡」与 O-Q「`UiSelect` 透传 `aria-label`」，并把 O-O 文档引用重锚固化为 `npm run check:docs` 第二段；其中 O-D 前半与 O-L 的事实面已由第三批 A1/A2 收口）**，最终状态只读 §9（第四批追加见 §12）。
-  见 `docs/02-需求/1089-极简模式与分析模式/` 与 `docs/变更说明-2026-12-04-极简模式与分析模式.md`（原五批改动已随 1090/1092 批次进入提交链，`HEAD` 现为 `ca8f146`；工作树的未提交改动现属 1090 词条批与 1091 批次。2026-12-06 另做过一轮**只改文档**的失实断言更正：`agents.mode*` → `agents.form*` 键名、1092 合包后的路径行号、「提取」类断言的时态，登记在方案验收 §14 与变更说明 §9；**〔2026-12-06 第七轮复算〕**该句是当时快照——`HEAD` 现为 `a76d0f6`，1091 的地基批与 I-04 / I-10 已随 `832f948` 入库，工作树剩下的未跟踪项是那 73 张未入库截图）。
-- 1088：✅ 已实现（部分验收）——弹窗下线 + 底部输入框承载智能体运行 + 会话流 `kind:'agent'` 卡片 + 常驻生命周期桥，门禁与冒烟通过；
-  待补真实 LLM+ComfyUI 端到端（AC-03～AC-09、AC-12）与 `1320×860`/`1024×700` 两视口实点，见 `docs/02-需求/1088-智能体运行并入会话输入/`。
-- 1085：✅ 已实现（部分验收）——食品智能体落地（`agent-food`，正交分类 14/11/5 + 六属性轴、三图工作流、食材白名单），门禁与冒烟通过；待补真实 LLM+ComfyUI 端到端与分类命中率抽样，见 `docs/02-需求/1085-食品智能体/`。
-- 1083：✅ 已实现（部分验收）——品牌图标与友好名称落地，两视口/深色主题实点与门禁通过；探测成功路径（本机密钥 401）与草稿卡真实数据未执行，见 `docs/02-需求/1083-模型品牌图标与友好名称/`。
+## 7. 缺口清单（GAP）
 
-- 1084：✅ 已实现（部分验收）——电商智能体落地（12 类目范式 × 10 平台档案、三图工作流、动态比例与确认文案）；门禁与冒烟通过，真实出图与两视口实点待补，见 `docs/02-需求/1084-电商智能体/`。
+| 编号 | 缺口 | 影响 | 建议处置 |
+| --- | --- | --- | --- |
+| GAP-01 | `HARNESS_PLUGIN_IDS` 有 30 枚，但 5 枚不在任何 bundle 且无实现：`policy-approval`、`policy-quota`、`policy-egress`、`tool-llm-text`、`skill-provider-extension` | 声明面与装配面不一致，读者易误以为策略面已存在 | 要么补实现，要么从编译期清单删除并同步本文计数；不要长期留空位 |
+| GAP-02 | 分辨率阶梯 `RESOLUTION_TIERS` 已定义未接入生成链路 | 出图尺寸仍按 1 MP 基准，档位语义只在文档里 | 接线需先对齐 `docs/CONTRACTS.md` 入参面；`packages/harness-domain/RESOLUTION.md` 须持续标 experimental |
+| GAP-03 | 五层链路里「模式」层没有设置页（原 1091 计划的模式管理未落码，`SettingsModesPanel` 零命中，六语无 `productModes` 段） | 用户无法查看/管理模式的说明与自定义模式占位 | 属新需求，走 `docs/02-需求/` 五件套再排批 |
+| GAP-04 | 外部确认策略推送只有写侧通道，无重试、无读回 | 回收（推 `ask`）落空 = 少问一次的 fail-open | 补一次读回对账或在宿主启动/切账号时强制重推并校验返回值 |
+| GAP-05 | 自定义模式（用户新增模式）未实现，模式表是编译期常量 | 模式轴不可扩展 | 与 GAP-03 同批裁决 |
+| GAP-06 | `app:startup-notice` 通道宿主已实现但渲染层零消费方 | 死通道，占协议面 | 补消费或删除；保留需在 `docs/CONTRACTS.md` 说明用途 |
+| GAP-07 | 真实 LLM + ComfyUI 出图、两视口人工实点未在本批复现 | 「代码全绿」不等于「出图正确」 | 发布前按 §9 的未执行面补做 |
+| GAP-08 | 移动 / Web / CLI 形态未落地（`apps/mobile/` 与 `backend/` 为空） | §2 的多形态承诺未兑现 | 排期决策，不静默扩面 |
 
-- 1081：实现与自动化/降级实点已完成；待补登录态「整理→指示器非零」UI 端到端（需真实账号登录），见 `docs/02-需求/1081-AI上下文电量指示/`。
+## 8. 待拍板（OPEN）
 
-- 1079：实现与自动化门禁已完成，1024×700 未登录设置页实点通过；待补登录态编辑/保存与智能体命中提示实点。
+| 编号 | 议题 | 备选项 |
+| --- | --- | --- |
+| OPEN-01 | GAP-01 的 5 枚空位：补实现 vs 删除 | A 删除并复算计数；B 补最小实现并入 bundle |
+| OPEN-02 | 策略面（quota / egress / 独立 approval 插件）是否进入下一迭代 | A 只做调用边界三态；B 补配额；C 补出网管控 |
+| OPEN-03 | 预设目录化（REQ-G-09）与技能包信任面是否合并交付 | A 分两批；B 合一批 |
+| OPEN-04 | 出图尺寸阶梯（GAP-02）接线批次 | A 接 `prepareWorkflow`；B 等入参化一并做 |
 
-- 1078：实现与工程门禁已完成（typecheck/build/test/边界/契约快照/冒烟通过）；剩余客户端两视口实点与真实 LLM+ComfyUI 端到端补验，见 `docs/02-需求/1078-场景怪物武器载具智能体/`。
-- 1073：生产账号登录/profile/CORS 实点与两视口偏好恢复实点。1072 剩余验收：两视口客户端实点与真实 LLM/ComfyUI/MCP 外部客户端联调。1069 登出/过期路径与 1070 端到端运行补验均待后端环境；1071 真实中文 IME 走查待人工；1074 真实登录态项目/分支点击、运行态停止按钮与桌面模型名视觉补验。后续候选（立项后补五件套）：
-  headless/远程宿主（ARC-08 P-08）、Web/CLI 形态客户端、WorkspaceView 组件化拆分、
-  分辨率档位接线（1087 I-07 登记，需新需求号；技能参数新增 `resolution` → `resolutionFor()` → 界面档位选择，会改 `skills.invoke` 参数与 MCP 快照）、
-  跨会话按智能体聚合历史运行入口（1088 D-08 遗留缺口，弹窗历史下线后无 UI）、智能体多轮对话与会话内追问（1088 N-03）、**1093 弹窗关闭按钮无障碍词条（2026-12-06 已立项，编号已占用，五件套待交付，见下方 1091 库侧遗留行）**。
-- 1091 第七轮登记的库侧遗留（**编号未分配，候选 1093，立项前先确认编号**）〔2026-12-06 第八轮改判：**1093 已由用户拍板单开**——编号已占用、归属已定、五件套待交付；本轮不建 `docs/02-需求/1093-*/` 目录，因为 `check-five-piece.mjs` 要求每个需求目录恰好 5 份 `.md`，空目录会直接把 `npm run check:docs` 第一段判红（原因与开工条件见 1091 实施方案 §18.5，占用登记见台账 §R.5）〕：设置中心各页共用的弹窗关闭按钮 `aria-label` 硬编码中文，六语读屏播报与界面语言不一致。复算：`grep -n 'aria-label="关闭弹窗"' ui/react-ui/src/components/UiModal.tsx` 命中现树第 132 行（该文件未被 1091 的 `832f948` 改动）；界面侧取证为六语切换后取 `Accessibility.getFullAXTree`，同一棵树里 dialog 的 name 已本地化而该按钮 name 恒为「关闭弹窗」，明细见 `docs/test-report.md` §8.2 与 §8.4（OBS-18）、`docs/test-evidence/1091-取证与归属映射.md` §Q.1。修复面 = react-ui 新增六语词条或注入 i18n，属库侧改动，不在 1091 判据面；1091 只在需求清单 §15.2 登记为 DEF-16。
-- 1091 第七轮登记的样式遗留（**待决 Q-09，未必单开需求**）〔2026-12-06 第八轮改判：**Q-09 定处置为「1091 后续样式排修批」——是批次不是需求，不占新编号**（不引入新概念、不改契约、不动协议三条判据全中，复核见 1091 方案评估 §15.2）；批次的附加条件：必须带可复算判据与逐枚交付，13 枚定位见台账 §R.2，两级修后判据见台账 §R.4 与方案验收 §14.3；若改走 `@layer` 分层或装配序重排则属样式架构变更，须单开需求〕：`apps/desktop/src/renderer/src/styles/website.css` 第 230–236 行的 `.sf-site` 元素重置（`font: inherit` / `color: inherit`，特异度 0,1,1）压掉 13 条强调色与小字号声明，含设置页的 `.settings-modes-link`（`color: var(--cyan)`、11px）与 `.settings-modes-custom`（11.5px）；复算见 `docs/test-report.md` §8.4 的 OBS-9。修须同步 `design/desktop/assets/website.css` 的同内容副本（两份 md5 相同）。
-- 1091 第七轮登记的小字对比度遗留（**2026-12-06 第八轮关闭：Q-08 不收紧、维持现状**）：muted-2 小字与 7px 来源标记低于 WCAG AA（ironcore 3.35 / nexus 3.4，来源标记 3.61–4.63）不作为验收依据，模式页与浮层的 11px 小字按现状保留；三个连带后果见 1091 方案验收 §14.4，残余风险登记见方案评估 §15.4（若日后要过无障碍审计须重开此项）。
-- 1091 第七轮登记的验收方法（**不需要需求号，已落 `AGENTS.md` 第 78 行**）：Electron 桌面端实点要隔离数据面必须显式传 `--user-data-dir=<仓外临时目录>`；只改 `APPDATA` / `LOCALAPPDATA` 环境变量在 Windows 上不生效（Chromium 走 known folder 解析，档案仍落 `%APPDATA%`），成因与两轮实测见 `docs/test-report.md` 的 OBS-22。
+## 9. 验收基线
 
-〔2026-12-06 第八轮补记〕上面三条 1091 遗留行的「候选 1093」「待决 Q-09 / Q-08」是第七轮快照，本轮按用户拍板以日期注就地改判、未覆写原句；口径定义处依次为 1091 需求清单 §16、方案评估 §15、实施方案 §18、前端对接 §20、方案验收 §14 与取证台账 §R。`AGENTS.md` 第 78 行的行位与内容本轮未动（`wc -l` 口径 115 行）。
+最少这一组，全部 EXIT 0 才算一批收口：
 
-〔2026-12-10 补记〕上面的需求台账止于 1093。1094–1097 按用户指定的**零位移尾部补记**登记在此，不在表格中段插行——
-本文件末尾追加后，前 117 行以 `sed -n '1,117p' docs/REQUIREMENTS.md | tr -d '\r' | md5sum` 前后同值举证。
-行锚归属按本批实测更正过来（原先随手写成「被 `docs/test-report.md` 引用」是错的，`docs/test-report.md` 对本文件 0 命中）：
-`:77` / `:80` / `:83` 以 `docs/REQUIREMENTS.md:77,80,83` 的逗号列式写在 1089 五件套与 1091 需求清单里（这两批都在
-`npm run check:docs` 扫描面内，但闸门正则整段匹配、不解析列式，插行不判红只失真）；
-`:78` / `:79` / `:110` / `:111` 出自 1092 / 1093 五件套与两份索引互引（不在扫描面）。
+```bash
+npm run typecheck
+npm run build
+npm test --workspaces --if-present
+node scripts/check-package-boundaries.mjs
+node scripts/check-ai-constraints.mjs
+node scripts/contract-snapshot.mjs --check
+node scripts/check-doc-refs.mjs
+node scripts/check-agent-keywords.mjs
+npm run check:docs
+node scripts/smoke-desktop.mjs        # 先 npm run build -w @soforge/desktop
+```
 
-- **1097 授权控制交互**：✅ 已实现（部分验收）。第 32 轮补建五件套、第 33 轮按用户拍板落地口径、同日第 33 轮 · 同步批接住落码后口径；
-  代码入库 `640c9b4`（1093–1097 落码批）+ `5529523`（回收面补腿批）+ `d3605a4`（第 34 轮修复批 M-1/M-2 与 S-1…S-4，14 个文件）+ `4692bf0`（第 36 轮 R-1：作用域指针写点 2 → 7 枚、⑤ 组改枚数锁、新建 r36 效力件）+ `45cfd4e`／`ffbad31`（第 36 轮 N-1/N-4：装配锁改走代码面），文档入库 `47f488c`（〔2026-12-10 第 36 轮 · 同步批复算更正〕本行原写「以上均未 push」已不成立：`git merge-base --is-ancestor` 逐枚判 `640c9b4` **已在 `origin/main`**，其余十枚未推——`5529523`／`47f488c`／`d3605a4`／`39fdc9a`／`1813f47`／`12018f4`／`f1e4103`／`4692bf0`／`45cfd4e`／`ffbad31` ⇒ `main` 领先 `origin/main` 10 个提交）。
-  五件套：[需求清单](02-需求/1097-授权控制交互/1097-授权控制交互-需求清单.md) ·
-  [方案评估](02-需求/1097-授权控制交互/1097-授权控制交互-方案评估.md) ·
-  [实施方案](02-需求/1097-授权控制交互/1097-授权控制交互-实施方案.md) ·
-  [方案验收](02-需求/1097-授权控制交互/1097-授权控制交互-方案验收.md) ·
-  [前端对接文档](02-需求/1097-授权控制交互/1097-授权控制交互-前端对接文档.md)。
-  落码面：三档注册表（`apps/desktop/src/renderer/src/workspace/authTiers.ts`）驱动的授权芯片 + 档位弹层 +
-  高危档行内确认、设置页「默认授权档位」段、运行启动载荷 `policyOverride` / `policyReason`
-  （**只加字段，未抬 `ToolPolicy` 三值枚举**）、外部链镜像通道、智能体链审批从 OS 原生框改投应用内
-  `ToolApprovalDialog`、回收面五条腿、六语 `authTier.*` 各 25 枚键。
-  验收面：`AC-01`…`AC-24` = 通过 15 / 部分通过 4 / 未执行 2 / 不可执行 1 / 未闭 2（原写「通过 14 / 未执行 3」，〔2026-12-10 第 33 轮 · 同步批〕按方案验收 §2 末列逐行复算后更正，总数仍 24），偏差 `DEF-01`…`DEF-06` 已登记。
-  2026-12-10 同日拍板：归属五条按盘上出处归 1094/1095；档位落盘（prefs 键 `ws.<id>.defaultAuthTier` + 会话层）
-  **已授权且已落码（第 33 轮起，已随 `d3605a4` 入库；第 36 轮的镜像触发面补全与锁加固另随 `4692bf0`／`45cfd4e`／`ffbad31` 入库，均未推 origin、`main` 领先 10 个提交）**——六语词条 `authTier.menu.unstored` 与 `FE-14` 已同步为「存本机、刷新与重启后仍生效」，仍缺真机「刷新 / 重启后仍在」腿（产物级锁已由第 34 轮换代的渲染层入口件闭合） ⇒ `AC-08` 保持部分通过。
-- **1094 / 1095 / 1096**：**无五件套目录，按用户 2026-12-10 裁决不建**（`check-five-piece.mjs` 只判已存在的
-  `02-需求/1xxx-*/` 目录，故现树读数为 26 个需求目录 × 5 份）。其材料只在
-  `docs/design-preview/1094-会话输入区交互重构-设计预览.html`（三者中仅 1094 有预览页）、
-  `docs/变更说明-2026-12-08-会话态可扩展轮纠偏与形态白名单复位.md`、`docs/test-report.md` 的 1094 / 1095 / 1096 各轮段，
-  以及 `docs/test-evidence/`（`1095-*` 前缀 34 件、`1096-r4/` 47 件）。
+环境要求：Node `>=24.16.0`（`npm test` 会先跑 `scripts/check-node.mjs`）。桌面实点需隔离数据面时显式传 `--user-data-dir=<临时目录>`，只改 `APPDATA` / `LOCALAPPDATA` 在 Windows 上不生效。
+
+本批（2026-12-11，纯文档与门禁扫描面改动）读数：
+
+| 命令 | 结果 |
+| --- | --- |
+| `node scripts/check-ai-constraints.mjs` | EXIT 0（8 份 `AGENT.md` / 3 内置技能 / 3 个包内检查入口 / 分辨率词表） |
+| `node scripts/contract-snapshot.mjs --check` | EXIT 0（4 工具，`skills.list` 11 字段） |
+| `node scripts/check-package-boundaries.mjs` | EXIT 0 |
+| `node scripts/check-agent-keywords.mjs` | EXIT 0（键集 8、词条槽 158、一级 144、夹具 18 句零误派） |
+| `npm run typecheck` | EXIT 0（全 workspace） |
+| `npm test --workspaces --if-present` | EXIT 0，两批汇总 118 文件 / 1078 例 + 9 文件 / 73 例 |
+| `npm run build` | EXIT 0（桌面含 electron-vite） |
+| `node scripts/smoke-desktop.mjs` | EXIT 0，装配 `active = 25` 且 `issues` 为空（未打包 ⇒ dev profile，含 `dev-hmr`） |
+
+未执行面（不得写成已通过）：真实 LLM + ComfyUI 出图、两视口人工实点、整库重建与回滚演练、发布链路核对。
+
+## 10. 文档维护约定
+
+1. 本文只写**当前态**：某需求上线即改本文对应行，不留「计划中」的旧断言；确需保留历史判断，写成日期注并给复算命令。
+2. 新需求一律先在 `docs/02-需求/{需求号}/` 出五件套（见 `.agents/skills/new-requirement-five-piece/SKILL.md` 与 `.agents/skills/five-piece-writing-standard/SKILL.md`），收口后把结论回填本文，需求目录本身按批次清理进 git 历史。
+3. 过程性内容（逐轮取证、批次判定、命令输出、截图）不进本文，也不回仓；需要说明结论时给可复算命令。
+4. 本文引用源码一律「路径 + 符号名」，禁止 `路径:行`；改码导致行号位移不得让本文转红。
+5. 计数写在本文里就是断言：改动 `HARNESS_PLUGIN_IDS`、`AGENT_PRESET_MANIFEST`、`BUILTIN_SKILL_SPECS`、`SCHEMA_VERSION`、表数、档位数的同批必须复算并就地更新本文与 `AGENTS.md`。
+6. 行为约束与架构标准见 [../AGENTS.md](../AGENTS.md) 与 `.agents/skills/harness-agent-architecture/SKILL.md`（以 DSH 智能体工程架构为对照基准）。
+
+## 11. 关联文档
+
+| 文档 | 内容 |
+| --- | --- |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | 现行架构：分层、插件清单、宿主投影、数据与引擎、门禁 |
+| [CONTRACTS.md](CONTRACTS.md) | 契约事实源：MCP 四工具、错误分类、方法与事件、IPC 投影、隔离与安全 |
+| [DESIGN.md](DESIGN.md) | UI 设计规范要点：三主题、语义令牌、组件宿主、视口验收基线 |
+| [AI-CONSTRAINTS.md](AI-CONSTRAINTS.md) | `AGENT.md` / `SKILL.md` 的位置、frontmatter、固定章节与门禁 |
+| [DESIGN-AGENTS-SKILLS.md](DESIGN-AGENTS-SKILLS.md) | 智能体与技能职责设计、横切关注点归属与缺口清单 |
+| [README.md](README.md) | 文档索引与阅读顺序 |

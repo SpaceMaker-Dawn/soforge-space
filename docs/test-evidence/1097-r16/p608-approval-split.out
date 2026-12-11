@@ -1,6 +1,0 @@
- ✓  node  ../../host/tests/notification-policy.test.ts (4 tests) 4ms
- ✓  node  ../../host/tests/main/tool-approval-ipc.test.ts (6 tests) 6ms
- ✓  node  ../../host/tests/main/confirm-agent-approval.test.ts (7 tests) 11ms
- ✓  dom  tests/renderer/tool-approval-dom.test.tsx (9 tests) 547ms
- Test Files  4 passed (4)
-      Tests  26 passed (26)

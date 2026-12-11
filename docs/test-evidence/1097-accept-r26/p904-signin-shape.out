@@ -1,3 +1,0 @@
-SHAPE {"view":"workspace","href":"app://spaceforge/index.html","testids":["agent-seat","composer-mode-badge"],"inputs":[{"type":"search","ph":"搜索会话 / 提示词","testid":null},{"type":"hidden","ph":"","testid":null},{"type":"file","ph":"","testid":null},{"type":"hidden","ph":"","testid":null}],"btns":["新会话 N","添加工作区","登录 登录后可同步会话并使用生成","新建会话","智能体创作","自动（按需求）","高级","DeepSeek-V4.1 Fl"],"head":"SOFORGE HARNESS 工作台 文生图 LOCAL ENGINE / 新会话 N 工作区 NO WORKSPACE 添加工作区 登录 登录后可同步会话并使用生成 WORKSPACE / NEW SESSION 文生图 SOFORGE HARNESS // COMFYUI WORKSPACE 把想象，铸成资产 面"}
-AUTHLOAD {"topKeys":["ok","data"],"dataKeys":["session","persisted"],"hasSession":false,"persisted":false,"userId":null}
-DONE p904

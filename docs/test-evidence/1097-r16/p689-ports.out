@@ -1,9 +1,0 @@
-P689 判据 3 补法的外部传输定位（2026-12-09T22:5xZ · 只读）
-命令：netstat -ano -p tcp | grep LISTENING（按主进程 PID 过滤）+ userdata/harness.json 元数据（token 只记长度与前缀）
-  TCP    localhost:9229         0.0.0.0:0              LISTENING       19280
-  TCP    localhost:9333         0.0.0.0:0              LISTENING       19280
-  TCP    localhost:49917        0.0.0.0:0              LISTENING       19280
-
-HARNESS_JSON {"version":1,"endpoint":"http://localhost:49917/mcp","tokenLen":43,"tokenPrefix=‹tok4›…","protocolVersions":["2025-03-26","2025-06-18","2025-11-25","2026-07-28"]}
-对照代码：host/src/main/mcp-transport-store.ts:27（configPath=harness.json）· :31-34（token/endpoint 读取）· host/src/main/harness-plugins.ts:281-297（transport-mcp 插件 server.listen()）
-第 8 轮误判：当时只扫固定端口清单（8787/3927/…），未读 harness.json ⇒ 判成「无外部传输」；本轮实测 49917 上 JSON-RPC 需 Bearer（curl / 返回 {"jsonrpc":"2.0","error":{"code":-32000,"message":"Unauthorized"}}），带 token 后 initialize/tools/list 均 200（见 p686/p687）。

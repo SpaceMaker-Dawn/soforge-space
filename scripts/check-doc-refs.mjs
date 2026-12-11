@@ -1,16 +1,18 @@
 #!/usr/bin/env node
 /**
- * 文档引用门禁：复算 1089 文档里的 `路径:行` / `路径:起-止` / `符号:行` 引用是否仍指向原处。
+ * 文档引用门禁：复算现行需求文档里的 `路径:行` / `路径:起-止` / `符号:行` 引用是否仍指向原处。
  *
- * 立项理由（1089 O-O，用户已拍板）：本需求分四批推进，渲染层锚点每批都会整体位移。
+ * 立项理由（1089 O-O，用户已拍板；该目录已清理，出处按 `git log -- docs/02-需求/1089-*` 回溯）：本需求分四批推进，渲染层锚点每批都会整体位移。
  * 第三批实测：同一份验收文档里 `regenerate` 的行号在两处相差 17 行，`startGeneration`
  * 的放行点行号在三批里从 2789 → 2817 → 2845 漂移。纯靠人肉复算不可靠，故把「引用旁标注的符号
  * 确实在那一行区间内」变成可执行检查。
  *
- * 扫描面（DEF-11 于 2026-12-06 扩面、2026-12-08 再扩面，由 targetDocs 定义）：1089 与 1091 两个五件套目录下
- * 的全部 Markdown、`docs/test-evidence` 下 1091 前缀的取证台账、`docs/变更说明-*.md` 里日期 **≥ 2026-12-04**
- * 的当前迭代周期变更说明（含 `变更说明-2026-12-08-*.md`）与测试台账 `docs/test-report.md`。为什么不覆盖
- * 1069–1090 与更早的变更说明：那些行号是**当时的取证快照**，仓内文档纪律是「历史快照只做标注、不改写」（见 AGENTS.md 文档纪律与 1089 方案验收 §7.4）；一次性拉进历史目录等于要求重写历史，也会在下一批位移后变噪声源。
+ * 扫描面（2026-12-11 收口，由 targetDocs 定义）：现行需求台账 `docs/REQUIREMENTS.md`，加上 `docs/02-需求/` 下
+ * **现存**需求目录的全部 Markdown（新需求按 `.agents/skills/new-requirement-five-piece` 交付后自动入闸）。
+ * 此前的 1089 / 1091 五件套、`docs/test-evidence` 的 1091 取证台账、日期 ≥ 2026-12-04 的 `docs/变更说明-*.md`
+ * 与 `docs/test-report.md` 已随该批过程文档一并清理出仓（git 历史可回溯），不再入闸。
+ * 仍不入闸的现存面：`docs/ARCHITECTURE.md`、`docs/CONTRACTS.md`、`docs/README.md` 与 `AGENTS.md`——
+ * 其行锚密度高且多为历史取证快照，纳入即需整批转符号锚，按 AGENTS.md「跨需求改码前先评估入闸文档的锚面」另行处置。
  *
  * 判级：
  * - **强断言**：引用旁能识别出符号名（`符号:行` 形式由作者显式绑定；`路径:行` / `:行` 形式取同一行内
@@ -45,16 +47,22 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const SOURCE_EXT = new Set(['ts', 'tsx', 'js', 'jsx', 'mjs', 'cjs', 'json', 'css', 'md'])
 const SKIP_DIRS = new Set(['node_modules', '.git', 'dist', 'out', 'coverage', 'build', 'release', '.vite', '.cache'])
 
-/** 扫描面：1089 + 1091 五件套、1091 取证台账、日期 ≥ 2026-12-04 的变更说明与 `docs/test-report.md`（2026-12-08 扩面） */
-const GATED_REQ_DIRS = ['1089-极简模式与分析模式', '1091-设置五层对齐与模式管理']
+/** 扫描面（2026-12-11 收口）：现行需求台账 `docs/REQUIREMENTS.md` + `docs/02-需求/` 下现存需求目录的全部 Markdown */
+const LIVE_ROOT_DOCS = ['REQUIREMENTS.md']
 function targetDocs() {
-  const inDirs = GATED_REQ_DIRS.flatMap((req) => {
-    const dir = join(ROOT, 'docs', '02-需求', req)
-    return readdirSync(dir).filter((n) => n.endsWith('.md')).map((n) => join(dir, n))
-  })
-  const ledgers = readdirSync(join(ROOT, 'docs', 'test-evidence')).filter((n) => /^1091-.+\.md$/.test(n)).map((n) => join(ROOT, 'docs', 'test-evidence', n))
-  const notes = readdirSync(join(ROOT, 'docs')).filter((n) => n.startsWith('变更说明-') && /^\d{4}-\d{2}-\d{2}-/.test(n.slice(5)) && n.slice(5, 15) >= '2026-12-04' && n.endsWith('.md')).map((n) => join(ROOT, 'docs', n))
-  return [...inDirs, ...ledgers, ...notes, join(ROOT, 'docs', 'test-report.md')].filter((p) => existsSync(p))
+  const reqDir = join(ROOT, 'docs', '02-需求')
+  const inDirs = existsSync(reqDir)
+    ? readdirSync(reqDir)
+        .filter((name) => {
+          try {
+            return statSync(join(reqDir, name)).isDirectory()
+          } catch {
+            return false
+          }
+        })
+        .flatMap((name) => readdirSync(join(reqDir, name)).filter((n) => n.endsWith('.md')).map((n) => join(reqDir, name, n)))
+    : []
+  return [...LIVE_ROOT_DOCS.map((name) => join(ROOT, 'docs', name)), ...inDirs].filter((p) => existsSync(p))
 }
 
 /** 仓内文件索引：basename → 仓库相对路径列表（用于把 `WorkspaceView.tsx` 补成完整路径） */
@@ -681,7 +689,8 @@ function summarizeShort() {
 /**
  * N-1（2026-12-09 第 4 轮）：`FILE_REF` 与 `PATH_SPAN` 都是「全匹配 + ASCII 字符类 + 固定扩展名集」，
  * 于是**看着像 `路径:行` 却整类进不了判定**的写法既不记强/弱、也不算死路径或简写锚——静默漏判。现树两类：
- * ① 目标名含非 ASCII 字符（本仓变更说明与需求文档基本是中文名，24 条），② 扩展名不在集内（`html` 2 条等）。
+ * ① 目标名含非 ASCII 字符（本仓需求文档与线框文件名多为中文），② 扩展名不在集内（`html` 等）。
+ * 条数每次运行按当前扫描面现算，不在注释里固化（历史读数见 `docs/REQUIREMENTS.md` 的验收基线段）。
  * 这里只清点、不扩判定集：扩判定集会把第 ① 类存量一次性引爆（要扩得先按数字单独拍板）。
  * 口径与三条豁免一致：给条数也给逐条清单，不留暗账；本数不进阈值判定，永不因此非 0 退出。
  */
@@ -759,7 +768,7 @@ if (problems.length || ratioFailed) {
 }
 
 console.log(
-  `文档引用检查通过：${docsScanned.length} 份文档（1089 + 1091 五件套、1091 取证台账、日期 ≥ 2026-12-04 的变更说明、docs/test-report.md），`
+  `文档引用检查通过：${docsScanned.length} 份文档（docs/REQUIREMENTS.md + docs/02-需求 现存目录），`
     + `共 ${total} 条 路径:行 / 符号:行 引用——强断言判「区间内可执行文本确现符号名」，`
     + `另校「书写路径在本仓确实存在」与「路径不得只写 basename」（死路径 ${deadFound} 条、简写锚 ${shortFound} 条，未逐条点名豁免即非 0 退出）`,
 )

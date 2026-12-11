@@ -1,6 +1,0 @@
-AT 05:16:21.140
-GATE {"hasSession":false,"view":"workspace","rows":0}
-SHOT {"name":"r27-wait-rail-user-actions.png","sels":[".rail-user-action"],"hit":[2],"why":"未登录停靠态：rail 用户动作按钮组（登录入口所在，尺寸 14x22 级别，无凭据文本）","ok":true,"path":"D:/code/github/soforge-space/docs/test-evidence/1097-accept-r27/shots/r27-wait-rail-user-actions.png","box":{"x":242,"y":711,"width":38,"height":46}}
-SHOT {"name":"r27-wait-new-session-off.png","sels":[".new-session"],"hit":[1],"why":"未登录停靠态：新建会话入口（无芯片、无会话行）","ok":true,"path":"D:/code/github/soforge-space/docs/test-evidence/1097-accept-r27/shots/r27-wait-new-session-off.png","box":{"x":173,"y":36,"width":118,"height":54}}
-ALL [{"f":"r27-wait-composer-off.png","bytes":39827,"md5":"87c079e777b57e22eb5ec1e7f55da9b2"},{"f":"r27-wait-new-session-off.png","bytes":7965,"md5":"90df3a432c9048448604edc00eec3826"},{"f":"r27-wait-rail-loggedout.png","bytes":40107,"md5":"9b0c4966206e18f5fa9d28b80c031e9a"},{"f":"r27-wait-rail-user-actions.png","bytes":1255,"md5":"129f7b1ebf43d91c01f8f8a2d47b9069"}]
-MD5_DISTINCT {"files":4,"distinctMd5":4,"dupGroups":[]}

@@ -1,9 +1,0 @@
-视口 {"innerWidth":1320,"innerHeight":860,"dpr":1.5,"realOuter":[1381,777]}
-路由 {"inSettings":false,"newSessionVisible":true,"hasComposer":true,"hasTextarea":true,"chip":false,"bodyTextLen":429}
-入口 {"scripts":["./assets/index-BjxuADRQ.js"],"css":["./assets/index-C4GhfXU3.css"],"href":"app://spaceforge/index.html"}
-SKILLS {"isRawArray":false,"envelopeKeys":["ok","data"],"count":3,"ids":["t2i","edit","archive"]}
-INVOKE t2i {"keys":["ok","error"],"ok":false,"err":"{\"code\":\"invalid_arguments\",\"message\":\"不支持的 ratio: [object Object]\"}","runId":null}
-INVOKE edit {"keys":["ok","error"],"ok":false,"err":"{\"code\":\"invalid_arguments\",\"message\":\"不支持的 ratio: [object Object]\"}","runId":null}
-INVOKE archive {"keys":["ok","error"],"ok":false,"err":"{\"code\":\"invalid_arguments\",\"message\":\"archive 的 count 固定为 3\"}","runId":null}
-DIALOGS_AFTER {"approval":0,"roleDialog":0,"bodyLen":429}
-DONE p404

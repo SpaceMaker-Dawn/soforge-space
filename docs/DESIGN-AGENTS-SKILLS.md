@@ -3,7 +3,9 @@
 > 本文件定义 SoForge Harness 中「智能体（agent）」与「技能（skill）」的职责边界、判定规则与缺口清单。
 > 与代码冲突时以代码为准，并同批修正本文件；字段与契约的事实源仍是
 > [CONTRACTS.md](CONTRACTS.md) 与 `packages/harness-protocol`。
-> 架构层面的评审结论与证据见 [ARCHITECTURE-REVIEW-2026-12-02.md](ARCHITECTURE-REVIEW-2026-12-02.md)（下称「评审」）。
+> 架构层面的三轮评审（`ARCHITECTURE-REVIEW-2026-12-02` / `-12-03` / `-12-06`，下称「评审」）已清理出仓，
+> 按 `git log --oneline -- 'docs/ARCHITECTURE-REVIEW-*'` 回溯；本文引用的 `R-` / `A-` 编号是其发现清单，
+> 结论已并入本文与 [REQUIREMENTS.md](REQUIREMENTS.md)。
 
 ## 1. 目的与效力
 
@@ -29,7 +31,7 @@
 | 仓库 AI 技能（`.agents/skills/*`） | 给 AI 代理的流程规范，如五件套工作流 | `.agents/skills/` | 需与当前 checkout 一致（见评审 R-10） |
 | 工具（tool） | 可被模型直接调用的能力单元：`image.*` 四个能力工具（`comfy.*` 是宿主侧原语） | `packages/harness-tool`（目录）+ `harness-runtime`（管道） | 不进 MCP，需评审 |
 
-**本文以下「智能体」只指产品智能体，「技能」只指产品技能**；仓库 AI 技能见 §12.4。
+**本文以下「智能体」只指产品智能体，「技能」只指产品技能**；仓库 AI 技能（`.agents/skills/`）是写给维护者代理的流程规范，不参与本文的职责划分。
 
 ## 3. 职责分层总表
 
@@ -224,7 +226,7 @@ preset = 一组能力面与配置的声明）。
    技能→工具映射单源为 `harness-skill` 的 `skillToolId`；`HarnessSkillCatalog.prepare`
    （`packages/harness-runtime/src/skills.ts`）允许多来源同键多对一，描述符与计划必须指向同一工具，
    未登记工具以 `TOOL_UNKNOWN` 拒绝（1093 I-03；`packages/harness-skill/src/skills.ts` 不存在）。
-   见 [ARCHITECTURE-REVIEW-2026-12-03.md](ARCHITECTURE-REVIEW-2026-12-03.md) A-01。
+   见评审第二轮 A-01（`ARCHITECTURE-REVIEW-2026-12-03.md`，已清理，`git log --oneline -- 'docs/ARCHITECTURE-REVIEW-2026-12-03.md'`）。
 3. **技能与工具是多对一，不是一一对应**：技能是治理面（谁可以调、要什么参数、怎么确认、限额与审计），
    工具是能力面（入参 schema、策略、可用性）；多个技能可共享 `image.t2i`/`image.edit`。
    实际执行 = 管道 guard 段工作流编译 + runtime 提交 ComfyUI。新增一种基础能力 = 扩展领域工作流 +
@@ -321,7 +323,7 @@ preset = 一组能力面与配置的声明）。
 
 | ID | 缺口 | 影响 | 对应评审项 | 建议 |
 | --- | --- | --- | --- | --- |
-| G-01 | ~~`toolWhitelist` 无强制点~~ **已处置（2026-12-02；1093 I-04 改判）** | 能力面由 `capabilitySurfaceOf` 从 `toolWhitelist` 派生并在调用边界过滤；白名单不构成授权，放行归运行期 `policy` 管道 | R-03 | 见变更说明「能力工具化与职责接线」 |
+| G-01 | ~~`toolWhitelist` 无强制点~~ **已处置（2026-12-02；1093 I-04 改判）** | 能力面由 `capabilitySurfaceOf` 从 `toolWhitelist` 派生并在调用边界过滤；白名单不构成授权，放行归运行期 `policy` 管道 | R-03 | 见已清理的变更说明「能力工具化与职责接线」（2026-12-02，`git log --oneline -- 'docs/变更说明-2026-12-02-*'`） |
 | G-02 | `capabilities` 仅展示 | 无实际危害，但易被误用为授权依据 | §4 不变量 11 | 在协议注释与本文件双处标注「仅展示/审计」 |
 | G-03 | 配额/出口/审批三插件未实现 | 智能体运行次数与成本无上限 | R-01 关联 | 先在 `AgentPolicy` 留钩子，再做 `policy-quota` |
 | G-04 | ~~运行态不跨重启，`interrupted` 不可达~~ **已处置（1093 I-04）** | 启动对账把本库在途运行标 `interrupted`（保留 `outputs`） | R-01 | 跨重启续跑不在本批范围 |

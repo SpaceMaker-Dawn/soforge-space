@@ -1,6 +1,0 @@
-GET 2919f001 {"error":{"code":"run_not_found","message":"任务不存在"}}
-SKIP 2919f001 already terminal
-GET 5dc25509 {"runId":"‹uuid›","skillId":"t2i","status":"cancelled","progress":99.5,"step":50,"steps":50,"images":[],"stage":"generate","promptId":"‹uuid›","stageIndex":0}
-SKIP 5dc25509 already terminal
-GET 758400e7 {"runId":"‹uuid›","skillId":"t2i","status":"running","progress":90,"step":45,"steps":50,"images":[],"stage":"generate","promptId":"‹uuid›","stageIndex":0}
-CANCEL 758400e7 {"runId":"‹uuid›","skillId":"t2i","status":"cancelled","progress":90,"step":45,"steps":50,"images":[],"stage":"generate","promptId":"‹uuid›","stageIndex":0}

@@ -1,6 +1,0 @@
-CHIP {"present":true,"text":"自动审批","tier":"auto-approve"}
-DIALOG {"dialogs":0,"present":false,"tool":null,"btns":[],"visible":null}
-REQ []
-SEAT_AREA {"seatPresent":false,"seatText":null,"seatTitle":null,"modeBadge":null,"routing":null,"toolSlot":"文生图","sendBtns":[{"al":"按相同参数再生成","cls":"icon-btn","dis":false},{"al":"按相同参数再生成","cls":"icon-btn","dis":false},{"al":"按相同参数再生成","cls":"icon-btn","dis":false},{"al":"按相同参数再生成","cls":"icon-btn","dis":false},{"al":"停止","cls":"send-btn is-stop","dis":false}],"planToggle":"false"}
-SEAT_CLICK {"clicked":false,"why":"no-seat"}
-DONE p623

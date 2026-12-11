@@ -1,3 +1,0 @@
-{"id":5207,"when":"2026-12-09T21:24:06.000Z","head":"<toast> <visual> <binding","texts":["Agent 执行未完成","本轮任务执行失败或被中断，点击返回工作台查看详情。"],"braceLeft":false,"hasClient":false,"audio":false,"attrs":["<visual>","<binding template=\"ToastGeneric\">"]}
-{"id":5050,"when":"2026-12-09T14:46:10.000Z","head":"<toast> <visual> <binding","texts":["Agent 正在等待你的回答","请返回工作台继续当前任务。"],"braceLeft":false,"hasClient":false,"audio":false,"attrs":["<visual>","<binding template=\"ToastGeneric\">"]}
-{"id":5049,"when":"2026-12-09T14:40:13.000Z","head":"<toast> <visual> <binding","texts":["Agent 正在等待你的回答","请返回工作台继续当前任务。"],"braceLeft":false,"hasClient":false,"audio":false,"attrs":["<visual>","<binding template=\"ToastGeneric\">"]}

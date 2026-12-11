@@ -1,5 +1,0 @@
-ENTRY {"scripts":["./assets/index-BM3L46WD.js"],"href":"app://spaceforge/index.html","w":1366,"h":770,"view":"workspace"}
-BRIDGE {"keys":["setExternalConfirmPolicy","confirmPrefs","setConfirmPrefs","authSave","authClear","authLoad","onToolApprovalEvent","setLocale"],"all":103}
-STATE {"chip":null,"sessions":0,"wsRows":0,"textarea":true,"dialogs":0,"loginBtn":["登录\n登录后可同步会话并使用生成"],"seat":"自动（按需求）","toasts":[]}
-PREFS {"confirm":null,"harness":{"endpoint":"http://127.0.0.1:63162/mcp","tokenLen":43},"audit":0,"auth":false}
-DONE p711

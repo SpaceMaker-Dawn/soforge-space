@@ -1,8 +1,0 @@
-视口 {"innerWidth":1320,"innerHeight":860,"dpr":1.5,"realOuter":[1381,777]}
-路由 {"inSettings":false,"newSessionVisible":true,"hasComposer":true,"hasTextarea":true,"chip":false,"bodyTextLen":429}
-入口 {"scripts":["./assets/index-BjxuADRQ.js"],"css":["./assets/index-C4GhfXU3.css"],"href":"app://spaceforge/index.html"}
-COMPOSERS {"bars":1,"barClasses":["composer-bar"],"tierChip":0,"chipByClass":0,"addBtn":8,"planToggle":0,"thread":0,"heroTitle":"新会话 N"}
-RAIL {"wsItems":[],"sessItems":[],"railHead":"/ 新会话 N 工作区 1 工作区 把这段文案翻译成英文：山雾未散，塔灯已熄。 "}
-BRIDGE_STATE {"ws":{"ok":false,"keys":"undefined","err":{"code":"desktop_error","message":"缺少用户标识"}}}
-TIER {"chipText":null,"chipAria":null,"chipTitle":null,"chipTier":null,"chipTone":null,"chipStale":null,"chipExpanded":null,"chipRect":null,"chipColor":null,"chipBg":null,"chipActive":null,"menuOpen":false,"menuRows":[],"menuCount":null,"menuRect":null,"confirm":0,"runHint":0,"staleHint":0,"unstored":null,"announce":null,"announceRole":null,"modeBadge":"创作模式","seat":"自动（按需求）","planChip":null,"modalCount":0}
-DONE p411

@@ -1,8 +1,0 @@
-R26_PROCS=34388/bash.exe;34964/bash.exe;25552/bash.exe;20768/bash.exe
-ELECTRON_TOTAL=0
-PORTS_LISTENING=none
-UD_EXISTS=False
-TEMP_DIRS_MATCH=sf-accept-1097-r16,sf-accept-1097-r19,sf-accept-1097-r26,sf-accept-1097-r6,sf-accept-1097-r8
-REALPROFILE=auth.bin bytes=1399 mtime=2026-12-09 17:13:34 sha256=8c613f8ddc4f87ed73bd7dd9f98af96aecbbddaba756dfcbe7ebb781157f816d
-REALPROFILE=harness-audit.jsonl bytes=1881 mtime=2026-12-02 04:50:35 sha256=f4f1faf608c736edbb98ca31375f23240c6779aec027b49f0b1837ae9f318f3a
-LOCALSTORAGE_FILES=5

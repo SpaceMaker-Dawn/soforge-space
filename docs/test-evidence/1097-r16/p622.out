@@ -1,6 +1,0 @@
-CHIP {"present":true,"text":"自动审批","tier":"auto-approve"}
-DIALOG {"dialogs":0,"present":false,"tool":null,"btns":[],"visible":null}
-REQ []
-RUN {"stop":true,"cards":["is-failed","is-cancelled",""],"outcomes":["COMFYUI · 文生图 生成失败 · 05:00 4 张 3:4 888 × 1184 50 步","COMFYUI · 文生图 生成失败 · 05:01 4 张 3:4 888 × 1184 50 步","COMFYUI · 文生图 生成失败 · 05:02 4 张 3:4 888 × 1184 50 步"],"imgs":0,"toasts":[]}
-ACTIVE {"taPresent":true,"taLen":0,"drafts":[],"activeSession":null,"sessionCount":15,"newSessionBtn":"新会话\nN","hero":"‹prompt›","view":"","overlays":[]}
-DONE p622

@@ -1,3 +1,0 @@
- ✓  node  tests/renderer/prefs-persistence.test.ts (5 tests) 4ms
- ✓  node  tests/renderer/agents-isolation.test.ts (4 tests) 4ms
- ✓  node  tests/renderer/agents-queue.test.ts (14 tests) 6ms

@@ -1,9 +1,0 @@
-视口 {"innerWidth":1320,"innerHeight":860,"dpr":1.5,"realOuter":[1381,777]}
-路由 {"inSettings":false,"newSessionVisible":true,"hasComposer":true,"hasTextarea":true,"chip":false,"bodyTextLen":429}
-入口 {"scripts":["./assets/index-BjxuADRQ.js"],"css":["./assets/index-C4GhfXU3.css"],"href":"app://spaceforge/index.html"}
-FACTS {"uidSeen":true,"wsOk":true,"wsErr":null,"n":2,"items":[{"id":"cloud-‹uid26›","nameLen":3,"archived":false},{"id":"‹uuid›","nameLen":10,"archived":false}],"sess":{"ok":false,"err":{"code":"desktop_error","message":"工作台数据不属于当前登录账号"},"n":0,"ids":[]}}
-CLICK_WS {"chip":0,"plan":0,"thread":0,"bodyLen":440}
-TOASTS []
-CLICK_NEW {"chip":0,"plan":0,"bodyLen":451}
-TIER {"chipText":null,"chipAria":null,"chipTitle":null,"chipTier":null,"chipTone":null,"chipStale":null,"chipExpanded":null,"chipRect":null,"chipColor":null,"chipBg":null,"chipActive":null,"menuOpen":false,"menuRows":[],"menuCount":null,"menuRect":null,"confirm":0,"runHint":0,"staleHint":0,"unstored":null,"announce":null,"announceRole":null,"modeBadge":"创作模式","seat":"自动（按需求）","planChip":null,"modalCount":0}
-DONE p412

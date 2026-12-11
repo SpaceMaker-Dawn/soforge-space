@@ -3,13 +3,14 @@
 > 本文描述 checkout 的**当前真实状态**（2026-12-07，1093 I-07 文档同源化后；1070/1078 智能体域扩展、1087 分层对齐纠偏、1092/1093 五层收敛已计入）。
 > 历史需求五件套（1063–1068）与架构规划（ARC-06/07/08）已从工作区清理，按提交 `ceb3edb` 及其后各提交在 git 历史中可回溯。
 > 2026-12-03 的 1087 只归位分层、词表归属与门禁形态，不改运行时行为与线上形状，
-> 细节见 [变更说明-2026-12-03-分层对齐纠偏.md](变更说明-2026-12-03-分层对齐纠偏.md)。
+> 细节见已清理的 `docs/变更说明-2026-12-03-分层对齐纠偏.md`，按 `git log --oneline -- 'docs/变更说明-2026-12-03-*'` 回溯。
 
 ## 分层总览
 
 > 智能体与技能的职责边界（八个内置智能体、三类内置技能、横切关注点归属）见
-> [DESIGN-AGENTS-SKILLS.md](DESIGN-AGENTS-SKILLS.md)；本架构的评审结论、发现清单与 ADR 提案见
-> [ARCHITECTURE-REVIEW-2026-12-02.md](ARCHITECTURE-REVIEW-2026-12-02.md)。本文只描述现状，不复述职责判定规则。
+> [DESIGN-AGENTS-SKILLS.md](DESIGN-AGENTS-SKILLS.md)；三轮架构评审（`ARCHITECTURE-REVIEW-2026-12-02` / `-12-03` /
+> `-12-04` / `-12-06`）与 1063–1097 需求五件套已清理出仓，按 `git log --oneline --stat -- docs/` 回溯，
+> 其结论已并入本文与 [REQUIREMENTS.md](REQUIREMENTS.md)。本文只描述现状，不复述职责判定规则。
 
 依赖单向：**形态层 → core → 协议栈；宿主 ↔ 形态层只经协议交互**。
 八条判据由 `node scripts/check-package-boundaries.mjs` 复算：
@@ -32,7 +33,7 @@
 形态层    apps/desktop（Electron UI + 产品装配）；未来 apps/web|cli|mobile 只自带 UI 交互层与适配装配
 展示层    ui/react-ui（39 个展示组件 + 三主题令牌，被形态层引用，不引用任何 harness 包）
 客户端核心 core/        领域(domain) 端口(ports) 应用服务(application) 云端 BFF(api) 协议数据层(workspace) 词表(types)
-宿主层    host/src/main  内核装配(harness-kernel-host/plugins/bindings) 系统绑定 bindings/ipc/*(99 channel 常量 / 93 注册点)
+宿主层    host/src/main  内核装配(harness-kernel-host/plugins/bindings) 系统绑定 bindings/ipc/*(100 channel 字面量 / 80 注册点)
 协议栈    packages/harness-{core,protocol,runtime,llm}（基础设施）+ harness-{agent,skill,tool,workflow}（能力四层）+ harness-domain（工作区类型残留）
 ```
 

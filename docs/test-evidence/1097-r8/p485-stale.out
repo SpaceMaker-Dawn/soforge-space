@@ -1,8 +1,0 @@
-T_START 14:32:26.530
-BEFORE {"dialog":1,"act":[{"id":"tool-approval-allow-once","d":false},{"id":"tool-approval-allow-session","d":true},{"id":"tool-approval-reject","d":false}],"req":1}
-[insp] target {"title":"--user-data-dir=<PROFILE>/userdata","type":"node"}
-[insp] Debugger.enable ok
-[insp] BP decide-entry @16464 -> {"id":"2:16463:0:out[/\\\\]main[/\\\\]index\\.js","lines":[16464]}
-HIT {"reason":"other","fn":"(anon):16464","hits":2,"vals":{"requestId":"\"‹uuid›\"","decision":"\"reject\"","pendingSize":"0","pendingKeys":"[]","hasEntry":"false","waitMs":"300000","announcedSize":"0","announcedHas":"false","announcedKeys":"[]"},"scopeVars":"local | closure | global"}
-POLL0 {"dialog":0,"cards":["msg msg-forge is-failed"],"outcome":["已拒绝本次工具调用；该工具未执行，可在需要时重新发起。"],"toast":[]}
-T_END 14:32:27.773

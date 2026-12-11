@@ -1,4 +1,0 @@
-
-[config] files=D:\code\github\soforge-space\config\config.yaml, D:\code\github\soforge-space\config\config.local.yaml llm.baseUrl=https://api.deepseek.com/v1 llm.model=deepseek-chat llm.apiKey=set backend.apiBase=https://api.krado.cn/api/v1
-[harness] llm source=config configured=true model=deepseek-chat connections=0 persisted=true
-[harness] kernel running {"state":"running","plugins":25,"active":25,"services":{"store":true,"auth":true,"audit":true,"confirm":true,"skills":true,"harness":true,"tools":true,"llm":true,"comfy":true,"engine":true,"mcp":true,"agents":true},"issues":[]}

@@ -1,8 +1,0 @@
-REJECT_PASS 0 {"dialogsBefore":0,"clicked":true,"tool":""}
-REJECT_PASS 1 {"dialogs":0}
-NATIVE_LEFT []
-AUDIT {"n":19,"unsettledAgentRuns":[{"t":"02:19:33.691","rid":"a370d1ed"}]}
-QUIET {"sizeBefore":2541,"sizeAfter":2541,"quiet":true}
-UI {"dialogs":0,"stop":false,"chips":["full-access"],"outcomes":["已拒绝本次工具调用；该工具未执行，可在需要时重新发起"]}
-WIN_END [{"hwnd":1705828,"cls":"Chrome_WidgetWin_1","en":"en=True"}]
-DONE p734

@@ -1,4 +1,0 @@
-CFG {"endpoint":"http://localhost:49917/mcp","tokenLen":43,"prefix":"‹tok4›","versions":["2025-03-26","2025-06-18","2025-11-25","2026-07-28"]}
-INIT {"status":200,"session":null,"ctype":"application/json","payload":{"jsonrpc":"2.0","id":"89aa4d62","result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{"listChanged":false}},"serverInfo":{"name":"SoForge Harness","version":"45.4.1"},"instructions":"Use skills.list to discover enabled skills. Every skills.invoke call requires desktop confirmation."}}}
-TOOLS {"n":4,"names":["skills.list","skills.invoke","runs.get","runs.cancel"],"need":[{"n":"skills.invoke","d":"Start an asynchronous skill run after native desktop confirm"},{"n":"runs.get","d":"Read task status, progress, errors and generated images. Com"},{"n":"runs.cancel","d":"Cancel a queued or running task. Terminal tasks are returned"}]}
-DONE p686

@@ -1,9 +1,0 @@
-file:///C:/Users/jsong/AppData/Local/Temp/sf-accept-1097-r19/cdp.mjs:60
-  if (out.exceptionDetails) throw new Error('JS: ' + JSON.stringify(out.exceptionDetails.exception?.description || out.exceptionDetails.text).slice(0, 800))
-                                  ^
-
-Error: JS: "TypeError: Cannot read properties of undefined (reading 'authLoad')\n    at <anonymous>:2:34\n    at <anonymous>:17:4"
-    at js (file:///C:/Users/jsong/AppData/Local/Temp/sf-accept-1097-r19/cdp.mjs:60:35)
-    at async file:///C:/Users/jsong/AppData/Local/Temp/sf-accept-1097-r19/p762-latestatus.mjs:9:13
-
-Node.js v24.21.0

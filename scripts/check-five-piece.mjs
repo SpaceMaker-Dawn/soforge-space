@@ -37,14 +37,7 @@ const ID = `(?:${ID_TYPES.join('|')})-\\d{2}`
  * 定义在 `docs/02-需求/` 之外、被某需求引用的编号：登记来源文档，脚本复算该文档确实定义了它。
  * 新增条目要写清为什么不属于本需求的编号体系，不要用本表掩盖漏定义。
  */
-const EXTERNAL_IDS = [
-  {
-    req: '1087',
-    ids: ['R-01', 'R-02', 'R-05', 'R-07', 'R-13'],
-    source: 'docs/ARCHITECTURE-REVIEW-2026-12-02.md',
-    why: '第一轮架构评审的发现清单编号，与 1087 自己的 R-01–R-12 不是同一套（1087 方案评估 §8 已声明）',
-  },
-]
+const EXTERNAL_IDS = []
 
 const problems = []
 const fail = (where, message) => problems.push(`${where}: ${message}`)
@@ -206,10 +199,8 @@ function checkIndexLinks() {
 }
 
 const dirs = isDir(REQ_DIR) ? readdirSync(REQ_DIR).filter((name) => isDir(join(REQ_DIR, name))) : []
-if (!dirs.length) {
-  console.error(`五件套检查失败：${REQ_DIR} 下没有需求目录`)
-  process.exit(1)
-}
+// 2026-12-11 历史五件套（1069–1097）已清理进 git 历史，`docs/02-需求/` 允许暂时为空；
+// 空集只跳过逐目录检查，索引断链检查（checkIndexLinks）仍无条件执行。
 
 for (const dirName of dirs) {
   const split = dirName.indexOf('-')
@@ -236,6 +227,9 @@ if (problems.length) {
 }
 
 console.log(
-  `五件套检查通过：${dirs.length} 个需求目录 × 5 份文档——命名、H1、文档头、章节序、`
-    + `五路互链、编号闭环、相对链接与历史规划引用溯源均无问题。`,
+  dirs.length
+    ? `五件套检查通过：${dirs.length} 个需求目录 × 5 份文档——命名、H1、文档头、章节序、`
+      + `五路互链、编号闭环、相对链接与历史规划引用溯源均无问题。`
+    : `五件套检查通过：${REQ_DIR} 下暂无需求目录（历史五件套已清理入 git 历史），`
+      + `索引断链与历史规划引用溯源检查已执行。`,
 )

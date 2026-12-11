@@ -1,7 +1,0 @@
-CHIP {"present":true,"text":"自动审批","tier":"auto-approve"}
-RUN_BEFORE {"stop":true,"cards":["is-failed","is-cancelled",""],"outcomes":["COMFYUI · 文生图 生成失败 · 05:00 4 张 3:4 888 × 1184 50 步","COMFYUI · 文生图 生成失败 · 05:01 4 张 3:4 888 × 1184 50 步","COMFYUI · 文生图 生成失败 · 05:02 4 张 3:4 888 × 1184 50 步"],"imgs":0,"toasts":[]}
-STOP {"clicked":true,"stillStop":false,"toasts":["已中断本次生成"]}
-NEW_SESSION {"ok":true,"seatPresent":true,"seatText":"自动（按需求）","lockedText":null,"drafts":0,"ta":true}
-SEAT_OPEN {"opened":true,"listCls":"ui-popover ui-select__menu","opts":[{"txt":"自动（按需求） 按输入内容自动分派智能体","val":null},{"txt":"自动（按需求） 按输入内容自动分派智能体","val":null},{"txt":"自动（按需求）","val":null},{"txt":"自动（按需求）","val":null},{"txt":"按输入内容自动分派智能体","val":null},{"txt":"角色智能体 手动指定该智能体","val":null},{"txt":"角色智能体 手动指定该智能体","val":null},{"txt":"角色智能体","val":null},{"txt":"手动指定该智能体","val":null},{"txt":"场景智能体 手动指定该智能体","val":null},{"txt":"场景智能体 手动指定该智能体","val":null},{"txt":"场景智能体","val":null},{"txt":"手动指定该智能体","val":null},{"txt":"怪物智能体 手动指定该智能体","val":null},{"txt":"怪物智能体 手动指定该智能体","val":null},{"txt":"怪物智能体","val":null},{"txt":"手动指定该智能体","val":null},{"txt":"武器智能体 手动指定该智能体","val":null},{"txt":"武器智能体 手动指定该智能体","val":null},{"txt":"武器智能体","val":null},{"txt":"手动指定该智能体","val":null},{"txt":"载具智能体 手动指定该智能体","val":null},{"txt":"载具智能体 手动指定该智能体","val":null},{"txt":"载具智能体","val":null}]}
-OBS {"installed":true,"n":0}
-DONE p625

@@ -199,7 +199,7 @@ packages/harness-agent/agents/character/AGENT.md: steps 与代码不一致：文
 | | 本规范的 AGENT.md / SKILL.md | 仓库 `.agents/skills/*/SKILL.md` |
 | --- | --- | --- |
 | 约束谁 | 产品里的 LLM（智能体/技能） | 在本仓写代码的 AI 代理 |
-| 事实源 | `packages/harness-*` 代码常量 | 仓库工作流（五件套、部署等） |
+| 事实源 | `packages/harness-*` 代码常量 | 仓库工作流（五件套写作、`harness-agent-architecture` 架构标准） |
 | 校验 | 根脚本 `npm run check:ai` 聚合各包 `scripts/check.mjs`；包内校验自己的约束文档 | 无自动校验；需人工保持与 checkout 一致 |
 
 两者不要混用文件名，也不要把产品约束写进 `.agents/skills`。

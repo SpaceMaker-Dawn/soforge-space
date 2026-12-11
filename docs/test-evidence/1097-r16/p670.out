@@ -1,8 +1,0 @@
-SESSIONS {"total":26,"view":"workspace","lockedGlobal":1,"rows":[{"i":0,"t":"‹prompt›"},{"i":1,"t":"‹prompt›"},{"i":2,"t":"‹prompt›"},{"i":3,"t":"‹prompt›"},{"i":4,"t":"‹prompt›"},{"i":5,"t":"‹prompt›"},{"i":6,"t":"‹prompt›"},{"i":7,"t":"‹prompt›"},{"i":8,"t":"‹prompt›"},{"i":9,"t":"‹prompt›"},{"i":10,"t":"‹prompt›"},{"i":11,"t":"‹prompt›"},{"i":12,"t":"‹prompt›"},{"i":13,"t":"‹session-title›"}]}
-PROBE_0 {"i":0,"ok":true,"head":"WORKSPACE / T2I ‹prompt›","locked":"直接生成（不归属智能体）","seatOpen":null,"chip":"auto-approve","plan":{"pressed":"false","disabled":false,"text":"进入规划"},"ph":"描述角色、服饰、材质与光影，生成概念图…","msgs":25}
-PROBE_1 {"i":1,"ok":true,"head":"WORKSPACE / T2I ‹prompt›","locked":"角色智能体","seatOpen":null,"chip":"ask-every-time","plan":{"pressed":"false","disabled":false,"text":"进入规划"},"ph":"创作指令（如：赛博朋克世界，义体少女剑士）","msgs":20}
-PROBE_2 {"i":2,"ok":true,"head":"WORKSPACE / T2I ‹prompt›","locked":"角色智能体","seatOpen":null,"chip":"full-access","plan":{"pressed":"false","disabled":false,"text":"进入规划"},"ph":"创作指令（如：赛博朋克世界，义体少女剑士）","msgs":4}
-PROBE_3 {"i":3,"ok":true,"head":"WORKSPACE / T2I ‹prompt›","locked":"角色智能体","seatOpen":null,"chip":"auto-approve","plan":{"pressed":"false","disabled":false,"text":"进入规划"},"ph":"创作指令（如：赛博朋克世界，义体少女剑士）","msgs":4}
-PROBE_4 {"i":4,"ok":true,"head":"WORKSPACE / T2I ‹prompt›","locked":null,"seatOpen":"自动（按需求）","chip":"auto-approve","plan":{"pressed":"false","disabled":false,"text":"进入规划"},"ph":"创作指令（如：赛博朋克世界，义体少女剑士）","msgs":0}
-PROBE_5 {"i":5,"ok":true,"head":"WORKSPACE / T2I ‹prompt›","locked":"角色智能体","seatOpen":null,"chip":"ask-every-time","plan":{"pressed":"false","disabled":false,"text":"进入规划"},"ph":"创作指令（如：赛博朋克世界，义体少女剑士）","msgs":4}
-DONE p670

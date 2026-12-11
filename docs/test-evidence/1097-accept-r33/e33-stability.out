@@ -1,9 +1,0 @@
-WATCH=2 目录  文件数=222  稳定窗口=60s  上限=600s
-起始最新 5 个 mtime：
-  2026-12-10T09:57:28.961Z 32869B apps/desktop/tests/renderer/auth-tier-composer-dom.test.tsx
-  2026-12-10T09:52:57.252Z 23040B apps/desktop/src/renderer/src/services/auth-tier-prefs.ts
-  2026-12-10T09:51:52.929Z 16866B apps/desktop/tests/renderer/auth-tier-storage.test.ts
-  2026-12-10T09:50:50.623Z 170937B apps/desktop/src/renderer/src/components/WorkspaceView.tsx
-  2026-12-10T09:41:39.365Z 19005B apps/desktop/tests/renderer/locale-auth-tier-terms.test.ts
-STABLE after 60s：60s 内 222 个源文件 mtime 清单哈希不变 ⇒ 884df73d1ad38cd0
-RESULT=STABLE
