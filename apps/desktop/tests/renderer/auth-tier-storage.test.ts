@@ -37,7 +37,7 @@ const mocks = vi.hoisted(() => ({
   other: new Map<string, Record<string, unknown>>(), // 别的命名空间（模式轴）——反证本批 prune 与写侧不越界
 }))
 
-const NS = 'spaceforge.authRunTier'
+const NS = 'soforge.authRunTier'
 
 vi.mock('@/runtime/adapters/electron/bridge', () => ({ desktopBridge: () => mocks }))
 vi.mock('@/services/auth', () => ({
@@ -382,8 +382,8 @@ describe('1097 第 34 轮 · 落盘 ⑤：装配线源码锁（写侧、回收�
   })
 
   test('键布局只落在档位模块里，且命名空间与模式轴互不覆盖（六语词条也不再声称「未落盘」）', () => {
-    expect(prefs).toContain("const NAMESPACE = 'spaceforge.authRunTier'")
-    expect(prefs).not.toContain("const NAMESPACE = 'spaceforge.agentRunContext'")
+    expect(prefs).toContain("const NAMESPACE = 'soforge.authRunTier'")
+    expect(prefs).not.toContain("const NAMESPACE = 'soforge.agentRunContext'")
     const locales = ['zh-CN', 'zh-TW', 'en-US', 'ja-JP', 'ko-KR', 'de-DE']
     for (const locale of locales) {
       const text = read(`${SRC}/locales/${locale}/workspace.json`)

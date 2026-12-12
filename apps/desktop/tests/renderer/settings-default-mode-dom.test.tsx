@@ -18,7 +18,7 @@ import { beforeEach, describe, expect, test, vi } from 'vitest'
  * 选项源、生效链复算与写盘形状都仍是生产代码。
  */
 
-const NAMESPACE = 'spaceforge.agentRunContext'
+const NAMESPACE = 'soforge.agentRunContext'
 const WORKSPACE_ID = 'ws-dom-1'
 
 const fakes = vi.hoisted(() => {

@@ -161,7 +161,7 @@ const bridge: DesktopBridge = {
   setExternalConfirmPolicy: (value) => ipcRenderer.invoke(IPC.externalConfirmPolicySet, value),
 }
 
-contextBridge.exposeInMainWorld('spaceforgeDesktop', bridge)
+contextBridge.exposeInMainWorld('soforgeDesktop', bridge)
 
 /**
  * 主进程经 additionalArguments 注入的公共配置（已剥离密钥与 dev 段）。

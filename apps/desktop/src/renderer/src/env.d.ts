@@ -8,7 +8,7 @@ declare global {
   const __SF_WEB_PREVIEW__: boolean | undefined
 
   interface Window {
-    readonly spaceforgeDesktop: DesktopBridge
+    readonly soforgeDesktop: DesktopBridge
     /** 主进程经 preload 注入的公共配置（不含密钥与 dev 段） */
     readonly sfConfig: PublicAppConfig
   }

@@ -1,9 +1,9 @@
-/* SpaceForge Archive · C 端站点样式（由 design/client/assets/styles.css 迁移）
+/* SoForge Archive · C 端站点样式（由 design/client/assets/styles.css 迁移）
    支持两套暗色主题：NEXUS（赛博游戏）与 IRONCORE（机甲军事，C 端默认），
    通过 html[data-theme-style] 切换；所有规则作用域限定在 .sf-site 内，避免影响后台界面。 */
 
 /* ==========================================================================
-   SpaceForge Archive · C 端设计稿
+   SoForge Archive · C 端设计稿
    视觉基因来自 apps/console 的 NEXUS / IRONCORE 主题：
    暗色网格、霓虹或琥珀工业色、HUD 角标与金属铆钉
    ========================================================================== */

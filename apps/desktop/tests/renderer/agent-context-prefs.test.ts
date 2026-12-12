@@ -45,7 +45,7 @@ import {
 import { BUILTIN_DEFAULT_MODE, agentFormOf, defaultableComposerModes } from '@/workspace/composerMode'
 import { COMPOSER_MODES } from '@/workspace/composerModes'
 
-const NAMESPACE = 'spaceforge.agentRunContext'
+const NAMESPACE = 'soforge.agentRunContext'
 
 beforeEach(() => {
   fakes.reset()

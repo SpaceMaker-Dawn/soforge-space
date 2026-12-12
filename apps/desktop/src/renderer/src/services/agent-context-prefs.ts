@@ -21,7 +21,7 @@ import type { AgentSeatSource } from '@/workspace/agentRouting'
  * 完全没有记录 = 从未手选过 = 自动座位。
  */
 
-const NAMESPACE = 'spaceforge.agentRunContext'
+const NAMESPACE = 'soforge.agentRunContext'
 const KEY_PREFIX = 'session.'
 /**
  * 1094 会话态可扩展轮（Q-15/Q-16 已授权的存储形状变更）：默认会话态**按工作区存**。

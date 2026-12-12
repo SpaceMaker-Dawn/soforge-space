@@ -101,14 +101,14 @@ async function runProbes(window) {
   // 轮询等桥接：一次求值把「还没注入」和「注入慢」混成一枚 missing（应修#6 的根因）。
   let present = false
   for (;;) {
-    present = (await evaluate(window, 'Boolean(window.spaceforgeDesktop)', bridgeDeadlineMs)) === true
+    present = (await evaluate(window, 'Boolean(window.soforgeDesktop)', bridgeDeadlineMs)) === true
     if (present || Date.now() - startedAt >= bridgeDeadlineMs) break
     log('[smoke] bridge not ready, retrying')
     await new Promise((resolve) => setTimeout(resolve, 150))
   }
   log(`[smoke] bridge ${present ? 'present' : 'missing'}`)
   if (present) {
-    const result = await evaluate(window, 'window.spaceforgeDesktop.llmTest()', bridgeDeadlineMs)
+    const result = await evaluate(window, 'window.soforgeDesktop.llmTest()', bridgeDeadlineMs)
     log(`[smoke] llmTest ${result === undefined ? 'timeout' : JSON.stringify(result)}`)
   } else {
     log('[smoke] llmTest skipped (bridge missing)')

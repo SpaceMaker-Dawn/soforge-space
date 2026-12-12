@@ -152,7 +152,7 @@ function validateCorsOrigin(value: string): string {
   if (!trimmed) return ''
   if (trimmed === '*') return trimmed
   if (!/^https?:\/\/[^/?#\s]+$/i.test(trimmed)) {
-    throw new Error('CORS Origin 必须是 http(s) 的源（例如 https://spaceforge.krado.cn）或 *')
+    throw new Error('CORS Origin 必须是 http(s) 的源（例如 https://soforge.krado.cn）或 *')
   }
   return trimmed
 }

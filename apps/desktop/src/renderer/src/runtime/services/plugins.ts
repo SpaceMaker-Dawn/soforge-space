@@ -358,7 +358,7 @@ export class PluginService {
     try {
       const module = (await withTimeout(
         import(
-          /* @vite-ignore */ `app://spaceforge/plugins/${descriptor.id}/${descriptor.main}?v=${Date.now()}`
+          /* @vite-ignore */ `app://soforge/plugins/${descriptor.id}/${descriptor.main}?v=${Date.now()}`
         ) as Promise<PluginModule>,
         PLUGIN_ACTIVATE_TIMEOUT_MS,
         '扩展加载超时',

@@ -1,4 +1,4 @@
-# SpaceForge Forge 桌面工作台设计稿
+# SoForge Harness 桌面工作台设计稿
 
 - 状态：待评审
 - 评审版本：v0.2.0

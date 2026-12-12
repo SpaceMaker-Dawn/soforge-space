@@ -29,7 +29,7 @@ function tokenFor(
       vipLevel: 'vip',
       vipExpireAt: Date.now() + 60 * 60 * 1000,
       typ: 'workbench-license',
-      iss: 'spaceforge-account',
+      iss: 'soforge-account',
       iat: nowSeconds,
       nbf: nowSeconds,
       exp: nowSeconds + 60 * 60,
@@ -52,7 +52,7 @@ describe('工作台设备许可验签', () => {
       deviceKey,
       sessionId: 'sid-1',
       keyId: 'account-1',
-      issuer: 'spaceforge-account',
+      issuer: 'soforge-account',
     })
     expect(verified.userId).toBe('user-1')
     expect(verified.vipLevel).toBe('vip')

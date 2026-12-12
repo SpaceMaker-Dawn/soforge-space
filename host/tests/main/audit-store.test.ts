@@ -10,7 +10,7 @@ const TOKEN = 'audit-store-test-token-0123456789abcdefghij'
 const directories: string[] = []
 
 function tempDirectory(): string {
-  const directory = mkdtempSync(join(tmpdir(), 'spaceforge-harness-audit-'))
+  const directory = mkdtempSync(join(tmpdir(), 'soforge-harness-audit-'))
   directories.push(directory)
   return directory
 }

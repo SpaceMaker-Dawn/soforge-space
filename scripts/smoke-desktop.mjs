@@ -107,7 +107,7 @@ if (!log.includes('[harness] kernel running')) failures.push('缺少 kernel runn
 if (!log.includes('[harness] quit: done')) failures.push('退出清理未完成')
 if (!log.includes('[smoke] event quit')) failures.push('未收到 app quit 事件')
 if (!log.includes('[smoke] window did-finish-load')) failures.push('窗口未完成加载')
-if (!log.includes('[smoke] bridge present')) failures.push('preload 桥接未注入（window.spaceforgeDesktop 缺失）')
+if (!log.includes('[smoke] bridge present')) failures.push('preload 桥接未注入（window.soforgeDesktop 缺失）')
 // 应修#6 的自证：退出必须由探针信号促成，而不是兜底定时器抢跑——旧实现的红项
 // 「桥接未注入」正是因为定时退出先于求值回来。只加断言、不减断言。
 if (!log.includes('[smoke] kernel running observed')) failures.push('未观察到内核就绪信号（退出靠兜底定时器，不是探针）')

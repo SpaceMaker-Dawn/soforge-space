@@ -137,7 +137,7 @@ describe('托管启动规格', () => {
       config.managed.extraArgs = '--port 9000'
       expect(() => resolveEngineLaunchSpec(root, config)).toThrow()
       config.managed.extraArgs = ''
-      config.managed.corsOrigin = 'https://spaceforge.krado.cn/path'
+      config.managed.corsOrigin = 'https://soforge.krado.cn/path'
       expect(() => resolveEngineLaunchSpec(root, config)).toThrow()
     } finally {
       rmSync(root, { recursive: true, force: true })

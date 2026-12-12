@@ -17,7 +17,7 @@ import {
  * 用户 2026-12-10 签字「排批落盘、兑现按工作区存」，两层都接进既有 prefs 通道（键布局见文末第 33 轮段）。
  *
  * 复用 `agent-context-prefs.ts` 同一条通道（`prefsService.readPluginValue / writePluginValue`，命名空间独立为
- * `spaceforge.authRunTier`）⇒ **零 DB 迁移、零新表、零新 IPC 频道**：`PluginPrefs.values` 的内层键是自由
+ * `soforge.authRunTier`）⇒ **零 DB 迁移、零新表、零新 IPC 频道**：`PluginPrefs.values` 的内层键是自由
  * `Record<string, unknown>`（`core/domain/prefs.ts` 原样透传），新命名空间属「命名空间内键布局」变更，
  * 老版本读到 `ws.*` / `session.*` 只当普通键透传，可回退。读链形状与降级口径一字未改（会话层 > 用户层 >
  * 内置层 > 注册表首项；坏值只让本层不生效、带 `stale` 提示、绝不回填），只是用户层从裸变量改成带作用域。
@@ -220,7 +220,7 @@ export function authTierRunPolicy(sessionId: string | null | undefined): AuthTie
 
 /* ── 1097 第 33 轮 · 落盘层（本批新增，一律后置：上面 1–219 行的行位被文档引用闸锁定，插一行就漂一片锚） ──
  *
- * 键布局与参照轴 `agent-context-prefs.ts` 同形、命名空间独立：`spaceforge.authRunTier` 下
+ * 键布局与参照轴 `agent-context-prefs.ts` 同形、命名空间独立：`soforge.authRunTier` 下
  * `session.<sessionId> = { tier, owner }`、`ws.<workspaceId> = { defaultAuthTier, owner }`。三条口径：
  * ① **只走既有 prefs 读写通道**（`prefsService.readPluginValue / writePluginValue`）⇒ 零 DB 迁移、零新表、
  *    零新 IPC 频道，属「命名空间内键布局」变更，老版本读到这些键只当普通键透传，可回退；
@@ -231,7 +231,7 @@ export function authTierRunPolicy(sessionId: string | null | undefined): AuthTie
  *    ⇒ 宿主位被打回逐次确认；删会话 / 删工作区再由两条 prune 把盘上孤儿行收走（第 34 轮 M-1：两条 prune 都只收当下归属的行，S-2：名单取不到时整轮跳过）。
  * 坏值（表外串、非对象行）一律按「本层没配」读，**绝不回填、绝不改写盘上原值**——与模式轴 1089 B6 同一条。
  */
-const NAMESPACE = 'spaceforge.authRunTier'
+const NAMESPACE = 'soforge.authRunTier'
 const SESSION_PREFIX = 'session.'
 const WS_PREFIX = 'ws.'
 const TIER_FIELD = 'tier'

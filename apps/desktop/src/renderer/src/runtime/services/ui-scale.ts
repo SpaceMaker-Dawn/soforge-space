@@ -13,7 +13,7 @@ import { createStore, useStore } from '../store'
 export function applyUiFontSize(size: UiFontSize): UiFontSize {
   const next = normalizeUiFontSize(size)
   const factor = UI_FONT_SCALES[next]
-  const bridge = typeof window === 'undefined' ? undefined : window.spaceforgeDesktop
+  const bridge = typeof window === 'undefined' ? undefined : window.soforgeDesktop
   if (bridge?.setUiScale) {
     bridge.setUiScale(factor)
     document.documentElement.style.setProperty('--ui-zoom', String(factor))

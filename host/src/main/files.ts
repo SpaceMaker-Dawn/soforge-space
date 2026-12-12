@@ -78,7 +78,7 @@ export async function saveImages(
 ): Promise<SaveImagesResult> {
   if (!Array.isArray(images) || !images.length) throw new Error(tNative('error.noImages'))
   if (images.length > 16) throw new Error(tNative('error.tooManyImages'))
-  const fallback = sanitizeName(suggestedName, 'spaceforge.png')
+  const fallback = sanitizeName(suggestedName, 'soforge.png')
 
   if (images.length === 1) {
     const entry = images[0]!

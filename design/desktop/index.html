@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SpaceForge Forge // 桌面工作台设计稿</title>
-  <meta name="description" content="SpaceForge 工作台桌面客户端高保真设计稿：Electron + React 19 + Vite，覆盖 ComfyUI、AI 模型与 IP 角色创作。">
+  <title>SoForge Harness // 桌面工作台设计稿</title>
+  <meta name="description" content="SoForge Harness 工作台桌面客户端高保真设计稿：Electron + React 19 + Vite，覆盖 ComfyUI、AI 模型与 IP 角色创作。">
   <meta name="theme-color" content="#0b0c0f">
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="assets/desktop.css">
@@ -80,7 +80,7 @@
       <div class="design-brand">
         <span class="design-mark" aria-hidden="true"><span>SF</span></span>
         <div class="design-brand-copy">
-          <b>SPACEFORGE <i>FORGE</i></b>
+          <b>SOFORGE <i>HARNESS</i></b>
           <small>DESKTOP WORKSPACE · IMPLEMENTATION SYNC</small>
         </div>
       </div>
@@ -141,7 +141,7 @@
       </div>
     </div>
 
-    <div class="app-window sf-site" id="appWindow" role="application" aria-label="SpaceForge Forge 桌面工作台设计稿">
+    <div class="app-window sf-site" id="appWindow" role="application" aria-label="SoForge Harness 桌面工作台设计稿">
       <header class="window-bar">
         <div class="window-brand">
           <svg class="window-sigil" viewBox="0 0 64 64" fill="none" aria-hidden="true" focusable="false">
@@ -167,7 +167,7 @@
               <path d="M32 51.5v4.6M25.2 49.6l-2.9 4.3M38.8 49.6l2.9 4.3"/>
             </g>
           </svg>
-          <b>SPACEFORGE</b>
+          <b>SOFORGE</b>
           <span>FORGE</span>
         </div>
         <div class="window-crumb">
@@ -824,7 +824,7 @@
 
             <div class="boot-stage">
               <div class="boot-intro">
-                <p class="boot-eyebrow">SPACEFORGE FORGE <span>//</span> LOCAL WORKSPACE</p>
+                <p class="boot-eyebrow">SOFORGE HARNESS <span>//</span> LOCAL WORKSPACE</p>
                 <h1 id="bootTitle">正在启动<span>工作台</span></h1>
                 <p class="boot-lede">恢复本机登录态与会话索引，并探测本地 ComfyUI 链路。会话、参数与图片引用只保存在这台设备。</p>
 
@@ -1358,7 +1358,7 @@
                   <span class="settings-about-mark" aria-hidden="true">SF</span>
                   <div>
                     <span class="settings-eyebrow">ABOUT // FORGE DESKTOP</span>
-                    <h1 tabindex="-1">SpaceForge Forge</h1>
+                    <h1 tabindex="-1">SoForge Harness</h1>
                     <p>面向本地 ComfyUI 的桌面生图控制台。</p>
                   </div>
                 </header>
@@ -1386,7 +1386,7 @@
                   <div class="settings-card">
                     <div class="settings-row">
                       <div class="settings-row-copy"><b>官方网站</b><small>账号、作品库与帮助文档仍在官网。</small></div>
-                      <button type="button" class="btn btn-ghost btn-sm" data-toast="将在系统浏览器打开 SpaceForge 官网"><svg class="icon"><use href="#i-external"/></svg>访问官网</button>
+                      <button type="button" class="btn btn-ghost btn-sm" data-toast="将在系统浏览器打开 SoForge 官网"><svg class="icon"><use href="#i-external"/></svg>访问官网</button>
                     </div>
                     <div class="settings-row">
                       <div class="settings-row-copy"><b>问题反馈</b><small>通过官网客服或帮助中心提交。</small></div>
@@ -1395,23 +1395,23 @@
                   </div>
                 </div>
 
-                <p class="settings-footnote">SPACEFORGE FORGE · v0.1.0 · 2026.11.27</p>
+                <p class="settings-footnote">SOFORGE HARNESS · v0.1.0 · 2026.11.27</p>
               </section>
             </div>
           </div>
         </section>
 
-        <section class="signin-screen" data-signin hidden aria-label="登录 SpaceForge Forge">
+        <section class="signin-screen" data-signin hidden aria-label="登录 SoForge Harness">
           <div class="signin-fx" aria-hidden="true"></div>
           <main class="signin-main">
             <section class="login-card">
               <span class="login-corner login-corner--tl"></span><span class="login-corner login-corner--tr"></span><span class="login-corner login-corner--bl"></span><span class="login-corner login-corner--br"></span>
               <button type="button" class="login-mode-tag" id="loginModeTag"><svg class="icon"><use href="#i-qrcode"/></svg><span>使用账号密码</span></button>
-              <div class="login-head"><p class="login-mono" id="loginMono">FORGE CLIENT // QR SIGN IN</p><h1 id="loginTitle">扫码登录工作台</h1><p class="login-sub" id="loginSub">使用 SpaceForge 手机 App 扫码，确认后即可进入桌面工作台。</p></div>
+              <div class="login-head"><p class="login-mono" id="loginMono">HARNESS CLIENT // QR SIGN IN</p><h1 id="loginTitle">扫码登录工作台</h1><p class="login-sub" id="loginSub">使用 SoForge 手机 App 扫码，确认后即可进入桌面工作台。</p></div>
 
               <div class="login-form-wrap" data-login-panel="qrcode">
                 <div class="login-qr"><div class="login-qr-frame"><svg id="loginQr" class="login-qr-svg" viewBox="0 0 25 25" shape-rendering="crispEdges" role="img" aria-label="登录二维码"><rect width="25" height="25" fill="#fff"/><path id="loginQrPath" fill="#08080f"/></svg><div class="login-qr-mask" id="loginQrMask" hidden><span class="login-qr-mask-code">EXPIRED</span><button type="button" class="login-qr-mask-btn" data-login-refresh>刷新二维码</button></div></div><p class="login-status" id="loginStatus">等待扫码 <span class="login-count">04:59</span></p><button class="login-refresh" type="button" data-login-refresh>刷新二维码</button></div>
-                <ol class="login-steps"><li><b>01</b><span>打开 SpaceForge 手机 App</span></li><li><b>02</b><span>扫描二维码并确认登录</span></li><li><b>03</b><span>回到桌面端自动进入工作台</span></li></ol>
+                <ol class="login-steps"><li><b>01</b><span>打开 SoForge 手机 App</span></li><li><b>02</b><span>扫描二维码并确认登录</span></li><li><b>03</b><span>回到桌面端自动进入工作台</span></li></ol>
               </div>
 
               <div class="login-form-wrap" data-login-panel="password" hidden>
@@ -1425,7 +1425,7 @@
 
               <div class="login-form-wrap" data-login-panel="mfa" hidden><form class="login-form" onsubmit="return false"><p class="login-mfa-tip">输入验证器中的 6 位动态验证码，完成账号二次验证。</p><div class="field login-field"><label class="field-label" for="signinMfaCode">动态验证码 <em>2FA CODE</em></label><div class="login-control"><svg class="icon login-control-icon"><use href="#i-shield"/></svg><input id="signinMfaCode" type="text" maxlength="11" placeholder="000 000" autocomplete="one-time-code"></div></div><button type="button" class="login-forgot" data-login-password>返回账号密码</button><button type="button" class="btn btn-primary btn-block login-submit" data-view-target="welcome">验证并登录</button></form></div>
 
-              <div class="login-form-wrap" data-login-panel="enroll" hidden><form class="login-form" onsubmit="return false"><p class="login-mfa-tip">首次使用此账号，请先绑定验证器以保护账号。</p><div class="login-enroll-qr"><svg viewBox="0 0 25 25" shape-rendering="crispEdges" role="img" aria-label="MFA 绑定二维码"><rect width="25" height="25" fill="#fff"/><path id="enrollQrPath" fill="#08080f"/></svg></div><p class="login-mfa-tip break-all">绑定密钥：<span class="login-enroll-secret">JBSWY3DPEHPK3PXP</span><br><small>otpauth://totp/SpaceForge:jsongkey?secret=••••••••</small></p><div class="field login-field"><label class="field-label" for="signinEnrollCode">输入 6 位验证码 <em>6-DIGIT CODE</em></label><div class="login-control"><svg class="icon login-control-icon"><use href="#i-shield"/></svg><input id="signinEnrollCode" maxlength="6" placeholder="000000" autocomplete="one-time-code"></div></div><button type="button" class="login-forgot" data-login-password>返回账号密码</button><button type="button" class="btn btn-primary btn-block login-submit" data-view-target="recovery">验证并生成恢复码</button></form></div>
+              <div class="login-form-wrap" data-login-panel="enroll" hidden><form class="login-form" onsubmit="return false"><p class="login-mfa-tip">首次使用此账号，请先绑定验证器以保护账号。</p><div class="login-enroll-qr"><svg viewBox="0 0 25 25" shape-rendering="crispEdges" role="img" aria-label="MFA 绑定二维码"><rect width="25" height="25" fill="#fff"/><path id="enrollQrPath" fill="#08080f"/></svg></div><p class="login-mfa-tip break-all">绑定密钥：<span class="login-enroll-secret">JBSWY3DPEHPK3PXP</span><br><small>otpauth://totp/SoForge:jsongkey?secret=••••••••</small></p><div class="field login-field"><label class="field-label" for="signinEnrollCode">输入 6 位验证码 <em>6-DIGIT CODE</em></label><div class="login-control"><svg class="icon login-control-icon"><use href="#i-shield"/></svg><input id="signinEnrollCode" maxlength="6" placeholder="000000" autocomplete="one-time-code"></div></div><button type="button" class="login-forgot" data-login-password>返回账号密码</button><button type="button" class="btn btn-primary btn-block login-submit" data-view-target="recovery">验证并生成恢复码</button></form></div>
 
               <div class="login-form-wrap" data-login-panel="recovery" hidden><form class="login-form" onsubmit="return false"><p class="login-mfa-tip">验证器已绑定。请将恢复码保存在安全位置；丢失验证器时可使用它们登录。</p><div class="login-enroll-codes"><span>4K7M-9Q2R</span><span>8F3N-6T1C</span><span>P5HW-2D9X</span><span>V7BJ-4L6S</span><span>M2QK-8R5A</span><span>C9TF-3N7P</span></div><button type="button" class="login-forgot" data-toast="恢复码已复制">复制恢复码</button><button type="button" class="btn btn-primary btn-block login-submit" data-view-target="welcome">我已安全保存，进入工作台</button></form></div>
 
@@ -1441,7 +1441,7 @@
             <div class="ui-modal__backdrop" data-close-overlay></div><div class="ui-modal__panel ui-modal__panel--md"><span class="ui-modal__corner ui-modal__corner--tl"></span><span class="ui-modal__corner ui-modal__corner--tr"></span><span class="ui-modal__corner ui-modal__corner--bl"></span><span class="ui-modal__corner ui-modal__corner--br"></span>
               <header class="ui-modal__header"><div class="me-modal-title"><p class="mono">WORKSPACE // EDIT</p><h2 id="workspaceEditTitle">编辑工作区</h2></div><button class="ui-modal__close" type="button" aria-label="关闭" data-close-overlay><svg class="icon"><use href="#i-close"/></svg></button></header>
               <div class="ui-modal__body ws-page"><div class="ws-edit">
-                <section class="ws-edit-section"><p class="ws-edit-label">来源文件夹 · 主文件夹</p><div class="ws-edit-folder"><span class="ws-edit-preview"><svg class="icon"><use href="#i-sparkles"/></svg></span><span class="ws-edit-folder-name">D:\SpaceForge\workspaces\crimson-zero</span><em class="ws-edit-badge">只读</em></div></section>
+                <section class="ws-edit-section"><p class="ws-edit-label">来源文件夹 · 主文件夹</p><div class="ws-edit-folder"><span class="ws-edit-preview"><svg class="icon"><use href="#i-sparkles"/></svg></span><span class="ws-edit-folder-name">D:\SoForge\workspaces\crimson-zero</span><em class="ws-edit-badge">只读</em></div></section>
                 <section class="ws-edit-section"><label class="ws-edit-label" for="workspaceName">工作区名称</label><input id="workspaceName" class="ui-control__input ws-edit-input" value="赤霄 · 角色资产" maxlength="40"></section>
                 <section class="ws-edit-section"><p class="ws-edit-label">工作区图标</p><div class="ws-edit-icons" role="radiogroup"><button class="ws-edit-icon is-active" role="radio" aria-checked="true" aria-label="火花"><svg class="icon"><use href="#i-sparkles"/></svg></button><button class="ws-edit-icon" role="radio" aria-checked="false" aria-label="图片"><svg class="icon"><use href="#i-image"/></svg></button><button class="ws-edit-icon" role="radio" aria-checked="false" aria-label="档案"><svg class="icon"><use href="#i-layers"/></svg></button><button class="ws-edit-icon" role="radio" aria-checked="false" aria-label="角色"><svg class="icon"><use href="#i-user"/></svg></button><button class="ws-edit-icon" role="radio" aria-checked="false" aria-label="电脑"><svg class="icon"><use href="#i-ws-pc"/></svg></button><button class="ws-edit-icon" role="radio" aria-checked="false" aria-label="立方体"><svg class="icon"><use href="#i-box"/></svg></button><button class="ws-edit-icon" role="radio" aria-checked="false" aria-label="文件夹"><svg class="icon"><use href="#i-folder"/></svg></button><button class="ws-edit-icon" role="radio" aria-checked="false" aria-label="闪光"><svg class="icon"><use href="#i-sparkles"/></svg></button></div></section>
                 <section class="ws-edit-section"><p class="ws-edit-label">标识颜色</p><div class="ws-edit-colors" role="radiogroup"><button class="ws-edit-swatch is-active" style="--swatch:#ff5964" role="radio" aria-checked="true" aria-label="绯红"></button><button class="ws-edit-swatch" style="--swatch:#47d7e8" role="radio" aria-checked="false" aria-label="青色"></button><button class="ws-edit-swatch" style="--swatch:#b2f36b" role="radio" aria-checked="false" aria-label="绿色"></button><button class="ws-edit-swatch" style="--swatch:#9c8cff" role="radio" aria-checked="false" aria-label="紫色"></button><button class="ws-edit-swatch" style="--swatch:#f4bf50" role="radio" aria-checked="false" aria-label="金色"></button></div></section>
@@ -1461,7 +1461,7 @@
           <div class="ui-modal session-modal" id="legalModal" role="dialog" aria-modal="true" aria-labelledby="legalTitle" hidden>
             <div class="ui-modal__backdrop" data-close-overlay></div><div class="ui-modal__panel ui-modal__panel--lg"><span class="ui-modal__corner ui-modal__corner--tl"></span><span class="ui-modal__corner ui-modal__corner--tr"></span><span class="ui-modal__corner ui-modal__corner--bl"></span><span class="ui-modal__corner ui-modal__corner--br"></span>
               <header class="ui-modal__header"><div class="me-modal-title"><p class="mono">LEGAL // 2026.11.18</p><h2 id="legalTitle">用户协议</h2></div><button class="ui-modal__close" type="button" aria-label="关闭" data-close-overlay><svg class="icon"><use href="#i-close"/></svg></button></header>
-              <div class="ui-modal__body login-legal-doc"><p class="login-legal-summary">请阅读并同意使用 SpaceForge 服务所需遵守的条款。</p><section><h3>账号与安全</h3><p>你应妥善保管账号凭证与恢复码，并对使用账号进行的操作负责。</p></section><section><h3>内容与版权</h3><p>你保留合法生成内容的权利，并应确保上传内容不侵犯第三方权益。</p></section><section><h3>服务与隐私</h3><p>桌面端优先在本机处理会话；登录、会员与云端能力按官网隐私政策处理。</p></section></div>
+              <div class="ui-modal__body login-legal-doc"><p class="login-legal-summary">请阅读并同意使用 SoForge 服务所需遵守的条款。</p><section><h3>账号与安全</h3><p>你应妥善保管账号凭证与恢复码，并对使用账号进行的操作负责。</p></section><section><h3>内容与版权</h3><p>你保留合法生成内容的权利，并应确保上传内容不侵犯第三方权益。</p></section><section><h3>服务与隐私</h3><p>桌面端优先在本机处理会话；登录、会员与云端能力按官网隐私政策处理。</p></section></div>
               <footer class="ui-modal__footer"><button class="btn btn-primary btn-sm" type="button" data-close-overlay>我已阅读</button></footer>
             </div>
           </div>
@@ -1550,7 +1550,7 @@
     </div>
 
     <footer class="design-footer">
-      <span>SPACEFORGE FORGE · 工作台桌面客户端</span>
+      <span>SOFORGE HARNESS · 工作台桌面客户端</span>
       <span>静态高保真原型，仅用于评审；交互状态为演示数据。</span>
       <span>IMPLEMENTATION SYNC · v0.1.0 · 2026.11.27</span>
     </footer>

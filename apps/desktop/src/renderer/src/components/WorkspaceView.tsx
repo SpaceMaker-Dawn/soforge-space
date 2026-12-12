@@ -1480,7 +1480,7 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
     }
 
     function syncCursorKey(id: string) {
-      return `spaceforge.workspace.sync.cursor.${id}`
+      return `soforge.workspace.sync.cursor.${id}`
     }
 
     function readSyncCursor(id: string) {
@@ -3391,7 +3391,7 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
 
     function handleDownload(image: WorkspaceImage) {
       const caption = sanitizeFileName(imageLabelText(image.label))
-      void saveImages(`spaceforge-${caption}`, [image.src])
+      void saveImages(`soforge-${caption}`, [image.src])
     }
 
     function toggleArchive(image: WorkspaceImage) {
@@ -3420,7 +3420,7 @@ export const WorkspaceView = forwardRef<WorkspaceViewHandle, WorkspaceViewProps>
     function downloadAll(message: WorkspaceGenerationMessage) {
       if (!message.images.length) return
       void saveImages(
-        `spaceforge-${message.batch}`,
+        `soforge-${message.batch}`,
         message.images.map((image) => image.src),
       )
     }

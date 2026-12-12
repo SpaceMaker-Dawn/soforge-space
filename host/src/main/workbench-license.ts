@@ -309,7 +309,7 @@ export class WorkbenchLicenseManager {
 /** 解析许可后端地址：环境变量 > 统一配置（config.yaml）> 打包态内置默认。 */
 export function desktopApiBase(isPackaged: boolean, configuredBase = ''): string {
   const fromEnv = (
-    process.env.SPACEFORGE_DESKTOP_API_BASE ||
+    process.env.SOFORGE_DESKTOP_API_BASE ||
     process.env.VITE_API_BASE_URL ||
     ''
   ).trim()

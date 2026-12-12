@@ -579,7 +579,7 @@ describe('1097 第 18c 轮 D-16-01 弹层说明行两行折行与 title 兜底',
  * 1097 第 33 轮 · 落盘装配锁（硬约束「只测函数自身不算，必须证明写侧真的挂上调用点」的 dom 那一半）。
  *
  * 前三例走的是**真入口**：渲染 `WorkspaceComposer` / `SettingsAgentsPanel`，用 `userEvent` 点芯片行与
- * 设置页下拉，然后直接读 prefs 假件里 `spaceforge.authRunTier` 命名空间的键——不是先调
+ * 设置页下拉，然后直接读 prefs 假件里 `soforge.authRunTier` 命名空间的键——不是先调
  * `writeSessionTier()` 再夸口「它会落盘」。反向注入：把 `storeSessionTier` / `storeWorkspaceTier` 的调用
  * 从 `writeSessionTier` / `writeWorkspaceDefaultTier` 里删掉，本组第一、二例当场红（P2 / P4 两条读数原记在
  * `docs/test-evidence/1097-accept-r33/e33-probes-storage.out`，该取证面 2026-12-11 清理出仓，`git log --oneline --stat -- docs/test-evidence/` 可回溯）。
@@ -588,7 +588,7 @@ describe('1097 第 18c 轮 D-16-01 弹层说明行两行折行与 title 兜底',
  * 不载盘——会话层的「重启读回」那一条由 `tests/renderer/auth-tier-storage.test.ts` 用可控 uid 钉住。
  */
 describe('1097 第 33 轮 · 芯片与设置页真的写进本机偏好', () => {
-  const NS = 'spaceforge.authRunTier'
+  const NS = 'soforge.authRunTier'
 
   test('点芯片一行 ⇒ 盘上出现 `session.<会话>` 行（带 tier 与 owner），恢复默认则删键', async () => {
     render(<WorkspaceComposer {...composerProps()} />)
@@ -646,8 +646,8 @@ describe('1097 第 33 轮 · 芯片与设置页真的写进本机偏好', () => 
 
 /** 逐例清场：把本批命名空间整片抹掉（假件的 `values` 不在测试作用域里，只能经服务面删） */
 function clearAuthTierRows(): void {
-  for (const key of Object.keys(prefsService.pluginValues('spaceforge.authRunTier'))) {
-    prefsService.writePluginValue('spaceforge.authRunTier', key, undefined)
+  for (const key of Object.keys(prefsService.pluginValues('soforge.authRunTier'))) {
+    prefsService.writePluginValue('soforge.authRunTier', key, undefined)
   }
 }
 

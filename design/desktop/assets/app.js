@@ -1,4 +1,4 @@
-/* SpaceForge Forge · implementation-synchronized static prototype. */
+/* SoForge Harness · implementation-synchronized static prototype. */
 (() => {
   'use strict'
 
@@ -395,11 +395,11 @@
     loginPanel = ['qrcode', 'password', 'mfa', 'enroll', 'recovery'].includes(panel) ? panel : 'qrcode'
     $$('[data-login-panel]').forEach((item) => hidden(item, item.dataset.loginPanel !== loginPanel))
     const meta = {
-      qrcode: ['FORGE CLIENT // QR SIGN IN', '扫码登录工作台', '使用 SpaceForge 手机 App 扫码，确认后即可进入桌面工作台。', '使用账号密码', '#i-qrcode'],
-      password: ['FORGE CLIENT // EMAIL SIGN IN', '账号密码登录', '输入账号信息，桌面端使用系统安全存储保护登录凭证。', '使用扫码登录', '#i-mail'],
-      mfa: ['FORGE CLIENT // TWO FACTOR', '完成二次验证', '输入验证器中的动态验证码，继续登录。', '返回账号密码', '#i-shield'],
-      enroll: ['FORGE CLIENT // MFA ENROLLMENT', '绑定账号验证器', '首次使用此账号，请绑定验证器并保存恢复码。', '返回账号密码', '#i-shield'],
-      recovery: ['FORGE CLIENT // RECOVERY CODES', '保存恢复码', '这些一次性恢复码可在验证器不可用时恢复账号。', '已完成', '#i-key'],
+      qrcode: ['HARNESS CLIENT // QR SIGN IN', '扫码登录工作台', '使用 SoForge 手机 App 扫码，确认后即可进入桌面工作台。', '使用账号密码', '#i-qrcode'],
+      password: ['HARNESS CLIENT // EMAIL SIGN IN', '账号密码登录', '输入账号信息，桌面端使用系统安全存储保护登录凭证。', '使用扫码登录', '#i-mail'],
+      mfa: ['HARNESS CLIENT // TWO FACTOR', '完成二次验证', '输入验证器中的动态验证码，继续登录。', '返回账号密码', '#i-shield'],
+      enroll: ['HARNESS CLIENT // MFA ENROLLMENT', '绑定账号验证器', '首次使用此账号，请绑定验证器并保存恢复码。', '返回账号密码', '#i-shield'],
+      recovery: ['HARNESS CLIENT // RECOVERY CODES', '保存恢复码', '这些一次性恢复码可在验证器不可用时恢复账号。', '已完成', '#i-key'],
     }[loginPanel]
     $('#loginMono').textContent = meta[0]
     $('#loginTitle').textContent = meta[1]

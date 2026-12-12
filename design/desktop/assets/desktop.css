@@ -1093,12 +1093,12 @@ input.theme-input:focus {
   scrollbar-width: thin;
   scrollbar-color: var(--brand-primary) transparent;
 }
-/* SpaceForge Archive · C 端站点样式（由 design/client/assets/styles.css 迁移）
+/* SoForge Archive · C 端站点样式（由 design/client/assets/styles.css 迁移）
    支持两套暗色主题：NEXUS（赛博游戏）与 IRONCORE（机甲军事，C 端默认），
    通过 html[data-theme-style] 切换；所有规则作用域限定在 .sf-site 内，避免影响后台界面。 */
 
 /* ==========================================================================
-   SpaceForge Archive · C 端设计稿
+   SoForge Archive · C 端设计稿
    视觉基因来自 apps/console 的 NEXUS / IRONCORE 主题：
    暗色网格、霓虹或琥珀工业色、HUD 角标与金属铆钉
    ========================================================================== */
@@ -10895,7 +10895,7 @@ html[data-theme-style='ironcore'] .sf-site .help-block-no {
   border-radius: 0;
 }
 /* ============================================================
-   SpaceForge UI Kit
+   SoForge UI Kit
    Design-token driven interactive components.
    Theme variants are switched by [data-theme-style="nexus"] /
    [data-theme-style="ironcore"] on <html>.
@@ -16447,7 +16447,7 @@ html[data-theme-style='daylight'] .ui-select__dropdown.ws-select-popper {
   font-weight: 600;
 }
 /* ==========================================================================
-   SpaceForge Forge · Desktop workspace design draft
+   SoForge Harness · Desktop workspace design draft
    The prototype freezes website/workspace styles for review only; the app
    implementation consumes @soforge/theme and @soforge/ui directly.
    ========================================================================== */

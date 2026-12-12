@@ -13,7 +13,7 @@ const mcpServers: HarnessMcpServer[] = []
 const blockers: NetServer[] = []
 
 function tempDirectory(): string {
-  const directory = mkdtempSync(join(tmpdir(), 'spaceforge-harness-mcp-'))
+  const directory = mkdtempSync(join(tmpdir(), 'soforge-harness-mcp-'))
   directories.push(directory)
   return directory
 }

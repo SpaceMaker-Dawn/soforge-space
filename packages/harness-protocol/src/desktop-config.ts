@@ -59,7 +59,7 @@ export const DEFAULT_APP_CONFIG: AppConfig = {
   schema: APP_CONFIG_SCHEMA,
   backend: {
     apiBase: 'https://api.krado.cn/api/v1',
-    siteUrl: 'https://spaceforge.krado.cn',
+    siteUrl: 'https://soforge.krado.cn',
     mediaBase: '',
   },
   llm: {

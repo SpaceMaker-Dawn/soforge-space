@@ -28,7 +28,7 @@ export interface ThemeContextValue {
   setMode: (mode: UiThemeMode) => void;
 }
 
-const THEME_STORAGE_KEY = 'spaceforge-react-ui-theme';
+const THEME_STORAGE_KEY = 'soforge-react-ui-theme';
 const DEFAULT_MODE: Record<UiTheme, UiThemeMode> = {
   ironcore: 'dark',
   nexus: 'dark',

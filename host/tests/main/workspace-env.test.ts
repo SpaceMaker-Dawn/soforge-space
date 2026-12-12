@@ -104,11 +104,11 @@ describe('workspaceEnvOf', () => {
   test('返回目录 basename 与分支', () => {
     const root = tempRoot()
     try {
-      const dir = join(root, 'soforge-space')
+      const dir = join(root, 'soforge-harness')
       mkdirSync(dir)
       writeGitDir(dir, '.git', 'ref: refs/heads/main\n')
       const record = { path: dir, name: '记录名' } as WorkspaceRecord
-      expect(workspaceEnvOf(record)).toEqual({ path: dir, name: 'soforge-space', branch: 'main' })
+      expect(workspaceEnvOf(record)).toEqual({ path: dir, name: 'soforge-harness', branch: 'main' })
     } finally {
       rmSync(root, { recursive: true, force: true })
     }

@@ -16,7 +16,7 @@ import type { WorkspaceSessionDoc } from '@desktop/shared/workspace'
  * （与 `workspace-view-seat-dom.test.tsx` 同族，但那一支把桥替身成 `null`：工作区永远水合不出来、也发不起
  * 运行，N3-01 的触发条件（水合到位）与 N3-03 的症状（同 tick 双发）在它里面根本不存在，故另开本文件）。
  *
- * 替身只补宿主能力、不替判定：把一枚 Proxy 挂到 `window.spaceforgeDesktop`（桥接唯一取值点），
+ * 替身只补宿主能力、不替判定：把一枚 Proxy 挂到 `window.soforgeDesktop`（桥接唯一取值点），
  * 于是 `desktopBridge()` / `requireDesktopBridge()` / `callBridge()` 与 `platformService.available`
  * 全走真代码，视图里 15 处 `hasDesktopBridge()` 守卫自然为真。判定路径（初值锁、补算让位面、
  * 在途占领、四层链）没有任何一行被替身接管。
@@ -68,7 +68,7 @@ const bridgeNamed = new Proxy<Record<string, unknown>>(
   },
 )
 
-Object.defineProperty(window, 'spaceforgeDesktop', { value: bridgeNamed, configurable: true })
+Object.defineProperty(window, 'soforgeDesktop', { value: bridgeNamed, configurable: true })
 
 Element.prototype.scrollTo = () => {}
 

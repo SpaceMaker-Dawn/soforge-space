@@ -312,7 +312,7 @@ describe('内置视觉智能体预设结构', () => {
       const text = readFileSync(join(presetsDir, file), 'utf8')
       expect(text, `presets/${file} 不得 import electron`).not.toMatch(/from\s+['"]electron['"]/)
       expect(text, `presets/${file} 不得 require electron`).not.toMatch(/require\(\s*['"]electron['"]\s*\)/)
-      expect(text, `presets/${file} 不得深路径 import 其他包`).not.toMatch(/['"]@(?:soforge|spaceforge)\/[a-z0-9-]+\/[^'"]+['"]/)
+      expect(text, `presets/${file} 不得深路径 import 其他包`).not.toMatch(/['"]@soforge\/[a-z0-9-]+\/[^'"]+['"]/)
     }
   })
 })

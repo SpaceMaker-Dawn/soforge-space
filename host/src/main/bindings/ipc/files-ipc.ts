@@ -19,7 +19,7 @@ export function registerFilesIpc(handle: IpcHandle, services: IpcServices): void
     currentWorkspaceUser()
     return saveImages(
       requireWindow(),
-      typeof suggestedName === 'string' ? suggestedName : 'spaceforge.png',
+      typeof suggestedName === 'string' ? suggestedName : 'soforge.png',
       images as SaveImageEntry[],
     )
   })

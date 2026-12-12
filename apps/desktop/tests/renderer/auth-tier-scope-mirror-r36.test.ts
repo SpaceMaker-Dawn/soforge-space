@@ -34,7 +34,7 @@ const mocks = vi.hoisted(() => ({
   other: new Map<string, Record<string, unknown>>(),
 }))
 
-const NS = 'spaceforge.authRunTier'
+const NS = 'soforge.authRunTier'
 
 vi.mock('@/runtime/adapters/electron/bridge', () => ({ desktopBridge: () => mocks }))
 vi.mock('@/services/auth', () => ({

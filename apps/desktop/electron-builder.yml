@@ -1,4 +1,4 @@
-appId: cn.krado.spaceforge.forge
+appId: cn.krado.soforge.forge
 productName: SoForge Harness
 directories:
   buildResources: build

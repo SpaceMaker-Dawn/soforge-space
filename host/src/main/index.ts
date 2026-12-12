@@ -145,7 +145,7 @@ function registerAppProtocol() {
   const rendererRoot = resolve(__dirname, '../renderer')
   protocol.handle(APP_SCHEME, async (request) => {
     const url = new URL(request.url)
-    if (url.host !== 'spaceforge') return new Response('Not found', { status: 404 })
+    if (url.host !== 'soforge') return new Response('Not found', { status: 404 })
     if (url.pathname.startsWith('/plugins/')) {
       let segments: string[]
       try {
@@ -296,7 +296,7 @@ function createWindow(): BrowserWindow {
   if (process.env.ELECTRON_RENDERER_URL) {
     void win.loadURL(process.env.ELECTRON_RENDERER_URL)
   } else {
-    void win.loadURL(`${APP_SCHEME}://spaceforge/index.html`)
+    void win.loadURL(`${APP_SCHEME}://soforge/index.html`)
   }
   return win
 }
@@ -499,7 +499,7 @@ if (!singleInstance) {
   app.whenReady().then(() => {
     const appConfig = ensureAppConfig().config
     // 开发实例使用独立 AUMID，避免被历史/遗留的快捷方式劫持任务栏图标与身份
-    app.setAppUserModelId(app.isPackaged ? 'cn.krado.spaceforge.forge' : 'cn.krado.spaceforge.forge.dev')
+    app.setAppUserModelId(app.isPackaged ? 'cn.krado.soforge.forge' : 'cn.krado.soforge.forge.dev')
     setAppLocale(systemLocale(app.getLocale()))
     Menu.setApplicationMenu(null)
     session.defaultSession.setPermissionRequestHandler((_webContents, _permission, callback) => callback(false))

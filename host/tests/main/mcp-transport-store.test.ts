@@ -8,7 +8,7 @@ import { HARNESS_PROTOCOL_VERSIONS } from '@soforge/harness-runtime'
 const directories: string[] = []
 
 function tempDirectory(): string {
-  const directory = mkdtempSync(join(tmpdir(), 'spaceforge-harness-mcp-store-'))
+  const directory = mkdtempSync(join(tmpdir(), 'soforge-harness-mcp-store-'))
   directories.push(directory)
   return directory
 }

@@ -86,7 +86,7 @@ export function handleLogout() {
 // 检查是否已登录
 export function isLoggedIn(): boolean {
   try {
-    return !!localStorage.getItem('spaceforge_token')
+    return !!localStorage.getItem('soforge_token')
   } catch {
     return false
   }

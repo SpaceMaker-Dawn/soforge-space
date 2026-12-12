@@ -33,9 +33,9 @@ export interface ApiConfig {
   getCsrfToken?: () => string | null
 }
 
-const TOKEN_KEY = 'spaceforge_token'
-const REFRESH_KEY = 'spaceforge_refresh_token'
-const USER_KEY = 'spaceforge_user'
+const TOKEN_KEY = 'soforge_token'
+const REFRESH_KEY = 'soforge_refresh_token'
+const USER_KEY = 'soforge_user'
 
 let config: ApiConfig = {
   // 生产形态下面板与接口不同源（Pages + api 子域），由构建参数注入完整前缀。

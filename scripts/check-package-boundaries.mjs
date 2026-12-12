@@ -4,7 +4,7 @@
  *
  * 规则：
  * 1. packages/* 与 ui/* 不得 import electron；
- * 2. 包之间不得深路径引用（`@soforge/<pkg>/<sub>`，更名前的 `@spaceforge/<pkg>/<sub>` 同样计；
+ * 2. 包之间不得深路径引用（`@soforge/<pkg>/<sub>`；
  *    包在自身 `exports` 中公开的子路径除外——如 styles.css、manifest 与 1090 I-03 的 harness-agent/presets）；
  * 3. 每个包必须有 @soforge/ 前缀与 `type: module`，且入口文件存在；`@soforge/harness-*` 另须
  *    `private: true`（Q-01：`ui/react-ui` 是待发布组件库，不受私有约束）；
@@ -94,11 +94,11 @@ function checkSource(file) {
     violations.push(`${rel}: 引用 electron（能力包必须经端口访问系统能力）`)
   }
   // 允许包在 exports 里显式公开的子路径（样式入口与 manifest），其余子路径视为伸进内部。
-  const deep = /['"]@(soforge|spaceforge)\/([a-z0-9-]+)\/([^'"]+)['"]/g
+  const deep = /['"]@soforge\/([a-z0-9-]+)\/([^'"]+)['"]/g
   let match
   while ((match = deep.exec(text)) !== null) {
-    if (isPublicSubpath(match[2], match[3])) continue
-    violations.push(`${rel}: 深路径引用 @${match[1]}/${match[2]}/${match[3]}（只允许包入口）`)
+    if (isPublicSubpath(match[1], match[2])) continue
+    violations.push(`${rel}: 深路径引用 @soforge/${match[1]}/${match[2]}（只允许包入口）`)
   }
 }
 
@@ -179,12 +179,12 @@ function checkHostSource(file) {
 function checkProtocolSource(file) {
   const text = readFileSync(file, 'utf8')
   const rel = relative(ROOT, file)
-  const valueImport = /import\s+(?!type\b)[^'"]*?from\s+['"]@(?:soforge|spaceforge)\/harness-domain['"]/g
+  const valueImport = /import\s+(?!type\b)[^'"]*?from\s+['"]@soforge\/harness-domain['"]/g
   let match
   while ((match = valueImport.exec(text)) !== null) {
     violations.push(`${rel}: 从 harness-domain 值导入（协议对 domain 只允许 import type，1087 I-06）`)
   }
-  const valueExport = /export\s+(?!type\b)[^'"]*?from\s+['"]@(?:soforge|spaceforge)\/harness-domain['"]/g
+  const valueExport = /export\s+(?!type\b)[^'"]*?from\s+['"]@soforge\/harness-domain['"]/g
   while ((match = valueExport.exec(text)) !== null) {
     violations.push(`${rel}: 从 harness-domain 值再导出（协议对 domain 只允许 type-only，1087 I-06）`)
   }

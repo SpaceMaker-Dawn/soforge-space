@@ -99,7 +99,7 @@ export class ComfyBridge {
     if (typeof filename !== 'string' || !filename) throw new Error(tNative('comfy.fileName'))
     if (!(bytes instanceof ArrayBuffer)) throw new Error(tNative('comfy.imageData'))
     if (bytes.byteLength === 0 || bytes.byteLength > 50 * 1024 * 1024) throw new Error(tNative('comfy.imageSize'))
-    const safeName = filename.replace(/[^\w.-]+/g, '-').slice(-120) || 'spaceforge.png'
+    const safeName = filename.replace(/[^\w.-]+/g, '-').slice(-120) || 'soforge.png'
     const blob = new Blob([bytes], { type: typeof mimeType === 'string' ? mimeType : 'image/png' })
     const form = new FormData()
     form.append('image', blob, safeName)

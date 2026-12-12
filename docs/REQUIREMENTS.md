@@ -139,7 +139,7 @@
 | REQ-P-03 | 只有 `ask-every-time`→`ask` 与 `full-access`→`allow` 产生 `policyOverride` | 已实现 | `authTierPolicyOverride` | 同上 |
 | REQ-P-04 | 受管面闭集 `tool.approval` / `plan.gate` / `skill.trust`；`engine.start` / `engine.stop` / `net.agent` 明确**不受管**、任何档位都不得静默 | 已实现 | `AUTH_SURFACES` / `UNGOVERNED_SURFACES` | 注册表断言 |
 | REQ-P-05 | 每档必须声明红线键（`AUTH_RED_LINE_KEYS` 的 R-01…R-07），空集视为假话 | 已实现 | `redLineKeys` 校验分支 | `auth-tier-registry` |
-| REQ-P-06 | 档位按会话与工作区作用域记忆，并可落盘（命名空间 `spaceforge.authRunTier`，零迁移零新表零新通道） | 已实现 | `apps/desktop/src/renderer/src/services/auth-tier-prefs.ts` | `auth-tier-storage` / `auth-tier-host-mirror-reset` |
+| REQ-P-06 | 档位按会话与工作区作用域记忆，并可落盘（命名空间 `soforge.authRunTier`，零迁移零新表零新通道） | 已实现 | `apps/desktop/src/renderer/src/services/auth-tier-prefs.ts` | `auth-tier-storage` / `auth-tier-host-mirror-reset` |
 | REQ-P-07 | 回收腿齐备：挂载同步、登出、令牌过期、同机换账号，外加会话收敛裁剪 | 已实现 | `resetAuthTierMemory` / `pruneSessionTiers` / `pruneWorkspaceTierDefaults` | `auth-tier-scope-mirror-r36` |
 | REQ-P-08 | 外部（MCP）链的免应答位是宿主**进程级单值**，缺省 `ask`，切账号打回缺省 | 已实现 | `host/src/main/external-confirm-policy.ts`；`host/src/main/harness-plugins.ts` 的 `withExternalConfirmPolicy` | `external-policy-account-reset.test.ts` |
 | REQ-P-09 | 外部链进入判定核的 `client` 加 `mcp:` 前缀 | 已实现 | `EXTERNAL_CLIENT_PREFIX` / `withExternalClientTag` | `host/tests/main/harness-runtime.test.ts` |

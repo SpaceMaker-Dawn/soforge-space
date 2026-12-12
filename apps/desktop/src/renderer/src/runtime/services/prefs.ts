@@ -5,8 +5,8 @@ import { createStore, type Store } from '../store'
 
 export const PREFS_KEY = 'sf.desktop.prefs'
 export const LOCALE_KEY = 'locale'
-export const COMFY_ENDPOINT_KEY = 'spaceforge.workspace.comfyEndpoint'
-export const RAIL_WIDTH_KEY = 'spaceforge.workspace.railWidth'
+export const COMFY_ENDPOINT_KEY = 'soforge.workspace.comfyEndpoint'
+export const RAIL_WIDTH_KEY = 'soforge.workspace.railWidth'
 export const RAIL_WIDTH_DEFAULT = 292
 export const RAIL_WIDTH_MIN = 232
 export const RAIL_WIDTH_MAX = 460

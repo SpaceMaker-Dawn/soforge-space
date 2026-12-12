@@ -715,7 +715,7 @@ export function prepareWorkflow(
           if (runId) {
             for (const nodeId of skill.analysis.samplerNodes) {
               const node = workflow[nodeId]
-              if (node) node.inputs.spaceforge_run_id = runId
+              if (node) node.inputs.soforge_run_id = runId
             }
           }
           return workflow
@@ -732,7 +732,7 @@ export function prepareWorkflow(
           // ComfyUI 以节点输入签名做执行缓存，参数完全相同时会直接复用上次结果（表现为瞬间完成）；
           // 给采样节点挂一个执行期会被忽略的输入即可改变签名，让相同参数真正重跑采样。
           for (const nodeId of Object.keys(meta.progressNodes)) {
-            getNode(workflow, nodeId).inputs.spaceforge_run_id = runId
+            getNode(workflow, nodeId).inputs.soforge_run_id = runId
           }
         }
         return workflow

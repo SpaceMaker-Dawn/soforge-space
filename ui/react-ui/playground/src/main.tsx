@@ -140,7 +140,7 @@ function Playground() {
         <div className="playground__brand">
           <span className="playground__mark"><Cpu size={18} /></span>
           <div>
-            <strong>SPACEFORGE / REACT UI</strong>
+            <strong>SOFORGE / REACT UI</strong>
             <span>三主题通用组件框架 · v0.1.0</span>
           </div>
         </div>

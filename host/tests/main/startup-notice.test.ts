@@ -44,7 +44,7 @@ import { confirmWorkspaceRebuild, pickWorkspaceArchive, rebuildDialogPlan, showS
 
 vi.mock('electron', () => ({
   app: {
-    getName: () => 'SpaceForge',
+    getName: () => 'SoForge',
     getVersion: () => '0.0.0',
     getPath: () => tmpdir(),
     getAppPath: () => tmpdir(),

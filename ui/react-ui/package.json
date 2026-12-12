@@ -1,7 +1,7 @@
 {
   "name": "@soforge/react-ui",
   "version": "0.1.0",
-  "description": "Three-theme React UI primitives for SpaceForge desktop, web and mobile products.",
+  "description": "Three-theme React UI primitives for SoForge desktop, web and mobile products.",
   "type": "module",
   "license": "UNLICENSED",
   "main": "./dist/index.js",

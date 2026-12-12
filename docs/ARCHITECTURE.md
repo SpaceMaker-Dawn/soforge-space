@@ -148,7 +148,7 @@
   （`{index, filename, subfolder?, type?}`，不含 URL，按当前端点现拼）与结构化信息，历史呈现即会话流卡片，
   没有独立的运行弹窗或历史列表；运行生命周期（步骤事件绑定、1200ms 轮询兜底、终态后队列推进、等待确认通知）
   由常驻 `services/agent-run-bridge.ts` 持有，不挂在任何组件的 effect 上。所选智能体与输入形态按会话记忆在渲染层偏好
-  的 `spaceforge.agentRunContext` 命名空间，不进会话文档、不参与云端同步。
+  的 `soforge.agentRunContext` 命名空间，不进会话文档、不参与云端同步。
 
 ## 数据与引擎
 

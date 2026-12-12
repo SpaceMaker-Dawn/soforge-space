@@ -53,11 +53,11 @@ describe('ThemeProvider', () => {
     expect(screen.getByTestId('theme')).toHaveTextContent('daylight:light');
     expect(document.documentElement).toHaveAttribute('data-theme-mode', 'light');
     expect(document.documentElement).toHaveAttribute('color-scheme', 'light');
-    expect(localStorage.getItem('spaceforge-react-ui-theme-mode')).toBe('light');
+    expect(localStorage.getItem('soforge-react-ui-theme-mode')).toBe('light');
   });
 
   it('reads a persisted theme before rendering the application', () => {
-    localStorage.setItem('spaceforge-react-ui-theme', 'daylight');
+    localStorage.setItem('soforge-react-ui-theme', 'daylight');
     render(<ThemeProvider><Harness /></ThemeProvider>);
     expect(screen.getByTestId('theme')).toHaveTextContent('daylight:light');
   });

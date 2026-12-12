@@ -23,7 +23,7 @@ const KNOWN_CODES = new Set<DesktopErrorCode>([
 /** 渲染层唯一的桥接取值点；其余模块只能通过这里访问 preload 暴露的对象 */
 export function desktopBridge(): DesktopBridge | null {
   if (typeof window === 'undefined') return null
-  return window.spaceforgeDesktop ?? null
+  return window.soforgeDesktop ?? null
 }
 
 export function hasDesktopBridge(): boolean {

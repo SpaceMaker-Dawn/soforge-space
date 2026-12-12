@@ -45,7 +45,7 @@ if (!existsSync(join(ROOT, MANIFEST_PATH))) {
 
 // 根脚本不得持有产品知识：静态断言自身没有产品包 import
 const selfSource = readFileSync(fileURLToPath(import.meta.url), 'utf8')
-if (/from\s+['"]@(?:soforge|spaceforge)\//.test(selfSource)) {
+if (/from\s+['"]@soforge\//.test(selfSource)) {
   problems.push('scripts/check-ai-constraints.mjs: 根门禁不得 import 产品包（应下沉到包内检查入口）')
 }
 

@@ -15,7 +15,7 @@ export function sfConfig(): PublicAppConfig | null {
 
 /** 站点根地址（外链入口）；未注入时回落既有站点常量。 */
 export function sfSiteUrl(): string {
-  return (sfConfig()?.backend.siteUrl || 'https://spaceforge.krado.cn').replace(/\/+$/, '')
+  return (sfConfig()?.backend.siteUrl || 'https://soforge.krado.cn').replace(/\/+$/, '')
 }
 
 /** 统一配置下发的 Comfy 引擎默认值；未注入时返回 undefined（用内置常量）。 */
